@@ -69,6 +69,22 @@
   .site-footer{padding:14px 20px;border-top:1px solid var(--card-border);text-align:center;font-family:'Inter',monospace;font-size:12px;color:var(--muted);background:var(--bg);}
   .site-footer a{color:var(--muted);text-decoration:underline;cursor:pointer;}
   .site-footer a:hover{color:var(--cyan);}
+  .site-footer .tmdb-mention{font-size:10px;margin-top:6px;opacity:.8;}
+  .login-legal{text-align:center;padding:6px 0 2px;font-family:Inter,monospace;font-size:11px;color:var(--muted);}
+  .login-legal a{color:var(--muted);text-decoration:underline;cursor:pointer;}
+  /* Signaler / bloquer / modération */
+  .btn-moderation{font-size:11px;padding:6px 10px;color:var(--muted);border-color:var(--card-border);}
+  .btn-moderation:hover{color:#ff8080;border-color:#793535;}
+  .post-signaler{background:none;border:none;color:var(--muted);font-size:12px;cursor:pointer;padding:2px 4px;opacity:.6;}
+  .post-signaler:hover{opacity:1;color:#ff8080;}
+  body.modo-a-traiter #menuProfil::after{content:'🚩';margin-left:6px;font-size:12px;}
+  .zone-danger{border:1px solid #793535;border-radius:8px;padding:16px;margin-top:24px;}
+  .zone-danger h3{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:1px;color:#ff8080;margin:0 0 8px;}
+  .modo-item{border:1px solid var(--card-border);border-radius:6px;padding:10px 12px;margin-bottom:8px;font-size:13px;}
+  .modo-item .modo-meta{font-family:'Inter',monospace;font-size:11px;color:var(--muted);margin-bottom:6px;}
+  .modo-item .modo-extrait{background:rgba(255,255,255,.04);border-left:3px solid var(--pink);padding:6px 8px;margin:6px 0;white-space:pre-wrap;word-break:break-word;}
+  .modo-item .modo-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;}
+  .modo-item .modo-actions button{font-size:11px;padding:4px 10px;}
   .cgu-modal{max-width:700px;max-height:80vh;overflow-y:auto;padding:28px 32px;}
   .cgu-modal h1{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:2px;margin:0 0 4px;color:var(--cyan);}
   .cgu-modal h2{font-family:'Bebas Neue',sans-serif;font-size:19px;letter-spacing:1px;margin:24px 0 8px;color:var(--text);border-bottom:1px solid var(--card-border);padding-bottom:4px;}
@@ -614,7 +630,7 @@
   .conv-unread{display:inline-block;background:var(--cyan);color:#0d0d14;font-size:12px;font-weight:700;padding:1px 7px;border-radius:10px;margin-left:6px;font-family:'Inter',monospace;}
   .conversation-view{flex:1;display:flex;flex-direction:column;overflow:hidden;}
   .conversation-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;text-align:center;padding:24px;}
-  .conv-header{padding:14px 20px;border-bottom:1px solid var(--card-border);font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:1px;color:var(--cyan);}
+  .conv-header{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:14px 20px;border-bottom:1px solid var(--card-border);font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:1px;color:var(--cyan);}
   .conv-messages{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:12px;}
   .msg-bubble{max-width:75%;padding:10px 14px;border-radius:12px;font-size:15px;line-height:1.5;word-break:break-word;}
   .msg-bubble.mine{background:var(--pink);color:#fff;align-self:flex-end;border-bottom-right-radius:3px;}
@@ -1115,7 +1131,7 @@
       <button class="login-tab active" id="tabLogin">Connexion</button>
       <button class="login-tab" id="tabSignup">Créer un compte</button>
     </div>
-    <div style="text-align:center;padding:6px 0 2px;"><a onclick="openCGU()" style="font-family:Inter,monospace;font-size:11px;color:var(--muted);text-decoration:underline;cursor:pointer;">Conditions Générales d'Utilisation</a></div>
+    <div class="login-legal"><a onclick="openCGU()">Conditions Générales d'Utilisation</a> · <a onclick="ouvrirPageLegale('confidOverlay')">Confidentialité</a> · <a onclick="ouvrirPageLegale('mentionsOverlay')">Mentions légales</a></div>
     <form id="loginForm" autocomplete="on" onsubmit="return false;">
       <div class="login-field"><label>Email</label><input type="email" id="loginEmail" name="email" placeholder="ton@email.com" autocomplete="username"></div>
       <div class="login-field"><label>Mot de passe</label><input type="password" id="loginPassword" name="password" placeholder="••••••••" autocomplete="current-password"></div>
@@ -2007,6 +2023,29 @@
       <button id="changePasswordBtn" class="primary">Mettre à jour le mot de passe</button>
       <div id="passwordMsg" style="font-family:'Inter',monospace;font-size:13px;margin-top:10px;min-height:18px;"></div>
     </div>
+
+    <!-- Admin : signalements reçus -->
+    <div id="modoWrap" style="display:none;border-top:1px solid var(--card-border);margin-top:24px;padding-top:20px;">
+      <h3 style="font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:1px;color:var(--pink);margin:0 0 10px;">🚩 Signalements (admin) <span id="modoCompte"></span></h3>
+      <div style="display:flex;gap:6px;margin-bottom:10px;">
+        <button type="button" class="deals-filter-btn active" data-modo="ouvert">À traiter</button>
+        <button type="button" class="deals-filter-btn" data-modo="tous">Historique</button>
+      </div>
+      <div id="modoListe"></div>
+    </div>
+
+    <!-- Membres bloqués + suppression du compte -->
+    <div style="border-top:1px solid var(--card-border);margin-top:24px;padding-top:20px;">
+      <h3 style="font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:1px;color:var(--pink);margin:0 0 10px;">Membres bloqués</h3>
+      <div id="bloquesListe" class="hint">Aucun membre bloqué.</div>
+    </div>
+    <div class="zone-danger">
+      <h3>Supprimer mon compte</h3>
+      <p class="hint" style="margin:0 0 12px;">Efface définitivement ton compte et toutes tes données : collection, wantlist, messages, publications, commentaires, cartes… C'est irréversible.</p>
+      <div class="field"><label>Pour confirmer, tape ton pseudo</label><input type="text" id="supprCompteConfirm" autocomplete="off"></div>
+      <button type="button" id="supprCompteBtn" style="border-color:#793535;color:#ff8080;">Supprimer définitivement mon compte</button>
+      <div id="supprCompteMsg" style="font-family:'Inter',monospace;font-size:13px;margin-top:10px;min-height:18px;"></div>
+    </div>
   </div>
 </div>
 
@@ -2252,7 +2291,7 @@
         <div id="memberExternalLinks" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;"></div>
         <div id="memberAdminToggle" style="margin-top:8px;"></div>
         </div>
-        <div style="margin-left:auto;display:flex;flex-direction:column;gap:6px;align-items:flex-end;"><div id="memberMsgBtn"></div><div id="memberAlbumBtn"></div></div>
+        <div style="margin-left:auto;display:flex;flex-direction:column;gap:6px;align-items:flex-end;"><div id="memberMsgBtn"></div><div id="memberAlbumBtn"></div><div id="memberModoBtns" style="display:flex;gap:6px;"></div></div>
       </div>
       <!-- Recherche dans la collection -->
       <div style="display:flex;gap:8px;margin-bottom:8px;">
@@ -2305,8 +2344,11 @@
 
 <!-- FOOTER -->
 <footer class="site-footer">
-  Ma Vidéothèque — Plateforme communautaire privée &nbsp;·&nbsp;
-  <a onclick="openCGU()">Conditions Générales d'Utilisation</a>
+  Ma Vidéothèque — Plateforme communautaire de collectionneurs &nbsp;·&nbsp;
+  <a onclick="openCGU()">Conditions Générales d'Utilisation</a> &nbsp;·&nbsp;
+  <a onclick="ouvrirPageLegale('confidOverlay')">Confidentialité</a> &nbsp;·&nbsp;
+  <a onclick="ouvrirPageLegale('mentionsOverlay')">Mentions légales</a>
+  <div class="tmdb-mention">Données et images de films fournies par <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>. Ce site utilise l'API TMDB mais n'est ni approuvé ni certifié par TMDB.</div>
 </footer>
 
 <!-- MODAL CGU -->
@@ -2375,6 +2417,102 @@
 </div>
 
 </div><!-- fin #app -->
+
+<!-- PAGES LÉGALES (hors de #app pour s'ouvrir aussi depuis l'écran de connexion) -->
+<div class="overlay" id="confidOverlay" style="z-index:100001;">
+  <div class="modal cgu-modal">
+    <h1>Politique de confidentialité</h1>
+    <p class="update-date">Dernière mise à jour : novembre 2026</p>
+
+    <h2>Qui est responsable de tes données ?</h2>
+    <p>Ma Vidéothèque est un site personnel et non commercial. Le responsable du traitement est son administrateur (« l'Éditeur »), joignable par la messagerie du site.</p>
+
+    <h2>Quelles données sont enregistrées ?</h2>
+    <ul>
+      <li><strong>Ton compte</strong> : adresse e-mail, mot de passe (jamais stocké en clair), pseudo, photo de profil et bannière si tu en ajoutes.</li>
+      <li><strong>Ta ville</strong>, si tu la renseignes : elle sert à te placer sur la carte des membres. C'est facultatif.</li>
+      <li><strong>Ta collection et ta wantlist</strong> : films, formats, prix, notes, état vente ou échange.</li>
+      <li><strong>Tes prêts</strong> : le nom de l'emprunteur et la date ne sont visibles que par toi.</li>
+      <li><strong>Tes échanges</strong> : messages privés, publications, commentaires, réactions, votes, bons plans, signalements.</li>
+      <li><strong>Ta dernière connexion</strong>, affichée sur ta fiche de membre.</li>
+    </ul>
+
+    <h2>Pourquoi ?</h2>
+    <p>Uniquement pour faire fonctionner le site (exécution des CGU que tu as acceptées). Aucune donnée n'est vendue, louée ni utilisée pour de la publicité.</p>
+
+    <h2>Qui peut les voir ?</h2>
+    <p>Les membres connectés voient ton profil, ta collection (sauf si tu la rends privée), tes publications et tes notes de films. Tes messages privés ne sont lisibles que par toi et ton interlocuteur. Les visiteurs non connectés ne voient rien.</p>
+    <p>Le site s'appuie sur des prestataires techniques : <strong>Supabase</strong> (base de données, comptes et fichiers) et <strong>Vercel</strong> (hébergement du site). Ces prestataires peuvent stocker des données hors de l'Union européenne, notamment aux États-Unis, dans le cadre des garanties prévues par le RGPD (clauses contractuelles types).</p>
+    <p>Quand tu utilises certaines fonctions, ton navigateur contacte directement des services tiers, qui reçoivent alors ton adresse IP : TMDB (recherche de films et images), Giphy (GIF), OpenStreetMap Nominatim (localisation de ta ville), Esri (fond de carte), Google Fonts, jsDelivr et unpkg (polices et bibliothèques). L'estimation des prix interroge eBay depuis notre serveur, sans te transmettre.</p>
+
+    <h2>Cookies et stockage sur ton appareil</h2>
+    <p>Aucun cookie publicitaire ni outil de mesure d'audience. Le site garde seulement sur ton appareil ce qui est nécessaire : ta session de connexion et quelques préférences d'affichage (taille des affiches, rappels, etc.).</p>
+
+    <h2>Combien de temps ?</h2>
+    <p>Tant que ton compte existe. Quand tu supprimes ton compte, tes données sont effacées immédiatement ; les copies de sauvegarde techniques disparaissent ensuite au fil de leur renouvellement.</p>
+
+    <h2>Tes droits</h2>
+    <ul>
+      <li><strong>Accès et rectification</strong> : depuis « Mon profil » et ton rayon.</li>
+      <li><strong>Portabilité</strong> : « Exporter en CSV » dans le menu de ton rayon.</li>
+      <li><strong>Effacement</strong> : « Supprimer mon compte » en bas de « Mon profil ».</li>
+      <li>Pour toute autre demande, écris à un administrateur par la messagerie du site.</li>
+    </ul>
+    <p>Tu peux aussi adresser une réclamation à la CNIL (<a href="https://www.cnil.fr" target="_blank" rel="noopener">cnil.fr</a>).</p>
+
+    <div style="margin-top:24px;padding-top:16px;border-top:1px solid var(--card-border);">
+      <button onclick="fermerPageLegale('confidOverlay')" class="primary">Fermer</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="mentionsOverlay" style="z-index:100001;">
+  <div class="modal cgu-modal">
+    <h1>Mentions légales</h1>
+
+    <h2>Éditeur</h2>
+    <p>Ma Vidéothèque est un site personnel édité à titre non professionnel et non commercial. Conformément à l'article 6, III, 2° de la loi n° 2004-575 du 21 juin 2004 (LCEN), l'éditeur a choisi de ne pas rendre publiques ses coordonnées, qui ont été communiquées à l'hébergeur. Contact : par la messagerie du site, auprès d'un administrateur.</p>
+
+    <h2>Hébergement</h2>
+    <p><strong>Site</strong> : Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis — <a href="https://vercel.com" target="_blank" rel="noopener">vercel.com</a></p>
+    <p><strong>Données</strong> : Supabase Inc., 970 Toa Payoh North #07-04, Singapour 318992 — <a href="https://supabase.com" target="_blank" rel="noopener">supabase.com</a></p>
+
+    <h2>Contenus</h2>
+    <p>Les informations et images de films proviennent de <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>. Ce site utilise l'API TMDB mais n'est ni approuvé ni certifié par TMDB. Les affiches et visuels restent la propriété de leurs ayants droit.</p>
+    <p>Les contenus publiés par les membres relèvent de leur responsabilité. Pour signaler un contenu illicite, utilise le bouton « Signaler » présent sur les profils, publications, commentaires et conversations, ou écris à un administrateur.</p>
+
+    <div style="margin-top:24px;padding-top:16px;border-top:1px solid var(--card-border);">
+      <button onclick="fermerPageLegale('mentionsOverlay')" class="primary">Fermer</button>
+    </div>
+  </div>
+</div>
+
+<!-- SIGNALER UN MEMBRE OU UN CONTENU -->
+<div class="overlay" id="overlaySignaler" style="z-index:100003;">
+  <div class="modal" style="max-width:440px;">
+    <h2 style="font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:1px;margin:0 0 6px;">🚩 Signaler</h2>
+    <div id="signalerQuoi" class="hint" style="margin-bottom:14px;"></div>
+    <div class="field">
+      <label>Motif</label>
+      <select id="signalerMotif">
+        <option value="spam">Spam ou publicité</option>
+        <option value="inapproprie">Contenu choquant ou inapproprié</option>
+        <option value="harcelement">Harcèlement, insultes</option>
+        <option value="arnaque">Arnaque, vente douteuse</option>
+        <option value="autre">Autre</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Précisions (facultatif)</label>
+      <textarea id="signalerDetails" rows="3" maxlength="1000" placeholder="Ce qui pose problème..."></textarea>
+    </div>
+    <div id="signalerMsg" style="font-family:'Inter',monospace;font-size:12px;min-height:16px;margin-bottom:8px;"></div>
+    <div class="modal-actions">
+      <button type="button" id="signalerAnnuler">Annuler</button>
+      <button type="button" class="primary" id="signalerEnvoyer">Envoyer le signalement</button>
+    </div>
+  </div>
+</div>
 
 <button id="remonterBtn" title="Remonter en haut" aria-label="Remonter en haut">↑</button>
 
@@ -2525,6 +2663,7 @@ async function onLogin(user){
 
   chargerVedette(); // grande image du haut, sans attendre
   setTimeout(proposerInstallation, 4000); // mobile uniquement, jamais une fois installée
+  await chargerModeration(); // membres bloqués (avant le fil et les messages) + signalements pour les admins
   await loadCollection();
   await loadWantlist();
   await loadNotifications();
@@ -2538,6 +2677,8 @@ async function onLogin(user){
 function onLogout(){
   document.getElementById("installBandeau")?.classList.remove("visible");
   currentUser=null; currentProfile=null; collection=[]; wantlist=[];
+  membresBloques=new Set();
+  document.body.classList.remove('modo-a-traiter');
   document.getElementById('app').style.display='none';
   document.getElementById('loginScreen').style.display='flex';
 }
@@ -3132,6 +3273,7 @@ document.getElementById('menuProfil').addEventListener('click', ()=>{
   document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
   document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
   document.getElementById('sectionProfile').classList.add('active');
+  if(currentProfile?.is_admin) chargerSignalements(); // liste à jour à chaque ouverture
 });
 
 document.getElementById('menuStats').addEventListener('click', ()=>{
@@ -3151,7 +3293,7 @@ function updateHamburger(profile){
   header.innerHTML = `<strong>${escHtml(profile.username||'Membre')}</strong>${escHtml(currentUser.email)}`;
   if(profile.avatar_url){
     const pos = profile.avatar_position || '50% 25%';
-    avatar.innerHTML = `<img src="${profile.avatar_url}" style="object-position:${pos};">`;
+    avatar.innerHTML = `<img src="${safeUrl(profile.avatar_url)}" style="object-position:${escHtml(pos)};">`;
   } else {
     avatar.innerHTML = `<span>${(profile.username||'?').slice(0,1).toUpperCase()}</span>`;
   }
@@ -3428,7 +3570,7 @@ async function loadConversations(){
   const convMap = new Map();
   data.forEach(msg=>{
     const other = msg.from_user_id === currentUser.id ? msg.to : msg.from;
-    if(!other) return;
+    if(!other || estBloque(other.id)) return; // conversation masquée si j'ai bloqué ce membre
     if(!convMap.has(other.id)){
       convMap.set(other.id, {username: other.username, lastMsg: msg, unread: 0});
     }
@@ -3441,9 +3583,9 @@ async function loadConversations(){
   updateMsgBadge(totalUnread);
 
   list.innerHTML = Array.from(convMap.entries()).map(([uid, conv])=>`
-    <div class="conversation-item ${uid===activeConvUserId?'active':''}" data-uid="${uid}" data-uname="${conv.username}">
-      <div class="conv-name">${conv.username}${conv.unread>0?`<span class="conv-unread">${conv.unread}</span>`:''}</div>
-      <div class="conv-preview">${conv.lastMsg.from_user_id===currentUser.id?'Toi : ':''}${conv.lastMsg.content}</div>
+    <div class="conversation-item ${uid===activeConvUserId?'active':''}" data-uid="${escHtml(uid)}" data-uname="${escHtml(conv.username)}">
+      <div class="conv-name">${escHtml(conv.username)}${conv.unread>0?`<span class="conv-unread">${conv.unread}</span>`:''}</div>
+      <div class="conv-preview">${conv.lastMsg.from_user_id===currentUser.id?'Toi : ':''}${escHtml(conv.lastMsg.content)}</div>
     </div>
   `).join('');
 
@@ -3551,6 +3693,10 @@ async function openConversation(userId, username){
     <div class="conv-header">
       <button id="backToList" style="font-size:13px;padding:4px 10px;margin-right:10px;display:none;" class="mobile-back">← Retour</button>
       ${lienMembre(userId, username)}
+      <span style="margin-left:auto;display:inline-flex;gap:6px;">
+        <button type="button" class="btn-moderation" id="convSignaler" title="Signaler cette conversation">🚩 Signaler</button>
+        <button type="button" class="btn-moderation" id="convBloquer">🚫 Bloquer</button>
+      </span>
     </div>
     <div class="conv-messages" id="convMessages"><div style="text-align:center;color:var(--muted);font-size:14px;padding:20px;">Chargement...</div></div>
     <div class="conv-input">
@@ -3559,6 +3705,20 @@ async function openConversation(userId, username){
     </div>
   `;
 
+  document.getElementById('convSignaler').addEventListener('click', async ()=>{
+    // On joint les derniers messages reçus de ce membre, pour que l'admin voie ce qui pose problème
+    const {data:derniers} = await sb.from('messages').select('id,content,created_at')
+      .eq('from_user_id', userId).eq('to_user_id', currentUser.id).order('created_at', {ascending:false}).limit(5);
+    const liste = (derniers || []).reverse();
+    signaler(liste.length ? 'message' : 'membre', liste.length ? liste[liste.length - 1].id : userId, userId,
+      'Ta conversation avec ' + username, liste.map(m => '« ' + m.content + ' »').join('\n'));
+  });
+  document.getElementById('convBloquer').addEventListener('click', async ()=>{
+    if(await basculerBlocage(userId, username) && estBloque(userId)){
+      document.getElementById('conversationView').innerHTML = '<div style="padding:30px;text-align:center;color:var(--muted);">Tu as bloqué '+escHtml(username)+'.<br>Tu peux le débloquer depuis « Mon profil ».</div>';
+      activeConvUserId = null;
+    }
+  });
   document.getElementById('sendMsgBtn').addEventListener('click', sendMessage);
   document.getElementById('msgInput').addEventListener('keydown', e=>{
     if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); sendMessage(); }
@@ -3581,18 +3741,19 @@ async function openConversation(userId, username){
 
   // Écoute en temps réel les nouveaux messages
   if(msgSubscription) msgSubscription.unsubscribe();
-  msgSubscription = sb.channel('messages-'+userId)
-    .on('postgres_changes', {event:'INSERT', schema:'public', table:'messages'}, async payload=>{
+  // Filtrés côté serveur : on ne reçoit que les messages qui me sont adressés
+  // (mes propres envois sont rafraîchis par sendMessage)
+  msgSubscription = sb.channel('messages-'+currentUser.id+'-'+userId)
+    .on('postgres_changes', {event:'INSERT', schema:'public', table:'messages', filter:'to_user_id=eq.'+currentUser.id}, async payload=>{
       const msg = payload.new;
-      if((msg.from_user_id===userId && msg.to_user_id===currentUser.id) ||
-         (msg.from_user_id===currentUser.id && msg.to_user_id===userId)){
+      if(msg.from_user_id===userId){
         await fetchMessages();
-        if(msg.to_user_id===currentUser.id) markMessagesRead(userId);
-        updateMsgIconBadge();
+        markMessagesRead(userId);
       }
+      updateMsgIconBadge();
     })
     // Le destinataire vient de lire mes messages : rafraîchir pour afficher « ✓✓ Vu »
-    .on('postgres_changes', {event:'UPDATE', schema:'public', table:'messages'}, async payload=>{
+    .on('postgres_changes', {event:'UPDATE', schema:'public', table:'messages', filter:'from_user_id=eq.'+currentUser.id}, async payload=>{
       const msg = payload.new;
       if(msg.from_user_id===currentUser.id && msg.to_user_id===userId && msg.seen) await fetchMessages();
     })
@@ -4556,7 +4717,7 @@ function buildCDCSlots(){
     <div style="width:150px;">
       <div style="width:150px;height:215px;background:#1c1c26;border:2px dashed ${slot.poster_url?'var(--cyan)':'var(--card-border)'};border-radius:6px;overflow:hidden;cursor:pointer;position:relative;display:flex;align-items:center;justify-content:center;" onclick="openCDCSearch(${i})">
         ${slot.poster_url
-          ? `<img src="${slot.poster_url}" style="width:100%;height:100%;object-fit:cover;">`
+          ? `<img src="${safeUrl(slot.poster_url)}" style="width:100%;height:100%;object-fit:cover;">`
           : `<div style="text-align:center;color:var(--muted);font-size:13px;padding:8px;">+ Choisir<br>un film</div>`}
       </div>
       <textarea id="cdcText${i}" placeholder="Pourquoi ce film ? (facultatif)" rows="2" style="width:100%;margin-top:6px;font-size:13px;resize:none;background:#1c1c26;border:1px solid var(--card-border);color:var(--text);padding:4px 6px;border-radius:4px;">${slot.text||''}</textarea>
@@ -4662,7 +4823,7 @@ async function loadAllCDC(){
   grid.innerHTML = all.map(f=>`
     <div>
       <div style="aspect-ratio:2/3;background:#1c1c26;border-radius:6px;overflow:hidden;border:1px solid var(--card-border);margin-bottom:6px;">
-        ${f.poster_url?`<img src="${f.poster_url}" style="width:100%;height:100%;object-fit:cover;">`:`<div style="display:flex;align-items:center;justify-content:center;height:100%;font-size:11px;color:var(--muted);padding:4px;text-align:center;">${f.title||''}</div>`}
+        ${f.poster_url?`<img src="${safeUrl(f.poster_url)}" style="width:100%;height:100%;object-fit:cover;">`:`<div style="display:flex;align-items:center;justify-content:center;height:100%;font-size:11px;color:var(--muted);padding:4px;text-align:center;">${f.title||''}</div>`}
       </div>
       <div style="font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${f.title||''}</div>
       <div style="font-family:'Inter',monospace;font-size:11px;color:var(--cyan);">❤️ ${lienMembre(f.uid, f.username)}</div>
@@ -4690,7 +4851,7 @@ async function loadClassement(){
     const rankLabel = medals[idx] || ('#'+(idx+1));
     const avatarPos = p.avatar_position || '50% 25%';
     const av = p.avatar_url
-      ? `<img src="${p.avatar_url}" style="width:100%;height:100%;object-fit:cover;object-position:${avatarPos};position:absolute;top:0;left:0;">`
+      ? `<img src="${safeUrl(p.avatar_url)}" style="width:100%;height:100%;object-fit:cover;object-position:${escHtml(avatarPos)};position:absolute;top:0;left:0;">`
       : `<span style="font-family:'Bebas Neue',sans-serif;font-size:17px;color:var(--cyan);">${(p.username||'?').slice(0,1).toUpperCase()}</span>`;
     return `<div class="classement-row" data-uid="${p.id}" data-uname="${(p.username||'').replace(/"/g,'&quot;')}" style="display:flex;align-items:center;gap:12px;padding:10px 12px;border-bottom:1px solid var(--card-border);cursor:pointer;">
       <div style="width:28px;text-align:center;font-family:'Inter',monospace;font-size:15px;color:var(--muted);flex-shrink:0;">${rankLabel}</div>
@@ -4769,7 +4930,7 @@ function renderSondageOptions(){
   wrap.innerHTML = sondageOptions.map((o,i)=>`
     <div style="width:80px;text-align:center;" data-idx="${i}">
       <div style="position:relative;">
-        <img src="${o.poster_url}" style="width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:4px;">
+        <img src="${safeUrl(o.poster_url)}" style="width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:4px;">
         <span class="sondage-remove-opt" data-idx="${i}" style="position:absolute;top:-6px;right:-6px;background:var(--pink);color:#fff;border-radius:50%;width:18px;height:18px;display:flex;align-items:center;justify-content:center;font-size:13px;cursor:pointer;">✕</span>
       </div>
       <div style="font-size:12px;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${o.title}</div>
@@ -4838,7 +4999,7 @@ async function loadSondages(){
       const isMyVote = myVote && myVote.option_id===o.id;
       return `<div class="sondage-opt" data-poll="${poll.id}" data-opt="${o.id}" style="display:flex;align-items:center;gap:10px;padding:8px;border-radius:6px;cursor:pointer;border:1px solid ${isMyVote?'var(--pink)':'var(--card-border)'};margin-bottom:8px;position:relative;overflow:hidden;">
         <div style="position:absolute;top:0;left:0;bottom:0;width:${pct}%;background:${isMyVote?'rgba(255,46,136,0.15)':'rgba(46,230,255,0.08)'};z-index:0;"></div>
-        <img src="${o.poster_url}" style="width:34px;aspect-ratio:2/3;object-fit:cover;border-radius:3px;position:relative;z-index:1;flex-shrink:0;">
+        <img src="${safeUrl(o.poster_url)}" style="width:34px;aspect-ratio:2/3;object-fit:cover;border-radius:3px;position:relative;z-index:1;flex-shrink:0;">
         <div style="flex:1;min-width:0;position:relative;z-index:1;">
           <div style="font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(o.title)}${isMyVote?' ✓':''}</div>
           <div style="font-family:'Inter',monospace;font-size:12px;color:var(--muted);">${n} vote${n>1?'s':''} · ${pct}%</div>
@@ -5108,7 +5269,7 @@ async function loadActivity(){
       const cards = items.map(item=>{
         const avatarPos = item.avatar_position || '50% 25%';
         const avatarHtml = item.avatar_url
-          ? `<img src="${item.avatar_url}" style="object-position:${avatarPos};">`
+          ? `<img src="${safeUrl(item.avatar_url)}" style="object-position:${escHtml(avatarPos)};">`
           : `<span>${(item.username||'?').slice(0,1).toUpperCase()}</span>`;
         const forTrade = item.for_trade;
         const forSale = item.for_sale;
@@ -5124,7 +5285,7 @@ async function loadActivity(){
           <div class="activity-poster">
             ${fmtBannerHtml(item.format)}
             ${item.poster_url
-              ? `<img src="${item.poster_url}" alt="${item.title}">`
+              ? `<img src="${safeUrl(item.poster_url)}" alt="${escHtml(item.title)}">`
               : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;color:var(--muted);font-size:14px;padding:8px;text-align:center;">${item.title}</div>`}
           </div>
           <div class="activity-info">
@@ -5298,6 +5459,7 @@ document.getElementById('notifMarkAllBtn').addEventListener('click', async e=>{
 
 async function renderPosts(posts){
   const container = document.getElementById('forumPosts');
+  posts = (posts || []).filter(p => !estBloque(p.user_id)); // membres que j'ai bloqués
   if(posts.length === 0){
     container.innerHTML = '<div style="text-align:center;padding:40px;color:var(--muted);font-family:Inter,monospace;font-size:14px;">Pas encore de message. Sois le premier !</div>';
     return;
@@ -5321,7 +5483,7 @@ async function renderPosts(posts){
     const avatarUrl = p.profiles ? p.profiles.avatar_url : null;
     const avatarPos = p.profiles ? (p.profiles.avatar_position || '50% 25%') : '50% 25%';
     const avatarHtml = avatarUrl
-      ? `<img src="${avatarUrl}" style="width:100%;height:100%;object-fit:cover;object-position:${avatarPos};">`
+      ? `<img src="${safeUrl(avatarUrl)}" style="width:100%;height:100%;object-fit:cover;object-position:${escHtml(avatarPos)};">`
       : `<span>${username.slice(0,1).toUpperCase()}</span>`;
     const count = likeCounts[p.id] || 0;
     const iLiked = !!likedByMe[p.id];
@@ -5332,11 +5494,12 @@ async function renderPosts(posts){
           <span class="post-author">${lienMembre(p.user_id, username)}</span>
           <div style="display:flex;align-items:center;gap:8px;">
             <span class="post-date">${date}</span>
+            ${p.user_id !== currentUser.id ? `<button class="post-signaler" data-signaler-post="${escHtml(String(p.id))}" title="Signaler cette publication">🚩</button>` : ''}
             ${isOwn ? `<button class="post-delete" data-pid="${p.id}">✕</button>` : ''}
           </div>
         </div>
         <div class="post-content">${contentHtml}</div>
-        ${p.image_url ? `<img src="${p.image_url}" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" style="max-width:100%;max-height:300px;border-radius:6px;margin-top:8px;display:block;"><span style="display:none;font-family:Inter,monospace;font-size:12px;color:var(--muted);font-style:italic;">Image non disponible</span>` : ''}
+        ${p.image_url ? `<img src="${safeUrl(p.image_url)}" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" style="max-width:100%;max-height:300px;border-radius:6px;margin-top:8px;display:block;"><span style="display:none;font-family:Inter,monospace;font-size:12px;color:var(--muted);font-style:italic;">Image non disponible</span>` : ''}
         <div class="post-actions">
           <button class="post-like-btn ${iLiked ? 'liked' : ''}" data-pid="${p.id}">${iLiked ? '❤️' : '🤍'} <span>${count > 0 ? count : ''}</span></button>
         </div>
@@ -5346,6 +5509,12 @@ async function renderPosts(posts){
 
   container.querySelectorAll('.post-delete').forEach(btn => {
     btn.addEventListener('click', () => deletePost(btn.dataset.pid));
+  });
+  container.querySelectorAll('[data-signaler-post]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const p = posts.find(x => String(x.id) === btn.dataset.signalerPost);
+      if(p) signaler('post', p.id, p.user_id, 'La publication de ' + (p.profiles?.username || 'ce membre') + ' sur Le Mur', p.content);
+    });
   });
   container.querySelectorAll('.post-like-btn').forEach(btn => {
     btn.addEventListener('click', () => toggleLike(btn.dataset.pid));
@@ -5886,7 +6055,7 @@ async function loadMembers(){
     const badge = badgeData[idx];
     const avatarPos = p.avatar_position || '50% 25%';
     const av = p.avatar_url
-      ? '<img src="'+p.avatar_url+'" style="width:100%;height:100%;object-fit:cover;object-position:'+avatarPos+';position:absolute;top:0;left:0;">'
+      ? '<img src="'+safeUrl(p.avatar_url)+'" style="width:100%;height:100%;object-fit:cover;object-position:'+escHtml(avatarPos)+';position:absolute;top:0;left:0;">'
       : '<span style="font-family:Bebas Neue,sans-serif;font-size:24px;color:var(--cyan);">'+((p.username||'?').slice(0,1).toUpperCase())+'</span>';
     // Ligne "à l'échange / à vendre" en texte discret, seulement si publique et si au moins une des deux existe
     let substats='';
@@ -6043,7 +6212,7 @@ const COMMENTABLES = ['ajouts','post','deal','sondage','flashback'];
 // ouverts : cartes dont la zone de commentaire est dépliée ; brouillons : texte en cours de saisie par carte
 let accueilEtat = {reactions:[], profils:new Map(), items:[], commentaires:[], commentairesOk:false, ouverts:new Set(), brouillons:new Map(), focus:null};
 function cleItem(item){ return item.type+'|'+item.cible; }
-function commentairesDe(item){ return accueilEtat.commentaires.filter(c=>c.cible_type===item.type && c.cible_id===String(item.cible)); }
+function commentairesDe(item){ return accueilEtat.commentaires.filter(c=>c.cible_type===item.type && c.cible_id===String(item.cible) && !estBloque(c.user_id)); }
 // Titre court d'une carte, pour les notifications
 function titreItem(item){
   const d = item.data;
@@ -6270,6 +6439,7 @@ function zoneCommentaires(item){
       + '<span class="user-link" data-link-uid="'+escHtml(c.user_id)+'" data-link-uname="'+escHtml(p.username||'Membre')+'">'+avatarMembre(p.avatar_url,p.avatar_position,p.username,26)+'</span>'
       + '<div class="feed-com-bulle"><b>'+lienMembre(c.user_id,p.username||'Membre')+'</b> <span class="feed-when">'+ilYa(c.created_at)+'</span>'
       + (peutSuppr?'<button class="feed-com-suppr" data-com-suppr="'+escHtml(String(c.id))+'" title="Supprimer ce commentaire">✕</button>':'')
+      + (c.user_id!==currentUser.id?'<button class="feed-com-suppr" data-com-signaler="'+escHtml(String(c.id))+'" title="Signaler ce commentaire">🚩</button>':'')
       + '<div class="feed-com-texte">'+escHtml(c.content)+'</div></div></div>';
   }).join('');
   if(ouvert) h += '<div class="feed-com-saisie"><textarea data-com-texte="'+attr+'" maxlength="500" rows="1" placeholder="Écrire un commentaire…">'+escHtml(accueilEtat.brouillons.get(cle)||'')+'</textarea>'
@@ -6284,6 +6454,7 @@ function renderAccueil(){
     return;
   }
   const cartes = accueilEtat.items.map((item,idx)=>{
+    if(estBloque(item.uid)) return ''; // membres que j'ai bloqués
     const d = item.data;
     let action='', corps='';
     if(item.type==='ajouts'){
@@ -6376,6 +6547,12 @@ document.addEventListener('click', async e=>{
   // Commentaires sous les cartes
   const comSuppr = e.target.closest('[data-com-suppr]');
   if(comSuppr){ await supprimerCommentaire(comSuppr.dataset.comSuppr); return; }
+  const comSignal = e.target.closest('[data-com-signaler]');
+  if(comSignal){
+    const c = accueilEtat.commentaires.find(x=>String(x.id)===comSignal.dataset.comSignaler);
+    if(c) signaler('commentaire', c.id, c.user_id, 'Le commentaire de '+(accueilEtat.profils.get(c.user_id)?.username||'ce membre'), c.content);
+    return;
+  }
   const comEnvoi = e.target.closest('[data-com-envoyer]');
   if(comEnvoi){ await envoyerCommentaire(comEnvoi.dataset.comEnvoyer, comEnvoi.parentElement.querySelector('textarea').value); return; }
   const comOuvrir = e.target.closest('[data-com-ouvrir]');
@@ -6568,7 +6745,7 @@ async function openMemberCollection(userId, username, onClose){
   // Bannière
   const bannerEl = document.getElementById('memberBanner');
   if(profile?.banner_url){
-    bannerEl.innerHTML = `<img src="${profile.banner_url}" style="width:100%;height:100%;object-fit:cover;">`;
+    bannerEl.innerHTML = `<img src="${safeUrl(profile.banner_url)}" style="width:100%;height:100%;object-fit:cover;">`;
   } else {
     bannerEl.innerHTML = '';
     bannerEl.style.background = '#1c1c26';
@@ -6578,7 +6755,7 @@ async function openMemberCollection(userId, username, onClose){
   const memberAvatarEl = document.getElementById('memberProfileAvatar');
   const pos = profile?.avatar_position || '50% 25%';
   if(profile?.avatar_url){
-    memberAvatarEl.innerHTML = `<img src="${profile.avatar_url}" style="width:100%;height:100%;object-fit:cover;object-position:${pos};position:absolute;top:0;left:0;">`;
+    memberAvatarEl.innerHTML = `<img src="${safeUrl(profile.avatar_url)}" style="width:100%;height:100%;object-fit:cover;object-position:${escHtml(pos)};position:absolute;top:0;left:0;">`;
   } else {
     memberAvatarEl.innerHTML = `<span style="font-family:'Bebas Neue',sans-serif;font-size:24px;color:var(--cyan);">${username.slice(0,1).toUpperCase()}</span>`;
   }
@@ -6607,6 +6784,7 @@ async function openMemberCollection(userId, username, onClose){
     msgBtnEl.innerHTML = '';
   }
   renderMemberAlbumBtn(userId, username);
+  renderMemberModoBtns(userId, username);
 
   // Critiques Letterboxd
   const lbBlock = document.getElementById('memberLetterboxd');
@@ -6615,8 +6793,8 @@ async function openMemberCollection(userId, username, onClose){
 
   // Liens externes
   const linksHtml = [
-    profile?.letterboxd_username ? `<a href="https://letterboxd.com/${profile.letterboxd_username}/" target="_blank" style="display:inline-flex;align-items:center;gap:6px;font-family:'Inter',monospace;font-size:13px;color:var(--cyan);text-decoration:none;border:1px solid var(--card-border);padding:5px 10px;border-radius:4px;">🎬 Letterboxd</a>` : '',
-    profile?.senscritique_username ? `<a href="https://www.senscritique.com/${profile.senscritique_username}" target="_blank" style="display:inline-flex;align-items:center;gap:6px;font-family:'Inter',monospace;font-size:13px;color:var(--cyan);text-decoration:none;border:1px solid var(--card-border);padding:5px 10px;border-radius:4px;">🌟 Sens Critique</a>` : ''
+    profile?.letterboxd_username ? `<a href="https://letterboxd.com/${encodeURIComponent(profile.letterboxd_username)}/" target="_blank" style="display:inline-flex;align-items:center;gap:6px;font-family:'Inter',monospace;font-size:13px;color:var(--cyan);text-decoration:none;border:1px solid var(--card-border);padding:5px 10px;border-radius:4px;">🎬 Letterboxd</a>` : '',
+    profile?.senscritique_username ? `<a href="https://www.senscritique.com/${encodeURIComponent(profile.senscritique_username)}" target="_blank" style="display:inline-flex;align-items:center;gap:6px;font-family:'Inter',monospace;font-size:13px;color:var(--cyan);text-decoration:none;border:1px solid var(--card-border);padding:5px 10px;border-radius:4px;">🌟 Sens Critique</a>` : ''
   ].filter(Boolean).join('');
 
   const linksEl = document.getElementById('memberExternalLinks');
@@ -7688,7 +7866,7 @@ document.getElementById('allWantlistsBtn').addEventListener('click', async ()=>{
       data-uname="${username}">
       <div style="aspect-ratio:2/3;background:#1c1c26;border-radius:4px;overflow:hidden;border:1px solid var(--card-border);transition:border-color .15s;">
         ${w.poster_url
-          ? `<img src="${w.poster_url}" style="width:100%;height:100%;object-fit:cover;">`
+          ? `<img src="${safeUrl(w.poster_url)}" style="width:100%;height:100%;object-fit:cover;">`
           : `<div style="display:flex;align-items:center;justify-content:center;height:100%;font-size:11px;color:var(--muted);padding:4px;text-align:center;line-height:1.3;">${w.title||''}</div>`}
       </div>
       <div style="font-size:12px;font-weight:600;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${w.title||''}</div>
@@ -7916,6 +8094,226 @@ loadLoginCarousel();
   });
 })();
 
+// ════════════════════════════════════════════════════════════
+// MODÉRATION : signaler, bloquer, supprimer son compte
+// Tables signalements / blocages et fonction supprimer_mon_compte :
+// supabase/2026-11-30_10_ouverture_public_moderation.sql
+// ════════════════════════════════════════════════════════════
+let membresBloques = new Set();  // ids des membres que j'ai bloqués
+let moderationOk = true;         // false tant que le script SQL n'a pas été exécuté
+let signalementEnCours = null;
+let modoFiltre = 'ouvert';
+const MOTIFS_SIGNALEMENT = {spam:'Spam ou publicité', inapproprie:'Contenu inapproprié', harcelement:'Harcèlement', arnaque:'Arnaque', autre:'Autre'};
+const CIBLES_SIGNALEMENT = {membre:'Membre', post:'Publication du Mur', commentaire:'Commentaire', message:'Messages privés'};
+
+function estBloque(uid){ return !!uid && membresBloques.has(String(uid)); }
+function objetAbsent(error){
+  return !!error && (error.code === '42P01' || error.code === 'PGRST205' || error.code === 'PGRST202' || /does not exist|schema cache|Could not find/i.test(error.message || ''));
+}
+
+async function chargerModeration(){
+  if(!currentUser) return;
+  const {data, error} = await sb.from('blocages').select('bloque_id');
+  if(error){
+    moderationOk = !objetAbsent(error);
+    membresBloques = new Set();
+    if(moderationOk) console.warn('Blocages non chargés :', error.message);
+  } else {
+    moderationOk = true;
+    membresBloques = new Set((data || []).map(b => String(b.bloque_id)));
+  }
+  afficherBloques();
+  if(currentProfile?.is_admin && moderationOk) chargerSignalements();
+  else document.getElementById('modoWrap').style.display = 'none';
+}
+
+// ── Bloquer / débloquer ──
+async function afficherBloques(){
+  const box = document.getElementById('bloquesListe');
+  if(!moderationOk){ box.textContent = 'Le blocage n\'est pas encore activé sur le site.'; return; }
+  if(!membresBloques.size){ box.textContent = 'Aucun membre bloqué.'; return; }
+  const {data} = await sb.from('profiles').select('id,username').in('id', [...membresBloques]);
+  box.innerHTML = (data || []).map(p =>
+    '<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;"><span style="color:var(--text);">' + escHtml(p.username || 'Membre') + '</span>'
+    + '<button type="button" class="btn-moderation" data-debloquer="' + escHtml(p.id) + '" data-uname="' + escHtml(p.username || 'Membre') + '">Débloquer</button></div>'
+  ).join('') || 'Aucun membre bloqué.';
+}
+document.getElementById('bloquesListe').addEventListener('click', e => {
+  const b = e.target.closest('[data-debloquer]');
+  if(b) basculerBlocage(b.dataset.debloquer, b.dataset.uname);
+});
+
+// Renvoie true si le changement a été fait
+async function basculerBlocage(uid, pseudo){
+  if(!currentUser || uid === currentUser.id) return false;
+  if(!moderationOk){ alert('Le blocage sera bientôt disponible. En attendant, écris à un administrateur.'); return false; }
+  const bloque = estBloque(uid);
+  if(!bloque && !confirm('Bloquer ' + pseudo + ' ?\n\nCe membre ne pourra plus t\'écrire, et tu ne verras plus ses messages, publications ni commentaires.')) return false;
+  const {error} = bloque
+    ? await sb.from('blocages').delete().eq('bloqueur_id', currentUser.id).eq('bloque_id', uid)
+    : await sb.from('blocages').insert({bloqueur_id: currentUser.id, bloque_id: uid});
+  if(error){ alert('❌ ' + error.message); return false; }
+  if(bloque) membresBloques.delete(String(uid)); else membresBloques.add(String(uid));
+  afficherBloques();
+  if(accueilEtat?.items?.length) renderAccueil();
+  loadConversations();
+  return true;
+}
+
+function renderMemberModoBtns(userId, username){
+  const el = document.getElementById('memberModoBtns');
+  if(!el) return;
+  if(!currentUser || userId === currentUser.id){ el.innerHTML = ''; return; }
+  el.innerHTML = '<button type="button" class="btn-moderation" id="memberSignalerBtn">🚩 Signaler</button>'
+    + '<button type="button" class="btn-moderation" id="memberBloquerBtn">' + (estBloque(userId) ? '✓ Débloquer' : '🚫 Bloquer') + '</button>';
+  document.getElementById('memberSignalerBtn').addEventListener('click', () => signaler('membre', userId, userId, 'Le profil de ' + username, null));
+  document.getElementById('memberBloquerBtn').addEventListener('click', async () => {
+    if(await basculerBlocage(userId, username)) renderMemberModoBtns(userId, username);
+  });
+}
+
+// ── Signaler ──
+function signaler(cibleType, cibleId, membreId, quoi, extrait){
+  if(!moderationOk){ alert('Le signalement sera bientôt disponible. En attendant, écris à un administrateur.'); return; }
+  signalementEnCours = {cible_type: cibleType, cible_id: String(cibleId), membre_id: membreId || null,
+    extrait: extrait ? String(extrait).slice(0, 600) : null};
+  document.getElementById('signalerQuoi').textContent = quoi || '';
+  document.getElementById('signalerMotif').value = 'spam';
+  document.getElementById('signalerDetails').value = '';
+  document.getElementById('signalerMsg').textContent = '';
+  document.getElementById('signalerEnvoyer').disabled = false;
+  document.getElementById('overlaySignaler').classList.add('open');
+  document.body.classList.add('modal-open');
+}
+function fermerSignaler(){
+  document.getElementById('overlaySignaler').classList.remove('open');
+  signalementEnCours = null;
+  if(!document.querySelector('.overlay.open')) document.body.classList.remove('modal-open');
+}
+document.getElementById('signalerAnnuler').addEventListener('click', fermerSignaler);
+document.getElementById('overlaySignaler').addEventListener('click', e => { if(e.target.id === 'overlaySignaler') fermerSignaler(); });
+document.getElementById('signalerEnvoyer').addEventListener('click', async () => {
+  if(!signalementEnCours || !currentUser) return;
+  const btn = document.getElementById('signalerEnvoyer');
+  const msg = document.getElementById('signalerMsg');
+  btn.disabled = true;
+  msg.style.color = 'var(--muted)'; msg.textContent = 'Envoi...';
+  const {error} = await sb.from('signalements').insert(Object.assign({}, signalementEnCours, {
+    auteur_id: currentUser.id,
+    motif: document.getElementById('signalerMotif').value,
+    details: validateText(document.getElementById('signalerDetails').value, 1000) || null
+  }));
+  if(error){ btn.disabled = false; msg.style.color = '#ff8080'; msg.textContent = '❌ ' + error.message; return; }
+  msg.style.color = 'var(--cyan)'; msg.textContent = '✓ Merci, un administrateur va regarder.';
+  setTimeout(fermerSignaler, 1400);
+});
+
+// ── Admin : liste des signalements (section Mon profil) ──
+async function chargerSignalements(){
+  const wrap = document.getElementById('modoWrap');
+  const liste = document.getElementById('modoListe');
+  if(!currentProfile?.is_admin || !moderationOk){ wrap.style.display = 'none'; return; }
+  wrap.style.display = 'block';
+  const {count} = await sb.from('signalements').select('id', {count:'exact', head:true}).eq('statut', 'ouvert');
+  document.getElementById('modoCompte').textContent = count ? '(' + count + ' à traiter)' : '';
+  document.body.classList.toggle('modo-a-traiter', !!count);
+  let q = sb.from('signalements').select('*').order('created_at', {ascending:false}).limit(50);
+  if(modoFiltre === 'ouvert') q = q.eq('statut', 'ouvert');
+  const {data, error} = await q;
+  if(error){ liste.innerHTML = '<div class="hint">Erreur : ' + escHtml(error.message) + '</div>'; return; }
+  if(!data || !data.length){ liste.innerHTML = '<div class="hint">' + (modoFiltre === 'ouvert' ? 'Aucun signalement à traiter. 👌' : 'Aucun signalement.') + '</div>'; return; }
+  const ids = [...new Set(data.flatMap(s => [s.auteur_id, s.membre_id]).filter(Boolean))];
+  const {data:profs} = ids.length ? await sb.from('profiles').select('id,username').in('id', ids) : {data:[]};
+  const nom = uid => (profs || []).find(p => p.id === uid)?.username || 'Membre';
+  liste.innerHTML = data.map(s => {
+    const date = new Date(s.created_at).toLocaleDateString('fr-FR', {day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit'});
+    const peutSupprimer = s.statut === 'ouvert' && (s.cible_type === 'post' || s.cible_type === 'commentaire');
+    return '<div class="modo-item" data-sid="' + escHtml(s.id) + '">'
+      + '<div class="modo-meta">' + date + ' · ' + escHtml(CIBLES_SIGNALEMENT[s.cible_type] || s.cible_type) + ' · <b style="color:#ff8080;">' + escHtml(MOTIFS_SIGNALEMENT[s.motif] || s.motif) + '</b>'
+      +   (s.statut !== 'ouvert' ? ' · ' + (s.statut === 'traite' ? '✓ traité' : 'rejeté') : '') + '</div>'
+      + '<div>Visé : ' + (s.membre_id ? lienMembre(s.membre_id, nom(s.membre_id)) : '—') + ' · signalé par ' + (s.auteur_id ? lienMembre(s.auteur_id, nom(s.auteur_id)) : 'compte supprimé') + '</div>'
+      + (s.extrait ? '<div class="modo-extrait">' + escHtml(s.extrait) + '</div>' : '')
+      + (s.details ? '<div class="hint">Précisions : ' + escHtml(s.details) + '</div>' : '')
+      + (s.statut === 'ouvert'
+          ? '<div class="modo-actions">'
+            + (peutSupprimer ? '<button type="button" data-modo-suppr="' + escHtml(s.cible_type) + '" data-cible="' + escHtml(s.cible_id) + '" style="border-color:#793535;color:#ff8080;">🗑️ Supprimer le contenu</button>' : '')
+            + '<button type="button" class="primary" data-modo-statut="traite">✓ Traité</button>'
+            + '<button type="button" data-modo-statut="rejete">Rejeter</button>'
+            + '</div>'
+          : '')
+      + '</div>';
+  }).join('');
+}
+document.getElementById('modoListe').addEventListener('click', async e => {
+  const item = e.target.closest('.modo-item');
+  if(!item) return;
+  const st = e.target.closest('[data-modo-statut]');
+  const sup = e.target.closest('[data-modo-suppr]');
+  if(sup){
+    if(!confirm('Supprimer définitivement ce contenu ?')) return;
+    const table = sup.dataset.modoSuppr === 'post' ? 'posts' : 'commentaires';
+    const {error} = await sb.from(table).delete().eq('id', sup.dataset.cible);
+    if(error){ alert('❌ ' + error.message); return; }
+    await sb.from('signalements').update({statut:'traite'}).eq('id', item.dataset.sid);
+    chargerSignalements();
+    return;
+  }
+  if(st){
+    const {error} = await sb.from('signalements').update({statut: st.dataset.modoStatut}).eq('id', item.dataset.sid);
+    if(error){ alert('❌ ' + error.message); return; }
+    chargerSignalements();
+  }
+});
+document.querySelectorAll('#modoWrap [data-modo]').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('#modoWrap [data-modo]').forEach(x => x.classList.toggle('active', x === b));
+    modoFiltre = b.dataset.modo;
+    chargerSignalements();
+  });
+});
+
+// ── Supprimer mon compte ──
+document.getElementById('supprCompteBtn').addEventListener('click', async () => {
+  const btn = document.getElementById('supprCompteBtn');
+  const msg = document.getElementById('supprCompteMsg');
+  const pseudo = (currentProfile?.username || '').trim();
+  if(!currentUser || document.getElementById('supprCompteConfirm').value.trim() !== pseudo){
+    msg.style.color = '#ff8080';
+    msg.textContent = 'Tape exactement ton pseudo (« ' + pseudo + ' ») pour confirmer.';
+    return;
+  }
+  if(!confirm('Dernière confirmation : supprimer définitivement ton compte et toutes tes données ?')) return;
+  btn.disabled = true;
+  msg.style.color = 'var(--muted)'; msg.textContent = 'Suppression en cours...';
+  const {error} = await sb.rpc('supprimer_mon_compte');
+  if(error){
+    btn.disabled = false;
+    msg.style.color = '#ff8080';
+    msg.textContent = objetAbsent(error)
+      ? 'La suppression automatique n\'est pas encore activée : écris à un administrateur, il s\'en chargera.'
+      : '❌ ' + error.message;
+    return;
+  }
+  try{ await sb.auth.signOut(); }catch(e){}
+  alert('Ton compte a été supprimé. Merci d\'avoir fait partie de Ma Vidéothèque !');
+  location.reload();
+});
+
+// ── Pages légales ──
+function ouvrirPageLegale(id){
+  document.getElementById(id).style.display = 'flex';
+  document.body.classList.add('modal-open');
+}
+function fermerPageLegale(id){
+  document.getElementById(id).style.display = 'none';
+  if(!document.querySelector('.overlay.open')) document.body.classList.remove('modal-open');
+}
+['confidOverlay', 'mentionsOverlay'].forEach(id => {
+  document.getElementById(id).addEventListener('click', e => { if(e.target.id === id) fermerPageLegale(id); });
+});
+// Les CGU étaient dans #app, masqué tant qu'on n'est pas connecté : on les sort pour l'écran de connexion
+document.body.appendChild(document.getElementById('cguOverlay'));
+
 function openCGU(){
   document.getElementById('cguOverlay').style.display='flex';
   document.body.classList.add('modal-open');
@@ -8003,7 +8401,7 @@ async function loadDeals(){
       <div style="display:flex;gap:14px;padding:14px;">
         <div style="flex-shrink:0;position:relative;">
           ${d.poster_url
-            ?`<img src="${d.poster_url}" style="width:80px;height:116px;object-fit:cover;border-radius:6px;display:block;">`
+            ?`<img src="${safeUrl(d.poster_url)}" style="width:80px;height:116px;object-fit:cover;border-radius:6px;display:block;">`
             :`<div style="width:80px;height:116px;background:#1c1c26;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:28px;">🎬</div>`}
         </div>
         <div style="flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between;">
@@ -8095,7 +8493,7 @@ function openEditDeal(id){
   document.getElementById('dealInputSteelbook').checked=!!d.is_steelbook;
   document.getElementById('dealSearchResults').innerHTML='';
   document.getElementById('dealPosterPreview').innerHTML=d.poster_url
-    ?`<img src="${d.poster_url}" style="height:110px;border-radius:6px;flex-shrink:0;">${d.tmdb_id?`<div style="display:flex;flex-direction:column;gap:6px;justify-content:flex-end;"><button type="button" onclick="loadDealAltPosters('${d.tmdb_id}')" style="font-size:12px;padding:4px 10px;">🎨 Affiches alternatives</button></div>`:''}`:'' ;
+    ?`<img src="${safeUrl(d.poster_url)}" style="height:110px;border-radius:6px;flex-shrink:0;">${d.tmdb_id?`<div style="display:flex;flex-direction:column;gap:6px;justify-content:flex-end;"><button type="button" onclick="loadDealAltPosters('${d.tmdb_id}')" style="font-size:12px;padding:4px 10px;">🎨 Affiches alternatives</button></div>`:''}`:'' ;
   document.getElementById('dealModalTitle').textContent='✏️ Modifier le bon plan';
   document.getElementById('saveDealBtn').textContent='Enregistrer';
   document.getElementById('dealOverlay').style.display='flex';
