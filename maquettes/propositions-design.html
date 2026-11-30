@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ma Vidéothèque — propositions graphiques</title>
+<link rel="preconnect" href="https://image.tmdb.org">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Tilt+Neon&family=Inter:wght@300;400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* ============ Barre de choix (hors maquette) ============ */
+*{box-sizing:border-box}
+body{margin:0;background:#050507;color:#eee;font-family:Inter,sans-serif}
+.choix{position:sticky;top:0;z-index:999;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;background:#111;border-bottom:1px solid #2a2a2a;font-size:13px}
+.choix b{margin-right:6px;color:#999;font-weight:500}
+.choix button{background:#1d1d1d;border:1px solid #333;color:#ddd;padding:7px 12px;border-radius:999px;cursor:pointer;font:inherit}
+.choix button.on{background:#fff;color:#000;border-color:#fff;font-weight:600}
+.choix .sep{width:1px;height:22px;background:#333;margin:0 4px}
+.explication{max-width:1100px;margin:0 auto;padding:14px 16px 4px;color:#aaa;font-size:14px;line-height:1.55}
+.explication h2{margin:0 0 4px;color:#fff;font-size:18px}
+.explication ul{margin:6px 0 0;padding-left:18px}
+.cadre{margin:14px auto 40px;border:1px solid #222;border-radius:10px;overflow:clip;width:calc(100% - 32px);container-type:inline-size;transition:width .3s}
+.cadre.mobile{width:390px}
+img{display:block}
+.poster{aspect-ratio:2/3;object-fit:cover;width:100%;background:#1a1a22}
+
+/* ===================================================================
+   A — CINÉ-CLUB : minimal, une seule largeur, mosaïque d'affiches
+   =================================================================== */
+.pA{--bg:#0b0b0e;--surf:#131318;--line:#22222a;--txt:#ececec;--mut:#85858f;--acc:#ff3d8b;background:var(--bg);color:var(--txt);min-height:900px}
+.pA .wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+.pA .hero{position:relative;height:330px;overflow:hidden}
+.pA .mosaique{position:absolute;inset:-30px -40px;display:grid;grid-template-columns:repeat(12,1fr);gap:8px;transform:rotate(-4deg);opacity:.32;filter:saturate(.7)}
+.pA .mosaique img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:4px}
+.pA .mosaique img:nth-child(2n){margin-top:40px}
+.pA .hero::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 55% 45% at 50% 42%,rgba(11,11,14,.7),transparent 75%),linear-gradient(180deg,rgba(11,11,14,.4) 0%,rgba(11,11,14,.6) 60%,var(--bg) 100%)}
+.pA .hero .wrap{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;justify-content:space-between;padding-top:22px;padding-bottom:0}
+.pA .top{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.pA .top .icones{position:absolute;top:0;right:0}
+.pA .logo{font-family:'Tilt Neon',sans-serif;font-size:clamp(28px,7.5cqi,92px);letter-spacing:4px;line-height:1;color:#fff5fa;text-transform:uppercase;animation:neonA 7s infinite}
+.pA .sous{font-family:'Tilt Neon',sans-serif;font-size:clamp(10px,1.3cqi,15px);letter-spacing:5px;color:#bff8ff;margin-top:12px;text-shadow:0 0 4px #2ee6ff,0 0 12px #2ee6ff,0 0 24px rgba(46,230,255,.6);animation:neonSous 9s infinite 1.5s}
+@keyframes neonA{0%,18%,20.5%,22%,62%,64%,100%{text-shadow:0 0 3px #fff,0 0 8px #ff8fc0,0 0 18px #ff2e88,0 0 36px #ff2e88,0 0 70px #ff2e88,0 0 110px rgba(255,46,136,.7);opacity:1}19%,21.5%,63%{text-shadow:0 0 2px #ff8fc0,0 0 8px rgba(255,46,136,.4);opacity:.75}}
+@keyframes neonSous{0%,40%,43%,100%{opacity:1}41%,42.5%{opacity:.45;text-shadow:none}}
+@media (prefers-reduced-motion:reduce){.pA .logo,.pA .sous{animation:none}}
+.pA .logo i{font-style:normal}
+.pA .icones{display:flex;gap:18px;align-items:center;color:var(--mut);font-size:17px}
+.pA .avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#ff3d8b,#7a5cff);display:grid;place-items:center;font-size:13px;font-weight:700;color:#fff}
+.pA nav{display:flex;justify-content:center;gap:30px;font-size:14px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.pA nav a{padding:12px 0;color:var(--mut);white-space:nowrap;border-bottom:2px solid transparent;margin-bottom:-1px}
+.pA nav a.on{color:var(--txt);border-color:var(--acc)}
+.pA .grille{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:40px;padding-top:30px;padding-bottom:60px}
+.pA h3{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mut);font-weight:600;margin:0 0 14px}
+.pA .rangee{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-bottom:36px}
+.pA .rangee .film{min-width:0}
+.pA .rangee .film img{border-radius:6px;transition:transform .2s}
+.pA .rangee .film:hover img{transform:translateY(-4px)}
+.pA .rangee .t{font-size:13px;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pA .rangee .m{font-size:12px;color:var(--mut)}
+.pA .item{display:flex;gap:18px;padding:22px 0;border-top:1px solid var(--line)}
+.pA .item .vignettes{display:flex;gap:6px;flex-shrink:0}
+.pA .item .vignettes img{width:74px;border-radius:4px}
+.pA .item .qui{font-size:14px;color:var(--mut);margin-bottom:6px}
+.pA .item .qui b{color:var(--txt);font-weight:600}
+.pA .item .titre{font-family:'Instrument Serif',serif;font-size:26px;line-height:1.1;margin-bottom:8px}
+.pA .item p{margin:0 0 10px;color:#c4c4c8;font-size:15px;line-height:1.55}
+.pA .item .bas{display:flex;gap:16px;font-size:13px;color:var(--mut)}
+.pA .fmt{display:inline-block;font-size:10px;letter-spacing:.8px;border:1px solid var(--line);color:var(--mut);border-radius:3px;padding:1px 5px;margin-right:4px}
+.pA aside .bloc{margin-bottom:34px}
+.pA .enligne{display:flex;flex-wrap:wrap;gap:10px}
+.pA .enligne span{width:38px;height:38px;border-radius:50%;background:#26262e;display:grid;place-items:center;font-size:13px;font-weight:600;position:relative}
+.pA .enligne span::after{content:"";position:absolute;right:0;bottom:0;width:9px;height:9px;border-radius:50%;background:#3ddc84;border:2px solid var(--bg)}
+.pA .flash img{width:100%;border-radius:6px;aspect-ratio:4/3;object-fit:cover;object-position:top}
+.pA .flash .t{font-family:'Instrument Serif',serif;font-size:21px;margin-top:10px}
+.pA .deal{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.pA .deal img{width:40px;border-radius:3px}
+.pA .deal .prix{margin-left:auto;color:var(--acc);font-weight:700}
+@container (max-width:700px){
+  .pA .wrap{padding:0 16px}
+  .pA .hero{height:230px}
+  .pA nav{justify-content:flex-start}
+  .pA .top{padding-top:34px}
+  .pA .logo{letter-spacing:2px}
+  .pA .mosaique{grid-template-columns:repeat(6,1fr)}
+
+  .pA nav{gap:18px}
+  .pA .grille{grid-template-columns:1fr;gap:10px;padding-top:20px}
+  .pA .rangee{grid-template-columns:repeat(6,40%);overflow-x:auto;scrollbar-width:none}
+  .pA .item{flex-direction:column}
+  .pA .item .vignettes img{width:64px}
+}
+
+/* ===================================================================
+   B — GRAND ÉCRAN : une image de film en grand, cartes « affiche d'abord »
+   =================================================================== */
+.pB{--bg:#08080a;--surf:#121216;--line:#1f1f25;--txt:#f2f2f2;--mut:#8b8b95;--acc:#2ee6ff;--pink:#ff2e88;background:var(--bg);color:var(--txt);min-height:900px}
+.pB .hero{position:relative;height:500px;background-size:cover;background-position:center 25%}
+.pB .hero::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 60% 38% at 50% 22%,rgba(8,8,10,.78),transparent 80%),linear-gradient(180deg,rgba(8,8,10,.6) 0%,rgba(8,8,10,.1) 40%,rgba(8,8,10,.25) 65%,var(--bg) 100%),linear-gradient(90deg,rgba(8,8,10,.7) 0%,rgba(8,8,10,0) 55%)}
+.pB .icones{position:absolute;z-index:3;top:18px;right:28px;display:flex;gap:16px;align-items:center;font-size:17px}
+.pB .avatar{width:32px;height:32px;border-radius:50%;background:var(--acc);color:#000;display:grid;place-items:center;font-weight:800;font-size:13px}
+.pB .enseigne{position:relative;z-index:2;text-align:center;padding-top:40px}
+.pB .logo{font-family:'Tilt Neon',sans-serif;font-size:clamp(26px,5.5cqi,72px);letter-spacing:4px;line-height:1;color:#fff5fa;text-transform:uppercase;animation:neonB 7s infinite}
+.pB .sous{font-family:'Tilt Neon',sans-serif;font-size:clamp(10px,1.2cqi,15px);letter-spacing:5px;color:#bff8ff;margin-top:12px;text-shadow:0 0 4px var(--acc),0 0 12px var(--acc),0 0 24px rgba(46,230,255,.6);animation:neonSousB 9s infinite 1.5s}
+@keyframes neonB{0%,18%,20.5%,22%,62%,64%,100%{text-shadow:0 0 3px #fff,0 0 8px #ff8fc0,0 0 18px #ff2e88,0 0 36px #ff2e88,0 0 70px #ff2e88,0 0 110px rgba(255,46,136,.7);opacity:1}19%,21.5%,63%{text-shadow:0 0 2px #ff8fc0,0 0 8px rgba(255,46,136,.4);opacity:.75}}
+@keyframes neonSousB{0%,40%,43%,100%{opacity:1}41%,42.5%{opacity:.45;text-shadow:none}}
+@media (prefers-reduced-motion:reduce){.pB .logo,.pB .sous{animation:none}}
+.pB nav{display:inline-flex;gap:4px;margin-top:22px;padding:5px;border-radius:999px;background:rgba(10,10,14,.45);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.08);font-size:14px;font-weight:500}
+.pB nav a{color:rgba(255,255,255,.75);white-space:nowrap;padding:7px 14px;border-radius:999px}
+.pB nav a:hover{color:#fff;background:rgba(255,255,255,.08)}
+.pB nav a.on{color:#000;background:#fff;font-weight:700}
+.pB .vedette{position:absolute;z-index:2;left:48px;bottom:56px;max-width:560px}
+.pB .vedette .sur{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--acc);font-weight:700}
+.pB .vedette h1{font-family:'Bebas Neue';font-size:52px;letter-spacing:1px;line-height:.95;margin:8px 0 10px;font-weight:400}
+.pB .vedette p{color:#ccc;margin:0 0 16px;font-size:15px}
+.pB .btn{display:inline-block;background:#fff;color:#000;font-weight:700;padding:10px 18px;border-radius:6px;font-size:14px;margin-right:8px}
+.pB .btn.g{background:rgba(255,255,255,.15);color:#fff;backdrop-filter:blur(6px)}
+.pB .contenu{padding:0 48px 60px;margin-top:-20px;position:relative;z-index:3}
+.pB h3{font-size:19px;font-weight:700;margin:26px 0 12px}
+.pB h3 small{font-weight:400;color:var(--mut);font-size:13px;margin-left:8px}
+.pB .rail{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 9*12px)/10);gap:12px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+.pB .rail .film{position:relative;border-radius:6px;overflow:hidden}
+.pB .rail .film img{transition:transform .25s}
+.pB .rail .film:hover img{transform:scale(1.06)}
+.pB .rail .film .qui{position:absolute;left:0;right:0;bottom:0;padding:24px 8px 7px;font-size:11px;background:linear-gradient(transparent,rgba(0,0,0,.9));font-weight:600}
+.pB .flash{position:relative;overflow:hidden;border-radius:12px;margin-top:30px;display:grid;grid-template-columns:220px 1fr;gap:28px;align-items:center;padding:20px;border:1px solid rgba(255,210,63,.25);cursor:pointer}
+.pB .flash .flou{position:absolute;inset:-30px;background-size:cover;background-position:center;filter:blur(28px) brightness(.35) saturate(1.2);z-index:0}
+.pB .flash > *:not(.flou){position:relative;z-index:1}
+.pB .flash img{width:100%;height:270px;object-fit:cover;object-position:top;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.6);transform:rotate(-2deg)}
+.pB .flash .sur{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#ffd23f;font-weight:700}
+.pB .flash .t{font-family:'Bebas Neue';font-size:44px;line-height:1;margin:8px 0 10px;letter-spacing:1px}
+.pB .flash p{color:#ddd;margin:0 0 16px;font-size:15px;max-width:520px;line-height:1.5}
+.pB .flash .btn{background:#ffd23f}
+.pB .cartes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.pB .carte{background:var(--surf);border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.pB .carte .img{position:relative;height:180px;background-size:cover;background-position:center 20%}
+.pB .carte .img::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 40%,var(--surf))}
+.pB .carte .img .type{position:absolute;z-index:2;top:12px;left:12px;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);padding:4px 8px;border-radius:4px}
+.pB .carte .corps{padding:4px 16px 16px;margin-top:-34px;position:relative;z-index:2;display:flex;gap:14px}
+.pB .carte .corps img{width:70px;border-radius:5px;box-shadow:0 6px 18px rgba(0,0,0,.6);flex-shrink:0}
+.pB .carte .qui{font-size:13px;color:var(--mut);margin-top:36px}
+.pB .carte .qui b{color:var(--txt)}
+.pB .carte .titre{font-weight:700;font-size:16px;margin:3px 0 6px}
+.pB .carte p{margin:0;color:#bbb;font-size:14px;line-height:1.5}
+.pB .carte .bas{padding:0 16px 14px;display:flex;gap:14px;font-size:13px;color:var(--mut)}
+/* Mobile : rangée d'onglets collée en haut + barre d'onglets en bas */
+.pB .navmob,.pB .ongletsbas{display:none}
+.pB .navmob{position:sticky;top:0;z-index:6;gap:8px;overflow-x:auto;scrollbar-width:none;padding:10px 16px;background:rgba(8,8,10,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.pB .navmob a{flex-shrink:0;display:flex;align-items:center;gap:6px;min-height:40px;padding:0 15px;border-radius:999px;background:#1a1a20;border:1px solid var(--line);font-size:15px;font-weight:500;color:#ddd;white-space:nowrap}
+.pB .navmob a.on{background:var(--acc);border-color:var(--acc);color:#000;font-weight:700}
+.pB .navmob .pt{width:7px;height:7px;border-radius:50%;background:var(--pink)}
+.pB .ongletsbas{position:sticky;bottom:0;z-index:6;justify-content:space-around;background:rgba(18,18,22,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 0 10px}
+.pB .ongletsbas a{flex:1;text-align:center;font-size:12px;font-weight:500;color:var(--mut);padding:4px 0;position:relative}
+.pB .ongletsbas a b{display:block;font-size:23px;font-weight:400;line-height:1.3}
+.pB .ongletsbas a.on{color:var(--acc)}
+.pB .ongletsbas a.on b{text-shadow:0 0 10px rgba(46,230,255,.6)}
+.pB .ongletsbas .pastille{position:absolute;top:2px;left:calc(50% + 8px);background:var(--pink);color:#fff;font-size:10px;font-weight:700;border-radius:999px;padding:0 5px}
+@container (max-width:700px){
+  .pB .hero{height:430px}
+  .pB .icones{top:12px;right:14px;gap:12px}
+  .pB .enseigne{padding-top:58px}
+  .pB .logo{letter-spacing:2px}
+  .pB .sous{letter-spacing:2px;font-size:10px}
+  .pB nav{display:none}
+  .pB .vedette{left:16px;right:16px;bottom:34px}
+  .pB .vedette h1{font-size:40px}
+  .pB .contenu{padding:0 16px 30px;margin-top:0}
+  .pB .rail{grid-auto-columns:30%}
+  .pB .flash{grid-template-columns:110px 1fr;gap:16px;padding:14px}
+  .pB .flash img{height:150px}
+  .pB .flash .t{font-size:28px}
+  .pB .flash p{font-size:13px;margin-bottom:10px}
+  .pB .cartes{grid-template-columns:1fr}
+  .pB .navmob,.pB .ongletsbas{display:flex}
+}
+
+/* ===================================================================
+   C — VIDÉOCLUB RANGÉ : identité néon conservée, menu latéral, bande d'affiches qui défile
+   =================================================================== */
+.pC{--bg:#0d0d14;--surf:#15151e;--line:#24242f;--txt:#f0eee6;--mut:#8a8a9a;--pink:#ff2e88;--cyan:#2ee6ff;background:var(--bg);color:var(--txt);display:grid;grid-template-columns:220px minmax(0,1fr);min-height:900px}
+.pC .cote{border-right:1px solid var(--line);padding:22px 14px;position:sticky;top:0;align-self:start;height:100vh}
+.pC .logo{font-family:'Bebas Neue';font-size:30px;letter-spacing:2px;line-height:.9;color:#fff;text-shadow:0 0 8px var(--pink),0 0 22px rgba(255,46,136,.5);padding:0 8px 22px}
+.pC .logo small{display:block;font-family:'Space Mono';font-size:9px;letter-spacing:2px;color:var(--cyan);text-shadow:0 0 6px rgba(46,230,255,.6);margin-top:6px}
+.pC .cote a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;color:var(--mut);font-size:14px;margin-bottom:2px}
+.pC .cote a.on{background:rgba(46,230,255,.08);color:var(--cyan);box-shadow:inset 2px 0 0 var(--cyan)}
+.pC .cote a .pt{margin-left:auto;width:7px;height:7px;border-radius:50%;background:var(--pink);box-shadow:0 0 6px var(--pink)}
+.pC .cote .moi{position:absolute;bottom:20px;left:14px;right:14px;display:flex;gap:10px;align-items:center;font-size:13px;border-top:1px solid var(--line);padding-top:14px}
+.pC .avatar{width:32px;height:32px;border-radius:50%;background:var(--pink);display:grid;place-items:center;font-weight:700;color:#1a0410;font-size:13px}
+.pC .bande{position:relative;height:150px;overflow:hidden;border-bottom:1px solid var(--line)}
+.pC .defile{display:flex;gap:10px;padding:12px 0;width:max-content;animation:defile 90s linear infinite}
+.pC .defile img{height:126px;width:84px;object-fit:cover;border-radius:4px;opacity:.55;filter:saturate(.8)}
+@keyframes defile{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.pC .defile{animation:none}}
+.pC .bande::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--bg) 0%,transparent 12%,transparent 88%,var(--bg) 100%),linear-gradient(0deg,rgba(13,13,20,.7),transparent 60%)}
+.pC .bande .lumiere{position:absolute;z-index:2;left:28px;bottom:16px;font-family:'Space Mono';font-size:12px;color:var(--cyan)}
+.pC .bande .icones{position:absolute;z-index:2;right:24px;top:16px;display:flex;gap:12px}
+.pC .bande .icones span{width:36px;height:36px;border-radius:50%;background:rgba(13,13,20,.8);border:1px solid var(--line);display:grid;place-items:center;font-size:15px}
+.pC .contenu{padding:26px 28px 60px;display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:28px}
+.pC h3{font-family:'Bebas Neue';font-size:22px;letter-spacing:1.5px;margin:0 0 12px;font-weight:400}
+.pC h3 span{color:var(--pink)}
+.pC .vitrine{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin-bottom:28px}
+.pC .vitrine .film{position:relative}
+.pC .vitrine img{border-radius:4px}
+.pC .vitrine .film:hover img{box-shadow:0 0 0 2px var(--cyan),0 0 18px rgba(46,230,255,.35)}
+.pC .ruban{position:absolute;top:0;left:0;right:0;font-family:'Space Mono';font-size:9px;font-weight:700;text-align:center;padding:2px 0;border-radius:4px 4px 0 0}
+.pC .r-BR{background:#0d6fd6;color:#fff}.pC .r-VHS{background:#141414;color:#e8dcc0}.pC .r-DVD{background:#d6dae2;color:#141824}.pC .r-4K{background:#0a0a0a;color:#e2b13c}
+.pC .carte{background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px;display:flex;gap:16px}
+.pC .carte img.p{width:86px;border-radius:5px;flex-shrink:0}
+.pC .carte .qui{font-size:13px;color:var(--mut)}
+.pC .carte .qui b{color:var(--cyan);font-weight:600}
+.pC .carte .titre{font-size:17px;font-weight:700;margin:4px 0 6px}
+.pC .carte p{margin:0 0 10px;color:#c9c7c0;font-size:14px;line-height:1.5}
+.pC .reac{display:flex;gap:8px}
+.pC .reac span{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:3px 9px;color:var(--mut)}
+.pC .lateral .bloc{background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
+.pC .lateral .bloc img{width:100%;border-radius:6px;aspect-ratio:4/3;object-fit:cover;object-position:top}
+.pC .pastilles{display:flex;gap:8px;flex-wrap:wrap}
+.pC .pastilles span{width:36px;height:36px;border-radius:50%;background:#262633;display:grid;place-items:center;font-size:12px;font-weight:700;box-shadow:0 0 0 2px #3ddc84}
+@container (max-width:700px){
+  .pC{grid-template-columns:1fr}
+  .pC .cote{display:none}
+  .pC .bande{height:110px}.pC .defile img{height:90px;width:60px}
+  .pC .contenu{grid-template-columns:1fr;padding:16px}
+  .pC .vitrine{grid-template-columns:repeat(7,28%);overflow-x:auto;scrollbar-width:none}
+  .pC .carte img.p{width:64px}
+}
+@container (min-width:701px) and (max-width:1000px){.pA .grille{grid-template-columns:1fr}.pA aside{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}.pB .rail{grid-auto-columns:calc((100% - 5*12px)/6)}.pB .cartes{grid-template-columns:repeat(2,minmax(0,1fr))}.pC .contenu{grid-template-columns:1fr}.pC .lateral{display:grid;grid-template-columns:1fr 1fr;gap:14px}.pC .vitrine{grid-template-columns:repeat(5,1fr)}.pC .vitrine .film:nth-child(n+6){display:none}}
+a{color:inherit;text-decoration:none;cursor:pointer}
+</style>
+</head>
+<body>
+
+<div class="choix">
+  <b>Proposition</b>
+  <button data-p="A">A · Ciné-club épuré</button>
+  <button data-p="B" class="on">B · Grand écran</button>
+  <button data-p="C">C · Vidéoclub rangé</button>
+  <span class="sep"></span>
+  <button id="vue">📱 Vue mobile</button>
+  <button id="hasard">🔀 Nouvelles affiches</button>
+</div>
+<div class="explication" id="explication"></div>
+<div class="cadre" id="cadre"></div>
+
+<script>
+// Maquette locale : données fictives, seules les affiches viennent de TMDB (une requête par chargement).
+const TMDB_KEY = "3f13274151b3f137a6559b399bbf80aa";
+const IMG = (p, t='w342') => p ? `https://image.tmdb.org/t/p/${t}${p}` : '';
+let films = [], choix = 'B';
+
+const EXPLI = {
+  A: `<h2>A · Ciné-club épuré</h2>Le plus sobre. Tout est aligné sur une seule largeur (1180 px) : logo, menu et contenu commencent au même endroit, plus de bandes vides.
+      <ul><li>En-tête : mosaïque inclinée d'affiches TMDB, assombrie, tirée au hasard à chaque chargement.</li>
+      <li>Menu en texte simple, soulignement rose sur l'onglet actif. Couleurs : fond noir, une seule couleur d'accent.</li>
+      <li>Accueil sur deux colonnes : le fil à gauche, « En ce moment », Flashback et Bons plans à droite. Les affiches remplacent les bordures de couleur.</li></ul>`,
+  B: `<h2>B · Grand écran</h2>Une grande image d'un film possédé par un membre, différente à chaque visite, sous l'enseigne néon « Ma Vidéothèque ».
+      <ul><li>Ordinateur : titre néon centré, menu en pilules juste dessous, posé sur l'image.</li>
+      <li>Mobile : une rangée d'onglets toujours visible en haut (on fait défiler du doigt) et une barre d'onglets en bas, à portée de pouce.</li>
+      <li>Sous les nouveautés des membres : le Flashback de la semaine en grand.</li></ul>`,
+  C: `<h2>C · Vidéoclub rangé</h2>On garde l'esprit néon / VHS actuel, mais en ordre. Le menu passe dans une colonne à gauche sur ordinateur, donc la page occupe toute la largeur.
+      <ul><li>En-tête : une bande d'affiches qui défile lentement (animation CSS légère, coupée si le système demande moins d'animations).</li>
+      <li>Rose et cyan réservés aux éléments actifs (onglet, survol, pseudos) au lieu d'être partout.</li>
+      <li>Les bandeaux de format (Blu-ray, VHS…) restent sur les jaquettes.</li></ul>`
+};
+
+const MEMBRES = ['Nostromo','Ripley86','VHSLover','Kurtz','LaserPaul','Mad_Max','Sarah C.','Dr Loomis'];
+const ini = n => n.replace(/[^A-Za-z]/g,'').slice(0,2).toUpperCase();
+const f = i => films[i % films.length] || {};
+const ti = i => f(i).title || 'Film';
+const an = i => (f(i).release_date||'').slice(0,4);
+const fmts = ['BR','VHS','DVD','4K'];
+const fmtNom = {BR:'BLU-RAY',VHS:'VHS',DVD:'DVD','4K':'4K UHD'};
+const melange = a => a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+
+async function chargerFilms(){
+  // Une seule requête : une page au hasard parmi les films les plus votés (beaucoup de classiques)
+  const page = 1 + Math.floor(Math.random()*25);
+  try{
+    const r = await fetch(`https://api.themoviedb.org/3/discover/movie?api_key=${TMDB_KEY}&language=fr-FR&sort_by=vote_count.desc&page=${page}`);
+    const j = await r.json();
+    films = melange((j.results||[]).filter(x=>x.poster_path && x.backdrop_path));
+  }catch(e){ films = []; }
+}
+
+/* ---------- A ---------- */
+function vueA(){
+  const mosaique = Array.from({length:24},(_,i)=>`<img src="${IMG(f(i).poster_path,'w154')}" alt="" loading="lazy">`).join('');
+  const rangee = [0,1,2,3,4,5].map(i=>`<a class="film"><img class="poster" src="${IMG(f(i+3).poster_path)}" alt=""><div class="t">${ti(i+3)}</div><div class="m">${MEMBRES[i]} · ${fmtNom[fmts[i%4]]}</div></a>`).join('');
+  return `<div class="pA">
+    <div class="hero"><div class="mosaique">${mosaique}</div>
+      <div class="wrap">
+        <div class="top"><div class="logo">Ma Vidéothèque</div><div class="sous">VHS · DVD · BLU-RAY · 4K UHD · LASER DISC</div>
+          <div class="icones"><span>🔍</span><span>✉️</span><span>🔔</span><div class="avatar">LV</div></div></div>
+        <nav><a class="on">Accueil</a><a>Mon rayon</a><a>Market</a><a>Membres</a><a>Le Mur</a><a>Extras</a><a>Bons plans</a><a>Album</a></nav>
+      </div></div>
+    <div class="wrap grille">
+      <main>
+        <h3>Les nouveautés des membres</h3>
+        <div class="rangee">${rangee}</div>
+        <h3>Le fil</h3>
+        <div class="item"><div class="vignettes"><img class="poster" src="${IMG(f(10).poster_path,'w185')}" alt=""></div>
+          <div><div class="qui"><b>Ripley86</b> a donné son avis · il y a 2 h</div>
+          <div class="titre">${ti(10)} <span style="color:var(--mut);font-size:18px">${an(10)}</span></div>
+          <p>« Revu hier soir en 4K. La restauration est superbe et le grain d'origine est respecté. Le coffret vaut le détour. »</p>
+          <div class="bas"><span>♥ 12</span><span>💬 4 commentaires</span><span><span class="fmt">4K UHD</span></span></div></div></div>
+        <div class="item"><div class="vignettes">${[11,12,13].map(i=>`<img class="poster" src="${IMG(f(i).poster_path,'w185')}" alt="">`).join('')}</div>
+          <div><div class="qui"><b>Nostromo</b> a ajouté 7 films à son rayon · hier</div>
+          <div class="titre">${ti(11)}, ${ti(12)} et 5 autres</div>
+          <div class="bas"><span>♥ 5</span><span>🔥 2</span><span>💬 Commenter</span></div></div></div>
+        <div class="item"><div class="vignettes"><img class="poster" src="${IMG(f(14).poster_path,'w185')}" alt=""></div>
+          <div><div class="qui"><b>Kurtz</b> lance un sondage · hier</div>
+          <div class="titre">Le meilleur film de ${an(14)||'1984'} ?</div>
+          <p>${ti(14)} · ${ti(15)} · ${ti(16)}</p><div class="bas"><span>23 votes</span><span>💬 9</span></div></div></div>
+      </main>
+      <aside>
+        <div class="bloc"><h3>En ce moment</h3><div class="enligne">${MEMBRES.slice(0,6).map(m=>`<span title="${m}">${ini(m)}</span>`).join('')}</div></div>
+        <div class="bloc flash"><h3>Flashback de la semaine</h3><img src="../images/jour%203.jpg" alt=""><div class="t">Hit Parade Vidéo 7, avril 1990</div></div>
+        <div class="bloc"><h3>Bons plans</h3>
+          ${[17,18,19].map((i,k)=>`<div class="deal"><img class="poster" src="${IMG(f(i).poster_path,'w92')}" alt=""><span>${ti(i)}<br><span style="color:var(--mut);font-size:12px">${['Blu-ray','4K UHD','Coffret DVD'][k]}</span></span><span class="prix">${['9,99','19,90','14,50'][k]} €</span></div>`).join('')}
+        </div>
+      </aside>
+    </div></div>`;
+}
+
+/* ---------- B ---------- */
+function vueB(){
+  const v = f(0);
+  const rail = Array.from({length:12},(_,i)=>`<a class="film"><img class="poster" src="${IMG(f(i+1).poster_path)}" alt=""><div class="qui">${MEMBRES[i%8]}</div></a>`).join('');
+  const carte = (i,type,qui,titre,texte,bas) => `<div class="carte">
+      <div class="img" style="background-image:url('${IMG(f(i).backdrop_path,'w780')}')"><span class="type">${type}</span></div>
+      <div class="corps"><img class="poster" src="${IMG(f(i).poster_path,'w185')}" alt="">
+        <div><div class="qui">${qui}</div><div class="titre">${titre}</div><p>${texte}</p></div></div>
+      <div class="bas">${bas}</div></div>`;
+  const flashImg = '../images/jour%203.jpg';
+  return `<div class="pB">
+    <div class="hero" style="background-image:url('${IMG(v.backdrop_path,'w1280')}')">
+      <div class="icones"><span>🔍</span><span>✉️</span><span>🔔</span><div class="avatar">LV</div></div>
+      <div class="enseigne"><div class="logo">Ma Vidéothèque</div><div class="sous">VHS · DVD · BLU-RAY · 4K UHD · LASER DISC</div>
+        <nav><a class="on">Accueil</a><a>Mon rayon</a><a>Market</a><a>Membres</a><a>Messages</a><a>Le Mur</a><a>Extras</a><a>Bons plans</a><a>Album</a></nav></div>
+      <div class="vedette"><div class="sur">Dans les rayons de 4 membres</div>
+        <h1>${v.title||''}</h1><p>${an(0)} · En Blu-ray, DVD et VHS chez vos voisins de rayon.</p>
+        <a class="btn">Voir la fiche</a><a class="btn g">+ Ma wantlist</a></div>
+    </div>
+    <div class="navmob"><a class="on">⌂ Accueil</a><a>▦ Mon rayon</a><a>⇄ Market</a><a>☺ Membres</a><a>✉ Messages</a><a>✎ Le Mur</a><a>★ Extras<span class="pt"></span></a><a>🔥 Bons plans</a><a>▣ Album</a></div>
+    <div class="contenu">
+      <h3>Nouveautés des membres <small>cette semaine</small></h3>
+      <div class="rail">${rail}</div>
+      <div class="flash"><div class="flou" style="background-image:url('${flashImg}')"></div>
+        <img src="${flashImg}" alt="">
+        <div><div class="sur">✦ Flashback de la semaine</div>
+          <div class="t">Hit Parade Vidéo 7 — avril 1990</div>
+          <p>Chaque lundi, une page de magazine ou une pub ciné d'époque. Trois membres ont le n°1 du classement dans leur rayon.</p>
+          <a class="btn">Ouvrir le Flashback</a><span style="font-size:13px;color:#ccc">❤️ 14 · 🔥 6 · 💬 3</span></div></div>
+      <h3>Le fil</h3>
+      <div class="cartes">
+        ${carte(13,'Avis','<b>Ripley86</b> · il y a 2 h',ti(13),'« Revu en 4K, la restauration est superbe et le grain est respecté. »','<span>♥ 12</span><span>💬 4</span>')}
+        ${carte(14,'Sondage','<b>Kurtz</b> · hier','Le meilleur film de '+(an(14)||'1984')+' ?',ti(14)+', '+ti(15)+' ou '+ti(16)+' ? 23 votes.','<span>Voter</span><span>💬 9</span>')}
+        ${carte(17,'Bon plan','<b>VHSLover</b> · hier',ti(17)+' — 9,99 €','Édition Blu-ray steelbook, livraison offerte.','<span>🔥 8</span><span>💬 2</span>')}
+      </div>
+    </div>
+    <div class="ongletsbas"><a class="on"><b>⌂</b>Accueil</a><a><b>▦</b>Rayon</a><a><b>⇄</b>Market</a><a><b>✉</b>Messages<span class="pastille">2</span></a><a><b>☰</b>Plus</a></div>
+  </div>`;
+}
+
+/* ---------- C ---------- */
+function vueC(){
+  const liste = Array.from({length:20},(_,i)=>`<img src="${IMG(f(i).poster_path,'w154')}" alt="" loading="lazy">`).join('');
+  const vitrine = Array.from({length:7},(_,i)=>{const fm=fmts[i%4];return `<a class="film"><img class="poster" src="${IMG(f(i+2).poster_path)}" alt=""><div class="ruban r-${fm}">${fmtNom[fm]}</div></a>`}).join('');
+  const menu = [['⌂','Accueil',1],['▦','Mon rayon'],['⇄','Market'],['☺','Membres'],['✉','Messages'],['✎','Le Mur'],['★','Les Extras',0,1],['🔥','Bons plans'],['▣','Album']]
+    .map(([ic,n,on,pt])=>`<a class="${on?'on':''}"><span>${ic}</span>${n}${pt?'<span class="pt"></span>':''}</a>`).join('');
+  return `<div class="pC">
+    <div class="cote"><div class="logo">MA VIDÉOTHÈQUE<small>VHS · DVD · BLU-RAY · 4K</small></div>${menu}
+      <div class="moi"><div class="avatar">LV</div>Mon profil</div></div>
+    <div>
+      <div class="bande"><div class="defile">${liste}${liste}</div>
+        <div class="lumiere">▶ 1 284 films dans les rayons des membres</div>
+        <div class="icones"><span>🔍</span><span>✉️</span><span>🔔</span></div></div>
+      <div class="contenu">
+        <main>
+          <h3>Les <span>nouveautés</span> des membres</h3>
+          <div class="vitrine">${vitrine}</div>
+          <h3>Le fil</h3>
+          <div class="carte"><img class="poster p" src="${IMG(f(10).poster_path,'w185')}" alt="">
+            <div><div class="qui"><b>Ripley86</b> a donné son avis · il y a 2 h</div><div class="titre">${ti(10)}</div>
+            <p>« Revu en 4K. La restauration est superbe et le grain d'origine est respecté. »</p>
+            <div class="reac"><span>❤️ 12</span><span>🔥 3</span><span>💬 4</span></div></div></div>
+          <div class="carte"><img class="poster p" src="${IMG(f(11).poster_path,'w185')}" alt="">
+            <div><div class="qui"><b>Nostromo</b> a ajouté 7 films · hier</div><div class="titre">${ti(11)}, ${ti(12)} et 5 autres</div>
+            <div class="reac"><span>❤️ 5</span><span>🤝 1</span><span>💬 Commenter</span></div></div></div>
+        </main>
+        <div class="lateral">
+          <div class="bloc"><h3>En ce <span>moment</span></h3><div class="pastilles">${MEMBRES.slice(0,6).map(m=>`<span>${ini(m)}</span>`).join('')}</div></div>
+          <div class="bloc"><h3>Flash<span>back</span></h3><img src="../images/jour%203.jpg" alt=""></div>
+        </div>
+      </div>
+    </div></div>`;
+}
+
+function afficher(){
+  document.getElementById('explication').innerHTML = EXPLI[choix];
+  document.getElementById('cadre').innerHTML = {A:vueA,B:vueB,C:vueC}[choix]();
+}
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('[data-p]').forEach(x=>x.classList.toggle('on',x===b));
+  choix=b.dataset.p; afficher();
+});
+document.getElementById('vue').onclick=e=>{
+  const m=document.getElementById('cadre').classList.toggle('mobile');
+  e.target.textContent = m ? '🖥️ Vue ordinateur' : '📱 Vue mobile';
+};
+document.getElementById('hasard').onclick=async()=>{ await chargerFilms(); afficher(); };
+chargerFilms().then(afficher);
+</script>
+</body>
+</html>
