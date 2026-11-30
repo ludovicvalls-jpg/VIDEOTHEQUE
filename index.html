@@ -1037,11 +1037,21 @@
   .extras-liste-vide{color:var(--muted);font-size:14px;padding:10px 0;line-height:1.7;}
   .extras-liste-vide a{color:var(--cyan);}
   @keyframes extrasCharge{to{background-position:-200% 0;}}
+  /* Smartphone : vraie popup centrée (et non une feuille plein écran collée en bas) */
   @media(max-width:599px){
-    .extras-liste-grille{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px;}
-    .extras-liste-titre{font-size:28px;}
-    .extras-liste-tete .kc-img{width:60px;height:60px;}
+    #overlayExtrasListe{align-items:center;padding:16px 12px calc(16px + env(safe-area-inset-bottom));background:rgba(5,5,10,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);}
+    #overlayExtrasListe .extras-liste-modal{border-radius:16px;margin:0;padding:16px 14px;max-height:calc(100dvh - 32px - env(safe-area-inset-bottom));
+      box-shadow:0 20px 60px rgba(0,0,0,.7);border-color:rgba(255,255,255,.1);animation:extrasPopup .22s ease;}
+    .extras-liste-grille{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px;}
+    .extras-film-titre{font-size:11px;margin-top:5px;}
+    .extras-film-an{font-size:11px;}
+    .extras-liste-tete{gap:12px;margin-bottom:14px;}
+    .extras-liste-titre{font-size:26px;}
+    .extras-liste-sur{font-size:10px;letter-spacing:1px;}
+    .extras-liste-tete .kc-img{width:54px;height:54px;}
+    #overlayExtrasListe .modal-actions{margin-top:14px;}
   }
+  @keyframes extrasPopup{from{transform:scale(.94);opacity:0;}}
   /* Proposition d'installation : fin bandeau au-dessus de la barre du bas (mobile uniquement) */
   #installBandeau{display:none;}
   @media(max-width:599px){
