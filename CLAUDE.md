@@ -54,7 +54,7 @@ Points clés du script :
 
 Clés en clair dans le script (`SUPABASE_URL`/`SUPABASE_KEY` anon, `TMDB_KEY`, `GIPHY_KEY`).
 - TMDB (`api.themoviedb.org`, `language=fr-FR`) : recherche de films, affiches, personnes.
-- Giphy : GIF du forum. Nominatim + Leaflet : carte des membres par ville (fond sombre CARTO `basemaps.cartocdn.com` : les tuiles OpenStreetMap refusent les pages ouvertes en fichier local). `api.allorigins.win` : proxy pour lire les flux RSS Letterboxd.
+- Giphy : GIF du forum. Nominatim + Leaflet : carte des membres par ville (fond sombre Esri `server.arcgisonline.com` « World Dark Gray », sans clé : CARTO exige désormais une clé API et les tuiles OpenStreetMap refusent les pages ouvertes en fichier local). `api.allorigins.win` : proxy pour lire les flux RSS Letterboxd.
 
 **`vercel.json`** définit les en-têtes de sécurité, dont une **Content-Security-Policy** stricte : tout nouveau domaine appelé par `fetch` doit être ajouté à `connect-src`, tout nouveau script CDN à `script-src` (seuls `cdn.jsdelivr.net` et `unpkg.com` sont autorisés), sinon il sera bloqué en production alors qu'il fonctionne en local.
 
