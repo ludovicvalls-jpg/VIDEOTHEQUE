@@ -837,7 +837,24 @@
   .card-admin-result img,.card-admin-result .ph{width:32px;height:48px;object-fit:cover;border-radius:3px;background:#1c1c26;flex-shrink:0;}
   .card-admin-result .t{font-size:13px;color:var(--text);}
   .card-admin-result .y{font-family:'Inter',monospace;font-size:10px;color:var(--muted);}
-  .card-admin-preview{width:150px;margin:6px 0 12px;}
+  .card-admin-preview{width:180px;margin:6px 0 12px;}
+  /* Modèles de cartes fabriqués à partir de TMDB */
+  .card-src-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;}
+  .card-src-tabs .deals-filter-btn.active{border-color:var(--pink);color:var(--pink);}
+  .card-tpl-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px;margin-bottom:10px;}
+  .card-tpl-btn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:8px 10px;border:1px solid var(--card-border);border-radius:6px;background:var(--card);cursor:pointer;color:var(--text);font-size:12px;font-weight:600;}
+  .card-tpl-btn small{font-size:10px;font-weight:400;color:var(--muted);line-height:1.3;}
+  .card-tpl-btn.active{border-color:var(--pink);box-shadow:0 0 0 1px var(--pink) inset;}
+  .card-tpl-row-label{font-family:'Inter',sans-serif;font-size:11px;color:var(--muted);margin:10px 0 5px;}
+  .card-tpl-row{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;}
+  .card-tpl-thumb{flex-shrink:0;border:2px solid transparent;border-radius:5px;cursor:pointer;background:#1c1c26;overflow:hidden;position:relative;}
+  .card-tpl-thumb img{display:block;height:96px;width:auto;}
+  .card-tpl-thumb.wide img{height:72px;}
+  .card-tpl-thumb.sel{border-color:var(--pink);}
+  .card-tpl-thumb.acteur{width:72px;}
+  .card-tpl-thumb.acteur img{width:72px;height:96px;object-fit:cover;}
+  .card-tpl-thumb .nom{font-size:9px;line-height:1.2;color:var(--text);padding:3px 4px;height:2.4em;overflow:hidden;}
+  .card-tpl-thumb .ordre{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--pink);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;}
   .card-admin-msg{font-family:'Inter',monospace;font-size:11px;min-height:16px;margin:8px 0;}
   .card-admin-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px;}
   .card-admin-item{display:flex;flex-direction:column;gap:6px;}
@@ -1259,10 +1276,20 @@
         </div>
         <div class="field">
           <label>2. L'image de la carte</label>
-          <input type="file" id="cardAdminFile" accept="image/*">
-          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:10px;text-transform:none;letter-spacing:normal;font-family:Inter,sans-serif;font-size:13px;color:var(--text);">
-            <input type="checkbox" id="cardAdminFullArt" style="width:16px;height:16px;"> Mon image est déjà une carte complète (pas de cadre ajouté)
-          </label>
+          <div class="card-src-tabs" id="cardSrcTabs">
+            <button type="button" class="deals-filter-btn active" data-src="tpl">🎨 Modèle TMDB</button>
+            <button type="button" class="deals-filter-btn" data-src="file">🖼️ Mon image</button>
+          </div>
+          <div id="cardSrcTpl">
+            <div class="card-tpl-list" id="cardTplList"></div>
+            <div class="card-tpl-picker" id="cardTplPicker"><div class="hint">Choisis d'abord le film : les affiches et les acteurs de TMDB apparaîtront ici.</div></div>
+          </div>
+          <div id="cardSrcFile" style="display:none;">
+            <input type="file" id="cardAdminFile" accept="image/*">
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:10px;text-transform:none;letter-spacing:normal;font-family:Inter,sans-serif;font-size:13px;color:var(--text);">
+              <input type="checkbox" id="cardAdminFullArt" style="width:16px;height:16px;"> Mon image est déjà une carte complète (pas de cadre ajouté)
+            </label>
+          </div>
         </div>
         <div class="field">
           <label>3. Rareté</label>
@@ -8615,6 +8642,7 @@ async function cardAdminSearch(){
         el.classList.add('chosen');
         const exists = albumAllCards.find(c => c.tmdb_id === cardAdminChosen.tmdb_id && !!c.is_series === cardAdminChosen.is_series);
         cardAdminSetMsg(exists ? '⚠️ Une carte existe déjà pour ce titre (' + cardNumLabel(exists) + ').' : '✓ ' + cardAdminChosen.title + ' sélectionné.', exists ? '#ff8080' : 'var(--cyan)');
+        if(cardTpl.mode === 'tpl'){ cardAdminBlob = null; cardTplChargerFilm(); }
         cardAdminUpdatePreview();
       });
     });
@@ -8664,7 +8692,10 @@ document.getElementById('cardAdminFile').addEventListener('change', async e => {
   }
   cardAdminUpdatePreview();
 });
-document.getElementById('cardAdminRarity').addEventListener('change', cardAdminUpdatePreview);
+document.getElementById('cardAdminRarity').addEventListener('change', () => {
+  if(cardTpl.mode === 'tpl') cardTplDessinerApercu(); // le cadre du modèle change de couleur avec la rareté
+  else cardAdminUpdatePreview();
+});
 document.getElementById('cardAdminFullArt').addEventListener('change', cardAdminUpdatePreview);
 
 let cardAdminPreviewUrl = null;
@@ -8680,14 +8711,16 @@ function cardAdminUpdatePreview(){
     year: cardAdminChosen ? cardAdminChosen.year : '',
     image_url: cardAdminPreviewUrl,
     rarity: document.getElementById('cardAdminRarity').value,
-    full_art: document.getElementById('cardAdminFullArt').checked
+    full_art: cardTpl.mode === 'tpl' || document.getElementById('cardAdminFullArt').checked
   });
 }
 
 document.getElementById('cardAdminCreateBtn').addEventListener('click', async () => {
   const btn = document.getElementById('cardAdminCreateBtn');
   if(!cardAdminChosen){ cardAdminSetMsg('Choisis d\'abord le film (étape 1).', '#ff8080'); return; }
-  if(!cardAdminBlob){ cardAdminSetMsg('Choisis l\'image de la carte (étape 2).', '#ff8080'); return; }
+  if(!cardAdminBlob){ cardAdminSetMsg(cardTpl.mode === 'tpl' ? 'La carte n\'est pas encore prête (étape 2).' : 'Choisis l\'image de la carte (étape 2).', '#ff8080'); return; }
+  const depuisModele = cardTpl.mode === 'tpl';
+  const numPrevu = cardTpl.numDessine;
   if(albumAllCards.find(c => c.tmdb_id === cardAdminChosen.tmdb_id && !!c.is_series === cardAdminChosen.is_series)){
     cardAdminSetMsg('⚠️ Une carte existe déjà pour ce titre.', '#ff8080'); return;
   }
@@ -8699,7 +8732,7 @@ document.getElementById('cardAdminCreateBtn').addEventListener('click', async ()
   if(upErr){ btn.disabled = false; cardAdminSetMsg('❌ Envoi impossible : ' + upErr.message, '#ff8080'); return; }
   const {data:pub} = sb.storage.from('cards').getPublicUrl(path);
   cardAdminSetMsg('Création de la carte...');
-  const {error} = await sb.from('cards').insert({
+  const {data:cree, error} = await sb.from('cards').insert({
     tmdb_id: cardAdminChosen.tmdb_id,
     is_series: cardAdminChosen.is_series,
     title: cardAdminChosen.title,
@@ -8707,14 +8740,28 @@ document.getElementById('cardAdminCreateBtn').addEventListener('click', async ()
     image_url: pub.publicUrl,
     image_path: path,
     rarity: document.getElementById('cardAdminRarity').value,
-    full_art: document.getElementById('cardAdminFullArt').checked
-  });
-  btn.disabled = false;
+    full_art: depuisModele || document.getElementById('cardAdminFullArt').checked
+  }).select('id,num').single();
   if(error){
+    btn.disabled = false;
     await sb.storage.from('cards').remove([path]);
     cardAdminSetMsg('❌ Carte non créée : ' + error.message, '#ff8080');
     return;
   }
+  // Le numéro est donné par la base : si ce n'est pas celui imprimé sur la carte, on la redessine
+  if(depuisModele && cree && cree.num && cree.num !== numPrevu){
+    try{
+      cardAdminSetMsg('Mise à jour du numéro de la carte...');
+      const blob2 = await cardTplFabriquer(cree.num);
+      const path2 = (cardAdminChosen.is_series ? 'tv-' : 'movie-') + cardAdminChosen.tmdb_id + '-' + Date.now() + '.webp';
+      const {error:e2} = await sb.storage.from('cards').upload(path2, blob2, {contentType: blob2.type, upsert:false});
+      if(!e2){
+        const {error:e3} = await sb.from('cards').update({image_url: sb.storage.from('cards').getPublicUrl(path2).data.publicUrl, image_path: path2}).eq('id', cree.id);
+        await sb.storage.from('cards').remove([e3 ? path2 : path]);
+      }
+    }catch(e){ console.warn('Numéro de carte non mis à jour :', e); }
+  }
+  btn.disabled = false;
   cardAdminSetMsg('✓ Carte « ' + cardAdminChosen.title + ' » créée !', 'var(--cyan)');
   cardAdminChosen = null;
   cardAdminBlob = null;
@@ -8722,10 +8769,538 @@ document.getElementById('cardAdminCreateBtn').addEventListener('click', async ()
   document.getElementById('cardAdminSearch').value = '';
   document.getElementById('cardAdminResults').innerHTML = '';
   document.getElementById('cardAdminFullArt').checked = false;
+  cardTplOublierFilm();
   cardAdminUpdatePreview();
   await loadAlbum(); // recharge l'album (et te donne la carte si tu as le film !)
   renderCardAdminList();
 });
+
+// ── MODÈLES DE CARTES : la carte est dessinée à partir des images TMDB ──
+// Le dessin (canvas 630×880) devient l'image de la carte, enregistrée « carte complète » :
+// rien ne change pour l'album, les boosters ni la base.
+const CARD_TEMPLATES = [
+  {id:'affiche', nom:'Affiche',      desc:'L\'affiche en plein cadre'},
+  {id:'ecran',   nom:'Grand écran',  desc:'Image du film + accroche'},
+  {id:'casting', nom:'Casting',      desc:'Affiche + 3 acteurs'},
+  {id:'star',    nom:'Star',         desc:'Portrait d\'un acteur'},
+  {id:'vhs',     nom:'Jaquette VHS', desc:'Style vidéoclub années 80'}
+];
+const TPL_W = 630, TPL_H = 880, TPL_IN = 24;
+const TPL_X = TPL_IN, TPL_Y = TPL_IN, TPL_IW = TPL_W - 2 * TPL_IN, TPL_IH = TPL_H - 2 * TPL_IN;
+const TPL_F_TITRE = '"Bebas Neue", Impact, sans-serif';
+const TPL_F_TEXTE = 'Inter, Arial, sans-serif';
+const TPL_RARETE = {
+  commune:    {cadre:['#e6e6ef','#8d8d9c','#d9d9e3','#6b6b7a'], accent:'#d6d6e2'},
+  rare:       {cadre:['#2ee6ff','#9b5cff','#2ee6ff','#9b5cff'], accent:'#2ee6ff'},
+  legendaire: {cadre:['#fff3b0','#ffd23f','#ff9f1c','#ffd23f','#fff3b0'], accent:'#ffd23f'}
+};
+let cardTpl = {mode:'tpl', template:'affiche', cle:null, details:null, posters:[], backdrops:[], cast:[],
+  poster:null, backdrop:null, acteurs:[], star:null, jeton:0, numDessine:null};
+
+// Images TMDB lisibles par le canvas (le « ?cv » évite une copie en cache sans autorisation CORS)
+const tplImgCache = {};
+function tplImage(path, taille){
+  if(!path) return Promise.resolve(null);
+  const url = 'https://image.tmdb.org/t/p/' + taille + path + '?cv=1';
+  if(!tplImgCache[url]){
+    tplImgCache[url] = new Promise((res, rej) => {
+      const im = new Image();
+      im.crossOrigin = 'anonymous';
+      im.onload = () => res(im);
+      im.onerror = () => { delete tplImgCache[url]; rej(new Error('Image TMDB introuvable')); };
+      im.src = url;
+    });
+  }
+  return tplImgCache[url];
+}
+
+function tplRR(ctx, x, y, w, h, r){
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+// Remplit le rectangle avec l'image recadrée (fy = point d'ancrage vertical, 0 = haut)
+function tplCouvrir(ctx, img, x, y, w, h, fy){
+  if(!img) return;
+  const s = Math.max(w / img.width, h / img.height);
+  const sw = w / s, sh = h / s;
+  ctx.drawImage(img, (img.width - sw) / 2, (img.height - sh) * (fy == null ? .5 : fy), sw, sh, x, y, w, h);
+}
+function tplPolice(ctx, taille, famille, graisse, style){
+  ctx.font = (style || 'normal') + ' ' + (graisse || 400) + ' ' + taille + 'px ' + famille;
+}
+function tplEspacement(ctx, px){ if('letterSpacing' in ctx) ctx.letterSpacing = px + 'px'; }
+function tplCouper(ctx, texte, maxW){
+  const mots = String(texte || '').split(/\s+/).filter(Boolean);
+  const lignes = [];
+  let cur = '';
+  mots.forEach(m => {
+    const t = cur ? cur + ' ' + m : m;
+    if(!cur || ctx.measureText(t).width <= maxW) cur = t;
+    else { lignes.push(cur); cur = m; }
+  });
+  if(cur) lignes.push(cur);
+  return lignes;
+}
+function tplLignes(ctx, texte, maxW, maxLignes){
+  const l = tplCouper(ctx, texte, maxW);
+  if(l.length <= maxLignes && l.every(x => ctx.measureText(x).width <= maxW)) return l;
+  const out = l.slice(0, maxLignes);
+  let der = out[out.length - 1] || '';
+  while(der.length > 1 && ctx.measureText(der + '…').width > maxW) der = der.slice(0, -1).trimEnd();
+  out[out.length - 1] = der + '…';
+  return out;
+}
+// Trouve la plus grande taille de titre qui tient en maxLignes
+function tplTitre(ctx, texte, maxW, maxLignes, tMax, tMin, famille){
+  for(let t = tMax; t >= tMin; t -= 2){
+    tplPolice(ctx, t, famille || TPL_F_TITRE);
+    const l = tplCouper(ctx, texte, maxW);
+    if(l.length <= maxLignes && l.every(x => ctx.measureText(x).width <= maxW)) return {taille:t, lignes:l};
+  }
+  tplPolice(ctx, tMin, famille || TPL_F_TITRE);
+  return {taille:tMin, lignes:tplLignes(ctx, texte, maxW, maxLignes)};
+}
+function tplDegradeV(ctx, y0, y1, stops){
+  const g = ctx.createLinearGradient(0, y0, 0, y1);
+  stops.forEach(s => g.addColorStop(s[0], s[1]));
+  return g;
+}
+// Numéro (à gauche) et étoiles de rareté (à droite) en pastilles
+function tplPastilles(ctx, o, y){
+  const ra = TPL_RARETE[o.rarete] || TPL_RARETE.commune;
+  ctx.textBaseline = 'middle';
+  tplEspacement(ctx, 1);
+  tplPolice(ctx, 36, TPL_F_TITRE);
+  const lib = '#' + String(o.num || 0).padStart(3, '0');
+  const w1 = ctx.measureText(lib).width + 30;
+  ctx.fillStyle = 'rgba(8,8,14,.72)';
+  tplRR(ctx, TPL_X + 20, y, w1, 48, 24); ctx.fill();
+  ctx.fillStyle = '#fff';
+  ctx.fillText(lib, TPL_X + 35, y + 26);
+  tplEspacement(ctx, 0);
+  tplPolice(ctx, 26, TPL_F_TEXTE, 700);
+  const et = (CARD_RARITIES[o.rarete] || CARD_RARITIES.commune).stars;
+  const w2 = ctx.measureText(et).width + 30;
+  ctx.fillStyle = 'rgba(8,8,14,.72)';
+  tplRR(ctx, TPL_X + TPL_IW - 20 - w2, y, w2, 48, 24); ctx.fill();
+  ctx.fillStyle = ra.accent;
+  ctx.fillText(et, TPL_X + TPL_IW - 5 - w2, y + 25);
+}
+function tplVoileHaut(ctx){
+  ctx.fillStyle = tplDegradeV(ctx, TPL_Y, TPL_Y + 140, [[0,'rgba(5,5,10,.55)'],[1,'rgba(5,5,10,0)']]);
+  ctx.fillRect(TPL_X, TPL_Y, TPL_IW, 140);
+}
+
+function tplDessinAffiche(ctx, o){
+  tplCouvrir(ctx, o.imgPoster, TPL_X, TPL_Y, TPL_IW, TPL_IH, .3);
+  tplVoileHaut(ctx);
+  ctx.fillStyle = tplDegradeV(ctx, TPL_Y + TPL_IH * .48, TPL_Y + TPL_IH, [[0,'rgba(5,5,10,0)'],[.55,'rgba(5,5,10,.85)'],[1,'rgba(5,5,10,.97)']]);
+  ctx.fillRect(TPL_X, TPL_Y + TPL_IH * .48, TPL_IW, TPL_IH * .52);
+  tplPastilles(ctx, o, TPL_Y + 20);
+  const ra = TPL_RARETE[o.rarete] || TPL_RARETE.commune;
+  ctx.textBaseline = 'alphabetic';
+  tplPolice(ctx, 22, TPL_F_TEXTE, 600);
+  ctx.fillStyle = ra.accent;
+  const meta = [o.annee, o.realisateur].filter(Boolean).join(' · ');
+  if(meta) ctx.fillText(tplLignes(ctx, meta, TPL_IW - 60, 1)[0], TPL_X + 30, TPL_Y + TPL_IH - 34);
+  const t = tplTitre(ctx, o.titre, TPL_IW - 60, 2, 96, 44);
+  const lh = t.taille * .95;
+  let y = TPL_Y + TPL_IH - (meta ? 74 : 38);
+  ctx.fillStyle = '#fff';
+  ctx.shadowColor = 'rgba(0,0,0,.8)'; ctx.shadowBlur = 12;
+  for(let i = t.lignes.length - 1; i >= 0; i--){ ctx.fillText(t.lignes[i], TPL_X + 30, y); y -= lh; }
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = ra.accent;
+  ctx.fillRect(TPL_X + 30, y + lh - t.taille - 14, 70, 5);
+}
+
+function tplDessinEcran(ctx, o){
+  const ra = TPL_RARETE[o.rarete] || TPL_RARETE.commune;
+  ctx.fillStyle = tplDegradeV(ctx, TPL_Y, TPL_Y + TPL_IH, [[0,'#16111f'],[1,'#0b0b12']]);
+  ctx.fillRect(TPL_X, TPL_Y, TPL_IW, TPL_IH);
+  const bh = 350;
+  if(o.imgBackdrop) tplCouvrir(ctx, o.imgBackdrop, TPL_X, TPL_Y, TPL_IW, bh, .4);
+  else tplCouvrir(ctx, o.imgPoster, TPL_X, TPL_Y, TPL_IW, bh, .2);
+  tplVoileHaut(ctx);
+  ctx.fillStyle = tplDegradeV(ctx, TPL_Y + bh - 130, TPL_Y + bh, [[0,'rgba(20,15,29,0)'],[1,'rgba(20,15,29,1)']]);
+  ctx.fillRect(TPL_X, TPL_Y + bh - 130, TPL_IW, 130);
+  ctx.fillStyle = ra.accent; ctx.shadowColor = ra.accent; ctx.shadowBlur = 18;
+  ctx.fillRect(TPL_X, TPL_Y + bh, TPL_IW, 4);
+  ctx.shadowBlur = 0;
+  tplPastilles(ctx, o, TPL_Y + 20);
+
+  let y = TPL_Y + bh + 30;
+  ctx.textBaseline = 'top';
+  const t = tplTitre(ctx, o.titre, TPL_IW - 60, 2, 76, 40);
+  ctx.fillStyle = '#fff';
+  t.lignes.forEach(l => { ctx.fillText(l, TPL_X + 30, y); y += t.taille * .95; });
+  y += 10;
+  const meta = [o.annee, o.duree, o.genres].filter(Boolean).join(' · ');
+  if(meta){
+    tplPolice(ctx, 20, TPL_F_TEXTE, 600);
+    ctx.fillStyle = ra.accent;
+    ctx.fillText(tplLignes(ctx, meta, TPL_IW - 60, 1)[0], TPL_X + 30, y);
+    y += 42;
+  }
+  const bas = TPL_Y + TPL_IH - 72;
+  const accroche = o.accroche || o.synopsis;
+  if(accroche){
+    const taille = o.accroche ? 25 : 19;
+    const lh = taille * 1.38;
+    tplPolice(ctx, taille, TPL_F_TEXTE, o.accroche ? 500 : 400, o.accroche ? 'italic' : 'normal');
+    ctx.fillStyle = o.accroche ? '#ece9f5' : '#b9b5c8';
+    const n = Math.max(1, Math.floor((bas - y - 10) / lh));
+    tplLignes(ctx, o.accroche ? '« ' + o.accroche + ' »' : o.synopsis, TPL_IW - 60, n).forEach(l => { ctx.fillText(l, TPL_X + 30, y); y += lh; });
+  }
+  ctx.fillStyle = 'rgba(255,255,255,.12)';
+  ctx.fillRect(TPL_X + 30, bas + 4, TPL_IW - 60, 1);
+  ctx.textBaseline = 'middle';
+  tplEspacement(ctx, 2);
+  tplPolice(ctx, 15, TPL_F_TEXTE, 700);
+  ctx.fillStyle = '#9a96ab';
+  if(o.realisateur) ctx.fillText(tplLignes(ctx, (o.serie ? 'CRÉÉ PAR ' : 'RÉAL. ') + o.realisateur.toUpperCase(), TPL_IW - 260, 1)[0], TPL_X + 30, bas + 36);
+  ctx.textAlign = 'right';
+  ctx.fillStyle = ra.accent;
+  ctx.fillText('MA VIDÉOTHÈQUE', TPL_X + TPL_IW - 30, bas + 36);
+  ctx.textAlign = 'left';
+  tplEspacement(ctx, 0);
+}
+
+function tplDessinCasting(ctx, o){
+  const ra = TPL_RARETE[o.rarete] || TPL_RARETE.commune;
+  ctx.fillStyle = '#0d0d14';
+  ctx.fillRect(TPL_X, TPL_Y, TPL_IW, TPL_IH);
+  const ph = 440;
+  tplCouvrir(ctx, o.imgPoster, TPL_X, TPL_Y, TPL_IW, ph, .2);
+  tplVoileHaut(ctx);
+  ctx.fillStyle = tplDegradeV(ctx, TPL_Y + ph - 150, TPL_Y + ph, [[0,'rgba(13,13,20,0)'],[1,'rgba(13,13,20,1)']]);
+  ctx.fillRect(TPL_X, TPL_Y + ph - 150, TPL_IW, 150);
+  tplPastilles(ctx, o, TPL_Y + 20);
+
+  ctx.textBaseline = 'alphabetic';
+  let t = tplTitre(ctx, o.titre, TPL_IW - 60, 2, 60, 34);
+  if(t.lignes.length > 1 && t.taille > 46) t = tplTitre(ctx, o.titre, TPL_IW - 60, 2, 46, 34);
+  tplPolice(ctx, t.taille, TPL_F_TITRE);
+  ctx.fillStyle = '#fff';
+  let y = TPL_Y + ph - 8;
+  t.lignes.forEach(l => { y += t.taille * .95; ctx.fillText(l, TPL_X + 30, y); });
+  const meta = [o.annee, o.realisateur].filter(Boolean).join(' · ');
+  if(meta){
+    tplPolice(ctx, 18, TPL_F_TEXTE, 600);
+    ctx.fillStyle = ra.accent;
+    ctx.fillText(tplLignes(ctx, meta, TPL_IW - 60, 1)[0], TPL_X + 30, y + 28);
+  }
+
+  const acteurs = o.imgActeurs.slice(0, 3);
+  if(!acteurs.length) return;
+  const d = 124, slot = (TPL_IW - 20) / 3;
+  const cy = TPL_Y + TPL_IH - 180;
+  const debut = TPL_X + 10 + (3 - acteurs.length) * slot / 2;
+  acteurs.forEach((a, i) => {
+    const cx = debut + slot * i + slot / 2;
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx, cy, d / 2, 0, Math.PI * 2); ctx.clip();
+    ctx.fillStyle = '#1c1c26'; ctx.fillRect(cx - d / 2, cy - d / 2, d, d);
+    tplCouvrir(ctx, a.img, cx - d / 2, cy - d / 2, d, d, .15);
+    ctx.restore();
+    ctx.beginPath(); ctx.arc(cx, cy, d / 2, 0, Math.PI * 2);
+    ctx.strokeStyle = ra.accent; ctx.lineWidth = 4; ctx.stroke();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    tplPolice(ctx, 18, TPL_F_TEXTE, 700);
+    ctx.fillStyle = '#fff';
+    let ly = cy + d / 2 + 12;
+    tplLignes(ctx, a.nom, slot - 14, 2).forEach(l => { ctx.fillText(l, cx, ly); ly += 22; });
+    if(a.role){
+      tplPolice(ctx, 14, TPL_F_TEXTE, 400, 'italic');
+      ctx.fillStyle = '#9a96ab';
+      ctx.fillText(tplLignes(ctx, a.role, slot - 14, 1)[0], cx, ly + 2);
+    }
+    ctx.textAlign = 'left';
+  });
+}
+
+function tplDessinStar(ctx, o){
+  const ra = TPL_RARETE[o.rarete] || TPL_RARETE.commune;
+  const s = o.imgStar;
+  ctx.fillStyle = '#0d0d14';
+  ctx.fillRect(TPL_X, TPL_Y, TPL_IW, TPL_IH);
+  tplCouvrir(ctx, s ? s.img : o.imgPoster, TPL_X, TPL_Y, TPL_IW, TPL_IH, .15);
+  tplVoileHaut(ctx);
+  ctx.fillStyle = tplDegradeV(ctx, TPL_Y + TPL_IH * .45, TPL_Y + TPL_IH, [[0,'rgba(5,5,10,0)'],[.6,'rgba(5,5,10,.88)'],[1,'rgba(5,5,10,.97)']]);
+  ctx.fillRect(TPL_X, TPL_Y + TPL_IH * .45, TPL_IW, TPL_IH * .55);
+  tplPastilles(ctx, o, TPL_Y + 20);
+
+  ctx.textBaseline = 'alphabetic';
+  let y = TPL_Y + TPL_IH - 34;
+  tplPolice(ctx, 21, TPL_F_TEXTE, 600);
+  ctx.fillStyle = ra.accent;
+  ctx.fillText(tplLignes(ctx, '« ' + o.titre + ' »' + (o.annee ? ' · ' + o.annee : ''), TPL_IW - 60, 1)[0], TPL_X + 30, y);
+  if(s && s.role){
+    y -= 36;
+    tplPolice(ctx, 22, TPL_F_TEXTE, 400, 'italic');
+    ctx.fillStyle = '#ddd9e8';
+    ctx.fillText(tplLignes(ctx, 'dans le rôle de ' + s.role, TPL_IW - 60, 1)[0], TPL_X + 30, y);
+  }
+  const t = tplTitre(ctx, s ? s.nom : o.titre, TPL_IW - 60, 2, 104, 48);
+  const lh = t.taille * .92;
+  y -= 30;
+  ctx.fillStyle = '#fff';
+  ctx.shadowColor = ra.accent; ctx.shadowBlur = 16;
+  for(let i = t.lignes.length - 1; i >= 0; i--){ ctx.fillText(t.lignes[i], TPL_X + 30, y); y -= lh; }
+  ctx.shadowBlur = 0;
+  tplEspacement(ctx, 4);
+  tplPolice(ctx, 15, TPL_F_TEXTE, 800);
+  ctx.fillStyle = ra.accent;
+  ctx.fillText('★ STAR', TPL_X + 32, y + lh - t.taille - 12);
+  tplEspacement(ctx, 0);
+}
+
+function tplDessinVhs(ctx, o){
+  const ra = TPL_RARETE[o.rarete] || TPL_RARETE.commune;
+  ctx.fillStyle = '#0a0a0d';
+  ctx.fillRect(TPL_X, TPL_Y, TPL_IW, TPL_IH);
+  // En-tête : logo VHS + nom du vidéoclub
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 4;
+  tplRR(ctx, TPL_X + 30, TPL_Y + 26, 134, 66, 10); ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
+  tplEspacement(ctx, 4);
+  tplPolice(ctx, 58, TPL_F_TITRE);
+  ctx.fillText('VHS', TPL_X + 99, TPL_Y + 62);
+  ctx.textAlign = 'right';
+  tplEspacement(ctx, 3);
+  tplPolice(ctx, 34, TPL_F_TITRE);
+  ctx.fillStyle = ra.accent;
+  ctx.fillText('MA VIDÉOTHÈQUE', TPL_X + TPL_IW - 30, TPL_Y + 48);
+  tplPolice(ctx, 13, TPL_F_TEXTE, 700);
+  ctx.fillStyle = '#8a8698';
+  ctx.fillText('HI-FI · STÉRÉO · ' + (o.serie ? 'SÉRIE TV' : 'LONG MÉTRAGE'), TPL_X + TPL_IW - 30, TPL_Y + 80);
+  ctx.textAlign = 'left';
+  tplEspacement(ctx, 0);
+  // Bandes rétro
+  ['#ff2e88','#ff7a3d','#ffd23f','#2ee6ff','#9b5cff'].forEach((c, i) => {
+    ctx.fillStyle = c;
+    ctx.fillRect(TPL_X, TPL_Y + 116 + i * 10, TPL_IW, 7);
+  });
+  // Affiche encadrée
+  const px = TPL_X + 34, py = TPL_Y + 186, pw = TPL_IW - 68, ph = 440;
+  tplCouvrir(ctx, o.imgPoster, px, py, pw, ph, .25);
+  ctx.strokeStyle = '#f4f1ea'; ctx.lineWidth = 6;
+  ctx.strokeRect(px - 3, py - 3, pw + 6, ph + 6);
+  // Titre
+  ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  const t = tplTitre(ctx, o.titre.toUpperCase(), TPL_IW - 60, 2, 70, 34);
+  ctx.fillStyle = '#fff';
+  let y = py + ph + 20;
+  t.lignes.forEach(l => { ctx.fillText(l, TPL_X + TPL_IW / 2, y); y += t.taille * .92; });
+  // Pied : numéro, norme, rareté
+  const by = TPL_Y + TPL_IH - 54;
+  ctx.fillStyle = '#17161d';
+  ctx.fillRect(TPL_X, by, TPL_IW, 54);
+  ctx.textBaseline = 'middle';
+  tplPolice(ctx, 34, TPL_F_TITRE);
+  ctx.textAlign = 'left'; ctx.fillStyle = ra.accent;
+  ctx.fillText('#' + String(o.num || 0).padStart(3, '0'), TPL_X + 26, by + 29);
+  tplEspacement(ctx, 3);
+  tplPolice(ctx, 14, TPL_F_TEXTE, 700);
+  ctx.textAlign = 'center'; ctx.fillStyle = '#9a96ab';
+  ctx.fillText('PAL · SECAM' + (o.annee ? ' · ' + o.annee : ''), TPL_X + TPL_IW / 2, by + 28);
+  tplEspacement(ctx, 0);
+  tplPolice(ctx, 24, TPL_F_TEXTE, 700);
+  ctx.textAlign = 'right'; ctx.fillStyle = ra.accent;
+  ctx.fillText((CARD_RARITIES[o.rarete] || CARD_RARITIES.commune).stars, TPL_X + TPL_IW - 26, by + 28);
+  ctx.textAlign = 'left';
+}
+
+// Dessine la carte et renvoie l'image (Blob webp)
+async function tplDessiner(o){
+  try{
+    await Promise.all(['400 80px "Bebas Neue"', '400 20px Inter', '600 20px Inter', '700 20px Inter', '800 20px Inter'].map(f => document.fonts.load(f)));
+  }catch(e){}
+  const cv = document.createElement('canvas');
+  cv.width = TPL_W; cv.height = TPL_H;
+  const ctx = cv.getContext('2d');
+  const ra = TPL_RARETE[o.rarete] || TPL_RARETE.commune;
+  const g = ctx.createLinearGradient(0, 0, TPL_W, TPL_H);
+  ra.cadre.forEach((c, i) => g.addColorStop(i / (ra.cadre.length - 1), c));
+  ctx.fillStyle = g;
+  tplRR(ctx, 0, 0, TPL_W, TPL_H, 36); ctx.fill();
+  ctx.save();
+  tplRR(ctx, TPL_X, TPL_Y, TPL_IW, TPL_IH, 20); ctx.clip();
+  ctx.fillStyle = '#101018'; ctx.fillRect(TPL_X, TPL_Y, TPL_IW, TPL_IH);
+  ({affiche:tplDessinAffiche, ecran:tplDessinEcran, casting:tplDessinCasting, star:tplDessinStar, vhs:tplDessinVhs}[o.modele] || tplDessinAffiche)(ctx, o);
+  ctx.restore();
+  ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 2;
+  tplRR(ctx, TPL_X, TPL_Y, TPL_IW, TPL_IH, 20); ctx.stroke();
+  return new Promise((res, rej) => cv.toBlob(b => b ? res(b) : rej(new Error('Carte impossible à dessiner')), 'image/webp', 0.92));
+}
+
+// Rassemble les infos du film choisi et dessine la carte avec ce numéro
+async function cardTplFabriquer(num){
+  const d = cardTpl.details;
+  if(!d) throw new Error('Infos TMDB pas encore chargées');
+  const serie = !!cardAdminChosen?.is_series;
+  const crew = d.credits?.crew || [];
+  const realisateur = serie ? (d.created_by || []).map(p => p.name).slice(0, 2).join(' & ')
+                            : crew.filter(p => p.job === 'Director').map(p => p.name).slice(0, 2).join(' & ');
+  const minutes = d.runtime || (d.episode_run_time || [])[0] || 0;
+  const duree = minutes ? (minutes >= 60 ? Math.floor(minutes / 60) + ' h ' + String(minutes % 60).padStart(2, '0') : minutes + ' min') : '';
+  const modele = cardTpl.template;
+  const besoinActeurs = modele === 'casting' ? cardTpl.acteurs.map(id => cardTpl.cast.find(c => c.id === id)).filter(Boolean) : [];
+  const star = modele === 'star' ? cardTpl.cast.find(c => c.id === cardTpl.star) : null;
+  const [imgPoster, imgBackdrop, imgActeurs, imgStar] = await Promise.all([
+    tplImage(cardTpl.poster, 'w780').catch(() => null), // aussi l'image de secours du modèle Star
+    modele === 'ecran' ? tplImage(cardTpl.backdrop, 'w1280').catch(() => null) : null,
+    Promise.all(besoinActeurs.map(a => tplImage(a.profile_path, 'w185').then(img => ({img, nom:a.name, role:a.character || ''})).catch(() => null))),
+    star ? tplImage(star.profile_path, 'h632').then(img => ({img, nom:star.name, role:star.character || ''})).catch(() => null) : null
+  ]);
+  return tplDessiner({
+    modele, num, serie,
+    rarete: document.getElementById('cardAdminRarity').value,
+    titre: cardAdminChosen?.title || d.title || d.name || '',
+    annee: cardAdminChosen?.year || '',
+    realisateur, duree,
+    genres: (d.genres || []).slice(0, 2).map(g => g.name).join(', '),
+    accroche: (d.tagline || '').trim(),
+    synopsis: (d.overview || '').trim(),
+    imgPoster, imgBackdrop, imgActeurs: imgActeurs.filter(Boolean), imgStar
+  });
+}
+
+async function cardTplDessinerApercu(){
+  if(cardTpl.mode !== 'tpl' || !cardTpl.details || !cardAdminChosen) return;
+  const jeton = ++cardTpl.jeton;
+  const num = albumAllCards.reduce((m, c) => Math.max(m, c.num || 0), 0) + 1;
+  try{
+    const blob = await cardTplFabriquer(num);
+    if(jeton !== cardTpl.jeton) return; // un autre choix a été fait entre-temps
+    cardAdminBlob = blob;
+    cardTpl.numDessine = num;
+    cardAdminUpdatePreview();
+  }catch(e){
+    if(jeton !== cardTpl.jeton) return;
+    cardAdminSetMsg('❌ ' + e.message, '#ff8080');
+  }
+}
+
+function cardTplOublierFilm(){
+  cardTpl.cle = null; cardTpl.details = null; cardTpl.jeton++;
+  cardTpl.posters = []; cardTpl.backdrops = []; cardTpl.cast = [];
+  cardTpl.poster = null; cardTpl.backdrop = null; cardTpl.acteurs = []; cardTpl.star = null;
+  cardTplAfficherChoix();
+}
+
+async function cardTplChargerFilm(){
+  if(!cardAdminChosen) return;
+  const cle = cardFilmKey(cardAdminChosen.tmdb_id, cardAdminChosen.is_series);
+  if(cardTpl.cle === cle && cardTpl.details){ cardTplAfficherChoix(); cardTplDessinerApercu(); return; }
+  cardTplOublierFilm();
+  cardTpl.cle = cle;
+  document.getElementById('cardTplPicker').innerHTML = '<div class="hint">Chargement des images TMDB...</div>';
+  try{
+    const type = cardAdminChosen.is_series ? 'tv' : 'movie';
+    const res = await fetch('https://api.themoviedb.org/3/' + type + '/' + encodeURIComponent(cardAdminChosen.tmdb_id)
+      + '?api_key=' + TMDB_KEY + '&language=fr-FR&append_to_response=credits,images&include_image_language=fr,en,null');
+    if(!res.ok) throw new Error('TMDB ' + res.status);
+    const d = await res.json();
+    if(cardTpl.cle !== cle) return;
+    const unique = (premier, liste) => [...new Set([premier, ...(liste || []).map(i => i.file_path)].filter(Boolean))];
+    cardTpl.details = d;
+    cardTpl.posters = unique(d.poster_path, d.images?.posters).slice(0, 16);
+    cardTpl.backdrops = unique(d.backdrop_path, d.images?.backdrops).slice(0, 16);
+    cardTpl.cast = (d.credits?.cast || []).filter(p => p.profile_path).slice(0, 16);
+    cardTpl.poster = cardTpl.posters[0] || null;
+    cardTpl.backdrop = cardTpl.backdrops[0] || null;
+    cardTpl.acteurs = cardTpl.cast.slice(0, 3).map(p => p.id);
+    cardTpl.star = cardTpl.cast[0] ? cardTpl.cast[0].id : null;
+    cardTplAfficherChoix();
+    cardTplDessinerApercu();
+  }catch(e){
+    if(cardTpl.cle !== cle) return;
+    cardTpl.cle = null;
+    document.getElementById('cardTplPicker').innerHTML = '<div class="hint">Impossible de charger les images TMDB (' + escHtml(e.message) + ').</div>';
+  }
+}
+
+// Boutons des modèles + choix de l'affiche / de l'image / des acteurs
+function cardTplAfficherChoix(){
+  document.getElementById('cardTplList').innerHTML = CARD_TEMPLATES.map(t =>
+    '<div class="card-tpl-btn' + (t.id === cardTpl.template ? ' active' : '') + '" data-tpl="' + t.id + '">' + escHtml(t.nom) + '<small>' + escHtml(t.desc) + '</small></div>'
+  ).join('');
+  const box = document.getElementById('cardTplPicker');
+  if(!cardTpl.details){
+    if(!cardTpl.cle) box.innerHTML = '<div class="hint">Choisis d\'abord le film : les affiches et les acteurs de TMDB apparaîtront ici.</div>';
+    return;
+  }
+  const m = cardTpl.template;
+  let html = '';
+  if(m === 'affiche' || m === 'casting' || m === 'vhs'){
+    html += '<div class="card-tpl-row-label">Affiche (' + cardTpl.posters.length + ')</div><div class="card-tpl-row">'
+      + (cardTpl.posters.map(p => '<div class="card-tpl-thumb' + (p === cardTpl.poster ? ' sel' : '') + '" data-poster="' + cardAttr(p) + '"><img src="https://image.tmdb.org/t/p/w154' + cardAttr(p) + '" alt="" loading="lazy"></div>').join('') || '<div class="hint">Aucune affiche sur TMDB.</div>')
+      + '</div>';
+  }
+  if(m === 'ecran'){
+    html += '<div class="card-tpl-row-label">Image du film (' + cardTpl.backdrops.length + ')</div><div class="card-tpl-row">'
+      + (cardTpl.backdrops.map(p => '<div class="card-tpl-thumb wide' + (p === cardTpl.backdrop ? ' sel' : '') + '" data-backdrop="' + cardAttr(p) + '"><img src="https://image.tmdb.org/t/p/w300' + cardAttr(p) + '" alt="" loading="lazy"></div>').join('') || '<div class="hint">Aucune image : l\'affiche sera utilisée.</div>')
+      + '</div>';
+  }
+  if(m === 'casting' || m === 'star'){
+    html += '<div class="card-tpl-row-label">' + (m === 'casting' ? 'Acteurs (3 au plus, dans l\'ordre des clics)' : 'L\'acteur ou l\'actrice') + '</div><div class="card-tpl-row">'
+      + (cardTpl.cast.map(p => {
+          const rang = cardTpl.acteurs.indexOf(p.id);
+          const sel = m === 'casting' ? rang >= 0 : p.id === cardTpl.star;
+          return '<div class="card-tpl-thumb acteur' + (sel ? ' sel' : '') + '" data-acteur="' + p.id + '">'
+            + (m === 'casting' && rang >= 0 ? '<span class="ordre">' + (rang + 1) + '</span>' : '')
+            + '<img src="https://image.tmdb.org/t/p/w185' + cardAttr(p.profile_path) + '" alt="" loading="lazy"><div class="nom">' + escHtml(p.name) + '</div></div>';
+        }).join('') || '<div class="hint">Aucune photo d\'acteur sur TMDB.</div>')
+      + '</div>';
+  }
+  box.innerHTML = html;
+}
+
+document.getElementById('cardTplList').addEventListener('click', e => {
+  const b = e.target.closest('[data-tpl]');
+  if(!b) return;
+  cardTpl.template = b.dataset.tpl;
+  cardTplAfficherChoix();
+  cardTplDessinerApercu();
+});
+document.getElementById('cardTplPicker').addEventListener('click', e => {
+  const el = e.target.closest('.card-tpl-thumb');
+  if(!el) return;
+  if(el.dataset.poster) cardTpl.poster = el.dataset.poster;
+  else if(el.dataset.backdrop) cardTpl.backdrop = el.dataset.backdrop;
+  else if(el.dataset.acteur){
+    const id = parseInt(el.dataset.acteur, 10);
+    if(cardTpl.template === 'star') cardTpl.star = id;
+    else {
+      const i = cardTpl.acteurs.indexOf(id);
+      if(i >= 0) cardTpl.acteurs.splice(i, 1);
+      else { cardTpl.acteurs.push(id); if(cardTpl.acteurs.length > 3) cardTpl.acteurs.shift(); }
+    }
+  }
+  cardTplAfficherChoix();
+  cardTplDessinerApercu();
+});
+document.querySelectorAll('#cardSrcTabs [data-src]').forEach(b => {
+  b.addEventListener('click', () => {
+    if(cardTpl.mode === b.dataset.src) return;
+    cardTpl.mode = b.dataset.src;
+    document.querySelectorAll('#cardSrcTabs [data-src]').forEach(x => x.classList.toggle('active', x === b));
+    document.getElementById('cardSrcTpl').style.display = cardTpl.mode === 'tpl' ? '' : 'none';
+    document.getElementById('cardSrcFile').style.display = cardTpl.mode === 'file' ? '' : 'none';
+    cardAdminBlob = null;
+    cardTpl.jeton++;
+    document.getElementById('cardAdminFile').value = '';
+    cardAdminUpdatePreview();
+    if(cardTpl.mode === 'tpl') cardTplChargerFilm();
+  });
+});
+cardTplAfficherChoix();
 
 function renderCardAdminList(){
   const box = document.getElementById('cardAdminList');
