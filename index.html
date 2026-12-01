@@ -42,6 +42,20 @@
   .login-field label{display:block;font-family:'Inter',monospace;font-size:13px;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px;}
   .login-field input{width:100%;background:#1c1c26;border:1px solid var(--card-border);color:var(--text);padding:10px 12px;border-radius:3px;font-family:'Inter',sans-serif;font-size:15px;}
   .login-field input:focus{outline:1px solid var(--cyan);border-color:var(--cyan);}
+  /* Jauge de solidité du mot de passe (attacherJaugeMdp) */
+  .mdp-jauge{margin-top:6px;min-height:14px;}
+  .mdp-barres{display:none;gap:4px;margin-bottom:4px;}
+  .mdp-barres i{flex:1;height:4px;border-radius:2px;background:#2a2a35;transition:background .2s;}
+  .mdp-jauge:not([data-niveau=""]) .mdp-barres{display:flex;}
+  .mdp-texte{font-size:12px;line-height:1.4;color:var(--muted);}
+  .mdp-jauge[data-niveau="0"] .mdp-barres i:first-child{background:#ff5c5c;}
+  .mdp-jauge[data-niveau="0"] .mdp-texte{color:#ff8080;}
+  .mdp-jauge[data-niveau="1"] .mdp-barres i:nth-child(-n+1){background:#ff9f43;}
+  .mdp-jauge[data-niveau="1"] .mdp-texte{color:#ff9f43;}
+  .mdp-jauge[data-niveau="2"] .mdp-barres i:nth-child(-n+2){background:#ffd23f;}
+  .mdp-jauge[data-niveau="2"] .mdp-texte{color:#ffd23f;}
+  .mdp-jauge[data-niveau="3"] .mdp-barres i{background:#2fae5e;}
+  .mdp-jauge[data-niveau="3"] .mdp-texte{color:#2fae5e;}
   .login-btn{width:100%;margin-top:6px;padding:12px;background:var(--pink);border:none;border-radius:4px;color:#1a0410;font-family:'Inter',monospace;font-size:15px;font-weight:700;cursor:pointer;text-transform:uppercase;letter-spacing:1px;}
   .login-btn:hover{background:#ff5fa2;}
   .login-error{font-size:14px;color:#ff8080;margin-top:10px;text-align:center;min-height:18px;}
@@ -1278,7 +1292,6 @@
       <div class="login-field">
         <label>Mot de passe <span style="font-size:12px;color:var(--muted);">(8 caractères minimum)</span></label>
         <input type="password" id="signupPassword" name="new-password" placeholder="8 caractères minimum" autocomplete="new-password">
-        <div id="passwordStrength" style="font-size:12px;margin-top:4px;min-height:14px;"></div>
       </div>
       <button class="login-btn" id="signupBtn" type="submit">Créer mon compte</button>
       <div class="login-info">Gratuit · Sans pub · Sans revente de données<br>Un email de confirmation te sera envoyé.</div>
@@ -2930,7 +2943,8 @@ document.getElementById('forgotBtn').addEventListener('click', async ()=>{
 document.getElementById('resetPasswordBtn').addEventListener('click', async ()=>{
   const pwd1=document.getElementById('resetPassword1').value;
   const pwd2=document.getElementById('resetPassword2').value;
-  if(pwd1.length<8){ showLoginError("❌ Le mot de passe doit faire au moins 8 caractères."); return; }
+  const verifMdp=verifierMotDePasse(pwd1, {email: currentUser?.email || ''});
+  if(!verifMdp.ok){ showLoginError("❌ " + (verifMdp.message || "Choisis un mot de passe.")); return; }
   if(pwd1!==pwd2){ showLoginError("❌ Les deux mots de passe ne correspondent pas."); return; }
   showLoginMsg("Mise à jour...");
   const {error}=await sb.auth.updateUser({password: pwd1});
@@ -2972,7 +2986,8 @@ document.getElementById('signupBtn').addEventListener('click',async()=>{
   if(!/^[a-zA-Z0-9_]+$/.test(username)){ showLoginError("❌ Le pseudo ne peut contenir que des lettres, chiffres et underscores (_)."); return; }
   if(username.length < 3){ showLoginError("❌ Le pseudo doit faire au moins 3 caractères."); return; }
   if(!email||!email.includes('@')){ showLoginError("❌ Entre une adresse email valide."); return; }
-  if(password.length<8){ showLoginError("❌ Le mot de passe doit faire au moins 8 caractères."); return; }
+  const verifMdp=verifierMotDePasse(password, {pseudo:username, email});
+  if(!verifMdp.ok){ showLoginError("❌ " + verifMdp.message); return; }
 
   showLoginMsg("Création du compte...");
   // Gardé dès maintenant : si la réponse se perd en route, le pseudo sera quand même repris à la 1re connexion
@@ -3057,15 +3072,76 @@ document.getElementById('signupUsername').addEventListener('input',()=>{
   else { hint.style.color='#2fae5e'; hint.textContent='✓ Pseudo valide'; }
 });
 
-// Validation en temps réel du mot de passe
-document.getElementById('signupPassword').addEventListener('input',()=>{
-  const val=document.getElementById('signupPassword').value;
-  const hint=document.getElementById('passwordStrength');
-  if(!val){ hint.textContent=''; return; }
-  if(val.length<8){ hint.style.color='#ff8080'; hint.textContent='❌ Trop court ('+val.length+'/8 caractères)'; }
-  else if(val.length<12){ hint.style.color='#ffd23f'; hint.textContent='⚠️ Correct ('+val.length+' caractères)'; }
-  else { hint.style.color='#2fae5e'; hint.textContent='✓ Solide ('+val.length+' caractères)'; }
-});
+// ── SOLIDITÉ DES MOTS DE PASSE ──
+// Inscription, mot de passe oublié et changement dans le profil passent tous par verifierMotDePasse().
+// Pas de règle « majuscule + chiffre + symbole » obligatoire : on refuse ce qui est trop court,
+// trop connu ou trop proche du pseudo/email, et la jauge incite à faire plus long.
+const MDP_CONNUS = new Set(('password motdepasse motdepass azerty azertyuiop azertyui qwerty qwertyuiop qwertyui '
+  +'123456 1234567 12345678 123456789 1234567890 0123456789 987654321 87654321 11111111 00000000 12341234 '
+  +'11223344 147258369 147852369 741852963 159753 123123123 123321 696969 abc123 abcdefgh a1b2c3d4 '
+  +'1q2w3e4r 1qaz2wsx zaq12wsx q1w2e3r4 qazwsx azsxdc wxcvbn aqwzsx iloveyou loveyou jetaime soleil '
+  +'doudou loulou chouchou bisous amour famille maison chat chien poisson chocolat nutella bonjour salut '
+  +'coucou hello bienvenue welcome letmein admin administrateur secret changeme test testtest trustno1 '
+  +'monkey dragon master sunshine princess princesse shadow superman batman starwars pokemon naruto matrix '
+  +'freedom whatever charlie michael jordan football foot baseball soccer marseille paris lyon france '
+  +'olympique psg liverpool arsenal chelsea barcelona realmadrid zidane mbappe ronaldo messi nicolas '
+  +'julien thomas camille marie pierre alexandre google facebook gmail orange free passw0rd p@ssword '
+  +'p@ssw0rd mdp cinema cinéma film films movie movies video vidéo videos videotheque vidéothèque '
+  +'mavideotheque dvd bluray vhs collection collector cinephile cinéphile netflix hollywood titanic '
+  +'scarface terminator jurassic avatar alien rocky rambo').split(' '));
+const MDP_SUITES = ['01234567890123456789','98765432109876543210','abcdefghijklmnopqrstuvwxyz',
+  'zyxwvutsrqponmlkjihgfedcba','azertyuiopqsdfghjklmwxcvbn','qwertyuiopasdfghjklzxcvbnm'];
+
+// Renvoie {ok, message, niveau} : niveau 0 = refusé, 1 = faible, 2 = correct, 3 = solide
+function verifierMotDePasse(mdp, contexte={}){
+  const bas = (mdp||'').toLowerCase();
+  if(!mdp) return {ok:false, niveau:0, message:''};
+  if(mdp.length < 8) return {ok:false, niveau:0, message:'Trop court ('+mdp.length+'/8 caractères minimum).'};
+  if(/^\s|\s$/.test(mdp)) return {ok:false, niveau:0, message:'Pas d\'espace au début ou à la fin.'};
+  if(new Set(bas).size < 4) return {ok:false, niveau:0, message:'Trop répétitif : varie un peu plus les caractères.'};
+  if(MDP_SUITES.some(s=>s.includes(bas))) return {ok:false, niveau:0, message:'Une simple suite de touches, c\'est trop facile à deviner.'};
+  const base = bas.replace(/[\d\W_]+$/,'').replace(/^[\d\W_]+/,''); // « Cinema2024! » → « cinema »
+  if(MDP_CONNUS.has(bas) || (MDP_CONNUS.has(base) && mdp.length < 14))
+    return {ok:false, niveau:0, message:'Ce mot de passe est trop courant : c\'est l\'un des premiers qu\'essaient les pirates.'};
+  const pseudo = (contexte.pseudo||'').toLowerCase();
+  const avantArobase = (contexte.email||'').toLowerCase().split('@')[0];
+  if((pseudo.length>=3 && bas.includes(pseudo)) || (avantArobase.length>=4 && bas.includes(avantArobase)))
+    return {ok:false, niveau:0, message:'Ne mets pas ton pseudo ou ton email dans ton mot de passe.'};
+  const types = [/[a-z]/,/[A-Z]/,/\d/,/[^a-zA-Z\d]/].filter(r=>r.test(mdp)).length;
+  if(mdp.length >= 14 || (mdp.length >= 12 && types >= 3))
+    return {ok:true, niveau:3, message:'Solide !'};
+  if(mdp.length >= 10 || types >= 3)
+    return {ok:true, niveau:2, message:'Correct. Plus long, il serait encore plus sûr.'};
+  return {ok:true, niveau:1, message:'Faible : ajoute quelques caractères (une petite phrase marche très bien).'};
+}
+
+// Jauge sous un champ : 3 barres + phrase, mise à jour à chaque frappe
+function attacherJaugeMdp(champId, contexte=()=>({})){
+  const champ = document.getElementById(champId);
+  let jauge = document.getElementById(champId+'Jauge');
+  if(!jauge){
+    jauge = document.createElement('div');
+    jauge.id = champId+'Jauge';
+    champ.insertAdjacentElement('afterend', jauge);
+  }
+  jauge.className = 'mdp-jauge';
+  jauge.innerHTML = '<div class="mdp-barres"><i></i><i></i><i></i></div><div class="mdp-texte"></div>';
+  jauge.dataset.niveau = '';
+  const maj = ()=>{
+    const r = verifierMotDePasse(champ.value, contexte());
+    jauge.dataset.niveau = champ.value ? r.niveau : '';
+    jauge.querySelector('.mdp-texte').textContent = champ.value ? (r.ok ? '' : '❌ ') + r.message : '';
+  };
+  champ.addEventListener('input', maj);
+  champ._majJauge = maj;
+}
+attacherJaugeMdp('signupPassword', ()=>({
+  pseudo: document.getElementById('signupUsername').value.trim(),
+  email: document.getElementById('signupEmail').value.trim()
+}));
+['signupUsername','signupEmail'].forEach(id=>document.getElementById(id).addEventListener('input', ()=>document.getElementById('signupPassword')._majJauge()));
+attacherJaugeMdp('resetPassword1', ()=>({email: currentUser?.email || ''}));
+attacherJaugeMdp('newPassword', ()=>({pseudo: currentProfile?.username || '', email: currentUser?.email || ''}));
 
 // Note : les champs de connexion/inscription sont maintenant dans de vrais <form>,
 // donc la touche Entrée déclenche nativement le bouton (plus besoin d'écouteurs manuels ici).
@@ -3215,7 +3291,8 @@ document.getElementById('changePasswordBtn').addEventListener('click', async ()=
   const newPwd = document.getElementById('newPassword').value;
   const confirmPwd = document.getElementById('confirmPassword').value;
   const msgEl = document.getElementById('passwordMsg');
-  if(newPwd.length < 8){ msgEl.style.color='#ff8080'; msgEl.textContent="Le mot de passe doit faire au moins 8 caractères."; return; }
+  const verifMdp = verifierMotDePasse(newPwd, {pseudo: currentProfile?.username || '', email: currentUser?.email || ''});
+  if(!verifMdp.ok){ msgEl.style.color='#ff8080'; msgEl.textContent = verifMdp.message || "Choisis un nouveau mot de passe."; return; }
   if(newPwd !== confirmPwd){ msgEl.style.color='#ff8080'; msgEl.textContent="Les deux mots de passe ne correspondent pas."; return; }
   msgEl.style.color='var(--muted)'; msgEl.textContent="Mise à jour...";
   const {error} = await sb.auth.updateUser({password: newPwd});
