@@ -1,0 +1,29 @@
+<!-- Supabase → Authentication → Emails → Templates → « Change Email Address »
+     Objet : Ma Vidéothèque — confirme ta nouvelle adresse email -->
+<div style="margin:0;padding:0;background:#0d0d14;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#0d0d14;">
+  <tr><td align="center" style="padding:32px 16px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px;background:#16161f;border:1px solid #25252f;border-radius:14px;">
+      <tr><td align="center" style="padding:32px 28px 8px;font-family:Arial,Helvetica,sans-serif;">
+        <div style="font-size:28px;font-weight:bold;letter-spacing:2px;color:#ff2e88;">MA VIDÉOTHÈQUE</div>
+        <div style="font-size:13px;color:#2ee6ff;letter-spacing:1px;padding-top:6px;">CHANGEMENT D'ADRESSE EMAIL</div>
+      </td></tr>
+      <tr><td style="padding:24px 28px 8px;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.6;color:#f0eee6;">
+        <p style="margin:0 0 16px;">Salut,</p>
+        <p style="margin:0 0 16px;">Tu as demandé à remplacer l'adresse de ton compte Ma Vidéothèque&nbsp;:</p>
+        <p style="margin:0 0 16px;color:#8a8a9a;">Ancienne adresse&nbsp;: <span style="color:#f0eee6;">{{ .Email }}</span><br>
+        Nouvelle adresse&nbsp;: <span style="color:#2ee6ff;">{{ .NewEmail }}</span></p>
+        <p style="margin:0 0 16px;">Clique sur le bouton ci-dessous pour confirmer ce changement.</p>
+      </td></tr>
+      <tr><td align="center" style="padding:8px 28px 24px;">
+        <a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#ff2e88;color:#ffffff;font-family:Arial,Helvetica,sans-serif;font-size:16px;font-weight:bold;text-decoration:none;padding:14px 28px;border-radius:30px;">Confirmer le changement</a>
+      </td></tr>
+      <tr><td style="padding:0 28px 28px;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.6;color:#8a8a9a;border-top:1px solid #25252f;">
+        <p style="margin:16px 0 8px;">Le bouton ne marche pas&nbsp;? Copie ce lien dans ton navigateur&nbsp;:<br>
+        <a href="{{ .ConfirmationURL }}" style="color:#2ee6ff;word-break:break-all;">{{ .ConfirmationURL }}</a></p>
+        <p style="margin:0;">Ce n'est pas toi qui as fait la demande&nbsp;? Ne clique pas sur le lien et change ton mot de passe depuis le site&nbsp;: ton adresse actuelle reste celle de ton compte.</p>
+      </td></tr>
+    </table>
+  </td></tr>
+</table>
+</div>
