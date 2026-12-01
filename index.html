@@ -977,6 +977,25 @@
   .conseils-modal li{font-size:14px;line-height:1.55;margin-bottom:6px;}
   .conseils-alerte{font-size:14px;line-height:1.55;padding:12px 14px;border-radius:10px;background:rgba(255,159,67,.08);border:1px solid rgba(255,159,67,.35);}
   .conseils-alerte a{color:#ffb36b;}
+  /* Admin : gérer l'annonce d'un membre */
+  .want-card{position:relative;}
+  .annonce-admin-btn{position:absolute;top:6px;right:6px;z-index:3;width:32px;height:32px;padding:0;margin:0;border-radius:50%;font-size:15px;line-height:1;
+    background:rgba(13,13,20,.85);border:1px solid #ffb36b;color:#ffb36b;}
+  .annonce-admin-btn:hover{background:#ffb36b;color:#0d0d14;border-color:#ffb36b;}
+  .annonce-admin-fiche{align-self:flex-start;font-size:12px;padding:6px 12px;margin:0;border-color:#ffb36b;color:#ffb36b;}
+  .annonce-admin-modal{max-width:460px;}
+  .annonce-admin-modal h2{margin:0 0 10px;}
+  .annonce-admin-film{font-family:'Inter',sans-serif;font-size:14px;line-height:1.5;margin-bottom:14px;padding:10px 12px;border-radius:8px;background:var(--card);border:1px solid var(--card-border);}
+  .annonce-admin-film span{font-size:12px;color:var(--muted);}
+  .annonce-admin-champs{display:flex;flex-direction:column;gap:10px;margin-bottom:10px;}
+  .annonce-admin-check{display:flex;align-items:center;gap:8px;font-family:'Inter',sans-serif;font-size:14px;text-transform:none;letter-spacing:0;color:var(--text);margin:0 0 8px;cursor:pointer;}
+  .annonce-admin-check input{width:18px;height:18px;margin:0;}
+  .annonce-admin-prix{display:flex;align-items:center;gap:8px;font-family:'Inter',sans-serif;font-size:14px;text-transform:none;letter-spacing:0;color:var(--muted);margin:0 0 0 26px;}
+  .annonce-admin-prix input{width:110px;margin:0;}
+  .annonce-admin-prix input:disabled{opacity:.4;}
+  #annonceAdminMotif{width:100%;box-sizing:border-box;margin-bottom:8px;}
+  .annonce-admin-retirer{margin-right:auto;border-color:#ff8080;color:#ff8080;}
+  .annonce-admin-retirer:hover{background:#3a1414;border-color:#ff8080;color:#ff8080;}
 
   /* La carte façon TCG */
   .tcg-card{width:100%;aspect-ratio:63/88;border-radius:6%/4.3%;padding:4.5%;box-sizing:border-box;position:relative;overflow:hidden;container-type:inline-size;
@@ -1488,6 +1507,7 @@
         <div class="hamburger-item nav-mobile-item" data-section="sectionAlbum">Album</div>
         <div class="hamburger-item" id="menuProfil">Mon Profil</div>
         <div class="hamburger-item" id="menuStats">Mes Stats</div>
+        <div class="hamburger-item" id="menuInstaller" style="display:none;">📲 Installer l'appli</div>
         <div class="hamburger-item" id="menuPleinEcran">Plein écran</div>
         <div class="hamburger-item hamburger-danger" id="menuLogout">Déconnexion</div>
       </div>
@@ -2240,6 +2260,28 @@
         et porte plainte (commissariat, gendarmerie, ou en ligne sur la plateforme <b>THESEE</b> pour les escroqueries sur internet). Le service <b>Info Escroqueries</b> répond au 0 805 805 817 (gratuit).</li>
     </ul>
     <div class="modal-actions"><button type="button" class="primary" id="conseilsFermer">J'ai compris</button></div>
+  </div>
+</div>
+
+<!-- ADMIN : GÉRER L'ANNONCE D'UN MEMBRE (Market) -->
+<div class="overlay" id="overlayAnnonceAdmin" style="z-index:100002;">
+  <div class="modal annonce-admin-modal">
+    <h2>🛠️ Gérer l'annonce</h2>
+    <div class="annonce-admin-film" id="annonceAdminFilm"></div>
+    <div class="annonce-admin-champs">
+      <label class="annonce-admin-check"><input type="checkbox" id="annonceAdminVente"> En vente</label>
+      <label class="annonce-admin-prix">Prix <input type="number" id="annonceAdminPrix" min="0" step="0.5" inputmode="decimal"> €</label>
+      <label class="annonce-admin-check"><input type="checkbox" id="annonceAdminEchange"> À l'échange</label>
+    </div>
+    <div class="hint" style="margin:0 0 12px;">Le film reste dans le rayon du membre : seule l'annonce est modifiée ou retirée du Market.</div>
+    <label class="annonce-admin-check"><input type="checkbox" id="annonceAdminPrevenir" checked> Prévenir le membre par message</label>
+    <textarea id="annonceAdminMotif" rows="3" maxlength="500" placeholder="Motif (facultatif) : prix abusif, annonce frauduleuse, doublon…"></textarea>
+    <div id="annonceAdminMsg" class="avis-msg"></div>
+    <div class="avis-form-actions">
+      <button type="button" class="annonce-admin-retirer" id="annonceAdminRetirer">🗑️ Retirer du Market</button>
+      <button type="button" id="annonceAdminAnnuler">Annuler</button>
+      <button type="button" class="primary" id="annonceAdminEnregistrer">Enregistrer</button>
+    </div>
   </div>
 </div>
 
@@ -3574,7 +3616,7 @@ document.getElementById('logoAccueil').addEventListener('click', e=>{
   ['overlaySeance','#seanceFermer'], ['overlaySeanceNew','#ccNewAnnuler'], ['dealOverlay','#cancelDealBtn'], ['overlayMemberFilm','#mfCloseBtn'], ['overlayFicheFilm','#ficheFilmCloseBtn'], ['overlayExtrasListe','#extrasListeCloseBtn'],
   ['overlayCDC','#cdcCancelBtn'], ['overlayStats','#statsCloseBtn'], ['overlay','#cancelBtn'],
   ['overlayWant','#wantCancelBtn'], ['overlayWantBulk','#wantBulkCancelBtn'], ['cguOverlay', null],
-  ['overlayAvis','#avisFermer'], ['overlayConseils','#conseilsFermer']
+  ['overlayAvis','#avisFermer'], ['overlayConseils','#conseilsFermer'], ['overlayAnnonceAdmin','#annonceAdminAnnuler']
 ].forEach(([overlayId, boutonFermer])=>{
   const modal=document.querySelector('#'+overlayId+' > .modal');
   if(!modal) return;
@@ -3654,7 +3696,7 @@ let proposerPleinEcran = ()=>{};
   });
 
   const mobile=matchMedia('(max-width:599px)').matches && matchMedia('(pointer:coarse)').matches;
-  const dejaApp=matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches;
+  const dejaApp=matchMedia('(display-mode: standalone)').matches || navigator.standalone===true;
   let quitte=false; try{ quitte=sessionStorage.getItem('pleinEcranQuitte')==='1'; }catch(e){}
   let choix=null; try{ choix=localStorage.getItem('pleinEcranChoix'); }catch(e){}
   const bandeau=document.getElementById('pleinEcranBandeau');
@@ -3698,20 +3740,26 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
 }
 
 // ── PROPOSITION D'INSTALLATION SUR L'ÉCRAN D'ACCUEIL ──
-// Mobile uniquement ; jamais dans l'appli installée (mémorisé dans localStorage `appInstallee`) ;
+// Mobile uniquement ; jamais dans l'appli installée (mémorisé dans localStorage `appInstallee2`) ;
+// toujours accessible par l'entrée « 📲 Installer l'appli » du menu ☰ (même après « ✕ »).
 // « ✕ » la cache 30 jours (localStorage `installReportee`). Sur Android, le navigateur peut ouvrir
 // sa propre fenêtre d'installation (beforeinstallprompt) ; sinon (iPhone…) petit tuto en 3 étapes.
 let invitationInstall = null;
+// Vrai seulement dans l'appli ouverte depuis l'écran d'accueil (manifest : display « standalone »).
+// Le plein écran du navigateur (Fullscreen API) déclenche aussi « display-mode: fullscreen » :
+// il ne doit pas être pris pour une appli installée, sinon la proposition d'installation disparaît.
 function estAppInstallee(){
-  return window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
+  return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true
+    || (window.matchMedia('(display-mode: fullscreen)').matches && !(document.fullscreenElement || document.webkitFullscreenElement));
 }
-try{ if(estAppInstallee()) localStorage.setItem('appInstallee', '1'); }catch(e){}
+// Clé « appInstallee2 » : l'ancienne clé a pu être posée à tort par le plein écran du navigateur
+try{ localStorage.removeItem('appInstallee'); if(estAppInstallee()) localStorage.setItem('appInstallee2', '1'); }catch(e){}
 window.addEventListener('beforeinstallprompt', e=>{
   e.preventDefault(); invitationInstall = e;
   document.getElementById('installAction').textContent = 'Installer';
 });
 window.addEventListener('appinstalled', ()=>{
-  try{ localStorage.setItem('appInstallee', '1'); }catch(e){}
+  try{ localStorage.setItem('appInstallee2', '1'); }catch(e){}
   document.getElementById('installBandeau').classList.remove('visible');
   document.getElementById('overlayInstall').classList.remove('open');
 });
@@ -3747,7 +3795,7 @@ document.getElementById('villeRefuser').addEventListener('click', async ()=>{
 
 function proposerInstallation(){
   try{
-    if(!currentUser || estAppInstallee() || localStorage.getItem('appInstallee')) return;
+    if(!currentUser || estAppInstallee() || localStorage.getItem('appInstallee2')) return;
     if(!window.matchMedia('(max-width:599px) and (pointer:coarse)').matches) return; // pas sur ordinateur
     if(Date.now() < Number(localStorage.getItem('installReportee')||0)) return;
   }catch(e){ return; }
@@ -3791,13 +3839,22 @@ async function lancerInstallation(){
     const choix = await invitationInstall.userChoice.catch(()=>null);
     invitationInstall = null;
     if(choix && choix.outcome==='accepted'){
-      try{ localStorage.setItem('appInstallee', '1'); }catch(e){}
+      try{ localStorage.setItem('appInstallee2', '1'); }catch(e){}
       document.getElementById('installBandeau').classList.remove('visible');
     }
     return;
   }
   afficherTutoInstall();
 }
+// Entrée « Installer l'appli » du menu ☰ : sur téléphone, tant que le site n'est pas ouvert en appli
+(()=>{
+  const item = document.getElementById('menuInstaller');
+  if(window.matchMedia('(pointer:coarse)').matches && !estAppInstallee()) item.style.display = '';
+  item.addEventListener('click', ()=>{
+    document.getElementById('hamburgerMenu').classList.remove('open');
+    lancerInstallation();
+  });
+})();
 document.getElementById('installAction').addEventListener('click', lancerInstallation);
 document.getElementById('installOuvrir').addEventListener('click', lancerInstallation);
 document.getElementById('installFermer').addEventListener('click', ()=>{
@@ -4579,6 +4636,10 @@ function openMemberFilm(it, memberUserId, memberUsername, onClose){
       `<div class="mf-vendeur"><span>${it.forSale?'Vendeur':'Proposé par'} : ${lienMembre(memberUserId, memberUsername)}</span><span id="mfConfiance"></span></div>
        <div class="mf-prudence">⚠️ Transaction directe entre membres, sans garantie du site. <a href="#" onclick="ouvrirConseils();return false;">Nos conseils anti-arnaque</a></div>`);
     afficherConfiance(memberUserId, memberUsername, document.getElementById('mfConfiance'), false);
+    if(currentProfile?.is_admin && it.id){
+      document.getElementById('mfInfos').insertAdjacentHTML('beforeend', '<button type="button" class="annonce-admin-fiche" id="mfAnnonceAdmin">🛠️ Gérer l\'annonce (admin)</button>');
+      document.getElementById('mfAnnonceAdmin').addEventListener('click', ()=>ouvrirAnnonceAdmin(it, memberUserId, memberUsername));
+    }
   }
 
   // Notes : seulement si c'est sa propre fiche
@@ -7036,16 +7097,20 @@ async function loadMarketListings(kind){
     const owner = r.profiles ? r.profiles.username : 'Membre';
     const vendeur = lienMembre(r.user_id, owner) + '<span data-note-uid="'+escHtml(r.user_id||'')+'"></span>';
     const priceLine = (kind==='for_sale' && it.salePrice) ? ('💰 '+it.salePrice+' € · '+vendeur) : vendeur;
+    const adminBtn = (currentProfile?.is_admin && r.user_id!==currentUser.id) ? '<button type="button" class="annonce-admin-btn" title="Gérer cette annonce (admin)">🛠️</button>' : '';
     return '<div class="want-card" data-cid="'+r.id+'">'
-      +'<div class="poster-wrap">'+(it.posterUrl?'<img src="'+it.posterUrl+'">':'<div class="poster-placeholder">'+escHtml(it.title)+'</div>')+'</div>'
+      +adminBtn
+      +'<div class="poster-wrap">'+(it.posterUrl?'<img src="'+escHtml(it.posterUrl)+'">':'<div class="poster-placeholder">'+escHtml(it.title)+'</div>')+'</div>'
       +'<div class="tape-info"><p class="tape-title">'+escHtml(it.title)+'</p>'+(it.year?'<span class="tape-year">'+it.year+'</span>':'')+'</div>'
       +'<div class="want-owners">'+priceLine+'</div>'
       +'</div>';
   }).join('');
   grid.querySelectorAll('.want-card').forEach(el=>{
-    el.addEventListener('click', ()=>{
+    el.addEventListener('click', e=>{
       const r = data.find(x=>String(x.id)===el.dataset.cid);
-      if(r) openMemberFilm(fromRow(r), r.user_id, r.profiles?r.profiles.username:'Membre', null);
+      if(!r) return;
+      if(e.target.closest('.annonce-admin-btn')){ e.stopPropagation(); ouvrirAnnonceAdmin(fromRow(r), r.user_id, r.profiles?r.profiles.username:'Membre'); return; }
+      openMemberFilm(fromRow(r), r.user_id, r.profiles?r.profiles.username:'Membre', null);
     });
   });
   remplirNotesVendeurs(grid); // ★ note moyenne du vendeur, s'il a des avis
@@ -9602,6 +9667,79 @@ document.getElementById('overlayConseils').addEventListener('click', e => {
   if(e.target.id === 'overlayConseils') fermerConseils();
   if(e.target.closest('.conseils-cgu')){ e.preventDefault(); fermerConseils(); openCGU(); }
 });
+
+// ── ADMIN : GÉRER L'ANNONCE D'UN MEMBRE ──
+// Passe par la fonction admin_modifier_annonce (script supabase/2026-12-01_15_admin_market.sql),
+// qui ne touche qu'à vente / échange / prix : le film reste dans le rayon du membre.
+let annonceAdmin = null; // {it, ownerId, ownerName}
+function ouvrirAnnonceAdmin(it, ownerId, ownerName){
+  if(!currentProfile?.is_admin) return;
+  annonceAdmin = {it, ownerId, ownerName};
+  document.getElementById('annonceAdminFilm').innerHTML = '<b>' + escHtml(it.title || '') + '</b>'
+    + (it.format ? ' · ' + escHtml(fmtLabel(it.format)) : '') + '<br><span>Annonce de ' + lienMembre(ownerId, ownerName) + '</span>';
+  document.getElementById('annonceAdminVente').checked = !!it.forSale;
+  document.getElementById('annonceAdminEchange').checked = !!it.forTrade;
+  document.getElementById('annonceAdminPrix').value = it.salePrice || '';
+  document.getElementById('annonceAdminPrevenir').checked = true;
+  document.getElementById('annonceAdminMotif').value = '';
+  document.getElementById('annonceAdminMsg').textContent = '';
+  annonceAdminMajPrix();
+  document.getElementById('overlayAnnonceAdmin').classList.add('open');
+  document.body.classList.add('modal-open');
+}
+function annonceAdminMajPrix(){
+  document.getElementById('annonceAdminPrix').disabled = !document.getElementById('annonceAdminVente').checked;
+}
+function fermerAnnonceAdmin(){
+  document.getElementById('overlayAnnonceAdmin').classList.remove('open');
+  if(!document.querySelector('.overlay.open')) document.body.classList.remove('modal-open');
+}
+async function annonceAdminAppliquer(retirer){
+  if(!annonceAdmin) return;
+  const {it, ownerId} = annonceAdmin;
+  const msg = document.getElementById('annonceAdminMsg');
+  const vente = retirer ? false : document.getElementById('annonceAdminVente').checked;
+  const echange = retirer ? false : document.getElementById('annonceAdminEchange').checked;
+  let prix = null;
+  if(vente){
+    const brut = document.getElementById('annonceAdminPrix').value.trim().replace(',', '.');
+    if(brut){
+      prix = Number(brut);
+      if(!isFinite(prix) || prix < 0 || prix > 100000){ msg.style.color = '#ff8080'; msg.textContent = 'Prix invalide.'; return; }
+    }
+  }
+  if(retirer && !confirm('Retirer « ' + it.title + ' » du Market ?\n\nLe film reste dans le rayon du membre.')) return;
+  msg.style.color = 'var(--muted)'; msg.textContent = 'Enregistrement...';
+  const {error} = await sb.rpc('admin_modifier_annonce', {p_id: String(it.id), p_vente: vente, p_echange: echange, p_prix: prix});
+  if(error){
+    msg.style.color = '#ff8080';
+    msg.textContent = objetAbsent(error)
+      ? '❌ Il faut d\'abord exécuter le script supabase/2026-12-01_15_admin_market.sql dans Supabase.'
+      : '❌ ' + error.message;
+    return;
+  }
+  // Message au membre
+  if(document.getElementById('annonceAdminPrevenir').checked && ownerId){
+    const motif = validateText(document.getElementById('annonceAdminMotif').value, 500);
+    const quoi = (!vente && !echange)
+      ? 'a été retirée du Market'
+      : 'a été modifiée (' + [vente ? 'en vente' + (prix != null ? ' à ' + String(prix).replace('.', ',') + ' €' : '') : 'plus en vente', echange ? 'à l\'échange' : 'plus à l\'échange'].join(', ') + ')';
+    const texte = '🛠️ Message de l\'administration : ton annonce « ' + it.title + ' » ' + quoi + ' par un administrateur.'
+      + (motif ? '\nMotif : ' + motif : '') + '\nLe film reste dans ton rayon. Tu peux répondre à ce message si besoin.';
+    const {error:errMsg} = await sb.from('messages').insert({from_user_id: currentUser.id, to_user_id: ownerId, content: texte});
+    if(errMsg) console.warn('Membre non prévenu :', errMsg.message);
+  }
+  fermerAnnonceAdmin();
+  document.getElementById('overlayMemberFilm').classList.remove('open');
+  if(!document.querySelector('.overlay.open')) document.body.classList.remove('modal-open');
+  if(document.getElementById('marketTabSale').style.display !== 'none') loadMarketListings('for_sale');
+  if(document.getElementById('marketTabTrade').style.display !== 'none') loadMarketListings('for_trade');
+}
+document.getElementById('annonceAdminVente').addEventListener('change', annonceAdminMajPrix);
+document.getElementById('annonceAdminEnregistrer').addEventListener('click', () => annonceAdminAppliquer(false));
+document.getElementById('annonceAdminRetirer').addEventListener('click', () => annonceAdminAppliquer(true));
+document.getElementById('annonceAdminAnnuler').addEventListener('click', fermerAnnonceAdmin);
+document.getElementById('overlayAnnonceAdmin').addEventListener('click', e => { if(e.target.id === 'overlayAnnonceAdmin') fermerAnnonceAdmin(); });
 
 // ── Signaler ──
 function signaler(cibleType, cibleId, membreId, quoi, extrait){
