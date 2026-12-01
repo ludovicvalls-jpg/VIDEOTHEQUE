@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Test des codes-barres — Ma Vidéothèque</title>
+<!--
+  Page de test (non reliée au site) : mesure combien de boîtiers d'un rayon la base gratuite
+  de codes-barres reconnaît, avant de coder le vrai scan ou de payer un service.
+  Scan à l'appareil photo (html5-qrcode) ou saisie du code ; recherche via la fonction
+  Supabase « codes-barres » (membre connecté sur le site requis), puis film TMDB proposé.
+  Les résultats restent sur l'appareil (localStorage « testCodesBarres »).
+-->
+<style>
+  :root{--bg:#0d0d14;--card:#16161f;--card-border:#25252f;--pink:#ff2e88;--cyan:#2ee6ff;--text:#f0eee6;--muted:#8a8a9a;}
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,Arial,sans-serif;font-size:15px;line-height:1.5;}
+  main{max-width:760px;margin:0 auto;padding:20px 16px 60px;}
+  h1{font-size:24px;margin:0 0 6px;color:var(--pink);}
+  p.intro{color:var(--muted);margin:0 0 16px;font-size:14px;}
+  .bloc{background:var(--card);border:1px solid var(--card-border);border-radius:12px;padding:14px;margin-bottom:14px;}
+  .ligne{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+  input{flex:1;min-width:180px;background:#1c1c26;border:1px solid var(--card-border);color:var(--text);padding:10px 12px;border-radius:8px;font-size:16px;}
+  button{background:#1c1c26;border:1px solid var(--card-border);color:var(--text);padding:10px 14px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;}
+  button.primaire{background:var(--pink);border-color:var(--pink);color:#fff;}
+  button:disabled{opacity:.5;cursor:default;}
+  #lecteur{width:100%;max-width:420px;margin:12px auto 0;border-radius:10px;overflow:hidden;display:none;}
+  .alerte{padding:12px 14px;border-radius:10px;background:rgba(255,159,67,.1);border:1px solid rgba(255,159,67,.4);color:#ffb36b;margin-bottom:14px;font-size:14px;}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center;}
+  .stats div{background:#1c1c26;border-radius:8px;padding:8px 4px;}
+  .stats b{display:block;font-size:22px;}
+  .stats span{font-size:11px;color:var(--muted);}
+  .ok b{color:#2fae5e;} .moyen b{color:#ffd23f;} .ko b{color:#ff8080;}
+  .resultat{display:flex;gap:12px;padding:12px;border-radius:10px;background:var(--card);border:1px solid var(--card-border);margin-bottom:8px;}
+  .resultat img{width:56px;height:84px;object-fit:cover;border-radius:4px;flex-shrink:0;background:#1c1c26;}
+  .resultat .vide{width:56px;height:84px;border-radius:4px;flex-shrink:0;background:#1c1c26;display:flex;align-items:center;justify-content:center;font-size:22px;}
+  .resultat .info{flex:1;min-width:0;font-size:13px;}
+  .resultat .verdict{font-weight:700;font-size:14px;}
+  .resultat .code{font-family:monospace;color:var(--muted);font-size:12px;}
+  .resultat .brut{color:var(--muted);overflow-wrap:anywhere;}
+  .resultat .film{margin-top:2px;}
+  .format{display:inline-block;font-size:11px;font-weight:700;padding:1px 6px;border-radius:4px;background:rgba(46,230,255,.15);color:var(--cyan);margin-left:4px;}
+  .retirer{background:none;border:none;color:var(--muted);padding:0 4px;font-size:16px;align-self:flex-start;}
+  #msg{min-height:20px;font-size:13px;margin-top:8px;color:var(--muted);}
+</style>
+</head>
+<body>
+<main>
+  <h1>📷 Test des codes-barres</h1>
+  <p class="intro">Scanne (ou tape) les codes-barres d'une vingtaine de boîtiers de ton rayon : DVD, Blu-ray, 4K, récents et anciens.
+    La page dit pour chacun si la base gratuite le reconnaît et quel film elle propose. Rien n'est ajouté à ton rayon.</p>
+
+  <div id="pasConnecte" class="alerte" style="display:none;">Connecte-toi d'abord sur <a href="/" style="color:#ffb36b;">Ma Vidéothèque</a> avec ce navigateur, puis reviens sur cette page.</div>
+
+  <div class="bloc">
+    <div class="ligne">
+      <button type="button" class="primaire" id="scanBtn">📷 Scanner avec l'appareil photo</button>
+    </div>
+    <div id="lecteur"></div>
+    <div class="ligne" style="margin-top:12px;">
+      <input type="text" id="codeSaisi" inputmode="numeric" placeholder="ou tape les chiffres du code" autocomplete="off">
+      <button type="button" id="testerBtn">Tester</button>
+    </div>
+    <div id="msg"></div>
+  </div>
+
+  <div class="bloc">
+    <div class="stats">
+      <div><b id="sTotal">0</b><span>codes testés</span></div>
+      <div class="ok"><b id="sOk">0</b><span>film trouvé</span></div>
+      <div class="moyen"><b id="sMoyen">0</b><span>produit trouvé, film incertain</span></div>
+      <div class="ko"><b id="sKo">0</b><span>inconnus</span></div>
+    </div>
+    <div id="sQuota" style="font-size:12px;color:var(--muted);margin-top:8px;text-align:center;"></div>
+  </div>
+
+  <div id="liste"></div>
+  <div class="ligne" style="justify-content:flex-end;"><button type="button" id="effacerBtn">Effacer la liste</button></div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+const SUPABASE_URL = "https://enykcstuektwkflccyae.supabase.co";
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVueWtjc3R1ZWt0d2tmbGNjeWFlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODMwMTUyNDMsImV4cCI6MjA5ODU5MTI0M30.dVNdkZpj96cobRQgQCbNW4PjGbTWSbUtGHtogaJeGMo";
+const TMDB_KEY = "3f13274151b3f137a6559b399bbf80aa";
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const CLE = 'testCodesBarres';
+let resultats = [];
+try{ resultats = JSON.parse(localStorage.getItem(CLE) || '[]'); }catch(e){ resultats = []; }
+const enCours = new Set();
+
+function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function msg(t, couleur){ const m = document.getElementById('msg'); m.textContent = t || ''; m.style.color = couleur || 'var(--muted)'; }
+
+// Format du support d'après le nom du produit
+function formatDetecte(t){
+  const s = (t || '').toLowerCase();
+  if(/4k|uhd|ultra hd/.test(s)) return 'Blu-ray 4K';
+  if(/blu[\s-]?ray|bluray|\bbd\b/.test(s)) return 'Blu-ray';
+  if(/\bdvd\b/.test(s)) return 'DVD';
+  if(/\bvhs\b/.test(s)) return 'VHS';
+  if(/laser ?disc/.test(s)) return 'Laser Disc';
+  return null;
+}
+// Nom du produit → titre du film à chercher sur TMDB
+function titreNettoye(t){
+  return (t || '')
+    .replace(/\[[^\]]*\]|\([^)]*\)/g, ' ')
+    // (?<![\p{L}\d]) … (?![\p{L}\d]) : limites de mot qui marchent aussi avec les lettres accentuées
+    .replace(/(?<![\p{L}\d])(4k|uhd|ultra hd|blu[\s-]?ray|bluray|dvd|vhs|laser ?disc|steelbook|combo|digital|hd|bd|import|region\s*\w+|zone\s*\w+|édition|edition|collector|limitée?|limited|spéciale?|special|ultimate|définitive|definitive|director'?s cut|version longue|coffret|box set|widescreen|fullscreen|french|français|vf|vost?f?|\d+\s*(?:disques|discs?))(?![\p{L}\d])/giu, ' ')
+    .replace(/[-–—:|+\/]+\s*$/g, ' ')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+
+// Plusieurs façons de lire le nom du produit, de la plus sûre à la plus large.
+// Ex. « Goodfellas [DVD] Feature Thriller Drama Action… » → « Goodfellas »
+function variantesTitre(titre, description){
+  const avantCrochet = s => (s || '').split(/[\[(]/)[0];
+  const avantTiret = s => (s || '').split(/\s[-–—:|]\s/)[0];   // « Terminator 2 - Le jugement dernier » → « Terminator 2 »
+  return [...new Set([
+      titreNettoye(avantCrochet(titre)), titreNettoye(avantCrochet(description)),
+      titreNettoye(avantTiret(avantCrochet(titre))), titreNettoye(titre)
+    ].map(v => v.replace(/^[\s\-–—:|]+|[\s\-–—:|]+$/g, '')).filter(v => v && v.length >= 2))];
+}
+async function chercherTmdb(titre){
+  if(!titre) return null;
+  const r = await fetch('https://api.themoviedb.org/3/search/multi?api_key=' + TMDB_KEY + '&language=fr-FR&query=' + encodeURIComponent(titre));
+  const d = await r.json();
+  const f = (d.results || []).find(x => x.media_type === 'movie' || x.media_type === 'tv');
+  if(!f) return null;
+  return {id: f.id, type: f.media_type, titre: f.title || f.name, annee: (f.release_date || f.first_air_date || '').slice(0, 4),
+    affiche: f.poster_path ? 'https://image.tmdb.org/t/p/w154' + f.poster_path : null};
+}
+
+async function tester(codeBrut){
+  const code = String(codeBrut || '').replace(/\D/g, '');
+  if(code.length < 8 || code.length > 14){ msg('Code invalide : il faut 8 à 14 chiffres.', '#ff8080'); return; }
+  if(resultats.some(r => r.code === code) || enCours.has(code)){ msg('Code ' + code + ' déjà testé.'); return; }
+  enCours.add(code);
+  msg('Recherche de ' + code + '…');
+  try{
+    const {data, error} = await sb.functions.invoke('codes-barres', {body: {code}});
+    if(error){
+      const absente = /not found|404|Failed to send|FunctionsFetchError/i.test(error.message || '') || error.context?.status === 404;
+      msg(absente ? '❌ La fonction « codes-barres » n\'est pas encore installée dans Supabase (voir la notice).'
+                  : '❌ ' + (error.context?.status === 401 ? 'Non connecté : connecte-toi sur le site.' : error.message), '#ff8080');
+      return;
+    }
+    if(data.erreur === 'limite'){ msg('⏳ Quota gratuit du jour épuisé (100 recherches). Réessaie demain.', '#ffb36b'); return; }
+    if(data.erreur && data.erreur !== 'code_invalide'){ msg('❌ Service indisponible : ' + data.erreur, '#ff8080'); return; }
+    let film = null, nettoye = '';
+    if(data.trouve){
+      const variantes = variantesTitre(data.titre, data.description);
+      nettoye = variantes[0] || '';
+      for(const v of variantes){
+        film = await chercherTmdb(v).catch(() => null);
+        if(film){ nettoye = v; break; }
+      }
+    }
+    resultats.unshift({code, trouve: !!data.trouve, produit: data.titre, marque: data.marque, nettoye,
+      format: formatDetecte(data.titre), film, invalide: data.erreur === 'code_invalide', quand: Date.now()});
+    if(typeof data.restant === 'number') localStorage.setItem(CLE + 'Quota', String(data.restant));
+    sauver(); afficher();
+    msg(data.trouve ? '✓ ' + code + ' testé.' : '✗ ' + code + ' inconnu de la base.', data.trouve ? '#2fae5e' : '#ff8080');
+  }catch(e){
+    msg('❌ ' + e.message, '#ff8080');
+  }finally{
+    enCours.delete(code);
+  }
+}
+
+function sauver(){ try{ localStorage.setItem(CLE, JSON.stringify(resultats.slice(0, 200))); }catch(e){} }
+
+function afficher(){
+  const ok = resultats.filter(r => r.trouve && r.film).length;
+  const moyen = resultats.filter(r => r.trouve && !r.film).length;
+  document.getElementById('sTotal').textContent = resultats.length;
+  document.getElementById('sOk').textContent = ok + (resultats.length ? ' (' + Math.round(ok / resultats.length * 100) + ' %)' : '');
+  document.getElementById('sMoyen').textContent = moyen;
+  document.getElementById('sKo').textContent = resultats.length - ok - moyen;
+  const q = localStorage.getItem(CLE + 'Quota');
+  document.getElementById('sQuota').textContent = q !== null ? 'Recherches gratuites restantes aujourd\'hui (pour tout le site) : ' + q : '';
+  document.getElementById('liste').innerHTML = resultats.map((r, i) => {
+    const verdict = !r.trouve ? (r.invalide ? '❌ Code non valide' : '❌ Inconnu de la base')
+                  : r.film ? '✅ Reconnu' : '🟡 Produit trouvé, film non identifié';
+    return '<div class="resultat">'
+      + (r.film && r.film.affiche ? '<img src="' + esc(r.film.affiche) + '" alt="">' : '<div class="vide">' + (r.trouve ? '?' : '∅') + '</div>')
+      + '<div class="info"><div class="verdict">' + verdict + (r.format ? '<span class="format">' + esc(r.format) + '</span>' : '') + '</div>'
+      + '<div class="code">' + esc(r.code) + '</div>'
+      + (r.produit ? '<div class="brut">Produit : ' + esc(r.produit) + (r.marque ? ' · ' + esc(r.marque) : '') + '</div>' : '')
+      + (r.film ? '<div class="film">🎬 ' + esc(r.film.titre) + (r.film.annee ? ' (' + esc(r.film.annee) + ')' : '') + (r.film.type === 'tv' ? ' · série' : '') + '</div>'
+               : (r.trouve ? '<div class="brut">Recherche TMDB : « ' + esc(r.nettoye) + ' » sans résultat</div>' : ''))
+      + '</div><button type="button" class="retirer" data-i="' + i + '" title="Retirer">✕</button></div>';
+  }).join('');
+}
+
+document.getElementById('liste').addEventListener('click', e => {
+  const b = e.target.closest('[data-i]');
+  if(!b) return;
+  resultats.splice(Number(b.dataset.i), 1); sauver(); afficher();
+});
+document.getElementById('effacerBtn').addEventListener('click', () => {
+  if(resultats.length && !confirm('Effacer tous les résultats ?')) return;
+  resultats = []; sauver(); afficher();
+});
+document.getElementById('testerBtn').addEventListener('click', () => {
+  const champ = document.getElementById('codeSaisi');
+  tester(champ.value); champ.value = '';
+});
+document.getElementById('codeSaisi').addEventListener('keydown', e => { if(e.key === 'Enter') document.getElementById('testerBtn').click(); });
+
+// ── Scan à l'appareil photo ──
+let lecteur = null, dernier = '', dernierQuand = 0;
+document.getElementById('scanBtn').addEventListener('click', async () => {
+  const zone = document.getElementById('lecteur');
+  const btn = document.getElementById('scanBtn');
+  if(lecteur){ await lecteur.stop().catch(() => {}); lecteur = null; zone.style.display = 'none'; btn.textContent = '📷 Scanner avec l\'appareil photo'; return; }
+  if(typeof Html5Qrcode === 'undefined'){ msg('❌ Le lecteur n\'a pas pu se charger.', '#ff8080'); return; }
+  zone.style.display = 'block';
+  const F = Html5QrcodeSupportedFormats;
+  lecteur = new Html5Qrcode('lecteur', {formatsToSupport: [F.EAN_13, F.EAN_8, F.UPC_A, F.UPC_E], experimentalFeatures: {useBarCodeDetectorIfSupported: true}, verbose: false});
+  try{
+    await lecteur.start({facingMode: 'environment'}, {fps: 10, qrbox: {width: 280, height: 140}}, texte => {
+      // Le même code est lu plusieurs fois par seconde : on l'ignore pendant 3 s
+      if(texte === dernier && Date.now() - dernierQuand < 3000) return;
+      dernier = texte; dernierQuand = Date.now();
+      if(navigator.vibrate) navigator.vibrate(60);
+      tester(texte);
+    });
+    btn.textContent = '⏹ Arrêter le scan';
+    msg('Vise le code-barres d\'un boîtier : il est testé tout seul. Passe ensuite au suivant.');
+  }catch(e){
+    lecteur = null; zone.style.display = 'none';
+    msg('❌ Appareil photo inaccessible : ' + (e && e.message ? e.message : e) + '. Tu peux taper les codes à la main.', '#ff8080');
+  }
+});
+
+// Il faut être connecté sur le site (la fonction Supabase est réservée aux membres)
+sb.auth.getSession().then(({data}) => {
+  if(!data.session){
+    document.getElementById('pasConnecte').style.display = '';
+    document.getElementById('scanBtn').disabled = true;
+    document.getElementById('testerBtn').disabled = true;
+  }
+});
+afficher();
+</script>
+</body>
+</html>
