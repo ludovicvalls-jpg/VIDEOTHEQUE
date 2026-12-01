@@ -843,31 +843,81 @@
   .album-sub{font-family:'Inter',monospace;font-size:11px;color:var(--muted);margin-top:4px;}
   .album-progress{height:6px;background:#1c1c26;border-radius:6px;overflow:hidden;margin-bottom:12px;}
   .album-progress-bar{height:100%;width:0;background:linear-gradient(90deg,var(--pink),#9b5cff,var(--cyan));border-radius:6px;transition:width .6s ease;}
-  .album-book{background:linear-gradient(180deg,#1a1424,#120f1a);border:1px solid #2e2540;border-radius:10px;padding:14px 12px;box-shadow:inset 0 0 40px rgba(0,0,0,.5),0 10px 30px rgba(0,0,0,.4);position:relative;overflow:hidden;}
-  .album-book::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.012) 0 8px,transparent 8px 16px);pointer-events:none;}
-  .album-page{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;position:relative;}
-  @media(min-width:600px){.album-page{gap:16px;}}
-  .album-page.turn-next{animation:albumTurnNext .35s ease;}
-  .album-page.turn-prev{animation:albumTurnPrev .35s ease;}
-  @keyframes albumTurnNext{from{opacity:0;transform:translateX(30px) rotateY(-12deg);}to{opacity:1;transform:none;}}
-  @keyframes albumTurnPrev{from{opacity:0;transform:translateX(-30px) rotateY(12deg);}to{opacity:1;transform:none;}}
+  @media(min-width:900px){ .album-wrap{max-width:1120px;} }
+  .album-book{position:relative;}
+  .album-page{position:relative;}
+
+  /* ── Le classeur : couverture, feuilles, pochettes plastique, anneaux ── */
+  .album-page.classeur{display:grid;perspective:2400px;padding:14px;border-radius:16px;
+    background:radial-gradient(120% 90% at 50% 0%,#33224a 0%,#1d1429 55%,#140e1d 100%);
+    box-shadow:0 22px 50px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.05) inset,0 0 40px rgba(155,92,255,.12);}
+  .album-page.classeur::before{content:'';position:absolute;inset:6px;border:1px dashed rgba(255,210,63,.22);border-radius:12px;pointer-events:none;}
+  .classeur.double{grid-template-columns:1fr 34px 1fr;}
+  .classeur.simple{grid-template-columns:22px 1fr;padding:12px 12px 12px 8px;}
+  .classeur-cote{position:relative;min-width:0;}
+  .feuille{height:100%;box-sizing:border-box;position:relative;padding:12px 12px 28px;
+    background:linear-gradient(180deg,#201a2c,#17131f);}
+  .gauche .feuille{border-radius:9px 3px 3px 9px;box-shadow:inset -22px 0 24px -16px rgba(0,0,0,.75),inset 0 0 30px rgba(0,0,0,.35);}
+  .droite .feuille,.unique .feuille,.face .feuille{border-radius:3px 9px 9px 3px;box-shadow:inset 22px 0 24px -16px rgba(0,0,0,.75),inset 0 0 30px rgba(0,0,0,.35);}
+  .feuille-vide::after{content:'Ma Vidéothèque';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:4px;color:rgba(255,255,255,.05);}
+  .feuille-dos{background:linear-gradient(180deg,#1b1625,#141019);}
+  .feuille-grille{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+  .feuille-folio{position:absolute;left:0;right:0;bottom:7px;text-align:center;font-family:'Inter',sans-serif;font-size:10px;font-weight:600;letter-spacing:2px;color:#5d5470;}
+  .poche{aspect-ratio:63/88;border-radius:7px;position:relative;background:rgba(255,255,255,.025);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),inset 0 3px 8px rgba(0,0,0,.55);}
+  .poche::after{content:'';position:absolute;inset:-2px;border-radius:9px;pointer-events:none;z-index:2;
+    background:linear-gradient(125deg,rgba(255,255,255,.14) 0%,rgba(255,255,255,0) 26%,rgba(255,255,255,0) 64%,rgba(255,255,255,.07) 82%,rgba(255,255,255,0) 100%);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);}
+  .poche::before{content:'';position:absolute;left:10%;right:10%;top:-2px;height:4px;border-radius:0 0 4px 4px;background:rgba(0,0,0,.4);z-index:3;}
+  .poche.pleine{cursor:pointer;transition:transform .18s;}
+  .poche.pleine:hover{transform:translateY(-3px);}
+  .poche.pleine:active{transform:scale(.97);}
+  .poche.mystere{display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:repeating-linear-gradient(135deg,rgba(255,255,255,.022) 0 6px,transparent 6px 12px),#15111d;}
+  .poche-mystere{font-family:'Bebas Neue',sans-serif;font-size:34px;line-height:1;color:#3d3450;}
+  .poche-etoiles{font-size:9px;margin-top:4px;color:#4a4060;}
+  .poche.hint-rare{box-shadow:inset 0 0 0 1px rgba(46,230,255,.3),inset 0 3px 8px rgba(0,0,0,.55);}
+  .poche.hint-rare .poche-etoiles{color:rgba(46,230,255,.65);}
+  .poche.hint-legendaire{box-shadow:inset 0 0 0 1px rgba(255,210,63,.4),inset 0 3px 8px rgba(0,0,0,.55);}
+  .poche.hint-legendaire .poche-etoiles{color:rgba(255,210,63,.75);}
+  .classeur-reliure{display:flex;flex-direction:column;justify-content:space-around;align-items:center;padding:34px 0;
+    background:linear-gradient(90deg,#0f0a15,#2a2136 45%,#2a2136 55%,#0f0a15);}
+  .classeur-reliure i{display:block;width:34px;height:13px;border-radius:8px;
+    background:linear-gradient(180deg,#fbfbff,#a9a9b8 42%,#5f5f6d 58%,#dedee8);box-shadow:0 3px 5px rgba(0,0,0,.6);}
+  .classeur.simple .classeur-reliure i{width:20px;height:10px;}
+  /* La feuille qui tourne (recto = page quittée, verso = page qui arrive) */
+  .feuille-tournante{position:absolute;top:14px;bottom:14px;z-index:5;transform-style:preserve-3d;}
+  .feuille-tournante .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;}
+  .feuille-tournante .face.verso{transform:rotateY(180deg);}
+  .feuille-tournante .face::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    background:linear-gradient(90deg,rgba(0,0,0,.35),rgba(0,0,0,0) 40%);animation:albumOmbre .75s ease-in-out forwards;}
+  .double .feuille-tournante.vers-gauche{left:calc(50% + 17px);right:14px;transform-origin:left center;animation:albumVersGauche .75s cubic-bezier(.45,.05,.3,1) forwards;}
+  .double .feuille-tournante.vers-droite{left:14px;right:calc(50% + 17px);transform-origin:right center;animation:albumVersDroite .75s cubic-bezier(.45,.05,.3,1) forwards;}
+  .simple .feuille-tournante{top:12px;bottom:12px;left:30px;right:12px;transform-origin:left center;}
+  .simple .feuille-tournante.part{animation:albumPart .6s cubic-bezier(.45,.05,.3,1) forwards;}
+  .simple .feuille-tournante.revient{animation:albumRevient .6s cubic-bezier(.45,.05,.3,1) forwards;}
+  @keyframes albumVersGauche{from{transform:rotateY(0);}to{transform:rotateY(-180deg);}}
+  @keyframes albumVersDroite{from{transform:rotateY(0);}to{transform:rotateY(180deg);}}
+  @keyframes albumPart{from{transform:rotateY(0);}to{transform:rotateY(-180deg);}}
+  @keyframes albumRevient{from{transform:rotateY(-180deg);}to{transform:rotateY(0);}}
+  @keyframes albumOmbre{0%{opacity:0;}50%{opacity:1;}100%{opacity:0;}}
+  @media(max-width:599px){
+    .feuille{padding:8px 8px 24px;}
+    .feuille-grille{gap:7px;}
+    .poche-mystere{font-size:26px;}
+  }
   .album-pager{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:12px;}
   .album-pager button{font-size:18px;padding:4px 16px;}
   .album-pager button:disabled{opacity:.3;cursor:default;}
   .album-pager span{font-family:'Inter',monospace;font-size:11px;color:var(--muted);min-width:90px;text-align:center;}
   .album-empty{grid-column:1/-1;text-align:center;padding:40px 10px;color:var(--muted);font-family:'Inter',monospace;font-size:12px;line-height:1.7;}
-  .album-slot{aspect-ratio:63/88;border-radius:6px;position:relative;}
-  .album-slot.slot-owned{cursor:pointer;transition:transform .15s;}
-  .album-slot.slot-owned:active{transform:scale(.96);}
-  .album-slot.slot-empty{border:2px dashed #3a3150;background:rgba(0,0,0,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6px;box-sizing:border-box;}
-  .album-slot.slot-empty.hint-rare{border-color:rgba(46,230,255,.35);}
-  .album-slot.slot-empty.hint-legendaire{border-color:rgba(255,210,63,.45);}
-  .slot-num{font-family:'Bebas Neue',sans-serif;font-size:22px;color:#4a4060;letter-spacing:1px;}
-  .slot-title{font-family:'Inter',monospace;font-size:9px;color:#6d6585;line-height:1.3;margin-top:4px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;}
-  .slot-title.slot-mystere{font-family:'Bebas Neue',sans-serif;font-size:30px;line-height:1;color:#3a3150;}
-  .slot-stars{font-size:9px;margin-top:4px;color:#4a4060;}
-  .hint-rare .slot-stars{color:rgba(46,230,255,.6);}
-  .hint-legendaire .slot-stars{color:rgba(255,210,63,.7);}
+  .album-aide{font-family:'Inter',sans-serif;font-size:12px;line-height:1.5;color:var(--muted);margin:-4px 0 12px;}
+  .album-onglets{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;}
+  .album-onglet{font-family:'Inter',sans-serif;font-size:13px;font-weight:600;text-transform:none;letter-spacing:0;padding:7px 14px;border-radius:999px;background:var(--card);border:1px solid var(--card-border);color:var(--text);cursor:pointer;}
+  .album-onglet small{font-weight:400;color:var(--muted);margin-left:4px;}
+  .album-onglet.active{background:var(--pink);border-color:var(--pink);color:#fff;}
+  .album-onglet.active small{color:rgba(255,255,255,.8);}
 
   /* La carte façon TCG */
   .tcg-card{width:100%;aspect-ratio:63/88;border-radius:6%/4.3%;padding:4.5%;box-sizing:border-box;position:relative;overflow:hidden;container-type:inline-size;
@@ -879,7 +929,9 @@
   .tcg-card.full-art img{width:100%;height:100%;object-fit:cover;display:block;}
   .tcg-inner{width:100%;height:100%;background:#101018;border-radius:4%/3%;display:flex;flex-direction:column;overflow:hidden;}
   .tcg-top{display:flex;justify-content:space-between;align-items:center;padding:3% 5%;background:#0b0b12;}
-  .tcg-num{font-family:'Bebas Neue',sans-serif;font-size:11cqw;letter-spacing:.5px;color:var(--text);line-height:1;}
+  .tcg-genre{font-family:'Inter',sans-serif;font-size:5.5cqw;font-weight:800;letter-spacing:.12em;color:#c9c9d6;line-height:1;min-height:8cqw;display:flex;align-items:center;}
+  .r-rare .tcg-genre{color:var(--cyan);}
+  .r-legendaire .tcg-genre{color:#ffd23f;}
   .tcg-stars{font-size:8cqw;color:#c9c9d6;line-height:1;}
   .r-rare .tcg-stars{color:var(--cyan);}
   .r-legendaire .tcg-stars{color:#ffd23f;}
@@ -907,6 +959,10 @@
   .booster-overlay{position:fixed;inset:0;z-index:2000000;display:none;align-items:center;justify-content:center;flex-direction:column;
     background:radial-gradient(circle at 50% 45%,#2a1640 0%,#0d0d14 65%);overflow:hidden;touch-action:manipulation;}
   .booster-overlay.open{display:flex;animation:boosterFadeIn .3s ease;}
+  /* Petit écran : le contenu (avec l'explication de la 1re carte) peut dépasser, on laisse défiler */
+  .booster-overlay{overflow-y:auto;justify-content:safe center;padding:16px 0 calc(16px + env(safe-area-inset-bottom));box-sizing:border-box;}
+  .booster-overlay > *{flex-shrink:0;}
+  @media(max-width:599px){ .booster-premiere{font-size:12px;margin:10px 16px 0;} }
   @keyframes boosterFadeIn{from{opacity:0;}to{opacity:1;}}
   .booster-count{font-family:'Inter',monospace;font-size:11px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:34px;min-height:16px;}
   .booster-scene{position:relative;width:min(62vw,250px);aspect-ratio:63/88;display:flex;align-items:center;justify-content:center;}
@@ -965,6 +1021,9 @@
   .booster-info-rar{font-family:'Inter',monospace;font-size:11px;letter-spacing:2px;text-transform:uppercase;margin-top:6px;color:#c9c9d6;}
   .booster-info-rar.r-rare{color:var(--cyan);}
   .booster-info-rar.r-legendaire{color:#ffd23f;text-shadow:0 0 10px rgba(255,210,63,.6);}
+  .booster-premiere{max-width:360px;margin:14px auto 0;padding:12px 14px;border-radius:10px;background:rgba(46,230,255,.08);border:1px solid rgba(46,230,255,.35);
+    font-family:'Inter',sans-serif;font-size:13px;line-height:1.55;color:var(--text);text-align:left;}
+  .booster-premiere b{color:var(--cyan);font-weight:700;}
   .booster-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:16px;opacity:0;pointer-events:none;transition:opacity .4s;padding:0 16px;}
   .booster-actions.show{opacity:1;pointer-events:auto;}
   .booster-skip{position:absolute;top:16px;right:16px;font-family:'Inter',monospace;font-size:11px;background:transparent;border:1px solid var(--card-border);color:var(--muted);padding:6px 10px;border-radius:4px;cursor:pointer;z-index:6;}
@@ -1223,12 +1282,14 @@
   }
   @keyframes extrasPopup{from{transform:scale(.94);opacity:0;}}
   /* Proposition d'installation : fin bandeau au-dessus de la barre du bas (mobile uniquement) */
-  #installBandeau{display:none;}
+  #installBandeau,#pleinEcranBandeau{display:none;}
   @media(max-width:599px){
-    #installBandeau.visible{display:flex;align-items:center;gap:10px;position:fixed;left:8px;right:8px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:8999;
+    #installBandeau.visible,#pleinEcranBandeau.visible{display:flex;align-items:center;gap:10px;position:fixed;left:8px;right:8px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:8999;
       padding:8px 8px 8px 10px;border-radius:12px;background:rgba(22,22,30,.97);border:1px solid rgba(46,230,255,.25);box-shadow:0 8px 24px rgba(0,0,0,.5);
       -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);animation:installMonte .35s ease;}
-    #installBandeau.visible ~ #remonterBtn, body:has(#installBandeau.visible) #remonterBtn{bottom:calc(138px + env(safe-area-inset-bottom));}
+    #installBandeau.visible ~ #remonterBtn, body:has(#installBandeau.visible) #remonterBtn, body:has(#pleinEcranBandeau.visible) #remonterBtn{bottom:calc(138px + env(safe-area-inset-bottom));}
+    .plein-ecran-icone{width:36px;height:36px;border-radius:9px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:rgba(46,230,255,.12);color:var(--cyan);}
+    .plein-ecran-icone svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
   }
   @keyframes installMonte{from{transform:translateY(20px);opacity:0;}}
   .install-icone{width:36px;height:36px;border-radius:9px;flex-shrink:0;}
@@ -1409,6 +1470,8 @@
       <button id="albumBackBtn" type="button" style="display:none;font-size:11px;">← Mon album</button>
     </div>
     <div class="album-progress"><div class="album-progress-bar" id="albumProgressBar"></div></div>
+    <div class="album-aide" id="albumAide">Chaque carte est liée à un film : ajoute-le à ton rayon pour la gagner. Les cartes Acteurs et Réalisateurs se gagnent avec 3 de leurs films dans ton rayon.</div>
+    <div class="album-onglets" id="albumOnglets"></div>
     <div class="album-book" id="albumBook"><div class="album-page" id="albumPage"></div></div>
     <div class="album-pager">
       <button type="button" id="albumPrevBtn">‹</button>
@@ -1422,7 +1485,13 @@
       <div id="albumAdminPanel" style="display:none;">
         <h3>Nouvelle carte</h3>
         <div class="field">
-          <label>1. Le film ou la série</label>
+          <label>1. Le sujet de la carte</label>
+          <div class="card-src-tabs" id="cardKindTabs">
+            <button type="button" class="deals-filter-btn active" data-kind="film">🎬 Film ou série</button>
+            <button type="button" class="deals-filter-btn" data-kind="acteur">⭐ Acteur / actrice</button>
+            <button type="button" class="deals-filter-btn" data-kind="realisateur">🎥 Réalisateur / réalisatrice</button>
+          </div>
+          <div class="hint" id="cardKindAide" style="margin:0 0 8px;">Les membres gagnent la carte quand ils ont ce film dans leur rayon.</div>
           <div style="display:flex;gap:8px;">
             <input type="text" id="cardAdminSearch" placeholder="Titre..." style="flex:1;">
             <button type="button" id="cardAdminSearchBtn">Chercher</button>
@@ -1994,6 +2063,12 @@
   </div>
 </div>
 <!-- PROPOSITION D'INSTALLATION (mobile uniquement) -->
+<div id="pleinEcranBandeau" role="region" aria-label="Plein écran">
+  <span class="plein-ecran-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></span>
+  <div class="install-texte"><b>Passer en plein écran ?</b><span>Sans la barre du navigateur</span></div>
+  <button type="button" id="pleinEcranOui" class="install-btn">Activer</button>
+  <button type="button" id="pleinEcranNon" class="install-x" aria-label="Non merci">✕</button>
+</div>
 <div id="installBandeau" role="region" aria-label="Installer l'application">
   <img src="icons/icon-192.png" alt="" class="install-icone">
   <button type="button" id="installOuvrir" class="install-texte"><b>Ma Vidéothèque en appli</b><span>Ajoute-la à ton écran d'accueil</span></button>
@@ -2868,7 +2943,8 @@ async function onLogin(user){
 
   chargerVedette(); // grande image du haut, sans attendre
   setTimeout(proposerVille, 2500); // ville vide et jamais refusée
-  setTimeout(proposerInstallation, 4000); // mobile uniquement, jamais une fois installée
+  setTimeout(proposerInstallation, 4000);
+  setTimeout(()=>proposerPleinEcran(), 9000); // mobile : proposé une fois, jamais imposé // mobile uniquement, jamais une fois installée
   await chargerModeration(); // membres bloqués (avant le fil et les messages) + signalements pour les admins
   await loadCollection();
   await loadWantlist();
@@ -2882,6 +2958,7 @@ async function onLogin(user){
 }
 function onLogout(){
   document.getElementById("installBandeau")?.classList.remove("visible");
+  document.getElementById("pleinEcranBandeau")?.classList.remove("visible");
   currentUser=null; currentProfile=null; collection=[]; wantlist=[];
   membresBloques=new Set();
   document.body.classList.remove('modo-a-traiter');
@@ -3394,9 +3471,12 @@ document.getElementById('logoAccueil').addEventListener('click', e=>{
 })();
 
 // ── PLEIN ÉCRAN ──
-// Les navigateurs interdisent le plein écran sans geste de l'utilisateur : sur smartphone,
-// on le demande donc au premier appui. Si le membre le quitte, on ne le redemande plus
-// pendant la session. Une entrée « Plein écran » du menu permet de l'activer/désactiver.
+// Rien n'est imposé : sur smartphone, un bandeau propose le plein écran (proposerPleinEcran,
+// appelée par onLogin). Réponse gardée dans localStorage `pleinEcranChoix` : '1' = oui (le plein
+// écran se remet alors au premier appui de chaque visite), '0' = non (plus jamais proposé).
+// Si le membre le quitte, on ne le remet plus pendant la session. Le bouton de l'en-tête et
+// l'entrée « Plein écran » du menu permettent toujours de l'activer/désactiver.
+let proposerPleinEcran = ()=>{};
 (()=>{
   const el=document.documentElement;
   const demander=el.requestFullscreen||el.webkitRequestFullscreen;
@@ -3426,12 +3506,40 @@ document.getElementById('logoAccueil').addEventListener('click', e=>{
   const mobile=matchMedia('(max-width:599px)').matches && matchMedia('(pointer:coarse)').matches;
   const dejaApp=matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches;
   let quitte=false; try{ quitte=sessionStorage.getItem('pleinEcranQuitte')==='1'; }catch(e){}
-  if(mobile && !dejaApp && !quitte){
+  let choix=null; try{ choix=localStorage.getItem('pleinEcranChoix'); }catch(e){}
+  const bandeau=document.getElementById('pleinEcranBandeau');
+  const memoriser=v=>{ choix=v; try{ localStorage.setItem('pleinEcranChoix', v); }catch(e){} };
+
+  // Le membre a déjà dit oui : on remet le plein écran au premier appui de la visite
+  if(mobile && !dejaApp && !quitte && choix==='1'){
     document.addEventListener('click', e=>{
-      if(e.target.closest && e.target.closest('#menuPleinEcran, #pleinEcranBtn')) return;
+      if(e.target.closest && e.target.closest('#menuPleinEcran, #pleinEcranBtn, #pleinEcranNon')) return;
       if(!enPleinEcran()) activer();
     }, {once:true, capture:true});
   }
+  // Activer / désactiver à la main compte aussi comme une réponse
+  menuItem?.addEventListener('click', ()=>memoriser(enPleinEcran() ? '0' : '1'), true);
+  headerBtn?.addEventListener('click', ()=>memoriser(enPleinEcran() ? '0' : '1'), true);
+
+  let essais=0;
+  proposerPleinEcran=()=>{
+    if(!currentUser || !mobile || dejaApp || choix!==null || enPleinEcran()) return;
+    // Pas en même temps que le bandeau d'installation ou une autre fenêtre : on réessaie plus tard
+    if(document.getElementById('installBandeau').classList.contains('visible') || document.querySelector('.overlay.open, .booster-overlay.open')){
+      if(++essais < 10) setTimeout(proposerPleinEcran, 15000);
+      return;
+    }
+    bandeau.classList.add('visible');
+  };
+  document.getElementById('pleinEcranOui').addEventListener('click', ()=>{
+    bandeau.classList.remove('visible');
+    memoriser('1');
+    activer();
+  });
+  document.getElementById('pleinEcranNon').addEventListener('click', ()=>{
+    bandeau.classList.remove('visible');
+    memoriser('0');
+  });
 })();
 
 // Application installable : enregistre le service worker (sw.js, sans cache)
@@ -3503,8 +3611,18 @@ const ICO_INSTALL = {
   ok:'<svg viewBox="0 0 24 24"><path d="M5 12.5 10 17l9-10"/></svg>'
 };
 function afficherTutoInstall(){
-  const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
-  const etapes = ios ? [
+  const ua = navigator.userAgent;
+  const ios = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+  const firefox = /Firefox|FxiOS/i.test(ua); // Firefox sur Android (« Firefox ») ou sur iPhone (« FxiOS »)
+  const etapes = firefox && ios ? [
+    [ICO_INSTALL.points, 'Touche le <b>menu ☰</b> de Firefox', 'en bas à droite de l\'écran'],
+    [ICO_INSTALL.partager, 'Choisis <b>Partager</b>', 'puis <b>Sur l\'écran d\'accueil</b> dans la liste'],
+    [ICO_INSTALL.ok, 'Touche <b>Ajouter</b>', 'l\'icône MV apparaît avec tes autres applis']
+  ] : firefox ? [
+    [ICO_INSTALL.points, 'Ouvre le <b>menu ⋮</b> de Firefox', 'en bas ou en haut à droite, selon la place de ta barre d\'adresse'],
+    [ICO_INSTALL.ajouter, 'Choisis <b>Ajouter à l\'écran d\'accueil</b>', 'ou « Installer » ; sinon regarde dans « Plus »'],
+    [ICO_INSTALL.ok, 'Confirme avec <b>Ajouter</b>', 'l\'icône MV apparaît avec tes autres applis']
+  ] : ios ? [
     [ICO_INSTALL.partager, 'Touche le bouton <b>Partager</b>', 'en bas de Safari (ou en haut à droite sur iPad)'],
     [ICO_INSTALL.ajouter, 'Choisis <b>Sur l\'écran d\'accueil</b>', 'fais défiler la liste vers le bas si besoin'],
     [ICO_INSTALL.ok, 'Touche <b>Ajouter</b>', 'l\'icône MV apparaît avec tes autres applis']
@@ -9556,9 +9674,20 @@ document.getElementById('saveDealBtn').addEventListener('click', async()=>{
 
 // ════════════════════════════════════════════════════════════
 // ALBUM DE CARTES À COLLECTIONNER
-// Une carte est liée à un film (numéro TMDB). Quand un membre a ce film
+// Une carte « film » est liée à un film (numéro TMDB) : quand un membre a ce film
 // dans sa collection, il gagne la carte et ouvre un booster.
+// Une carte « acteur » / « réalisateur » est liée à une personne TMDB (person_id) :
+// elle se gagne avec CARTE_PERSONNE_FILMS films de cette personne dans son rayon
+// (castCrew / directors, comparés au nom). Script : supabase/2026-12-01_13_cartes_acteurs_realisateurs.sql
+// Les cartes ne sont plus numérotées à l'écran (la colonne num ne sert plus qu'à l'ordre).
 // ════════════════════════════════════════════════════════════
+const CARD_KINDS = {
+  film:        {onglet:'Films',        badge:'',            mystere:'Carte mystère : ajoute des films à ton rayon pour la découvrir'},
+  acteur:      {onglet:'Acteurs',      badge:'ACTEUR',      mystere:'Carte mystère : un acteur ou une actrice dont tu as 3 films dans ton rayon'},
+  realisateur: {onglet:'Réalisateurs', badge:'RÉALISATEUR', mystere:'Carte mystère : un réalisateur ou une réalisatrice dont tu as 3 films dans ton rayon'}
+};
+const CARTE_PERSONNE_FILMS = 3;
+function cardKind(c){ return CARD_KINDS[c && c.kind] ? c.kind : 'film'; }
 const CARD_RARITIES = {
   commune:    {label:'Commune',    stars:'★',   cls:'r-commune'},
   rare:       {label:'Rare',       stars:'★★',  cls:'r-rare'},
@@ -9568,6 +9697,8 @@ const ALBUM_PER_PAGE = 9;
 let albumAllCards = [];
 let albumOwnedIds = new Set();
 let albumPageIdx = 0;
+let albumKind = 'film';       // onglet de l'album : film / acteur / realisateur
+let boosterPremiere = null;   // {restant} si ce sont les toutes premières cartes du membre
 let albumViewUser = null;     // null = mon album ; sinon {id, username}
 let albumPendingUser = null;  // album à ouvrir au prochain affichage de la section
 let cardsCheckRunning = false;
@@ -9578,23 +9709,37 @@ let cardAdminBlob = null;     // image réduite prête à envoyer
 
 function cardAttr(v){ return escHtml(v).replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
 function cardRarity(c){ return CARD_RARITIES[c.rarity] || CARD_RARITIES.commune; }
-function cardNumLabel(c){ return '#' + String(c.num || 0).padStart(3, '0'); }
 function cardFilmKey(tmdbId, isSeries){ return (isSeries ? 'tv:' : 'movie:') + String(tmdbId); }
+// Clé unique d'une carte (ou du choix fait dans le panneau admin)
+function cardCle(c){
+  const k = cardKind(c);
+  return k === 'film' ? cardFilmKey(c.tmdb_id, c.is_series) : k + ':' + c.person_id;
+}
 
 function cardHtml(c){
   const r = cardRarity(c);
   if(c.full_art){
     return '<div class="tcg-card full-art ' + r.cls + '"><img src="' + cardAttr(c.image_url) + '" alt="' + cardAttr(c.title) + '" loading="lazy" draggable="false"><div class="tcg-holo"></div></div>';
   }
+  const badge = CARD_KINDS[cardKind(c)].badge;
   return '<div class="tcg-card ' + r.cls + '">'
     + '<div class="tcg-inner">'
-    +   '<div class="tcg-top"><span class="tcg-num">' + cardNumLabel(c) + '</span><span class="tcg-stars">' + r.stars + '</span></div>'
+    +   '<div class="tcg-top"><span class="tcg-genre">' + badge + '</span><span class="tcg-stars">' + r.stars + '</span></div>'
     +   '<div class="tcg-art"><img src="' + cardAttr(c.image_url) + '" alt="" loading="lazy" draggable="false"></div>'
     +   '<div class="tcg-bottom"><div class="tcg-title">' + escHtml(c.title) + '</div>'
     +   '<div class="tcg-meta">' + (c.year ? escHtml(c.year) + ' · ' : '') + r.label + '</div></div>'
     + '</div>'
     + '<div class="tcg-holo"></div>'
     + '</div>';
+}
+
+// Nombre de films (distincts) de mon rayon où joue / qu'a réalisé cette personne
+function cardFilmsDePersonne(c, films){
+  const nom = (c.title || '').trim().toLowerCase();
+  if(!nom) return 0;
+  if(cardKind(c) === 'realisateur')
+    return films.filter(i => (i.directors || '').split(',').some(d => d.trim().toLowerCase() === nom)).length;
+  return films.filter(i => (' ' + (i.castCrew || '').toLowerCase() + ' ').includes(' ' + nom + ' ')).length;
 }
 function cardBackHtml(){
   return '<div class="tcg-back"><div class="tcg-back-inner"><div class="tcg-back-logo">MV</div><div class="tcg-back-sub">MA VIDÉOTHÈQUE</div></div></div>';
@@ -9613,10 +9758,18 @@ async function checkNewCards(){
   try{
     const cards = await fetchAllCards();
     if(!cards.length) return;
-    const myFilms = new Set(collection.filter(i => i.tmdbId).map(i => cardFilmKey(i.tmdbId, i.isSeries)));
-    const {data:owned} = await sb.from('user_cards').select('card_id').eq('user_id', currentUser.id);
+    // Un film présent en plusieurs éditions (DVD + Blu-ray…) ne compte qu'une fois
+    const parFilm = new Map();
+    collection.filter(i => i.tmdbId).forEach(i => { const k = cardFilmKey(i.tmdbId, i.isSeries); if(!parFilm.has(k)) parFilm.set(k, i); });
+    const mesFilms = [...parFilm.values()];
+    const gagnee = c => cardKind(c) === 'film'
+      ? parFilm.has(cardFilmKey(c.tmdb_id, c.is_series))
+      : cardFilmsDePersonne(c, mesFilms) >= CARTE_PERSONNE_FILMS;
+    const {data:owned} = await sb.from('user_cards').select('card_id,seen').eq('user_id', currentUser.id);
     const ownedIds = new Set((owned || []).map(o => o.card_id));
-    const toAdd = cards.filter(c => !ownedIds.has(c.id) && myFilms.has(cardFilmKey(c.tmdb_id, c.is_series)));
+    const toAdd = cards.filter(c => !ownedIds.has(c.id) && gagnee(c));
+    // Jamais ouvert de booster avant : on expliquera le principe de l'album
+    const premiere = !(owned || []).some(o => o.seen);
     if(toAdd.length){
       const {error} = await sb.from('user_cards').upsert(
         toAdd.map(c => ({user_id: currentUser.id, card_id: c.id})),
@@ -9628,7 +9781,10 @@ async function checkNewCards(){
     const byId = {};
     cards.forEach(c => { byId[c.id] = c; });
     const list = (unseen || []).map(u => byId[u.card_id]).filter(Boolean);
-    if(list.length && !document.getElementById('boosterOverlay').classList.contains('open')) openBoosters(list);
+    if(list.length && !document.getElementById('boosterOverlay').classList.contains('open')){
+      boosterPremiere = premiere ? {restant: Math.max(0, cards.length - ownedIds.size - toAdd.length)} : null;
+      openBoosters(list);
+    }
   }catch(e){
     console.warn('Vérification des cartes impossible :', e);
   }finally{
@@ -9679,7 +9835,8 @@ function showBoosterStep(){
     + '<div class="booster-hint" id="boosterHint">Touche le booster pour l\'ouvrir</div>'
     + '<div class="booster-info" id="boosterInfo">'
     +   '<div class="booster-info-new">' + (c.rarity === 'legendaire' ? 'CARTE LÉGENDAIRE !' : 'NOUVELLE CARTE !') + '</div>'
-    +   '<div class="booster-info-rar ' + r.cls + '">' + cardNumLabel(c) + ' · ' + r.stars + ' ' + r.label + '</div>'
+    +   '<div class="booster-info-rar ' + r.cls + '">' + (CARD_KINDS[cardKind(c)].badge ? CARD_KINDS[cardKind(c)].badge + ' · ' : '') + r.stars + ' ' + r.label + '</div>'
+    +   (boosterIdx === total - 1 ? boosterExplication() : '')
     + '</div>'
     + '<div class="booster-actions" id="boosterActions">'
     +   (boosterIdx < total - 1
@@ -9697,6 +9854,21 @@ function showBoosterStep(){
   if(doneBtn) doneBtn.addEventListener('click', () => closeBoosters(false));
   const albBtn = document.getElementById('boosterAlbumBtn');
   if(albBtn) albBtn.addEventListener('click', () => closeBoosters(true));
+}
+
+// Pour les toutes premières cartes d'un membre : expliquer où elles vont et qu'il y en a d'autres
+function boosterExplication(){
+  if(!boosterPremiere) return '';
+  const n = boosterPremiere.restant;
+  const encore = n > 1 ? 'Il y a encore <b>' + n + ' cartes</b> à collectionner'
+               : n === 1 ? 'Il reste <b>1 carte</b> à collectionner'
+               : 'D\'autres cartes arrivent régulièrement';
+  return '<div class="booster-premiere">'
+    + '<b>' + (boosterList.length > 1 ? 'Tes premières cartes !' : 'Ta première carte !') + '</b> '
+    + (boosterList.length > 1 ? 'Elles sont rangées' : 'Elle est rangée') + ' dans ton <b>Album</b> (menu ☰ → Album).<br>'
+    + encore + ' : chaque carte est liée à un film, ajoute-le à ton rayon pour la gagner. '
+    + 'Les cartes <b>Acteurs</b> et <b>Réalisateurs</b> se gagnent avec ' + CARTE_PERSONNE_FILMS + ' de leurs films.'
+    + '</div>';
 }
 
 function openBoosterPack(c){
@@ -9735,6 +9907,7 @@ function revealAllBoosters(){
   ov.innerHTML =
     '<div class="booster-count">' + rest.length + ' nouvelles cartes !</div>'
     + '<div class="booster-summary">' + rest.map((c, i) => cardHtml(c).replace('class="tcg-card', 'style="animation-delay:' + (i * 0.08).toFixed(2) + 's" class="tcg-card')).join('') + '</div>'
+    + (boosterPremiere ? '<div class="booster-info show">' + boosterExplication() + '</div>' : '')
     + '<div class="booster-actions show">'
     +   '<button type="button" class="primary" id="boosterDoneBtn">Ranger dans l\'album</button>'
     +   '<button type="button" id="boosterAlbumBtn">Voir l\'album</button>'
@@ -9749,6 +9922,7 @@ function closeBoosters(goToAlbum){
   ov.innerHTML = '';
   boosterList = [];
   boosterIdx = 0;
+  boosterPremiere = null;
   if(goToAlbum) showSection('sectionAlbum');
   else if(document.getElementById('sectionAlbum').classList.contains('active') && !albumViewUser) loadAlbum();
 }
@@ -9767,7 +9941,10 @@ async function loadAlbum(){
   const targetId = viewingOther ? albumViewUser.id : currentUser.id;
   document.getElementById('albumTitle').textContent = viewingOther ? 'Album de ' + albumViewUser.username : 'Mon Album';
   document.getElementById('albumBackBtn').style.display = viewingOther ? 'inline-block' : 'none';
+  document.getElementById('albumAide').style.display = viewingOther ? 'none' : '';
+  albumKind = 'film';
   document.getElementById('albumAdminWrap').style.display = (!viewingOther && currentProfile?.is_admin) ? 'block' : 'none';
+  document.getElementById('albumPage').className = 'album-page';
   document.getElementById('albumPage').innerHTML = '<div class="album-empty">Chargement de l\'album...</div>';
   document.getElementById('albumSub').textContent = '';
 
@@ -9778,6 +9955,7 @@ async function loadAlbum(){
     const {data:p} = await sb.from('profiles').select('collection_public').eq('id', targetId).single();
     if(p && p.collection_public === false){
       albumOwnedIds = new Set();
+      document.getElementById('albumPage').className = 'album-page';
       document.getElementById('albumPage').innerHTML = '<div class="album-empty">🔒 Cet album est privé.</div>';
       document.getElementById('albumPageLabel').textContent = '';
       document.getElementById('albumPrevBtn').disabled = true;
@@ -9794,56 +9972,154 @@ async function loadAlbum(){
 }
 
 
+function albumListe(){ return albumAllCards.filter(c => cardKind(c) === albumKind); }
+
+// Onglets Films / Acteurs / Réalisateurs (seulement les types qui ont des cartes)
+function renderAlbumOnglets(){
+  const box = document.getElementById('albumOnglets');
+  const types = Object.keys(CARD_KINDS).filter(k => albumAllCards.some(c => cardKind(c) === k));
+  if(!types.includes(albumKind)) albumKind = types[0] || 'film';
+  if(types.length < 2){ box.innerHTML = ''; box.style.display = 'none'; return; }
+  box.style.display = '';
+  box.innerHTML = types.map(k => {
+    const du = albumAllCards.filter(c => cardKind(c) === k);
+    const n = du.filter(c => albumOwnedIds.has(c.id)).length;
+    return '<button type="button" class="album-onglet' + (k === albumKind ? ' active' : '') + '" data-kind="' + k + '">'
+      + CARD_KINDS[k].onglet + ' <small>' + n + '/' + du.length + '</small></button>';
+  }).join('');
+}
+document.getElementById('albumOnglets').addEventListener('click', e => {
+  const b = e.target.closest('[data-kind]');
+  if(!b || b.dataset.kind === albumKind) return;
+  albumKind = b.dataset.kind;
+  albumPageIdx = 0;
+  renderAlbum('');
+});
+
 function renderAlbum(turn){
   const pageEl = document.getElementById('albumPage');
   const total = albumAllCards.length;
   const ownedCount = albumAllCards.filter(c => albumOwnedIds.has(c.id)).length;
   document.getElementById('albumSub').textContent = total ? ownedCount + ' / ' + total + ' cartes' : '';
   document.getElementById('albumProgressBar').style.width = total ? Math.round(ownedCount / total * 100) + '%' : '0';
-
-  const list = albumAllCards;
-  const pages = Math.max(1, Math.ceil(list.length / ALBUM_PER_PAGE));
-  if(albumPageIdx > pages - 1) albumPageIdx = pages - 1;
-  if(albumPageIdx < 0) albumPageIdx = 0;
-  const slice = list.slice(albumPageIdx * ALBUM_PER_PAGE, (albumPageIdx + 1) * ALBUM_PER_PAGE);
-  const viewingOther = !!albumViewUser;
+  renderAlbumOnglets();
 
   if(!total){
+    pageEl.className = 'album-page';
     pageEl.innerHTML = '<div class="album-empty">L\'album est encore vide.<br>Les premières cartes arrivent bientôt !</div>';
-  } else {
-    pageEl.innerHTML = slice.map(c => {
-      if(albumOwnedIds.has(c.id)){
-        return '<div class="album-slot slot-owned" data-cid="' + c.id + '">' + cardHtml(c) + '</div>';
-      }
-      const r = cardRarity(c);
-      // Carte manquante : le titre reste secret, seuls le numéro et la rareté se voient
-      return '<div class="album-slot slot-empty hint-' + (c.rarity || 'commune') + '" title="' + (viewingOther ? 'Pas encore trouvée' : 'Carte mystère : ajoute des films à ta collection pour la découvrir') + '">'
-        + '<div class="slot-num">' + cardNumLabel(c) + '</div>'
-        + '<div class="slot-title slot-mystere">?</div>'
-        + '<div class="slot-stars">' + r.stars + '</div>'
-        + '</div>';
-    }).join('');
-    pageEl.querySelectorAll('.album-slot.slot-owned').forEach(el => {
-      el.addEventListener('click', () => {
-        const card = albumAllCards.find(x => x.id === el.dataset.cid);
-        if(card) openCardViewer(card);
-      });
-    });
+    document.getElementById('albumPageLabel').textContent = '';
+    document.getElementById('albumPrevBtn').disabled = true;
+    document.getElementById('albumNextBtn').disabled = true;
+    return;
   }
-  pageEl.classList.remove('turn-next', 'turn-prev');
-  if(turn){ void pageEl.offsetWidth; pageEl.classList.add(turn); }
-  document.getElementById('albumPageLabel').textContent = 'Page ' + (albumPageIdx + 1) + ' / ' + pages;
-  document.getElementById('albumPrevBtn').disabled = albumPageIdx <= 0;
-  document.getElementById('albumNextBtn').disabled = albumPageIdx >= pages - 1;
+  const double = albumDouble();
+  const nb = albumNbPages();
+  if(albumPageIdx > nb - 1) albumPageIdx = nb - 1;
+  if(albumPageIdx < 0) albumPageIdx = 0;
+  if(double) albumPageIdx -= albumPageIdx % 2; // en double page, on part toujours d'une page de gauche
+  pageEl.className = 'album-page classeur ' + (double ? 'double' : 'simple');
+  pageEl.innerHTML = albumVueHtml(albumPageIdx, double);
+  albumMajPager();
 }
 
-function albumGoPage(delta){
-  const pages = Math.max(1, Math.ceil(albumAllCards.length / ALBUM_PER_PAGE));
-  const next = albumPageIdx + delta;
-  if(next < 0 || next > pages - 1) return;
-  albumPageIdx = next;
-  renderAlbum(delta > 0 ? 'turn-next' : 'turn-prev');
+// ── LE CLASSEUR ──
+// 9 pochettes par page ; double page sur grand écran, une page sur téléphone.
+// Les cartes possédées d'abord, à la suite (aucun trou), puis les cartes mystère.
+function albumDouble(){ return window.matchMedia('(min-width:900px)').matches; }
+function albumOrdre(){
+  const l = albumListe();
+  return [...l.filter(c => albumOwnedIds.has(c.id)), ...l.filter(c => !albumOwnedIds.has(c.id))];
 }
+function albumNbPages(){ return Math.max(1, Math.ceil(albumOrdre().length / ALBUM_PER_PAGE)); }
+
+function albumPocheHtml(c){
+  if(!c) return '<div class="poche"></div>'; // pochette libre en fin de classeur
+  if(albumOwnedIds.has(c.id)) return '<div class="poche pleine" data-cid="' + c.id + '">' + cardHtml(c) + '</div>';
+  // Carte manquante : le titre reste secret, seule la rareté se voit
+  const r = cardRarity(c);
+  return '<div class="poche mystere hint-' + (c.rarity || 'commune') + '" title="' + (albumViewUser ? 'Pas encore trouvée' : CARD_KINDS[cardKind(c)].mystere) + '">'
+    + '<span class="poche-mystere">?</span><span class="poche-etoiles">' + r.stars + '</span></div>';
+}
+function albumFeuilleHtml(idx){
+  const ordre = albumOrdre();
+  if(idx < 0 || idx >= Math.ceil(ordre.length / ALBUM_PER_PAGE)) return '<div class="feuille feuille-vide"></div>';
+  const tranche = ordre.slice(idx * ALBUM_PER_PAGE, (idx + 1) * ALBUM_PER_PAGE);
+  let poches = '';
+  for(let i = 0; i < ALBUM_PER_PAGE; i++) poches += albumPocheHtml(tranche[i]);
+  return '<div class="feuille"><div class="feuille-grille">' + poches + '</div><div class="feuille-folio">' + (idx + 1) + '</div></div>';
+}
+function albumVueHtml(idx, double){
+  return double
+    ? '<div class="classeur-cote gauche">' + albumFeuilleHtml(idx) + '</div><div class="classeur-reliure"><i></i><i></i><i></i></div><div class="classeur-cote droite">' + albumFeuilleHtml(idx + 1) + '</div>'
+    : '<div class="classeur-reliure"><i></i><i></i><i></i></div><div class="classeur-cote unique">' + albumFeuilleHtml(idx) + '</div>';
+}
+function albumMajPager(){
+  const nb = albumNbPages();
+  const double = albumDouble();
+  const fin = Math.min(nb, albumPageIdx + 2);
+  document.getElementById('albumPageLabel').textContent = double && fin > albumPageIdx + 1
+    ? 'Pages ' + (albumPageIdx + 1) + '-' + fin + ' / ' + nb
+    : 'Page ' + (albumPageIdx + 1) + ' / ' + nb;
+  document.getElementById('albumPrevBtn').disabled = albumPageIdx <= 0;
+  document.getElementById('albumNextBtn').disabled = albumPageIdx + (double ? 2 : 1) > nb - 1;
+}
+
+// Tourner les pages : une feuille pivote autour des anneaux (recto = ancienne page, verso = nouvelle)
+let albumTourne = false;
+function albumGoPage(delta){
+  if(albumTourne) return;
+  const double = albumDouble();
+  const ancien = albumPageIdx;
+  const nouveau = ancien + delta * (double ? 2 : 1);
+  if(nouveau < 0 || nouveau > albumNbPages() - 1) return;
+  albumPageIdx = nouveau;
+  const pageEl = document.getElementById('albumPage');
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches || !pageEl.classList.contains('classeur')){ renderAlbum(''); return; }
+  const suivant = delta > 0;
+  let base, recto, verso, sens;
+  if(double){
+    base = suivant
+      ? '<div class="classeur-cote gauche">' + albumFeuilleHtml(ancien) + '</div><div class="classeur-reliure"><i></i><i></i><i></i></div><div class="classeur-cote droite">' + albumFeuilleHtml(nouveau + 1) + '</div>'
+      : '<div class="classeur-cote gauche">' + albumFeuilleHtml(nouveau) + '</div><div class="classeur-reliure"><i></i><i></i><i></i></div><div class="classeur-cote droite">' + albumFeuilleHtml(ancien + 1) + '</div>';
+    recto = suivant ? albumFeuilleHtml(ancien + 1) : albumFeuilleHtml(ancien);
+    verso = suivant ? albumFeuilleHtml(nouveau) : albumFeuilleHtml(nouveau + 1);
+    sens = suivant ? 'vers-gauche' : 'vers-droite';
+  } else {
+    // Page simple : la feuille part (suivante) ou revient (précédente) par-dessus l'autre page
+    base = '<div class="classeur-reliure"><i></i><i></i><i></i></div><div class="classeur-cote unique">' + albumFeuilleHtml(suivant ? nouveau : ancien) + '</div>';
+    recto = albumFeuilleHtml(suivant ? ancien : nouveau);
+    verso = '<div class="feuille feuille-dos"></div>';
+    sens = suivant ? 'part' : 'revient';
+  }
+  albumTourne = true;
+  pageEl.innerHTML = base + '<div class="feuille-tournante ' + sens + '"><div class="face recto">' + recto + '</div><div class="face verso">' + verso + '</div></div>';
+  albumMajPager();
+  const tournante = pageEl.querySelector('.feuille-tournante');
+  let fini = false;
+  const terminer = () => { if(fini) return; fini = true; albumTourne = false; renderAlbum(''); };
+  tournante.addEventListener('animationend', terminer, {once:true});
+  setTimeout(terminer, 1200); // au cas où l'animation ne se termine pas (onglet en arrière-plan)
+}
+
+// Clic sur une carte du classeur : la voir en grand
+document.getElementById('albumPage').addEventListener('click', e => {
+  const poche = e.target.closest('.poche.pleine');
+  if(!poche || albumTourne) return;
+  const card = albumAllCards.find(x => x.id === poche.dataset.cid);
+  if(card) openCardViewer(card);
+});
+// Passage téléphone ↔ grand écran : on redessine le classeur
+window.matchMedia('(min-width:900px)').addEventListener('change', () => {
+  if(document.getElementById('sectionAlbum').classList.contains('active') && albumAllCards.length) renderAlbum('');
+});
+// Flèches du clavier
+document.addEventListener('keydown', e => {
+  if(!document.getElementById('sectionAlbum').classList.contains('active')) return;
+  if(document.querySelector('.overlay.open, .booster-overlay.open, #cardViewer.open')) return;
+  if(/INPUT|TEXTAREA|SELECT/.test((e.target.tagName || ''))) return;
+  if(e.key === 'ArrowRight') albumGoPage(1);
+  else if(e.key === 'ArrowLeft') albumGoPage(-1);
+});
 
 document.getElementById('albumPrevBtn').addEventListener('click', () => albumGoPage(-1));
 document.getElementById('albumNextBtn').addEventListener('click', () => albumGoPage(1));
@@ -9917,11 +10193,81 @@ document.getElementById('albumAdminToggle').addEventListener('click', () => {
   if(opening) renderCardAdminList();
 });
 
+// Type de la carte en cours de création : film / acteur / realisateur
+let cardAdminKind = 'film';
+const CARD_KIND_AIDE = {
+  film: 'Les membres gagnent la carte quand ils ont ce film dans leur rayon.',
+  acteur: 'Les membres gagnent la carte quand ils ont ' + CARTE_PERSONNE_FILMS + ' films avec cet acteur ou cette actrice dans leur rayon.',
+  realisateur: 'Les membres gagnent la carte quand ils ont ' + CARTE_PERSONNE_FILMS + ' films de ce réalisateur ou de cette réalisatrice dans leur rayon.'
+};
+document.querySelectorAll('#cardKindTabs [data-kind]').forEach(b => {
+  b.addEventListener('click', () => {
+    if(cardAdminKind === b.dataset.kind) return;
+    cardAdminKind = b.dataset.kind;
+    document.querySelectorAll('#cardKindTabs [data-kind]').forEach(x => x.classList.toggle('active', x === b));
+    document.getElementById('cardKindAide').textContent = CARD_KIND_AIDE[cardAdminKind];
+    document.getElementById('cardAdminSearch').placeholder = cardAdminKind === 'film' ? 'Titre...' : 'Nom...';
+    document.getElementById('cardAdminResults').innerHTML = '';
+    cardAdminChosen = null;
+    cardAdminBlob = null;
+    cardAdminSetMsg('');
+    cardTplModeleParDefaut();
+    cardTplOublierFilm();
+    cardAdminUpdatePreview();
+  });
+});
+
+// Carte déjà existante pour ce film / cette personne ?
+function cardAdminExistante(ch){
+  if(!ch) return null;
+  const cle = cardCle(ch);
+  return albumAllCards.find(c => cardCle(c) === cle) || null;
+}
+function cardAdminMsgChoix(){
+  const exists = cardAdminExistante(cardAdminChosen);
+  cardAdminSetMsg(exists ? '⚠️ Une carte existe déjà pour « ' + exists.title + ' » : « Créer la carte » remplacera son image et sa rareté (les membres qui l\'ont la gardent).'
+                         : '✓ ' + cardAdminChosen.title + ' sélectionné.', exists ? '#ffd23f' : 'var(--cyan)');
+  document.getElementById('cardAdminCreateBtn').textContent = exists ? 'Remplacer la carte existante' : 'Créer la carte';
+}
+
+async function cardAdminSearchPersonne(q, box){
+  const res = await fetch('https://api.themoviedb.org/3/search/person?api_key=' + TMDB_KEY + '&query=' + encodeURIComponent(q) + '&language=fr-FR');
+  const data = await res.json();
+  const metier = cardAdminKind === 'realisateur' ? 'Directing' : 'Acting';
+  // Les personnes du bon métier d'abord
+  const results = (data.results || []).slice().sort((a, b) => (b.known_for_department === metier) - (a.known_for_department === metier)).slice(0, 8);
+  if(!results.length){ box.innerHTML = '<div class="hint">Aucun résultat.</div>'; return; }
+  box.innerHTML = results.map((r, i) => {
+    const connu = (r.known_for || []).map(f => f.title || f.name).filter(Boolean).slice(0, 2).join(', ');
+    const dep = {Acting:'Acteur·rice', Directing:'Réalisation', Writing:'Scénario', Production:'Production'}[r.known_for_department] || (r.known_for_department || '');
+    return '<div class="card-admin-result" data-i="' + i + '">'
+      + (r.profile_path ? '<img src="https://image.tmdb.org/t/p/w92' + r.profile_path + '" alt="">' : '<div class="ph"></div>')
+      + '<div><div class="t">' + escHtml(r.name) + '</div><div class="y">' + escHtml([dep, connu].filter(Boolean).join(' · ') || '—') + '</div></div>'
+      + '</div>';
+  }).join('');
+  box.querySelectorAll('.card-admin-result').forEach(el => {
+    el.addEventListener('click', () => {
+      const r = results[parseInt(el.dataset.i, 10)];
+      cardAdminChosen = {kind: cardAdminKind, person_id: r.id, tmdb_id: null, is_series: false, title: r.name, year: null, gender: r.gender};
+      box.querySelectorAll('.card-admin-result').forEach(x => x.classList.remove('chosen'));
+      el.classList.add('chosen');
+      cardAdminMsgChoix();
+      if(cardTpl.mode === 'tpl'){ cardAdminBlob = null; cardTplChargerFilm(); }
+      cardAdminUpdatePreview();
+    });
+  });
+}
+
 async function cardAdminSearch(){
   const q = document.getElementById('cardAdminSearch').value.trim();
   const box = document.getElementById('cardAdminResults');
   if(!q){ box.innerHTML = ''; return; }
   box.innerHTML = '<div class="hint">Recherche...</div>';
+  if(cardAdminKind !== 'film'){
+    try{ await cardAdminSearchPersonne(q, box); }
+    catch(e){ box.innerHTML = '<div class="hint">Erreur de recherche.</div>'; }
+    return;
+  }
   try{
     const res = await fetch('https://api.themoviedb.org/3/search/multi?api_key=' + TMDB_KEY + '&query=' + encodeURIComponent(q) + '&language=fr-FR');
     const data = await res.json();
@@ -9939,6 +10285,7 @@ async function cardAdminSearch(){
       el.addEventListener('click', () => {
         const r = results[parseInt(el.dataset.i, 10)];
         cardAdminChosen = {
+          kind: 'film',
           tmdb_id: String(r.id),
           is_series: r.media_type === 'tv',
           title: r.title || r.name || '',
@@ -9946,8 +10293,7 @@ async function cardAdminSearch(){
         };
         box.querySelectorAll('.card-admin-result').forEach(x => x.classList.remove('chosen'));
         el.classList.add('chosen');
-        const exists = albumAllCards.find(c => c.tmdb_id === cardAdminChosen.tmdb_id && !!c.is_series === cardAdminChosen.is_series);
-        cardAdminSetMsg(exists ? '⚠️ Une carte existe déjà pour ce titre (' + cardNumLabel(exists) + ').' : '✓ ' + cardAdminChosen.title + ' sélectionné.', exists ? '#ff8080' : 'var(--cyan)');
+        cardAdminMsgChoix();
         if(cardTpl.mode === 'tpl'){ cardAdminBlob = null; cardTplChargerFilm(); }
         cardAdminUpdatePreview();
       });
@@ -10010,10 +10356,9 @@ function cardAdminUpdatePreview(){
   if(cardAdminPreviewUrl){ URL.revokeObjectURL(cardAdminPreviewUrl); cardAdminPreviewUrl = null; }
   if(!cardAdminBlob){ box.innerHTML = ''; return; }
   cardAdminPreviewUrl = URL.createObjectURL(cardAdminBlob);
-  const maxNum = albumAllCards.reduce((m, c) => Math.max(m, c.num || 0), 0);
   box.innerHTML = cardHtml({
-    num: maxNum + 1,
-    title: cardAdminChosen ? cardAdminChosen.title : 'Titre du film',
+    kind: cardAdminKind,
+    title: cardAdminChosen ? cardAdminChosen.title : (cardAdminKind === 'film' ? 'Titre du film' : 'Nom'),
     year: cardAdminChosen ? cardAdminChosen.year : '',
     image_url: cardAdminPreviewUrl,
     rarity: document.getElementById('cardAdminRarity').value,
@@ -10023,52 +10368,50 @@ function cardAdminUpdatePreview(){
 
 document.getElementById('cardAdminCreateBtn').addEventListener('click', async () => {
   const btn = document.getElementById('cardAdminCreateBtn');
-  if(!cardAdminChosen){ cardAdminSetMsg('Choisis d\'abord le film (étape 1).', '#ff8080'); return; }
+  const sujet = cardAdminKind === 'film' ? 'le film' : 'la personne';
+  if(!cardAdminChosen){ cardAdminSetMsg('Choisis d\'abord ' + sujet + ' (étape 1).', '#ff8080'); return; }
   if(!cardAdminBlob){ cardAdminSetMsg(cardTpl.mode === 'tpl' ? 'La carte n\'est pas encore prête (étape 2).' : 'Choisis l\'image de la carte (étape 2).', '#ff8080'); return; }
   const depuisModele = cardTpl.mode === 'tpl';
-  const numPrevu = cardTpl.numDessine;
-  if(albumAllCards.find(c => c.tmdb_id === cardAdminChosen.tmdb_id && !!c.is_series === cardAdminChosen.is_series)){
-    cardAdminSetMsg('⚠️ Une carte existe déjà pour ce titre.', '#ff8080'); return;
-  }
+  const ch = cardAdminChosen;
+  const existante = cardAdminExistante(ch);
   btn.disabled = true;
   cardAdminSetMsg('Envoi de l\'image...');
   const ext = cardAdminBlob.type === 'image/webp' ? 'webp' : (cardAdminBlob.type === 'image/jpeg' ? 'jpg' : 'png');
-  const path = (cardAdminChosen.is_series ? 'tv-' : 'movie-') + cardAdminChosen.tmdb_id + '-' + Date.now() + '.' + ext;
+  const prefixe = ch.kind === 'film' ? (ch.is_series ? 'tv-' : 'movie-') + ch.tmdb_id : ch.kind + '-' + ch.person_id;
+  const path = prefixe + '-' + Date.now() + '.' + ext;
   const {error:upErr} = await sb.storage.from('cards').upload(path, cardAdminBlob, {contentType: cardAdminBlob.type, upsert:false});
   if(upErr){ btn.disabled = false; cardAdminSetMsg('❌ Envoi impossible : ' + upErr.message, '#ff8080'); return; }
   const {data:pub} = sb.storage.from('cards').getPublicUrl(path);
-  cardAdminSetMsg('Création de la carte...');
-  const {data:cree, error} = await sb.from('cards').insert({
-    tmdb_id: cardAdminChosen.tmdb_id,
-    is_series: cardAdminChosen.is_series,
-    title: cardAdminChosen.title,
-    year: cardAdminChosen.year,
+  const commun = {
     image_url: pub.publicUrl,
     image_path: path,
     rarity: document.getElementById('cardAdminRarity').value,
     full_art: depuisModele || document.getElementById('cardAdminFullArt').checked
-  }).select('id,num').single();
+  };
+  let error;
+  if(existante){
+    // Carte déjà là : on remplace son image (les membres qui l'ont la gardent)
+    cardAdminSetMsg('Remplacement de la carte...');
+    ({error} = await sb.from('cards').update(commun).eq('id', existante.id));
+    if(!error && existante.image_path && existante.image_path !== path) await sb.storage.from('cards').remove([existante.image_path]);
+  } else {
+    cardAdminSetMsg('Création de la carte...');
+    const ligne = Object.assign({tmdb_id: ch.tmdb_id, is_series: !!ch.is_series, title: ch.title, year: ch.year}, commun);
+    if(ch.kind !== 'film'){ ligne.kind = ch.kind; ligne.person_id = ch.person_id; } // colonnes du script 13
+    ({error} = await sb.from('cards').insert(ligne));
+  }
   if(error){
     btn.disabled = false;
     await sb.storage.from('cards').remove([path]);
-    cardAdminSetMsg('❌ Carte non créée : ' + error.message, '#ff8080');
+    const manqueScript = ch.kind !== 'film' && /kind|person_id|tmdb_id/i.test(error.message);
+    cardAdminSetMsg(manqueScript
+      ? '❌ Les cartes acteurs et réalisateurs demandent d\'exécuter d\'abord le script supabase/2026-12-01_13_cartes_acteurs_realisateurs.sql.'
+      : '❌ Carte non ' + (existante ? 'remplacée' : 'créée') + ' : ' + error.message, '#ff8080');
     return;
   }
-  // Le numéro est donné par la base : si ce n'est pas celui imprimé sur la carte, on la redessine
-  if(depuisModele && cree && cree.num && cree.num !== numPrevu){
-    try{
-      cardAdminSetMsg('Mise à jour du numéro de la carte...');
-      const blob2 = await cardTplFabriquer(cree.num);
-      const path2 = (cardAdminChosen.is_series ? 'tv-' : 'movie-') + cardAdminChosen.tmdb_id + '-' + Date.now() + '.webp';
-      const {error:e2} = await sb.storage.from('cards').upload(path2, blob2, {contentType: blob2.type, upsert:false});
-      if(!e2){
-        const {error:e3} = await sb.from('cards').update({image_url: sb.storage.from('cards').getPublicUrl(path2).data.publicUrl, image_path: path2}).eq('id', cree.id);
-        await sb.storage.from('cards').remove([e3 ? path2 : path]);
-      }
-    }catch(e){ console.warn('Numéro de carte non mis à jour :', e); }
-  }
   btn.disabled = false;
-  cardAdminSetMsg('✓ Carte « ' + cardAdminChosen.title + ' » créée !', 'var(--cyan)');
+  btn.textContent = 'Créer la carte';
+  cardAdminSetMsg('✓ Carte « ' + ch.title + ' » ' + (existante ? 'remplacée' : 'créée') + ' !', 'var(--cyan)');
   cardAdminChosen = null;
   cardAdminBlob = null;
   document.getElementById('cardAdminFile').value = '';
@@ -10084,13 +10427,20 @@ document.getElementById('cardAdminCreateBtn').addEventListener('click', async ()
 // ── MODÈLES DE CARTES : la carte est dessinée à partir des images TMDB ──
 // Le dessin (canvas 630×880) devient l'image de la carte, enregistrée « carte complète » :
 // rien ne change pour l'album, les boosters ni la base.
+const PERSONNES = ['acteur', 'realisateur'];
 const CARD_TEMPLATES = [
-  {id:'affiche', nom:'Affiche',      desc:'L\'affiche en plein cadre'},
-  {id:'ecran',   nom:'Grand écran',  desc:'Image du film + accroche'},
-  {id:'casting', nom:'Casting',      desc:'Affiche + 3 acteurs'},
-  {id:'star',    nom:'Star',         desc:'Portrait d\'un acteur'},
-  {id:'vhs',     nom:'Jaquette VHS', desc:'Style vidéoclub années 80'}
+  {id:'affiche',  nom:'Affiche',      desc:'L\'affiche + le titre',          kinds:['film']},
+  {id:'plein',    nom:'Plein cadre',  desc:'L\'image seule, sans titre',     kinds:['film', ...PERSONNES]},
+  {id:'ecran',    nom:'Grand écran',  desc:'Image du film + accroche',       kinds:['film']},
+  {id:'casting',  nom:'Casting',      desc:'Affiche + 3 acteurs',            kinds:['film']},
+  {id:'star',     nom:'Star',         desc:'Portrait d\'un acteur du film',  kinds:['film']},
+  {id:'vhs',      nom:'Jaquette VHS', desc:'Style vidéoclub années 80',      kinds:['film']},
+  {id:'portrait', nom:'Portrait',     desc:'Photo + nom + films connus',     kinds:PERSONNES}
 ];
+function cardTplModeleParDefaut(){
+  const t = CARD_TEMPLATES.find(x => x.id === cardTpl.template);
+  if(!t || !t.kinds.includes(cardAdminKind)) cardTpl.template = cardAdminKind === 'film' ? 'affiche' : 'portrait';
+}
 const TPL_W = 630, TPL_H = 880, TPL_IN = 24;
 const TPL_X = TPL_IN, TPL_Y = TPL_IN, TPL_IW = TPL_W - 2 * TPL_IN, TPL_IH = TPL_H - 2 * TPL_IN;
 const TPL_F_TITRE = '"Bebas Neue", Impact, sans-serif';
@@ -10101,7 +10451,7 @@ const TPL_RARETE = {
   legendaire: {cadre:['#fff3b0','#ffd23f','#ff9f1c','#ffd23f','#fff3b0'], accent:'#ffd23f'}
 };
 let cardTpl = {mode:'tpl', template:'affiche', cle:null, details:null, posters:[], backdrops:[], cast:[],
-  poster:null, backdrop:null, acteurs:[], star:null, jeton:0, numDessine:null};
+  poster:null, backdrop:null, acteurs:[], star:null, jeton:0};
 
 // Images TMDB lisibles par le canvas (le « ?cv » évite une copie en cache sans autorisation CORS)
 const tplImgCache = {};
@@ -10176,19 +10526,10 @@ function tplDegradeV(ctx, y0, y1, stops){
   stops.forEach(s => g.addColorStop(s[0], s[1]));
   return g;
 }
-// Numéro (à gauche) et étoiles de rareté (à droite) en pastilles
+// Étoiles de rareté en pastille (à droite) ; les cartes ne sont plus numérotées
 function tplPastilles(ctx, o, y){
   const ra = TPL_RARETE[o.rarete] || TPL_RARETE.commune;
   ctx.textBaseline = 'middle';
-  tplEspacement(ctx, 1);
-  tplPolice(ctx, 36, TPL_F_TITRE);
-  const lib = '#' + String(o.num || 0).padStart(3, '0');
-  const w1 = ctx.measureText(lib).width + 30;
-  ctx.fillStyle = 'rgba(8,8,14,.72)';
-  tplRR(ctx, TPL_X + 20, y, w1, 48, 24); ctx.fill();
-  ctx.fillStyle = '#fff';
-  ctx.fillText(lib, TPL_X + 35, y + 26);
-  tplEspacement(ctx, 0);
   tplPolice(ctx, 26, TPL_F_TEXTE, 700);
   const et = (CARD_RARITIES[o.rarete] || CARD_RARITIES.commune).stars;
   const w2 = ctx.measureText(et).width + 30;
@@ -10403,14 +10744,14 @@ function tplDessinVhs(ctx, o){
   ctx.fillStyle = '#fff';
   let y = py + ph + 20;
   t.lignes.forEach(l => { ctx.fillText(l, TPL_X + TPL_IW / 2, y); y += t.taille * .92; });
-  // Pied : numéro, norme, rareté
+  // Pied : version, norme, rareté
   const by = TPL_Y + TPL_IH - 54;
   ctx.fillStyle = '#17161d';
   ctx.fillRect(TPL_X, by, TPL_IW, 54);
   ctx.textBaseline = 'middle';
   tplPolice(ctx, 34, TPL_F_TITRE);
   ctx.textAlign = 'left'; ctx.fillStyle = ra.accent;
-  ctx.fillText('#' + String(o.num || 0).padStart(3, '0'), TPL_X + 26, by + 29);
+  ctx.fillText('VF', TPL_X + 26, by + 29);
   tplEspacement(ctx, 3);
   tplPolice(ctx, 14, TPL_F_TEXTE, 700);
   ctx.textAlign = 'center'; ctx.fillStyle = '#9a96ab';
@@ -10420,6 +10761,43 @@ function tplDessinVhs(ctx, o){
   ctx.textAlign = 'right'; ctx.fillStyle = ra.accent;
   ctx.fillText((CARD_RARITIES[o.rarete] || CARD_RARITIES.commune).stars, TPL_X + TPL_IW - 26, by + 28);
   ctx.textAlign = 'left';
+}
+
+// Plein cadre : l'image seule dans le cadre de rareté, sans titre ni étoiles
+function tplDessinPlein(ctx, o){
+  tplCouvrir(ctx, o.imgPoster, TPL_X, TPL_Y, TPL_IW, TPL_IH, o.personne ? .15 : .3);
+}
+
+// Portrait d'une personne (carte Acteur / Réalisateur)
+function tplDessinPortrait(ctx, o){
+  const ra = TPL_RARETE[o.rarete] || TPL_RARETE.commune;
+  ctx.fillStyle = '#0d0d14';
+  ctx.fillRect(TPL_X, TPL_Y, TPL_IW, TPL_IH);
+  tplCouvrir(ctx, o.imgPoster, TPL_X, TPL_Y, TPL_IW, TPL_IH, .15);
+  tplVoileHaut(ctx);
+  ctx.fillStyle = tplDegradeV(ctx, TPL_Y + TPL_IH * .45, TPL_Y + TPL_IH, [[0,'rgba(5,5,10,0)'],[.6,'rgba(5,5,10,.88)'],[1,'rgba(5,5,10,.97)']]);
+  ctx.fillRect(TPL_X, TPL_Y + TPL_IH * .45, TPL_IW, TPL_IH * .55);
+  tplPastilles(ctx, o, TPL_Y + 20);
+
+  ctx.textBaseline = 'alphabetic';
+  let y = TPL_Y + TPL_IH - 34;
+  if(o.filmo){
+    tplPolice(ctx, 19, TPL_F_TEXTE, 500, 'italic');
+    ctx.fillStyle = '#ddd9e8';
+    ctx.fillText(tplLignes(ctx, o.filmo, TPL_IW - 60, 1)[0], TPL_X + 30, y);
+    y -= 36;
+  }
+  const t = tplTitre(ctx, o.titre, TPL_IW - 60, 2, 104, 48);
+  const lh = t.taille * .92;
+  ctx.fillStyle = '#fff';
+  ctx.shadowColor = ra.accent; ctx.shadowBlur = 16;
+  for(let i = t.lignes.length - 1; i >= 0; i--){ ctx.fillText(t.lignes[i], TPL_X + 30, y); y -= lh; }
+  ctx.shadowBlur = 0;
+  tplEspacement(ctx, 4);
+  tplPolice(ctx, 15, TPL_F_TEXTE, 800);
+  ctx.fillStyle = ra.accent;
+  ctx.fillText(o.metier, TPL_X + 32, y + lh - t.taille - 12);
+  tplEspacement(ctx, 0);
 }
 
 // Dessine la carte et renvoie l'image (Blob webp)
@@ -10438,17 +10816,35 @@ async function tplDessiner(o){
   ctx.save();
   tplRR(ctx, TPL_X, TPL_Y, TPL_IW, TPL_IH, 20); ctx.clip();
   ctx.fillStyle = '#101018'; ctx.fillRect(TPL_X, TPL_Y, TPL_IW, TPL_IH);
-  ({affiche:tplDessinAffiche, ecran:tplDessinEcran, casting:tplDessinCasting, star:tplDessinStar, vhs:tplDessinVhs}[o.modele] || tplDessinAffiche)(ctx, o);
+  ({affiche:tplDessinAffiche, ecran:tplDessinEcran, casting:tplDessinCasting, star:tplDessinStar, vhs:tplDessinVhs,
+    plein:tplDessinPlein, portrait:tplDessinPortrait}[o.modele] || tplDessinAffiche)(ctx, o);
   ctx.restore();
   ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 2;
   tplRR(ctx, TPL_X, TPL_Y, TPL_IW, TPL_IH, 20); ctx.stroke();
   return new Promise((res, rej) => cv.toBlob(b => b ? res(b) : rej(new Error('Carte impossible à dessiner')), 'image/webp', 0.92));
 }
 
-// Rassemble les infos du film choisi et dessine la carte avec ce numéro
-async function cardTplFabriquer(num){
+// Rassemble les infos du film (ou de la personne) choisi et dessine la carte
+async function cardTplFabriquer(){
   const d = cardTpl.details;
   if(!d) throw new Error('Infos TMDB pas encore chargées');
+  if(cardAdminChosen && cardAdminChosen.kind !== 'film'){
+    const acteur = cardAdminChosen.kind === 'acteur';
+    const femme = d.gender === 1;
+    // Films les plus connus de la personne, dans le bon métier
+    const credits = acteur ? (d.movie_credits?.cast || []) : (d.movie_credits?.crew || []).filter(c => c.job === 'Director');
+    const vus = new Set();
+    const filmo = credits.slice().sort((a, b) => (b.vote_count || 0) - (a.vote_count || 0))
+      .filter(f => f.title && !vus.has(f.id) && vus.add(f.id)).slice(0, 3).map(f => f.title).join(' · ');
+    return tplDessiner({
+      modele: cardTpl.template, personne: true,
+      rarete: document.getElementById('cardAdminRarity').value,
+      titre: cardAdminChosen.title || d.name || '',
+      metier: acteur ? (femme ? '★ ACTRICE' : '★ ACTEUR') : (femme ? '🎬 RÉALISATRICE' : '🎬 RÉALISATEUR'),
+      filmo,
+      imgPoster: await tplImage(cardTpl.poster, 'h632').catch(() => null)
+    });
+  }
   const serie = !!cardAdminChosen?.is_series;
   const crew = d.credits?.crew || [];
   const realisateur = serie ? (d.created_by || []).map(p => p.name).slice(0, 2).join(' & ')
@@ -10465,7 +10861,7 @@ async function cardTplFabriquer(num){
     star ? tplImage(star.profile_path, 'h632').then(img => ({img, nom:star.name, role:star.character || ''})).catch(() => null) : null
   ]);
   return tplDessiner({
-    modele, num, serie,
+    modele, serie,
     rarete: document.getElementById('cardAdminRarity').value,
     titre: cardAdminChosen?.title || d.title || d.name || '',
     annee: cardAdminChosen?.year || '',
@@ -10480,12 +10876,10 @@ async function cardTplFabriquer(num){
 async function cardTplDessinerApercu(){
   if(cardTpl.mode !== 'tpl' || !cardTpl.details || !cardAdminChosen) return;
   const jeton = ++cardTpl.jeton;
-  const num = albumAllCards.reduce((m, c) => Math.max(m, c.num || 0), 0) + 1;
   try{
-    const blob = await cardTplFabriquer(num);
+    const blob = await cardTplFabriquer();
     if(jeton !== cardTpl.jeton) return; // un autre choix a été fait entre-temps
     cardAdminBlob = blob;
-    cardTpl.numDessine = num;
     cardAdminUpdatePreview();
   }catch(e){
     if(jeton !== cardTpl.jeton) return;
@@ -10502,11 +10896,31 @@ function cardTplOublierFilm(){
 
 async function cardTplChargerFilm(){
   if(!cardAdminChosen) return;
-  const cle = cardFilmKey(cardAdminChosen.tmdb_id, cardAdminChosen.is_series);
+  const cle = cardCle(cardAdminChosen);
   if(cardTpl.cle === cle && cardTpl.details){ cardTplAfficherChoix(); cardTplDessinerApercu(); return; }
   cardTplOublierFilm();
   cardTpl.cle = cle;
   document.getElementById('cardTplPicker').innerHTML = '<div class="hint">Chargement des images TMDB...</div>';
+  if(cardAdminChosen.kind !== 'film'){
+    // Une personne : ses photos TMDB servent d'« affiches », ses films connus de légende
+    try{
+      const res = await fetch('https://api.themoviedb.org/3/person/' + encodeURIComponent(cardAdminChosen.person_id)
+        + '?api_key=' + TMDB_KEY + '&language=fr-FR&append_to_response=images,movie_credits');
+      if(!res.ok) throw new Error('TMDB ' + res.status);
+      const d = await res.json();
+      if(cardTpl.cle !== cle) return;
+      cardTpl.details = d;
+      cardTpl.posters = [...new Set([d.profile_path, ...(d.images?.profiles || []).map(i => i.file_path)].filter(Boolean))].slice(0, 16);
+      cardTpl.poster = cardTpl.posters[0] || null;
+      cardTplAfficherChoix();
+      cardTplDessinerApercu();
+    }catch(e){
+      if(cardTpl.cle !== cle) return;
+      cardTpl.cle = null;
+      document.getElementById('cardTplPicker').innerHTML = '<div class="hint">Impossible de charger les photos TMDB (' + escHtml(e.message) + ').</div>';
+    }
+    return;
+  }
   try{
     const type = cardAdminChosen.is_series ? 'tv' : 'movie';
     const res = await fetch('https://api.themoviedb.org/3/' + type + '/' + encodeURIComponent(cardAdminChosen.tmdb_id)
@@ -10534,17 +10948,26 @@ async function cardTplChargerFilm(){
 
 // Boutons des modèles + choix de l'affiche / de l'image / des acteurs
 function cardTplAfficherChoix(){
-  document.getElementById('cardTplList').innerHTML = CARD_TEMPLATES.map(t =>
+  cardTplModeleParDefaut();
+  document.getElementById('cardTplList').innerHTML = CARD_TEMPLATES.filter(t => t.kinds.includes(cardAdminKind)).map(t =>
     '<div class="card-tpl-btn' + (t.id === cardTpl.template ? ' active' : '') + '" data-tpl="' + t.id + '">' + escHtml(t.nom) + '<small>' + escHtml(t.desc) + '</small></div>'
   ).join('');
   const box = document.getElementById('cardTplPicker');
   if(!cardTpl.details){
-    if(!cardTpl.cle) box.innerHTML = '<div class="hint">Choisis d\'abord le film : les affiches et les acteurs de TMDB apparaîtront ici.</div>';
+    if(!cardTpl.cle) box.innerHTML = '<div class="hint">' + (cardAdminKind === 'film'
+      ? 'Choisis d\'abord le film : les affiches et les acteurs de TMDB apparaîtront ici.'
+      : 'Choisis d\'abord la personne : ses photos TMDB apparaîtront ici.') + '</div>';
     return;
   }
   const m = cardTpl.template;
   let html = '';
-  if(m === 'affiche' || m === 'casting' || m === 'vhs'){
+  if(cardAdminKind !== 'film'){
+    box.innerHTML = '<div class="card-tpl-row-label">Photo (' + cardTpl.posters.length + ')</div><div class="card-tpl-row">'
+      + (cardTpl.posters.map(p => '<div class="card-tpl-thumb' + (p === cardTpl.poster ? ' sel' : '') + '" data-poster="' + cardAttr(p) + '"><img src="https://image.tmdb.org/t/p/w154' + cardAttr(p) + '" alt="" loading="lazy"></div>').join('') || '<div class="hint">Aucune photo sur TMDB.</div>')
+      + '</div>';
+    return;
+  }
+  if(m === 'affiche' || m === 'casting' || m === 'vhs' || m === 'plein'){
     html += '<div class="card-tpl-row-label">Affiche (' + cardTpl.posters.length + ')</div><div class="card-tpl-row">'
       + (cardTpl.posters.map(p => '<div class="card-tpl-thumb' + (p === cardTpl.poster ? ' sel' : '') + '" data-poster="' + cardAttr(p) + '"><img src="https://image.tmdb.org/t/p/w154' + cardAttr(p) + '" alt="" loading="lazy"></div>').join('') || '<div class="hint">Aucune affiche sur TMDB.</div>')
       + '</div>';
@@ -10690,7 +11113,7 @@ function renderCardAdminList(){
         return;
       }
       if(newPath && card.image_path) await sb.storage.from('cards').remove([card.image_path]);
-      cardAdminSetMsg('✓ Carte ' + cardNumLabel(card) + ' modifiée.', 'var(--cyan)');
+      cardAdminSetMsg('✓ Carte « ' + card.title + ' » modifiée.', 'var(--cyan)');
       await loadAlbum();
       renderCardAdminList();
     });
