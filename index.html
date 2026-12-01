@@ -665,6 +665,8 @@
   .hamburger-avatar img{width:100%;height:100%;object-fit:cover;position:absolute;top:0;left:0;object-position:50% 25%;}
   .hamburger-menu{display:none;position:fixed;top:70px;right:8px;background:var(--card);border:1px solid var(--card-border);border-radius:8px;min-width:200px;max-width:calc(100vw - 16px);z-index:999999;box-shadow:0 8px 30px rgba(0,0,0,0.4);overflow:hidden;}
   .hamburger-menu.open{display:block;}
+  /* Le menu ne doit jamais dépasser de l'écran : il défile s'il est trop long (sinon « Déconnexion » est inaccessible) */
+  .hamburger-menu{max-height:calc(100vh - 80px);max-height:calc(100dvh - 80px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;}
   .hamburger-header{padding:14px 16px;border-bottom:1px solid var(--card-border);font-family:'Inter',monospace;font-size:13px;color:var(--muted);}
   .hamburger-header strong{display:block;font-size:16px;color:var(--cyan);font-family:'Bebas Neue',sans-serif;letter-spacing:1px;margin-bottom:2px;}
   .hamburger-item{padding:12px 16px;cursor:pointer;font-family:'Inter',monospace;font-size:14px;color:var(--text);transition:background .15s;border-bottom:1px solid var(--card-border);}
@@ -1130,6 +1132,8 @@
     /* Barre du bas */
     .barre-bas{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:9000;background:rgba(16,16,22,.96);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
       border-top:1px solid #24242e;padding:5px 0 calc(6px + env(safe-area-inset-bottom));}
+    /* Le menu ☰ s'arrête au-dessus de la barre du bas (qui passe devant lui) */
+    .hamburger-menu{max-height:calc(100vh - 70px - 74px - env(safe-area-inset-bottom));max-height:calc(100dvh - 70px - 74px - env(safe-area-inset-bottom));}
     .barre-bas button{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;border-radius:0;padding:5px 0;margin:0;
       font-family:'Inter',sans-serif;font-size:12px;font-weight:500;text-transform:none;letter-spacing:0;color:#8f8f9c;}
     .barre-bas button:hover{color:#8f8f9c;border:none;}
