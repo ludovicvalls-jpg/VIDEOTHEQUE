@@ -42,6 +42,14 @@
   .login-field label{display:block;font-family:'Inter',monospace;font-size:13px;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px;}
   .login-field input{width:100%;background:#1c1c26;border:1px solid var(--card-border);color:var(--text);padding:10px 12px;border-radius:3px;font-family:'Inter',sans-serif;font-size:15px;}
   .login-field input:focus{outline:1px solid var(--cyan);border-color:var(--cyan);}
+  /* Œil « Afficher le mot de passe » (ajouterOeilMdp) */
+  .mdp-champ{position:relative;display:block;}
+  .mdp-champ input{padding-right:48px !important;width:100%;box-sizing:border-box;}
+  .mdp-oeil{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;height:40px;margin:0;padding:0;display:flex;align-items:center;justify-content:center;
+    background:none;border:none;border-radius:8px;color:var(--muted);cursor:pointer;}
+  .mdp-oeil:hover{color:var(--text);background:rgba(255,255,255,.06);border:none;}
+  .mdp-oeil[aria-pressed="true"]{color:var(--cyan);}
+  .mdp-oeil svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
   /* Jauge de solidité du mot de passe (attacherJaugeMdp) */
   .mdp-jauge{margin-top:6px;min-height:14px;}
   .mdp-barres{display:none;gap:4px;margin-bottom:4px;}
@@ -3634,6 +3642,35 @@ attacherJaugeMdp('signupPassword', ()=>({
 ['signupUsername','signupEmail'].forEach(id=>document.getElementById(id).addEventListener('input', ()=>document.getElementById('signupPassword')._majJauge()));
 attacherJaugeMdp('resetPassword1', ()=>({email: currentUser?.email || ''}));
 attacherJaugeMdp('newPassword', ()=>({pseudo: currentProfile?.username || '', email: currentUser?.email || ''}));
+
+// ── ŒIL « AFFICHER LE MOT DE PASSE » ──
+// Masqué par défaut ; l'œil l'affiche en clair pour vérifier ce qu'on a tapé (plutôt qu'un
+// champ de confirmation). Appelé APRÈS attacherJaugeMdp : la jauge reste sous le champ.
+const ICO_OEIL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const ICO_OEIL_BARRE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7a9.8 9.8 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+function ajouterOeilMdp(id){
+  const champ = document.getElementById(id);
+  if(!champ || champ.parentElement.classList.contains('mdp-champ')) return;
+  const enveloppe = document.createElement('span');
+  enveloppe.className = 'mdp-champ';
+  champ.parentNode.insertBefore(enveloppe, champ);
+  enveloppe.appendChild(champ);
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'mdp-oeil';
+  const maj = () => {
+    const visible = champ.type === 'text';
+    btn.innerHTML = visible ? ICO_OEIL_BARRE : ICO_OEIL;
+    btn.setAttribute('aria-label', visible ? 'Masquer le mot de passe' : 'Afficher le mot de passe');
+    btn.title = visible ? 'Masquer' : 'Afficher';
+    btn.setAttribute('aria-pressed', String(visible));
+  };
+  btn.addEventListener('mousedown', e => e.preventDefault()); // garde le curseur dans le champ
+  btn.addEventListener('click', () => { champ.type = champ.type === 'password' ? 'text' : 'password'; maj(); champ.focus(); });
+  enveloppe.appendChild(btn);
+  maj();
+}
+['loginPassword', 'signupPassword', 'resetPassword1', 'resetPassword2', 'newPassword', 'confirmPassword'].forEach(ajouterOeilMdp);
 
 // Note : les champs de connexion/inscription sont maintenant dans de vrais <form>,
 // donc la touche Entrée déclenche nativement le bouton (plus besoin d'écouteurs manuels ici).
