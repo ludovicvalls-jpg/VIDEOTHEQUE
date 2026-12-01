@@ -28,6 +28,19 @@
   #lecteur{width:100%;max-width:480px;margin:12px auto 0;border-radius:10px;overflow:hidden;display:none;position:relative;background:#000;}
   /* Viseur du lecteur intégré : un cadre large au milieu de l'image */
   .viseur{position:absolute;left:6%;right:6%;top:30%;bottom:30%;border:2px solid var(--pink);border-radius:8px;box-shadow:0 0 0 9999px rgba(0,0,0,.35);pointer-events:none;}
+  /* Bandeau de retour (code lu / film trouvé / inconnu), toujours visible en haut de l'écran */
+  .scan-retour{position:fixed;left:50%;top:12px;transform:translate(-50%,-140%);z-index:50;max-width:min(92vw,520px);width:max-content;
+    padding:12px 18px;border-radius:12px;font-size:16px;font-weight:700;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.6);
+    background:#1c1c26;border:2px solid var(--muted);color:var(--text);transition:transform .2s ease;}
+  .scan-retour.visible{transform:translate(-50%,0);}
+  .scan-retour.lu{border-color:var(--cyan);}
+  .scan-retour.ok{border-color:#2fae5e;background:#123322;}
+  .scan-retour.moyen{border-color:#ffd23f;background:#33300f;}
+  .scan-retour.ko,.scan-retour.erreur{border-color:#ff5c5c;background:#3a1414;}
+  .scan-retour.deja{border-color:var(--muted);}
+  /* Pendant la recherche, le viseur devient gris : inutile de continuer à viser */
+  #lecteur.en-pause .viseur{border-color:#8a8a9a;}
+  #lecteur.en-pause::after{content:'Recherche…';position:absolute;left:0;right:0;bottom:10px;text-align:center;color:#fff;font-weight:700;text-shadow:0 1px 4px #000;}
   .bouton-photo{display:inline-flex;align-items:center;background:#1c1c26;border:1px solid var(--card-border);color:var(--text);padding:10px 14px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;}
   .alerte{padding:12px 14px;border-radius:10px;background:rgba(255,159,67,.1);border:1px solid rgba(255,159,67,.4);color:#ffb36b;margin-bottom:14px;font-size:14px;}
   .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center;}
@@ -49,6 +62,7 @@
 </style>
 </head>
 <body>
+<div id="scanRetour" class="scan-retour" role="status" aria-live="polite"></div>
 <main>
   <h1>📷 Test des codes-barres</h1>
   <p class="intro">Scanne (ou tape) les codes-barres d'une vingtaine de boîtiers de ton rayon : DVD, Blu-ray, 4K, récents et anciens.
@@ -142,10 +156,15 @@ async function chercherTmdb(titre){
     affiche: f.poster_path ? 'https://image.tmdb.org/t/p/w154' + f.poster_path : null};
 }
 
+// Renvoie {statut, texte} : statut = ok (film trouvé) / moyen (produit sans film) / ko (inconnu) / deja / erreur
 async function tester(codeBrut){
   const code = String(codeBrut || '').replace(/\D/g, '');
-  if(code.length < 8 || code.length > 14){ msg('Code invalide : il faut 8 à 14 chiffres.', '#ff8080'); return; }
-  if(resultats.some(r => r.code === code) || enCours.has(code)){ msg('Code ' + code + ' déjà testé.'); return; }
+  if(code.length < 8 || code.length > 14){ msg('Code invalide : il faut 8 à 14 chiffres.', '#ff8080'); return {statut:'erreur', texte:'Code invalide'}; }
+  const deja = resultats.find(r => r.code === code);
+  if(deja || enCours.has(code)){
+    msg('Code ' + code + ' déjà testé.');
+    return {statut:'deja', texte:'Déjà testé' + (deja && deja.film ? ' : ' + deja.film.titre : '')};
+  }
   enCours.add(code);
   msg('Recherche de ' + code + '…');
   try{
@@ -154,10 +173,10 @@ async function tester(codeBrut){
       const absente = /not found|404|Failed to send|FunctionsFetchError/i.test(error.message || '') || error.context?.status === 404;
       msg(absente ? '❌ La fonction « codes-barres » n\'est pas encore installée dans Supabase (voir la notice).'
                   : '❌ ' + (error.context?.status === 401 ? 'Non connecté : connecte-toi sur le site.' : error.message), '#ff8080');
-      return;
+      return {statut:'erreur', texte:'Recherche impossible'};
     }
-    if(data.erreur === 'limite'){ msg('⏳ Quota gratuit du jour épuisé (100 recherches). Réessaie demain.', '#ffb36b'); return; }
-    if(data.erreur && data.erreur !== 'code_invalide'){ msg('❌ Service indisponible : ' + data.erreur, '#ff8080'); return; }
+    if(data.erreur === 'limite'){ msg('⏳ Quota gratuit du jour épuisé (100 recherches). Réessaie demain.', '#ffb36b'); return {statut:'erreur', texte:'Quota du jour épuisé'}; }
+    if(data.erreur && data.erreur !== 'code_invalide'){ msg('❌ Service indisponible : ' + data.erreur, '#ff8080'); return {statut:'erreur', texte:'Service indisponible'}; }
     let film = null, nettoye = '';
     if(data.trouve){
       const variantes = variantesTitre(data.titre, data.description);
@@ -172,8 +191,12 @@ async function tester(codeBrut){
     if(typeof data.restant === 'number') localStorage.setItem(CLE + 'Quota', String(data.restant));
     sauver(); afficher();
     msg(data.trouve ? '✓ ' + code + ' testé.' : '✗ ' + code + ' inconnu de la base.', data.trouve ? '#2fae5e' : '#ff8080');
+    if(film) return {statut:'ok', texte:film.titre + (film.annee ? ' (' + film.annee + ')' : '')};
+    if(data.trouve) return {statut:'moyen', texte:'Produit trouvé, film à préciser'};
+    return {statut:'ko', texte:'Inconnu de la base'};
   }catch(e){
     msg('❌ ' + e.message, '#ff8080');
+    return {statut:'erreur', texte:'Erreur'};
   }finally{
     enCours.delete(code);
   }
@@ -215,8 +238,13 @@ document.getElementById('effacerBtn').addEventListener('click', () => {
 });
 document.getElementById('testerBtn').addEventListener('click', () => {
   const champ = document.getElementById('codeSaisi');
-  tester(champ.value); champ.value = '';
+  preparerSon();
+  dernier = ''; // une saisie à la main est toujours testée
+  codeLu(champ.value.replace(/\D/g, ''), 'saisie'); champ.value = '';
 });
+// Le son ne peut démarrer qu'après un geste de l'utilisateur
+document.getElementById('scanBtn').addEventListener('click', preparerSon, true);
+document.querySelector('.bouton-photo').addEventListener('click', preparerSon, true);
 document.getElementById('codeSaisi').addEventListener('keydown', e => { if(e.key === 'Enter') document.getElementById('testerBtn').click(); });
 
 // ── Scan à l'appareil photo ──
@@ -227,13 +255,61 @@ document.getElementById('codeSaisi').addEventListener('keydown', e => { if(e.key
 const FORMATS_NATIFS = ['ean_13', 'ean_8', 'upc_a', 'upc_e'];
 let flux = null, boucle = null, lecteur = null, dernier = '', dernierQuand = 0;
 
-function codeLu(texte, d_ou){
-  // Le même code est lu plusieurs fois par seconde : on l'ignore pendant 3 s
-  if(texte === dernier && Date.now() - dernierQuand < 3000) return;
+// ── Retour immédiat : bip, vibration et bandeau sur l'image ──
+// Le son a besoin d'un geste de l'utilisateur : on prépare l'audio au clic sur « Scanner » ou « Photo ».
+let audio = null;
+function preparerSon(){
+  try{ audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if(audio.state === 'suspended') audio.resume(); }catch(e){}
+}
+function bip(notes){
+  if(!audio) return;
+  let t = audio.currentTime;
+  notes.forEach(([freq, duree]) => {
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.type = 'square'; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.001, t + duree);
+    o.connect(g); g.connect(audio.destination);
+    o.start(t); o.stop(t + duree);
+    t += duree + 0.04;
+  });
+}
+const SONS = {
+  lu:     {notes:[[1200, .09]],               vibre:60},
+  ok:     {notes:[[880, .1], [1320, .16]],    vibre:[60, 40, 60]},
+  moyen:  {notes:[[880, .14]],                vibre:120},
+  ko:     {notes:[[300, .25]],                vibre:[200, 80, 200]},
+  deja:   {notes:[[660, .08], [660, .08]],    vibre:80},
+  erreur: {notes:[[220, .3]],                 vibre:[300]}
+};
+const RETOUR_ICONES = {lu:'🔎', ok:'✅', moyen:'🟡', ko:'❌', deja:'↩️', erreur:'⚠️'};
+function signaler(statut, texte){
+  const s = SONS[statut] || SONS.lu;
+  bip(s.notes);
+  if(navigator.vibrate) navigator.vibrate(s.vibre);
+  const b = document.getElementById('scanRetour');
+  b.className = 'scan-retour visible ' + statut;
+  b.textContent = RETOUR_ICONES[statut] + ' ' + texte;
+  clearTimeout(signaler.minuteur);
+  if(statut !== 'lu') signaler.minuteur = setTimeout(() => b.classList.remove('visible'), 2600);
+}
+
+// Un code à la fois : tant que la recherche n'est pas finie (et 1,5 s après), on ne lit rien d'autre
+let rechercheEnCours = false;
+async function codeLu(texte, d_ou){
+  if(rechercheEnCours) return;
+  // Le même code est lu plusieurs fois par seconde : on l'ignore pendant 4 s
+  if(texte === dernier && Date.now() - dernierQuand < 4000) return;
   dernier = texte; dernierQuand = Date.now();
-  if(navigator.vibrate) navigator.vibrate(60);
+  rechercheEnCours = true;
+  document.getElementById('lecteur').classList.add('en-pause');
   document.getElementById('derniereLecture').textContent = 'Dernier code lu (' + d_ou + ') : ' + texte;
-  tester(texte);
+  signaler('lu', 'Code lu : ' + texte + ' — recherche…');
+  try{
+    const r = await tester(texte);
+    signaler(r.statut, r.texte);
+  }finally{
+    setTimeout(() => { rechercheEnCours = false; document.getElementById('lecteur').classList.remove('en-pause'); dernierQuand = Date.now(); }, 1500);
+  }
 }
 async function detecteurNatif(){
   if(!('BarcodeDetector' in window)) return null;
