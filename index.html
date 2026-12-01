@@ -2786,10 +2786,33 @@ document.getElementById('signupBtn').addEventListener('click',async()=>{
   if(password.length<8){ showLoginError("❌ Le mot de passe doit faire au moins 8 caractères."); return; }
 
   showLoginMsg("Création du compte...");
-  const {data,error}=await sb.auth.signUp({
+  // Gardé dès maintenant : si la réponse se perd en route, le pseudo sera quand même repris à la 1re connexion
+  localStorage.setItem('pendingUsername', username);
+  const inscrire=()=>sb.auth.signUp({
     email, password,
     options: { data: { username } }  // sauvegardé dans les métadonnées du compte
   });
+  let {data,error}=await inscrire();
+
+  // Coupure réseau : Supabase a souvent bien créé le compte (l'envoi de l'email de confirmation
+  // peut être long) mais la réponse n'est jamais arrivée. On vérifie avant d'afficher une erreur.
+  for(let essai=0; error && erreurReseau(error) && essai<2; essai++){
+    showLoginMsg("Connexion instable, vérification de ton compte...");
+    await new Promise(r=>setTimeout(r, 2000*(essai+1)));
+    const verif=await sb.auth.signInWithPassword({email,password});
+    if(!verif.error){ clearLoginMsg(); return; } // compte bien créé (sans confirmation requise) : connecté
+    const m=verif.error.message||'';
+    if(/not confirmed/i.test(m)){
+      showLoginSuccess('✓ Compte créé ! Vérifie ta boite mail (et les spams) et clique sur le lien de confirmation. Tu pourras ensuite te connecter.');
+      return;
+    }
+    if(erreurReseau(verif.error)) continue;   // toujours pas de réseau : on réessaie la vérification
+    ({data,error}=await inscrire());          // le compte n'existe pas : on relance l'inscription
+  }
+  if(error && erreurReseau(error)){
+    showLoginError("⚠️ La connexion a été coupée. Ton compte a peut-être été créé : regarde ta boite mail (et les spams). Sinon, réessaie dans un instant, si possible en wifi.");
+    return;
+  }
   if(error){
     if(error.message.includes('rate limit')||error.message.includes('Rate limit')){
       showLoginError("❌ Trop de tentatives. Attends quelques minutes avant de réessayer.");
@@ -2802,9 +2825,7 @@ document.getElementById('signupBtn').addEventListener('click',async()=>{
     }
     return;
   }
-  if(data.user){ 
-    // Sauvegarder le pseudo en attendant la confirmation de l'email
-    localStorage.setItem('pendingUsername', username);
+  if(data.user){
     try{
       await sb.from('profiles').insert({id:data.user.id,username,collection_public:true});
     }catch(e){
@@ -2814,6 +2835,13 @@ document.getElementById('signupBtn').addEventListener('click',async()=>{
   }
 });
 
+// Erreur de transport (requête coupée), pas une réponse du serveur.
+// Firefox : « NetworkError when attempting to fetch resource », Chrome : « Failed to fetch », Safari : « Load failed »
+function erreurReseau(err){
+  if(!err) return false;
+  if(err.name==='AuthRetryableFetchError') return true;
+  return /networkerror|failed to fetch|load failed|fetch resource|network request failed/i.test(err.message||'');
+}
 function showLoginError(msg){
   const el=document.getElementById('loginError');
   el.style.color='#ff8080'; el.textContent=msg;
