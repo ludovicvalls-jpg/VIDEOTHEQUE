@@ -251,6 +251,126 @@
   .feed-card.t-post{--accent:#b46bff;}
   .feed-card.t-deal{--accent:#ffa62e;}
   .feed-card.t-sondage{--accent:#5be37d;}
+  .feed-card.t-seance{--accent:#9b5cff;}
+
+  /* ════════ CINÉ-CLUB ════════ */
+  .cc-entete{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px;}
+  .cc-titre{font-family:'Bebas Neue',sans-serif;font-size:34px;letter-spacing:2px;margin:0;line-height:1;}
+  .cc-titre-ico{margin-right:8px;}
+  .cc-titre-txt{background:linear-gradient(90deg,var(--pink),#9b5cff,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .cc-sous-titre{font-family:'Inter',sans-serif;font-size:13px;color:var(--muted);margin:6px 0 0;max-width:440px;line-height:1.5;}
+  .cc-rubrique{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:1.5px;color:var(--text);margin:24px 0 10px;display:flex;align-items:center;gap:10px;}
+  .cc-rubrique::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--card-border),transparent);}
+  .cc-affiche{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;}
+  .cc-vide{border:1px dashed var(--card-border);border-radius:12px;padding:26px 16px;text-align:center;color:var(--muted);font-size:13px;line-height:1.6;}
+  /* Billet de séance */
+  .cc-billet{position:relative;background:var(--card);border:1px solid var(--card-border);border-radius:14px;overflow:hidden;cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .15s;}
+  .cc-billet:hover{transform:translateY(-2px);border-color:#9b5cff;box-shadow:0 8px 28px rgba(155,92,255,.18);}
+  .cc-billet-fond{height:110px;background:#1c1530 center/cover no-repeat;position:relative;}
+  .cc-billet-fond::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,13,20,.1),var(--card));}
+  .cc-billet-affiche{position:absolute;left:14px;top:52px;width:64px;aspect-ratio:2/3;border-radius:6px;object-fit:cover;border:2px solid var(--card);box-shadow:0 6px 16px rgba(0,0,0,.5);z-index:1;background:#1c1c26;}
+  .cc-billet-corps{padding:10px 14px 14px 92px;min-height:70px;}
+  .cc-etat{display:inline-flex;align-items:center;gap:5px;font-family:'Inter',sans-serif;font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;padding:3px 9px;border-radius:20px;}
+  .cc-etat.vote{background:rgba(46,230,255,.12);color:var(--cyan);}
+  .cc-etat.programmee{background:rgba(155,92,255,.16);color:#c9a8ff;}
+  .cc-etat.passee{background:rgba(255,255,255,.06);color:var(--muted);}
+  .cc-billet-titre{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:1px;line-height:1.05;margin:6px 0 2px;color:var(--text);}
+  .cc-billet-film{font-size:13px;color:var(--text);font-weight:600;}
+  .cc-meta{font-family:'Inter',sans-serif;font-size:12px;color:var(--muted);line-height:1.6;}
+  .cc-billet-pied{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px dashed var(--card-border);margin:0 14px;padding:10px 0 12px;position:relative;}
+  .cc-billet-pied::before,.cc-billet-pied::after{content:'';position:absolute;top:-9px;width:16px;height:16px;border-radius:50%;background:var(--bg);border:1px solid var(--card-border);}
+  .cc-billet-pied::before{left:-23px;}
+  .cc-billet-pied::after{right:-23px;}
+  .cc-mini-affiches{display:flex;gap:4px;}
+  .cc-mini-affiches img{width:26px;aspect-ratio:2/3;object-fit:cover;border-radius:3px;background:#1c1c26;}
+  .cc-compte{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:1px;color:var(--pink);line-height:1;text-align:right;}
+  .cc-compte small{display:block;font-family:'Inter',sans-serif;font-size:10px;letter-spacing:0;color:var(--muted);text-transform:uppercase;}
+  .cc-avatars{display:flex;align-items:center;}
+  .cc-avatars .feed-avatar{margin-left:-7px;border:2px solid var(--card);}
+  .cc-avatars .feed-avatar:first-child{margin-left:0;}
+  /* Séances passées */
+  .cc-passees{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:12px;}
+  .cc-passee{cursor:pointer;}
+  .cc-passee img,.cc-passee .ph{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:8px;border:1px solid var(--card-border);background:#1c1c26;display:block;transition:transform .15s;}
+  .cc-passee:hover img{transform:scale(1.03);}
+  .cc-passee .t{font-size:12px;font-weight:600;margin-top:6px;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
+  .cc-passee .m{font-family:'Inter',sans-serif;font-size:11px;color:var(--muted);}
+  .cc-passee .m b{color:#ffd23f;font-weight:600;}
+  .cc-archives{margin-top:28px;border-top:1px solid var(--card-border);padding-top:14px;}
+  .cc-archives summary{cursor:pointer;font-family:'Inter',sans-serif;font-size:13px;color:var(--muted);margin-bottom:12px;}
+  /* Fiche d'une séance */
+  .modal.cc-modal{max-width:640px;padding:0 0 16px;}
+  .modal.cc-modal .modal-actions{padding:0 16px;}
+  .modal.cc-modal.cc-creation{padding:20px 18px;}
+  .modal.cc-modal.cc-creation .modal-actions{padding:0;}
+  .cc-modal input[type=datetime-local]{width:100%;box-sizing:border-box;background:#1c1c26;color:var(--text);border:1px solid #25252f;border-radius:3px;padding:10px 12px;font:inherit;font-size:15px;color-scheme:dark;}
+  .cc-fiche-fond{height:190px;background:#1c1530 center/cover no-repeat;position:relative;}
+  .cc-fiche-fond::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,13,20,.15) 30%,var(--card));}
+  .cc-fiche-tete{position:relative;margin-top:-70px;padding:0 18px;display:flex;gap:14px;align-items:flex-end;z-index:1;}
+  .cc-fiche-tete img{width:96px;aspect-ratio:2/3;object-fit:cover;border-radius:8px;border:2px solid var(--card);box-shadow:0 8px 22px rgba(0,0,0,.6);background:#1c1c26;flex-shrink:0;}
+  .cc-fiche-titre{font-family:'Bebas Neue',sans-serif;font-size:30px;letter-spacing:1px;line-height:1;margin:6px 0 4px;}
+  .cc-fiche-corps{padding:14px 18px 4px;}
+  .cc-bloc{margin-top:18px;}
+  .cc-bloc h4{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:1px;color:var(--pink);margin:0 0 8px;}
+  .cc-infos{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:12px;}
+  .cc-info{background:rgba(255,255,255,.03);border:1px solid var(--card-border);border-radius:8px;padding:8px 10px;font-size:13px;}
+  .cc-info small{display:block;font-family:'Inter',sans-serif;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px;}
+  .cc-mot{font-size:14px;line-height:1.6;white-space:pre-wrap;color:var(--text);border-left:3px solid #9b5cff;padding:4px 0 4px 12px;margin-top:14px;}
+  .cc-film-vote{display:flex;align-items:center;gap:10px;padding:8px;border:1px solid var(--card-border);border-radius:10px;margin-bottom:8px;position:relative;overflow:hidden;cursor:pointer;transition:border-color .15s;}
+  .cc-film-vote:hover{border-color:var(--cyan);}
+  .cc-film-vote.mien{border-color:var(--pink);}
+  .cc-film-vote.fige{cursor:default;}
+  .cc-film-vote.fige:hover{border-color:var(--card-border);}
+  .cc-film-vote .barre{position:absolute;left:0;top:0;bottom:0;background:rgba(46,230,255,.07);z-index:0;transition:width .4s;}
+  .cc-film-vote.mien .barre{background:rgba(255,46,136,.12);}
+  .cc-film-vote img{width:40px;aspect-ratio:2/3;object-fit:cover;border-radius:4px;position:relative;z-index:1;background:#1c1c26;}
+  .cc-film-vote .txt{flex:1;min-width:0;position:relative;z-index:1;}
+  .cc-film-vote .txt b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .cc-film-vote .nb{position:relative;z-index:1;font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--cyan);min-width:28px;text-align:right;}
+  .cc-film-vote.mien .nb{color:var(--pink);}
+  .cc-film-vote .retirer{position:relative;z-index:2;background:none;border:none;color:var(--muted);cursor:pointer;font-size:14px;padding:2px 4px;}
+  .cc-gagnant{display:flex;gap:14px;align-items:flex-start;background:linear-gradient(135deg,rgba(155,92,255,.12),rgba(255,46,136,.06));border:1px solid rgba(155,92,255,.4);border-radius:12px;padding:12px;}
+  .cc-gagnant img{width:80px;aspect-ratio:2/3;object-fit:cover;border-radius:6px;cursor:pointer;background:#1c1c26;}
+  .cc-gagnant .nom{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:1px;line-height:1.05;cursor:pointer;}
+  .cc-plateformes{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;}
+  .cc-plateformes img{width:30px;height:30px;border-radius:7px;}
+  .cc-reponses{display:flex;gap:8px;flex-wrap:wrap;}
+  .cc-reponses button.active{border-color:var(--pink);color:var(--pink);background:rgba(255,46,136,.08);}
+  .cc-participants{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+  .cc-participant{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--card-border);border-radius:20px;padding:3px 10px 3px 3px;font-size:12px;}
+  .cc-participant.peut-etre{opacity:.65;border-style:dashed;}
+  .cc-etoiles{display:flex;gap:2px;}
+  .cc-etoiles button{background:none;border:none;font-size:26px;cursor:pointer;color:#3a3150;padding:0 2px;line-height:1;}
+  .cc-etoiles button.on{color:#ffd23f;text-shadow:0 0 10px rgba(255,210,63,.5);}
+  .cc-note-club{font-family:'Bebas Neue',sans-serif;font-size:34px;color:#ffd23f;line-height:1;}
+  .cc-com{display:flex;gap:8px;margin-bottom:10px;}
+  .cc-com-bulle{flex:1;min-width:0;background:rgba(255,255,255,.03);border:1px solid var(--card-border);border-radius:10px;padding:7px 10px;font-size:13px;}
+  .cc-com-bulle .txt{white-space:pre-wrap;word-break:break-word;margin-top:2px;}
+  .cc-com-bulle button{background:none;border:none;color:var(--muted);cursor:pointer;font-size:11px;float:right;padding:0 2px;}
+  .cc-saisie{display:flex;gap:8px;align-items:flex-end;}
+  .cc-saisie textarea{flex:1;}
+  /* Création */
+  .cc-etape{display:flex;align-items:center;gap:8px;font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:1px;color:var(--cyan);margin:14px 0 8px;}
+  .cc-etape span{width:24px;height:24px;border-radius:50%;background:var(--cyan);color:#0d0d14;display:inline-flex;align-items:center;justify-content:center;font-size:15px;}
+  .cc-choix{display:flex;gap:6px;flex-wrap:wrap;}
+  .cc-choix button{font-size:12px;padding:7px 12px;}
+  .cc-choix button.active{border-color:var(--pink);color:var(--pink);background:rgba(255,46,136,.08);}
+  .cc-resultats{display:flex;gap:8px;overflow-x:auto;padding:8px 0 4px;}
+  .cc-resultats img{width:62px;aspect-ratio:2/3;object-fit:cover;border-radius:5px;cursor:pointer;border:2px solid transparent;flex-shrink:0;}
+  .cc-resultats img:hover{border-color:var(--cyan);}
+  .cc-films-choisis{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;}
+  .cc-film-choisi{width:74px;text-align:center;position:relative;}
+  .cc-film-choisi img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:5px;}
+  .cc-film-choisi div{font-size:11px;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .cc-film-choisi span{position:absolute;top:-6px;right:-6px;background:var(--pink);color:#fff;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:12px;cursor:pointer;}
+  .cc-case{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text);cursor:pointer;}
+  .cc-case input{width:16px;height:16px;}
+  @media(max-width:600px){
+    .cc-affiche{grid-template-columns:1fr;}
+    .cc-fiche-fond{height:150px;}
+    .cc-fiche-tete img{width:80px;}
+    .cc-fiche-titre{font-size:26px;}
+  }
   .feed-card.t-flashback{--accent:#ffd23f;}
   .feed-flashback{display:flex;gap:12px;align-items:center;cursor:pointer;}
   .feed-flashback img{width:84px;height:112px;object-fit:cover;object-position:top;border-radius:6px;flex-shrink:0;border:1px solid var(--card-border);box-shadow:0 2px 8px rgba(0,0,0,.5);}
@@ -1353,8 +1473,8 @@
       </div>
       <div class="extras-card" onclick="showExtrasSection('extrasSondage')">
         <div class="extras-card-icon">🍿</div>
-        <div class="extras-card-title">Sondage Ciné</div>
-        <div class="extras-card-desc">Proposez des films et votez pour la prochaine soirée ciné</div>
+        <div class="extras-card-title">Ciné-Club</div>
+        <div class="extras-card-desc">Organisez une séance entre membres : on vote pour le film, on le regarde, puis on en parle</div>
       </div>
     </div>
   </div>
@@ -1427,36 +1547,81 @@
     <div id="classementList"></div>
   </div>
 
-  <!-- SOUS-SECTION SONDAGE CINÉ -->
-  <div id="extrasSondage" style="display:none;padding:20px 24px;max-width:680px;margin:0 auto;">
+  <!-- SOUS-SECTION CINÉ-CLUB (ex-« Sondage Ciné » : l'id extrasSondage est gardé pour les liens existants) -->
+  <div id="extrasSondage" style="display:none;padding:20px 16px 40px;max-width:760px;margin:0 auto;">
     <button onclick="showExtrasSection(null)" style="font-family:'Inter',monospace;font-size:13px;margin-bottom:16px;">← Retour aux Extras</button>
-    <h2 style="font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:1px;margin:0 0 4px;">🍿 Sondage Ciné</h2>
-    <p style="font-family:'Inter',monospace;font-size:13px;color:var(--muted);margin:0 0 16px;">Proposez des films, la communauté vote pour la prochaine soirée</p>
-    <button id="sondageCreateBtn" class="primary" style="margin-bottom:18px;">+ Créer un sondage</button>
-    <div id="sondageList"></div>
+    <div class="cc-entete">
+      <div>
+        <h2 class="cc-titre"><span class="cc-titre-ico">🍿</span><span class="cc-titre-txt">Ciné-Club</span></h2>
+        <p class="cc-sous-titre">On vote pour le film, chacun le regarde (ou on se retrouve), puis on en parle ensemble.</p>
+      </div>
+      <button type="button" id="ccNouvelleBtn" class="primary">+ Organiser une séance</button>
+    </div>
+    <div id="ccMessage"></div>
+    <h3 class="cc-rubrique">À l'affiche</h3>
+    <div id="ccAffiche" class="cc-affiche"></div>
+    <h3 class="cc-rubrique">Nos séances</h3>
+    <div id="ccPassees" class="cc-passees"></div>
+    <details class="cc-archives" id="ccArchives">
+      <summary>Anciens sondages</summary>
+      <div id="sondageList"></div>
+    </details>
   </div>
 
-  <!-- MODAL CRÉATION DE SONDAGE -->
-  <div class="overlay" id="overlaySondage">
-    <div class="modal">
-      <h2>Nouveau sondage ciné</h2>
-      <div class="field"><label>Question</label><input type="text" id="sondageQuestion" placeholder="Ex: Quel film pour vendredi soir ?"></div>
+  <!-- FICHE D'UNE SÉANCE (placée avant la fiche membre pour que celle-ci s'ouvre par-dessus) -->
+  <div class="overlay" id="overlaySeance">
+    <div class="modal cc-modal">
+      <div id="seanceContenu"></div>
+      <div class="modal-actions"><button type="button" id="seanceFermer">Fermer</button></div>
+    </div>
+  </div>
+
+  <!-- ORGANISER UNE SÉANCE -->
+  <div class="overlay" id="overlaySeanceNew">
+    <div class="modal cc-modal cc-creation">
+      <h2 id="ccNewTitre" style="font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:1px;margin:0 0 14px;">🍿 Organiser une séance</h2>
+      <div class="cc-etape"><span>1</span> La séance</div>
+      <div class="field"><label>Titre</label><input type="text" id="ccTitre" maxlength="80" placeholder="Soirée John Carpenter"></div>
+      <div class="field"><label>Le mot de l'organisateur (facultatif)</label><textarea id="ccDescription" rows="2" maxlength="1000" placeholder="Pourquoi ce thème, ce qu'on va regarder, l'ambiance…"></textarea></div>
+      <div class="field"><label>Date et heure de la séance</label><input type="datetime-local" id="ccDate"></div>
       <div class="field">
-        <label>Ajouter des films (recherche TMDB)</label>
-        <div style="display:flex;gap:8px;">
-          <input type="text" id="sondageSearchInput" placeholder="Titre du film..." style="flex:1;">
-          <button type="button" id="sondageSearchBtn">Chercher</button>
+        <label>Où ?</label>
+        <div class="cc-choix" id="ccModes">
+          <button type="button" data-mode="visio" class="active">🎥 En visio</button>
+          <button type="button" data-mode="lieu">📍 On se retrouve</button>
+          <button type="button" data-mode="libre">🛋️ Chacun chez soi</button>
         </div>
-        <div id="sondageSearchResults" class="search-results" style="margin-top:10px;"></div>
+        <input type="text" id="ccLien" maxlength="300" placeholder="Lien de la visio (Meet, Zoom, Discord…) — tu peux l'ajouter plus tard" style="margin-top:8px;">
+        <input type="text" id="ccLieu" maxlength="150" placeholder="Chez qui, ou quel cinéma ? (ville, quartier…)" style="margin-top:8px;display:none;">
+        <div class="hint" id="ccLibreAide" style="margin-top:8px;display:none;">Chacun regarde le film de son côté avant la date, puis on en discute sur la fiche de la séance.</div>
       </div>
+      <div id="ccBlocFilms">
+      <div class="cc-etape"><span>2</span> Les films</div>
       <div class="field">
-        <label>Films proposés au vote <span style="font-size:12px;color:var(--muted);">(2 minimum)</span></label>
-        <div id="sondageOptionsList" style="display:flex;flex-wrap:wrap;gap:10px;"></div>
+        <div style="display:flex;gap:8px;">
+          <input type="text" id="ccRecherche" placeholder="Chercher un film…" style="flex:1;">
+          <button type="button" id="ccRechercheBtn">Chercher</button>
+        </div>
+        <div id="ccResultats" class="cc-resultats"></div>
+        <div id="ccFilmsChoisis" class="cc-films-choisis"></div>
       </div>
-      <div id="sondageMsg" style="font-family:'Inter',monospace;font-size:13px;color:var(--pink);min-height:16px;margin-bottom:8px;"></div>
+      </div>
+      <div class="hint" id="ccAideEdition" style="display:none;margin:6px 0 10px;">Les films se gèrent depuis la fiche de la séance (proposer, retirer).</div>
+      <label class="cc-case"><input type="checkbox" id="ccPropositions" checked> Les membres peuvent proposer d'autres films</label>
+      <div class="field" id="ccFinVoteWrap" style="margin-top:10px;">
+        <label>Fin du vote</label>
+        <select id="ccFinVote">
+          <option value="1">1 jour avant la séance</option>
+          <option value="2">2 jours avant</option>
+          <option value="3" selected>3 jours avant</option>
+          <option value="7">1 semaine avant</option>
+        </select>
+      </div>
+      <div class="hint" id="ccResumeVote" style="margin:6px 0 10px;"></div>
+      <div id="ccNewMsg" style="font-family:'Inter',monospace;font-size:13px;min-height:16px;margin-bottom:8px;"></div>
       <div class="modal-actions">
-        <button id="sondageCancelBtn">Annuler</button>
-        <button class="primary" id="sondagePublishBtn">Publier le sondage</button>
+        <button type="button" id="ccNewAnnuler">Annuler</button>
+        <button type="button" class="primary" id="ccPublier">Publier la séance</button>
       </div>
     </div>
   </div>
@@ -3075,7 +3240,7 @@ document.getElementById('logoAccueil').addEventListener('click', e=>{
 // Croix ✕ collante sur toutes les fenêtres : elle déclenche le bouton de fermeture
 // déjà existant de chaque fenêtre (qui gère ses propres nettoyages).
 [
-  ['overlaySondage','#sondageCancelBtn'], ['dealOverlay','#cancelDealBtn'], ['overlayMemberFilm','#mfCloseBtn'], ['overlayFicheFilm','#ficheFilmCloseBtn'], ['overlayExtrasListe','#extrasListeCloseBtn'],
+  ['overlaySeance','#seanceFermer'], ['overlaySeanceNew','#ccNewAnnuler'], ['dealOverlay','#cancelDealBtn'], ['overlayMemberFilm','#mfCloseBtn'], ['overlayFicheFilm','#ficheFilmCloseBtn'], ['overlayExtrasListe','#extrasListeCloseBtn'],
   ['overlayCDC','#cdcCancelBtn'], ['overlayStats','#statsCloseBtn'], ['overlay','#cancelBtn'],
   ['overlayWant','#wantCancelBtn'], ['overlayWantBulk','#wantBulkCancelBtn'], ['cguOverlay', null]
 ].forEach(([overlayId, boutonFermer])=>{
@@ -4832,7 +4997,7 @@ function showExtrasSection(id){
   if(id==='extrasCDC') loadAllCDC();
   if(id==='extrasFlashback') showFlashbackExtras();
   if(id==='extrasClassement') loadClassement();
-  if(id==='extrasSondage') loadSondages();
+  if(id==='extrasSondage'){ loadCineClub(); loadSondages(); }
 }
 
 async function loadAllCDC(){
@@ -4893,110 +5058,7 @@ async function loadClassement(){
   });
 }
 
-// ── SONDAGE CINÉ ──
-let sondageOptions = [];
-
-function openSondageModal(){
-  sondageOptions = [];
-  document.getElementById('sondageQuestion').value = '';
-  document.getElementById('sondageSearchInput').value = '';
-  document.getElementById('sondageSearchResults').innerHTML = '';
-  document.getElementById('sondageMsg').textContent = '';
-  renderSondageOptions();
-  document.getElementById('overlaySondage').classList.add('open');
-  document.body.classList.add('modal-open');
-}
-
-function closeSondageModal(){
-  document.getElementById('overlaySondage').classList.remove('open');
-  document.body.classList.remove('modal-open');
-  document.body.style.overflow = '';
-}
-
-document.getElementById('sondageCreateBtn').addEventListener('click', openSondageModal);
-document.getElementById('sondageCancelBtn').addEventListener('click', closeSondageModal);
-document.getElementById('overlaySondage').addEventListener('click', e=>{
-  if(e.target===document.getElementById('overlaySondage')) closeSondageModal();
-});
-
-async function searchSondageFilm(){
-  const q = document.getElementById('sondageSearchInput').value.trim();
-  const results = document.getElementById('sondageSearchResults');
-  if(!q) return;
-  results.innerHTML = '<div style="color:var(--muted);font-size:13px;font-family:Inter,monospace;">Recherche...</div>';
-  try{
-    const res = await fetch(`https://api.themoviedb.org/3/search/movie?api_key=${TMDB_KEY}&query=${encodeURIComponent(q)}&language=fr-FR`);
-    const d = await res.json();
-    const films = (d.results||[]).filter(f=>f.poster_path).slice(0,8);
-    if(!films.length){ results.innerHTML='<div style="color:var(--muted);font-size:13px;font-family:Inter,monospace;">Aucun résultat.</div>'; return; }
-    results.innerHTML = films.map(f=>
-      `<img src="https://image.tmdb.org/t/p/w92${f.poster_path}" data-id="${f.id}" data-title="${(f.title||'').replace(/"/g,'&quot;')}" data-poster="https://image.tmdb.org/t/p/w500${f.poster_path}" title="${f.title}" style="cursor:pointer;">`
-    ).join('');
-    results.querySelectorAll('img').forEach(img=>{
-      img.addEventListener('click', ()=>{
-        const id = img.dataset.id;
-        if(sondageOptions.some(o=>o.tmdb_id===id)) return;
-        sondageOptions.push({tmdb_id:id, title:img.dataset.title, poster_url:img.dataset.poster});
-        renderSondageOptions();
-        document.getElementById('sondageSearchInput').value = '';
-        results.innerHTML = '';
-      });
-    });
-  }catch(e){ results.innerHTML = '<div style="color:var(--muted);font-size:13px;font-family:Inter,monospace;">Erreur de recherche.</div>'; }
-}
-document.getElementById('sondageSearchBtn').addEventListener('click', searchSondageFilm);
-document.getElementById('sondageSearchInput').addEventListener('keydown', e=>{
-  if(e.key==='Enter'){ e.preventDefault(); searchSondageFilm(); }
-});
-
-function renderSondageOptions(){
-  const wrap = document.getElementById('sondageOptionsList');
-  if(!sondageOptions.length){
-    wrap.innerHTML = '<div style="color:var(--muted);font-size:13px;font-family:Inter,monospace;">Aucun film ajouté pour le moment.</div>';
-    return;
-  }
-  wrap.innerHTML = sondageOptions.map((o,i)=>`
-    <div style="width:80px;text-align:center;" data-idx="${i}">
-      <div style="position:relative;">
-        <img src="${safeUrl(o.poster_url)}" style="width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:4px;">
-        <span class="sondage-remove-opt" data-idx="${i}" style="position:absolute;top:-6px;right:-6px;background:var(--pink);color:#fff;border-radius:50%;width:18px;height:18px;display:flex;align-items:center;justify-content:center;font-size:13px;cursor:pointer;">✕</span>
-      </div>
-      <div style="font-size:12px;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${o.title}</div>
-    </div>`).join('');
-  wrap.querySelectorAll('.sondage-remove-opt').forEach(el=>{
-    el.addEventListener('click', ()=>{
-      sondageOptions.splice(parseInt(el.dataset.idx), 1);
-      renderSondageOptions();
-    });
-  });
-}
-
-async function publishSondage(){
-  const question = validateText(document.getElementById('sondageQuestion').value.trim(), 200);
-  const msg = document.getElementById('sondageMsg');
-  if(!question){ msg.textContent = 'Écris une question pour ton sondage.'; return; }
-  if(sondageOptions.length < 2){ msg.textContent = 'Ajoute au moins 2 films à proposer.'; return; }
-  msg.style.color = 'var(--muted)';
-  msg.textContent = 'Publication...';
-
-  const {data:poll, error} = await sb.from('movie_polls').insert({
-    created_by: currentUser.id,
-    question: question
-  }).select().single();
-  if(error){ msg.style.color='var(--pink)'; msg.textContent = 'Erreur à la publication.'; return; }
-
-  const optionsToInsert = sondageOptions.map(o => ({
-    poll_id: poll.id,
-    tmdb_id: o.tmdb_id,
-    title: o.title,
-    poster_url: o.poster_url
-  }));
-  await sb.from('movie_poll_options').insert(optionsToInsert);
-
-  closeSondageModal();
-  loadSondages();
-}
-document.getElementById('sondagePublishBtn').addEventListener('click', publishSondage);
+// ── ANCIENS SONDAGES (archive en lecture seule ; remplacés par le Ciné-Club) ──
 
 async function loadSondages(){
   const list = document.getElementById('sondageList');
@@ -5004,7 +5066,7 @@ async function loadSondages(){
 
   const {data:polls} = await sb.from('movie_polls').select('*,profiles(username)').order('created_at', {ascending:false});
   if(!polls || !polls.length){
-    list.innerHTML = '<div style="color:var(--muted);font-size:14px;font-family:Inter,monospace;">Aucun sondage pour le moment. Sois le premier à en proposer un !</div>';
+    list.innerHTML = '<div style="color:var(--muted);font-size:14px;font-family:Inter,monospace;">Aucun ancien sondage.</div>';
     return;
   }
 
@@ -5025,7 +5087,7 @@ async function loadSondages(){
       const n = pollVotes.filter(v=>v.option_id===o.id).length;
       const pct = totalVotes>0 ? Math.round(n/totalVotes*100) : 0;
       const isMyVote = myVote && myVote.option_id===o.id;
-      return `<div class="sondage-opt" data-poll="${poll.id}" data-opt="${o.id}" style="display:flex;align-items:center;gap:10px;padding:8px;border-radius:6px;cursor:pointer;border:1px solid ${isMyVote?'var(--pink)':'var(--card-border)'};margin-bottom:8px;position:relative;overflow:hidden;">
+      return `<div class="sondage-opt" data-poll="${poll.id}" data-opt="${o.id}" style="display:flex;align-items:center;gap:10px;padding:8px;border-radius:6px;border:1px solid ${isMyVote?'var(--pink)':'var(--card-border)'};margin-bottom:8px;position:relative;overflow:hidden;">
         <div style="position:absolute;top:0;left:0;bottom:0;width:${pct}%;background:${isMyVote?'rgba(255,46,136,0.15)':'rgba(46,230,255,0.08)'};z-index:0;"></div>
         <img src="${safeUrl(o.poster_url)}" style="width:34px;aspect-ratio:2/3;object-fit:cover;border-radius:3px;position:relative;z-index:1;flex-shrink:0;">
         <div style="flex:1;min-width:0;position:relative;z-index:1;">
@@ -5045,21 +5107,9 @@ async function loadSondages(){
     </div>`;
   }).join('');
 
-  list.querySelectorAll('.sondage-opt').forEach(el=>{
-    el.addEventListener('click', ()=> voteSondage(el.dataset.poll, el.dataset.opt));
-  });
   list.querySelectorAll('.sondage-delete').forEach(btn=>{
     btn.addEventListener('click', ()=> deleteSondage(btn.dataset.poll));
   });
-}
-
-async function voteSondage(pollId, optionId){
-  await sb.from('movie_poll_votes').upsert({
-    poll_id: pollId,
-    user_id: currentUser.id,
-    option_id: optionId
-  }, {onConflict: 'poll_id,user_id'});
-  loadSondages();
 }
 
 async function deleteSondage(pollId){
@@ -5068,6 +5118,673 @@ async function deleteSondage(pollId){
   await sb.from('movie_polls').delete().eq('id', pollId);
   loadSondages();
 }
+
+// ════════════════════════════════════════════════════════════
+// CINÉ-CLUB : des séances entre membres, façon club de cinéma
+// Une séance passe par 3 états (ccEtatSeance) : 'vote' (jusqu'à fin_vote),
+// 'programmee' (jusqu'à 3 h après date_seance), puis 'passee'.
+// Tables : seances, seance_films, seance_votes, seance_participants, seance_avis ;
+// discussion dans commentaires (cible_type 'seance'). Script : supabase/2026-11-30_12_cine_club.sql
+// ════════════════════════════════════════════════════════════
+const CC_DUREE_SEANCE_H = 3;
+const CC_MODES = {visio:'🎥 En visio', lieu:'📍 On se retrouve', libre:'🛋️ Chacun chez soi'};
+let ccEtat = {charge:false, seances:[], films:[], votes:[], participants:[], avis:[], profils:new Map(), coms:[]};
+let ccSeanceOuverte = null;
+let ccNoteChoisie = 0;
+let ccNouveauFilms = [];
+let ccModeChoisi = 'visio';
+let ccEdition = null;   // séance en cours de modification (null = création)
+
+function ccEtatSeance(s){
+  const now = Date.now();
+  if(now < new Date(s.fin_vote).getTime()) return 'vote';
+  if(now < new Date(s.date_seance).getTime() + CC_DUREE_SEANCE_H * 3600e3) return 'programmee';
+  return 'passee';
+}
+function ccFilmsDe(sid){ return ccEtat.films.filter(f => f.seance_id === sid).sort((a, b) => (a.created_at || '').localeCompare(b.created_at || '')); }
+function ccVotesDe(sid){ return ccEtat.votes.filter(v => v.seance_id === sid); }
+function ccNbVotes(filmId){ return ccEtat.votes.filter(v => v.film_id === filmId).length; }
+// Le plus de votes ; à égalité, le premier proposé
+function ccGagnant(sid){
+  let best = null, bestN = -1;
+  ccFilmsDe(sid).forEach(f => { const n = ccNbVotes(f.id); if(n > bestN){ best = f; bestN = n; } });
+  return best;
+}
+function ccHeure(d){ return d.getHours() + ' h' + (d.getMinutes() ? ' ' + String(d.getMinutes()).padStart(2, '0') : ''); }
+function ccDateLongue(iso){ const d = new Date(iso); return d.toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long'}) + ' à ' + ccHeure(d); }
+function ccDateCourte(iso){ const d = new Date(iso); return d.toLocaleDateString('fr-FR', {weekday:'short', day:'numeric', month:'short'}) + ' ' + ccHeure(d); }
+function ccDans(iso){
+  const ms = new Date(iso).getTime() - Date.now();
+  if(ms <= 0) return '';
+  const min = Math.round(ms / 60000), h = Math.floor(min / 60), j = Math.floor(h / 24);
+  if(j >= 1) return j + ' j' + (h % 24 ? ' ' + (h % 24) + ' h' : '');
+  if(h >= 1) return h + ' h ' + String(min % 60).padStart(2, '0');
+  return min + ' min';
+}
+function ccFond(url){
+  const u = url && safeUrl(url) !== '#' ? safeUrl(url).replace(/["'()\\\s<>]/g, c => encodeURIComponent(c)) : '';
+  return u ? ' style="background-image:url(&quot;' + escHtml(u) + '&quot;)"' : '';
+}
+function ccImg(url, cls){ return url ? '<img' + (cls ? ' class="' + cls + '"' : '') + ' src="' + safeUrl(url) + '" alt="" loading="lazy">' : '<div class="ph' + (cls ? ' ' + cls : '') + '"></div>'; }
+function ccProfil(uid){ return ccEtat.profils.get(uid) || {username:'Membre'}; }
+function ccMoyenne(sid){
+  const l = ccEtat.avis.filter(a => a.seance_id === sid);
+  return l.length ? {moy: l.reduce((t, a) => t + a.note, 0) / l.length, n: l.length} : null;
+}
+function ccNote(n){ return n.toFixed(1).replace('.', ','); }
+
+async function loadCineClub(){
+  const aff = document.getElementById('ccAffiche'), pas = document.getElementById('ccPassees');
+  if(!ccEtat.charge) aff.innerHTML = '<div class="cc-vide">Chargement des séances…</div>';
+  const {data:seances, error} = await sb.from('seances').select('*').order('date_seance', {ascending:false}).limit(80);
+  if(error){
+    const absent = objetAbsent(error);
+    document.getElementById('ccNouvelleBtn').style.display = absent ? 'none' : '';
+    aff.innerHTML = '<div class="cc-vide">' + (absent ? 'Le Ciné-Club ouvre très bientôt ! 🍿' : 'Erreur de chargement : ' + escHtml(error.message)) + '</div>';
+    pas.innerHTML = '';
+    return;
+  }
+  document.getElementById('ccNouvelleBtn').style.display = '';
+  const ids = (seances || []).map(s => s.id);
+  let films = [], votes = [], participants = [], avis = [];
+  if(ids.length){
+    const r = await Promise.all([
+      sb.from('seance_films').select('*').in('seance_id', ids),
+      sb.from('seance_votes').select('*').in('seance_id', ids),
+      sb.from('seance_participants').select('*').in('seance_id', ids),
+      sb.from('seance_avis').select('*').in('seance_id', ids)
+    ]);
+    [films, votes, participants, avis] = r.map(x => x.data || []);
+  }
+  const uids = [...new Set([...(seances || []).map(s => s.created_by), ...participants.map(p => p.user_id), ...avis.map(a => a.user_id), ...films.map(f => f.propose_par)].filter(Boolean))];
+  const profils = new Map();
+  if(uids.length){
+    const {data:pr} = await sb.from('profiles').select('id,username,avatar_url,avatar_position').in('id', uids);
+    (pr || []).forEach(p => profils.set(p.id, p));
+  }
+  ccEtat = Object.assign(ccEtat, {charge:true, seances:seances || [], films, votes, participants, avis, profils});
+  renderCineClub();
+  if(ccSeanceOuverte && document.getElementById('overlaySeance').classList.contains('open')) renderSeance(ccSeanceOuverte);
+}
+
+function renderCineClub(){
+  const aff = document.getElementById('ccAffiche'), pas = document.getElementById('ccPassees');
+  const avenir = ccEtat.seances.filter(s => ccEtatSeance(s) !== 'passee').sort((a, b) => a.date_seance.localeCompare(b.date_seance));
+  const passees = ccEtat.seances.filter(s => ccEtatSeance(s) === 'passee');
+  aff.innerHTML = avenir.length ? avenir.map(ccBilletHtml).join('')
+    : '<div class="cc-vide">Aucune séance à l\'affiche pour le moment.<br>Lance la première : choisis un thème, propose quelques films et laisse les membres voter !</div>';
+  pas.innerHTML = passees.length ? passees.map(ccPasseeHtml).join('')
+    : '<div class="cc-vide" style="grid-column:1/-1;">Les séances terminées apparaîtront ici, avec la note du club.</div>';
+}
+
+function ccBilletHtml(s){
+  const etat = ccEtatSeance(s), films = ccFilmsDe(s.id);
+  const g = etat === 'vote' ? null : ccGagnant(s.id);
+  const vedette = g || films[0] || {};
+  const oui = ccEtat.participants.filter(p => p.seance_id === s.id && p.reponse === 'oui');
+  let ligne, pied;
+  if(etat === 'vote'){
+    const nbV = ccVotesDe(s.id).length;
+    ligne = '<div class="cc-meta">🗳️ Vote jusqu\'au ' + escHtml(ccDateCourte(s.fin_vote)) + ' · ' + films.length + ' film' + (films.length > 1 ? 's' : '') + ' en lice</div>';
+    pied = '<div class="cc-mini-affiches">' + films.slice(0, 7).map(f => ccImg(f.poster_url)).join('') + (films.length ? '' : '<span class="cc-meta">Propose le premier film !</span>') + '</div>'
+      + '<div class="cc-compte">' + nbV + '<small>vote' + (nbV > 1 ? 's' : '') + '</small></div>';
+  } else {
+    ligne = g ? '<div class="cc-billet-film">🎬 ' + escHtml(g.titre) + (g.annee ? ' (' + escHtml(g.annee) + ')' : '') + '</div>' : '<div class="cc-meta">Aucun film proposé</div>';
+    const dans = ccDans(s.date_seance);
+    pied = '<div class="cc-avatars">' + oui.slice(0, 6).map(p => { const pr = ccProfil(p.user_id); return avatarMembre(pr.avatar_url, pr.avatar_position, pr.username, 26); }).join('')
+      + '<span class="cc-meta" style="margin-left:8px;">' + (oui.length ? oui.length + ' participant' + (oui.length > 1 ? 's' : '') : 'Sois le premier à venir') + '</span></div>'
+      + '<div class="cc-compte">' + (dans ? escHtml(dans) + '<small>avant la séance</small>' : 'En cours<small>bonne séance !</small>') + '</div>';
+  }
+  const etiquette = {vote:'🗳️ Vote en cours', programmee:'🎟️ Séance programmée'}[etat];
+  return '<div class="cc-billet" data-seance="' + escHtml(s.id) + '">'
+    + '<div class="cc-billet-fond"' + ccFond(vedette.backdrop_url || vedette.poster_url) + '></div>'
+    + ccImg(vedette.poster_url, 'cc-billet-affiche')
+    + '<div class="cc-billet-corps"><span class="cc-etat ' + etat + '">' + etiquette + '</span>'
+    +   '<div class="cc-billet-titre">' + escHtml(s.titre) + '</div>'
+    +   '<div class="cc-meta">📅 ' + escHtml(ccDateCourte(s.date_seance)) + ' · ' + (CC_MODES[s.mode] || '') + '</div>' + ligne + '</div>'
+    + '<div class="cc-billet-pied">' + pied + '</div>'
+    + '</div>';
+}
+
+function ccPasseeHtml(s){
+  const g = ccGagnant(s.id), m = ccMoyenne(s.id);
+  return '<div class="cc-passee" data-seance="' + escHtml(s.id) + '">' + ccImg(g && g.poster_url)
+    + '<div class="t">' + escHtml(g ? g.titre : s.titre) + '</div>'
+    + '<div class="m">' + escHtml(new Date(s.date_seance).toLocaleDateString('fr-FR', {day:'numeric', month:'short', year:'numeric'})) + (m ? ' · <b>★ ' + ccNote(m.moy) + '</b>' : '') + '</div></div>';
+}
+
+['ccAffiche', 'ccPassees'].forEach(id => {
+  document.getElementById(id).addEventListener('click', e => {
+    const c = e.target.closest('[data-seance]');
+    if(c && !e.target.closest('.user-link')) ouvrirSeance(c.dataset.seance);
+  });
+});
+
+// ── Fiche d'une séance ──
+async function ouvrirSeance(id){
+  ccSeanceOuverte = id;
+  ccNoteChoisie = 0;
+  const ov = document.getElementById('overlaySeance');
+  document.getElementById('seanceContenu').innerHTML = '<div class="activity-empty" style="padding:40px;">Chargement de la séance…</div>';
+  ov.classList.add('open');
+  ov.querySelector('.modal').scrollTop = 0;
+  document.body.classList.add('modal-open');
+  if(!ccEtat.seances.some(s => s.id === id)) await loadCineClub();
+  renderSeance(id);
+  chargerDiscussionSeance(id);
+}
+function fermerSeance(){
+  document.getElementById('overlaySeance').classList.remove('open');
+  ccSeanceOuverte = null;
+  if(!document.querySelector('.overlay.open')) document.body.classList.remove('modal-open');
+}
+document.getElementById('seanceFermer').addEventListener('click', fermerSeance);
+document.getElementById('overlaySeance').addEventListener('click', e => { if(e.target.id === 'overlaySeance') fermerSeance(); });
+
+function renderSeance(id){
+  const box = document.getElementById('seanceContenu');
+  const s = ccEtat.seances.find(x => x.id === id);
+  if(!s){ box.innerHTML = '<div class="activity-empty" style="padding:40px;">Cette séance n\'existe plus.</div>'; return; }
+  const moi = currentUser.id;
+  const etat = ccEtatSeance(s), films = ccFilmsDe(s.id), votes = ccVotesDe(s.id);
+  const monVote = votes.find(v => v.user_id === moi);
+  const estOrga = s.created_by === moi, peutGerer = estOrga || !!currentProfile?.is_admin;
+  const g = etat === 'vote' ? null : ccGagnant(s.id);
+  const vedette = g || films[0] || {};
+  const orga = ccProfil(s.created_by);
+  const commence = Date.now() >= new Date(s.date_seance).getTime();
+  const etiquette = {vote:'🗳️ Vote en cours', programmee:'🎟️ Séance programmée', passee:'🎞️ Séance terminée'}[etat];
+
+  // Où ?
+  let ou = CC_MODES[s.mode] || '';
+  if(s.mode === 'visio'){
+    ou += s.lien && etat !== 'passee' ? '<br><a href="' + safeUrl(s.lien) + '" target="_blank" rel="noopener" style="color:var(--cyan);">Rejoindre la visio ↗</a>'
+      : (etat !== 'passee' ? '<br><span class="cc-meta">Lien bientôt ajouté</span>' : '');
+  } else if(s.mode === 'lieu' && s.lieu){
+    ou += '<br><span class="cc-meta">' + escHtml(s.lieu) + '</span>';
+  } else if(s.mode === 'libre'){
+    ou += '<br><span class="cc-meta">On en parle ici après</span>';
+  }
+
+  let h = '<div class="cc-fiche-fond"' + ccFond(vedette.backdrop_url || vedette.poster_url) + '></div>'
+    + '<div class="cc-fiche-tete">' + ccImg(vedette.poster_url)
+    +   '<div style="min-width:0;padding-bottom:4px;"><span class="cc-etat ' + etat + '">' + etiquette + '</span>'
+    +   '<div class="cc-fiche-titre">' + escHtml(s.titre) + '</div>'
+    +   '<div class="cc-meta">Organisée par ' + lienMembre(s.created_by, orga.username) + '</div></div></div>'
+    + '<div class="cc-fiche-corps">'
+    + '<div class="cc-infos">'
+    +   '<div class="cc-info"><small>Quand</small>' + escHtml(ccDateLongue(s.date_seance)) + (ccDans(s.date_seance) ? '<br><span class="cc-meta">dans ' + escHtml(ccDans(s.date_seance)) + '</span>' : '') + '</div>'
+    +   '<div class="cc-info"><small>Où</small>' + ou + '</div>'
+    +   (etat === 'vote' ? '<div class="cc-info"><small>Fin du vote</small>' + escHtml(ccDateCourte(s.fin_vote)) + '<br><span class="cc-meta">dans ' + escHtml(ccDans(s.fin_vote)) + '</span></div>' : '')
+    + '</div>'
+    + (s.description ? '<div class="cc-mot">' + escHtml(s.description) + '</div>' : '');
+
+  // Vote
+  if(etat === 'vote'){
+    const total = votes.length;
+    h += '<div class="cc-bloc"><h4>🗳️ Vote pour le film</h4>'
+      + '<div class="hint" style="margin-bottom:8px;">Un vote par personne, modifiable jusqu\'à la fin du vote. ' + total + ' vote' + (total > 1 ? 's' : '') + ' pour l\'instant.</div>'
+      + (films.length ? films.map(f => {
+          const n = ccNbVotes(f.id), pct = total ? Math.round(n / total * 100) : 0;
+          const mien = monVote && monVote.film_id === f.id;
+          const peutRetirer = f.propose_par === moi || peutGerer;
+          return '<div class="cc-film-vote' + (mien ? ' mien' : '') + '" data-vote="' + escHtml(f.id) + '">'
+            + '<div class="barre" style="width:' + pct + '%;"></div>' + ccImg(f.poster_url)
+            + '<div class="txt"><b>' + escHtml(f.titre) + (mien ? ' ✓' : '') + '</b><span class="cc-meta">' + (f.annee ? escHtml(f.annee) + ' · ' : '') + 'proposé par ' + escHtml(ccProfil(f.propose_par).username) + '</span></div>'
+            + '<div class="nb">' + n + '</div>'
+            + (peutRetirer ? '<button class="retirer" data-retirer-film="' + escHtml(f.id) + '" title="Retirer ce film">✕</button>' : '')
+            + '</div>';
+        }).join('') : '<div class="cc-vide">Aucun film proposé pour l\'instant.</div>');
+    if(estOrga || s.propositions_ouvertes){
+      h += '<div style="margin-top:10px;"><div style="display:flex;gap:8px;"><input type="text" id="ccPropRecherche" placeholder="Proposer un film…" style="flex:1;"><button type="button" id="ccPropBtn">Chercher</button></div>'
+        + '<div id="ccPropResultats" class="cc-resultats"></div><div id="ccPropMsg" class="hint"></div></div>';
+    }
+    h += '</div>';
+  } else {
+    // Le film de la séance
+    h += '<div class="cc-bloc"><h4>🎬 Le film de la séance</h4>';
+    if(g){
+      const n = ccNbVotes(g.id), total = votes.length;
+      h += '<div class="cc-gagnant">' + '<img src="' + safeUrl(g.poster_url) + '" alt="" data-fiche-film="1">'
+        + '<div style="min-width:0;flex:1;"><div class="nom" data-fiche-film="1">' + escHtml(g.titre) + '</div>'
+        + '<div class="cc-meta">' + (g.annee ? escHtml(g.annee) + ' · ' : '') + (total ? 'élu avec ' + n + ' vote' + (n > 1 ? 's' : '') + ' sur ' + total : 'choisi par l\'organisateur') + '</div>'
+        + '<div id="ccOuVoir" class="cc-meta" style="margin-top:8px;">Recherche des plateformes…</div></div></div>';
+      const autres = films.filter(f => f.id !== g.id);
+      if(autres.length && total) h += '<div class="cc-meta" style="margin-top:6px;">Aussi en lice : ' + autres.map(f => escHtml(f.titre) + ' (' + ccNbVotes(f.id) + ')').join(', ') + '</div>';
+    } else {
+      h += '<div class="cc-vide">Aucun film n\'a été proposé.</div>';
+    }
+    h += '</div>';
+  }
+
+  // Participants
+  const parts = ccEtat.participants.filter(p => p.seance_id === s.id).sort((a, b) => (a.reponse === 'oui' ? 0 : 1) - (b.reponse === 'oui' ? 0 : 1));
+  const maRep = (parts.find(p => p.user_id === moi) || {}).reponse;
+  const nbOui = parts.filter(p => p.reponse === 'oui').length;
+  if(etat !== 'passee' || parts.length){
+    h += '<div class="cc-bloc"><h4>' + (etat === 'passee' ? '🙌 Ils étaient là' : '🙋 Qui vient ? (' + nbOui + ')') + '</h4>';
+    if(etat !== 'passee'){
+      h += '<div class="cc-reponses">'
+        + '<button type="button" data-reponse="oui" class="' + (maRep === 'oui' ? 'active' : '') + '">✓ Je viens</button>'
+        + '<button type="button" data-reponse="peut-etre" class="' + (maRep === 'peut-etre' ? 'active' : '') + '">🤔 Peut-être</button>'
+        + (maRep ? '<button type="button" data-reponse="non">Je ne viens plus</button>' : '')
+        + '</div>';
+    }
+    h += '<div class="cc-participants">' + (parts.filter(p => etat !== 'passee' || p.reponse === 'oui').map(p => {
+      const pr = ccProfil(p.user_id);
+      return '<span class="cc-participant' + (p.reponse === 'peut-etre' ? ' peut-etre' : '') + '">' + avatarMembre(pr.avatar_url, pr.avatar_position, pr.username, 22) + lienMembre(p.user_id, pr.username) + (p.reponse === 'peut-etre' ? ' ?' : '') + '</span>';
+    }).join('') || '<span class="cc-meta">Personne pour l\'instant.</span>') + '</div></div>';
+  }
+
+  // Note du club (une fois la séance commencée)
+  if(commence && g){
+    const liste = ccEtat.avis.filter(a => a.seance_id === s.id);
+    const mien = liste.find(a => a.user_id === moi);
+    if(!ccNoteChoisie && mien) ccNoteChoisie = mien.note;
+    const m = ccMoyenne(s.id);
+    h += '<div class="cc-bloc"><h4>⭐ La note du club</h4>'
+      + '<div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">'
+      +   (m ? '<div><div class="cc-note-club">' + ccNote(m.moy) + ' / 5</div><div class="cc-meta">' + m.n + ' note' + (m.n > 1 ? 's' : '') + '</div></div>' : '<div class="cc-meta">Pas encore de note.</div>')
+      +   '<div><div class="cc-meta">' + (mien ? 'Ta note' : 'Et toi, tu as aimé ?') + '</div><div class="cc-etoiles">'
+      +     [1, 2, 3, 4, 5].map(i => '<button type="button" data-etoile="' + i + '" class="' + (i <= ccNoteChoisie ? 'on' : '') + '">★</button>').join('') + '</div></div>'
+      + '</div>'
+      + '<div class="cc-saisie" style="margin-top:8px;"><textarea id="ccAvisTexte" rows="1" maxlength="500" placeholder="Un mot sur le film (facultatif)">' + escHtml(mien?.texte || '') + '</textarea><button type="button" class="primary" id="ccAvisBtn">' + (mien ? 'Modifier' : 'Noter') + '</button></div>'
+      + (liste.filter(a => a.texte).length ? '<div style="margin-top:10px;">' + liste.filter(a => a.texte).map(a => {
+          const pr = ccProfil(a.user_id);
+          return '<div class="cc-com">' + avatarMembre(pr.avatar_url, pr.avatar_position, pr.username, 28) + '<div class="cc-com-bulle"><b>' + lienMembre(a.user_id, pr.username) + '</b> <span style="color:#ffd23f;">' + '★'.repeat(a.note) + '</span><div class="txt">' + escHtml(a.texte) + '</div></div></div>';
+        }).join('') + '</div>' : '')
+      + '</div>';
+  }
+
+  // Discussion
+  h += '<div class="cc-bloc"><h4>💬 Discussion</h4><div id="ccDiscussion"></div>'
+    + '<div class="cc-saisie"><textarea id="ccComTexte" rows="1" maxlength="500" placeholder="' + (etat === 'passee' ? 'Ton avis sur la séance…' : 'Une question, une idée, qui a le Blu-ray ?') + '"></textarea><button type="button" class="primary" id="ccComBtn">Envoyer</button></div></div>';
+
+  // Organisateur
+  if(peutGerer){
+    h += '<div class="cc-bloc" style="display:flex;gap:8px;flex-wrap:wrap;">'
+      + (etat !== 'passee' ? '<button type="button" id="ccModifier" style="font-size:12px;">✏️ Modifier la séance</button>' : '')
+      + '<button type="button" id="ccSupprSeance" style="font-size:12px;border-color:#793535;color:#ff8080;">🗑️ Supprimer la séance</button></div>';
+  }
+  h += '</div>';
+  box.innerHTML = h;
+  renderDiscussionSeance();
+  if(g) chargerOuVoir(g);
+}
+
+// Plateformes (TMDB / JustWatch) + membres qui ont le film dans leur rayon
+async function chargerOuVoir(film){
+  const el = () => document.getElementById('ccOuVoir');
+  let html = '';
+  try{
+    const r = await fetch('https://api.themoviedb.org/3/movie/' + encodeURIComponent(film.tmdb_id) + '/watch/providers?api_key=' + TMDB_KEY);
+    const fr = (await r.json()).results?.FR;
+    const groupes = [['flatrate', 'En streaming'], ['rent', 'À louer'], ['buy', 'À acheter']];
+    groupes.forEach(([k, lib]) => {
+      const l = (fr && fr[k]) || [];
+      if(l.length) html += '<div style="margin-top:4px;">' + lib + ' :</div><div class="cc-plateformes">'
+        + l.slice(0, 8).map(p => '<img src="https://image.tmdb.org/t/p/w92' + escHtml(p.logo_path) + '" alt="' + escHtml(p.provider_name) + '" title="' + escHtml(p.provider_name) + '">').join('') + '</div>';
+    });
+    if(html) html += '<div style="font-size:10px;margin-top:4px;">Données de diffusion : JustWatch</div>';
+  }catch(e){}
+  const {data:proprios} = await sb.from('collection').select('user_id,format,profiles(username)').eq('tmdb_id', film.tmdb_id).limit(30);
+  const vus = new Set();
+  const liste = (proprios || []).filter(p => !vus.has(p.user_id) && vus.add(p.user_id));
+  if(liste.length){
+    html += '<div style="margin-top:8px;">📀 Dans les rayons de ' + liste.map(p => lienMembre(p.user_id, p.profiles?.username || 'Membre') + (p.format ? ' <span style="opacity:.7;">(' + escHtml(p.format) + ')</span>' : '')).join(', ') + '</div>';
+  }
+  if(!html) html = 'Pas de plateforme trouvée en France. Un membre l\'a peut-être en DVD ou Blu-ray !';
+  if(el()) el().innerHTML = html;
+}
+
+async function chargerDiscussionSeance(id){
+  const {data} = await sb.from('commentaires').select('*').eq('cible_type', 'seance').eq('cible_id', id).order('created_at', {ascending:true});
+  if(ccSeanceOuverte !== id) return;
+  ccEtat.coms = data || [];
+  const manquants = [...new Set(ccEtat.coms.map(c => c.user_id))].filter(u => !ccEtat.profils.has(u));
+  if(manquants.length){
+    const {data:pr} = await sb.from('profiles').select('id,username,avatar_url,avatar_position').in('id', manquants);
+    (pr || []).forEach(p => ccEtat.profils.set(p.id, p));
+  }
+  renderDiscussionSeance();
+}
+function renderDiscussionSeance(){
+  const el = document.getElementById('ccDiscussion');
+  if(!el) return;
+  const coms = (ccEtat.coms || []).filter(c => !estBloque(c.user_id));
+  el.innerHTML = coms.length ? coms.map(c => {
+    const pr = ccProfil(c.user_id);
+    const peutSuppr = c.user_id === currentUser.id || currentProfile?.is_admin;
+    return '<div class="cc-com">' + avatarMembre(pr.avatar_url, pr.avatar_position, pr.username, 28)
+      + '<div class="cc-com-bulle">'
+      + (peutSuppr ? '<button data-com-suppr-seance="' + escHtml(String(c.id)) + '" title="Supprimer">✕</button>' : '<button data-com-signaler-seance="' + escHtml(String(c.id)) + '" title="Signaler">🚩</button>')
+      + '<b>' + lienMembre(c.user_id, pr.username) + '</b> <span class="feed-when">' + ilYa(c.created_at) + '</span>'
+      + '<div class="txt">' + escHtml(c.content) + '</div></div></div>';
+  }).join('') : '<div class="cc-meta" style="margin-bottom:10px;">Personne n\'a encore écrit. Lance la discussion !</div>';
+}
+
+// Toutes les actions de la fiche (un seul écouteur)
+document.getElementById('seanceContenu').addEventListener('click', async e => {
+  const id = ccSeanceOuverte;
+  const s = ccEtat.seances.find(x => x.id === id);
+  if(!s || e.target.closest('.user-link')) return;
+  const moi = currentUser.id;
+
+  const retirer = e.target.closest('[data-retirer-film]');
+  if(retirer){
+    e.stopPropagation();
+    if(!confirm('Retirer ce film de la séance ? Les votes pour ce film seront perdus.')) return;
+    const {error} = await sb.from('seance_films').delete().eq('id', retirer.dataset.retirerFilm);
+    if(error){ alert('❌ ' + error.message); return; }
+    return loadCineClub();
+  }
+  const vote = e.target.closest('[data-vote]');
+  if(vote){
+    if(ccEtatSeance(s) !== 'vote') return;
+    const monVote = ccVotesDe(id).find(v => v.user_id === moi);
+    const {error} = monVote && monVote.film_id === vote.dataset.vote
+      ? await sb.from('seance_votes').delete().eq('seance_id', id).eq('user_id', moi)
+      : await sb.from('seance_votes').upsert({seance_id:id, user_id:moi, film_id:vote.dataset.vote}, {onConflict:'seance_id,user_id'});
+    if(error){ alert('❌ ' + error.message); return; }
+    return loadCineClub();
+  }
+  if(e.target.closest('[data-fiche-film]')){
+    const g = ccGagnant(id);
+    if(g) ouvrirFicheFilm({tmdbId:g.tmdb_id, title:g.titre, year:g.annee, posterUrl:g.poster_url, isSeries:false});
+    return;
+  }
+  const rep = e.target.closest('[data-reponse]');
+  if(rep){
+    const r = rep.dataset.reponse;
+    const {error} = r === 'non'
+      ? await sb.from('seance_participants').delete().eq('seance_id', id).eq('user_id', moi)
+      : await sb.from('seance_participants').upsert({seance_id:id, user_id:moi, reponse:r}, {onConflict:'seance_id,user_id'});
+    if(error){ alert('❌ ' + error.message); return; }
+    return loadCineClub();
+  }
+  const etoile = e.target.closest('[data-etoile]');
+  if(etoile){
+    ccNoteChoisie = parseInt(etoile.dataset.etoile, 10);
+    document.querySelectorAll('#seanceContenu [data-etoile]').forEach(b => b.classList.toggle('on', parseInt(b.dataset.etoile, 10) <= ccNoteChoisie));
+    return;
+  }
+  if(e.target.id === 'ccAvisBtn'){
+    if(!ccNoteChoisie){ alert('Choisis d\'abord une note de 1 à 5 étoiles.'); return; }
+    const {error} = await sb.from('seance_avis').upsert({seance_id:id, user_id:moi, note:ccNoteChoisie,
+      texte: validateText(document.getElementById('ccAvisTexte').value, 500) || null}, {onConflict:'seance_id,user_id'});
+    if(error){ alert('❌ ' + error.message); return; }
+    return loadCineClub();
+  }
+  if(e.target.id === 'ccComBtn'){
+    const ta = document.getElementById('ccComTexte');
+    const texte = validateText(ta.value, 500);
+    if(!texte) return;
+    e.target.disabled = true;
+    const {error} = await sb.from('commentaires').insert({user_id:moi, cible_type:'seance', cible_id:id, content:texte});
+    e.target.disabled = false;
+    if(error){ alert('❌ ' + error.message); return; }
+    ta.value = '';
+    return chargerDiscussionSeance(id);
+  }
+  const supprCom = e.target.closest('[data-com-suppr-seance]');
+  if(supprCom){
+    if(!confirm('Supprimer ce message ?')) return;
+    await sb.from('commentaires').delete().eq('id', supprCom.dataset.comSupprSeance);
+    return chargerDiscussionSeance(id);
+  }
+  const signalCom = e.target.closest('[data-com-signaler-seance]');
+  if(signalCom){
+    const c = ccEtat.coms.find(x => String(x.id) === signalCom.dataset.comSignalerSeance);
+    if(c) signaler('commentaire', c.id, c.user_id, 'Le message de ' + ccProfil(c.user_id).username + ' (séance « ' + s.titre + ' »)', c.content);
+    return;
+  }
+  if(e.target.id === 'ccPropBtn') return ccChercherProposition();
+  const prop = e.target.closest('[data-proposer]');
+  if(prop){
+    const f = (window._ccPropResultats || [])[parseInt(prop.dataset.proposer, 10)];
+    if(!f) return;
+    const msg = document.getElementById('ccPropMsg');
+    const {error} = await sb.from('seance_films').insert({seance_id:id, propose_par:moi, tmdb_id:String(f.id), titre:f.title || '',
+      annee:(f.release_date || '').slice(0, 4) || null,
+      poster_url: f.poster_path ? 'https://image.tmdb.org/t/p/w500' + f.poster_path : null,
+      backdrop_url: f.backdrop_path ? 'https://image.tmdb.org/t/p/w780' + f.backdrop_path : null});
+    if(error){ msg.textContent = error.code === '23505' ? 'Ce film est déjà proposé.' : '❌ ' + error.message; return; }
+    return loadCineClub();
+  }
+  if(e.target.id === 'ccModifier') return ccOuvrirCreation(s);
+  if(e.target.id === 'ccSupprSeance'){
+    if(!confirm('Supprimer définitivement cette séance, ses votes et sa discussion ?')) return;
+    const {error} = await sb.from('seances').delete().eq('id', id);
+    if(error){ alert('❌ ' + error.message); return; }
+    await sb.from('commentaires').delete().eq('cible_type', 'seance').eq('cible_id', id);
+    fermerSeance();
+    return loadCineClub();
+  }
+});
+document.getElementById('seanceContenu').addEventListener('keydown', e => {
+  if(e.target.id === 'ccPropRecherche' && e.key === 'Enter'){ e.preventDefault(); ccChercherProposition(); }
+});
+
+// Recherche TMDB partagée par la fiche (proposer) et la création
+async function ccRechercheTmdb(q){
+  const r = await fetch('https://api.themoviedb.org/3/search/movie?api_key=' + TMDB_KEY + '&query=' + encodeURIComponent(q) + '&language=fr-FR');
+  return ((await r.json()).results || []).filter(f => f.poster_path).slice(0, 10);
+}
+function ccResultatsHtml(films, attr){
+  return films.map((f, i) => '<img src="https://image.tmdb.org/t/p/w154' + escHtml(f.poster_path) + '" ' + attr + '="' + i + '" title="' + escHtml((f.title || '') + ((f.release_date || '').slice(0, 4) ? ' (' + f.release_date.slice(0, 4) + ')' : '')) + '" alt="">').join('');
+}
+async function ccChercherProposition(){
+  const q = document.getElementById('ccPropRecherche').value.trim();
+  const box = document.getElementById('ccPropResultats');
+  if(!q) return;
+  box.innerHTML = '<span class="cc-meta">Recherche…</span>';
+  try{
+    window._ccPropResultats = await ccRechercheTmdb(q);
+    box.innerHTML = window._ccPropResultats.length ? ccResultatsHtml(window._ccPropResultats, 'data-proposer') : '<span class="cc-meta">Aucun résultat.</span>';
+  }catch(e){ box.innerHTML = '<span class="cc-meta">Erreur de recherche.</span>'; }
+}
+
+// ── Organiser une séance ──
+function ccDateLocale(d){
+  const p = n => String(n).padStart(2, '0');
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes());
+}
+// Sans argument : nouvelle séance. Avec une séance : même formulaire, pré-rempli, pour la modifier
+// (les films se gèrent depuis la fiche ; le vote ne se règle que tant qu'il est ouvert).
+function ccOuvrirCreation(s){
+  ccEdition = s && s.id ? s : null;
+  const edition = !!ccEdition;
+  const voteOuvert = edition && ccEtatSeance(ccEdition) === 'vote';
+  const samedi = new Date();
+  samedi.setDate(samedi.getDate() + ((6 - samedi.getDay() + 7) % 7 || 7));
+  samedi.setHours(21, 0, 0, 0);
+  document.getElementById('ccNewTitre').textContent = edition ? '✏️ Modifier la séance' : '🍿 Organiser une séance';
+  document.getElementById('ccPublier').textContent = edition ? 'Enregistrer' : 'Publier la séance';
+  document.getElementById('ccTitre').value = edition ? ccEdition.titre : '';
+  document.getElementById('ccDescription').value = edition ? (ccEdition.description || '') : '';
+  document.getElementById('ccDate').value = ccDateLocale(edition ? new Date(ccEdition.date_seance) : samedi);
+  document.getElementById('ccLien').value = edition ? (ccEdition.lien || '') : '';
+  document.getElementById('ccLieu').value = edition ? (ccEdition.lieu || '') : '';
+  document.getElementById('ccRecherche').value = '';
+  document.getElementById('ccResultats').innerHTML = '';
+  document.getElementById('ccPropositions').checked = edition ? !!ccEdition.propositions_ouvertes : true;
+  document.getElementById('ccNewMsg').textContent = '';
+  // Option « ne pas changer » pour la fin du vote, seulement en modification
+  const sel = document.getElementById('ccFinVote');
+  let garder = sel.querySelector('option[value="garder"]');
+  if(edition && !garder){ garder = new Option('Ne pas changer', 'garder'); sel.insertBefore(garder, sel.firstChild); }
+  if(!edition && garder) garder.remove();
+  sel.value = edition ? 'garder' : '3';
+  document.getElementById('ccBlocFilms').style.display = edition ? 'none' : '';
+  document.getElementById('ccAideEdition').style.display = edition ? '' : 'none';
+  document.getElementById('ccPropositions').closest('label').style.display = (!edition || voteOuvert) ? '' : 'none';
+  ccNouveauFilms = [];
+  ccChoisirMode(edition ? ccEdition.mode : 'visio');
+  ccRenderFilmsChoisis();
+  document.getElementById('overlaySeanceNew').classList.add('open');
+  document.body.classList.add('modal-open');
+}
+function ccFermerCreation(){
+  ccEdition = null;
+  document.getElementById('overlaySeanceNew').classList.remove('open');
+  if(!document.querySelector('.overlay.open')) document.body.classList.remove('modal-open');
+}
+function ccChoisirMode(m){
+  ccModeChoisi = m;
+  document.querySelectorAll('#ccModes [data-mode]').forEach(b => b.classList.toggle('active', b.dataset.mode === m));
+  document.getElementById('ccLien').style.display = m === 'visio' ? '' : 'none';
+  document.getElementById('ccLieu').style.display = m === 'lieu' ? '' : 'none';
+  document.getElementById('ccLibreAide').style.display = m === 'libre' ? '' : 'none';
+}
+function ccSansVote(){ return !ccEdition && ccNouveauFilms.length <= 1 && !document.getElementById('ccPropositions').checked; }
+function ccFinVoteCalculee(){
+  const v = document.getElementById('ccFinVote').value;
+  if(v === 'garder' && ccEdition) return new Date(ccEdition.fin_vote);
+  const d = new Date(document.getElementById('ccDate').value);
+  if(isNaN(d)) return null;
+  return new Date(d.getTime() - parseInt(v, 10) * 86400e3);
+}
+function ccMajResume(){
+  const r = document.getElementById('ccResumeVote');
+  if(ccEdition && ccEtatSeance(ccEdition) !== 'vote'){
+    document.getElementById('ccFinVoteWrap').style.display = 'none';
+    r.textContent = 'Le vote est terminé : le film reste le même, seules les infos de la séance changent.';
+    return;
+  }
+  const sansVote = ccSansVote();
+  document.getElementById('ccFinVoteWrap').style.display = sansVote ? 'none' : '';
+  if(sansVote){
+    r.textContent = ccNouveauFilms.length ? 'Pas de vote : la séance est directement programmée avec ce film.' : '';
+    return;
+  }
+  const f = ccFinVoteCalculee();
+  r.textContent = f ? (f <= new Date() ? '⚠️ Cette date de fin de vote est déjà passée : choisis un délai plus court.' : 'Les membres votent jusqu\'au ' + ccDateCourte(f.toISOString()) + '.') : '';
+}
+function ccRenderFilmsChoisis(){
+  document.getElementById('ccFilmsChoisis').innerHTML = ccNouveauFilms.length
+    ? ccNouveauFilms.map((f, i) => '<div class="cc-film-choisi"><img src="https://image.tmdb.org/t/p/w154' + escHtml(f.poster_path) + '" alt=""><span data-enlever="' + i + '">✕</span><div>' + escHtml(f.title) + '</div></div>').join('')
+    : '<div class="cc-meta">Ajoute un ou plusieurs films. Avec un seul film et sans propositions des membres, il n\'y a pas de vote.</div>';
+  ccMajResume();
+}
+async function ccChercherCreation(){
+  const q = document.getElementById('ccRecherche').value.trim();
+  const box = document.getElementById('ccResultats');
+  if(!q) return;
+  box.innerHTML = '<span class="cc-meta">Recherche…</span>';
+  try{
+    window._ccResultats = await ccRechercheTmdb(q);
+    box.innerHTML = window._ccResultats.length ? ccResultatsHtml(window._ccResultats, 'data-ajouter') : '<span class="cc-meta">Aucun résultat.</span>';
+  }catch(e){ box.innerHTML = '<span class="cc-meta">Erreur de recherche.</span>'; }
+}
+document.getElementById('ccNouvelleBtn').addEventListener('click', () => ccOuvrirCreation());
+document.getElementById('ccNewAnnuler').addEventListener('click', ccFermerCreation);
+document.getElementById('overlaySeanceNew').addEventListener('click', e => { if(e.target.id === 'overlaySeanceNew') ccFermerCreation(); });
+document.querySelectorAll('#ccModes [data-mode]').forEach(b => b.addEventListener('click', () => ccChoisirMode(b.dataset.mode)));
+document.getElementById('ccRechercheBtn').addEventListener('click', ccChercherCreation);
+document.getElementById('ccRecherche').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); ccChercherCreation(); } });
+document.getElementById('ccResultats').addEventListener('click', e => {
+  const img = e.target.closest('[data-ajouter]');
+  if(!img) return;
+  const f = (window._ccResultats || [])[parseInt(img.dataset.ajouter, 10)];
+  if(!f || ccNouveauFilms.some(x => x.id === f.id)) return;
+  if(ccNouveauFilms.length >= 8){ document.getElementById('ccNewMsg').textContent = '8 films au maximum.'; return; }
+  ccNouveauFilms.push(f);
+  document.getElementById('ccRecherche').value = '';
+  document.getElementById('ccResultats').innerHTML = '';
+  ccRenderFilmsChoisis();
+});
+document.getElementById('ccFilmsChoisis').addEventListener('click', e => {
+  const x = e.target.closest('[data-enlever]');
+  if(!x) return;
+  ccNouveauFilms.splice(parseInt(x.dataset.enlever, 10), 1);
+  ccRenderFilmsChoisis();
+});
+['ccPropositions', 'ccFinVote', 'ccDate'].forEach(id => document.getElementById(id).addEventListener('change', ccMajResume));
+
+// Enregistrer les modifications d'une séance existante
+async function ccEnregistrerEdition(){
+  const s = ccEdition;
+  const msg = document.getElementById('ccNewMsg');
+  const btn = document.getElementById('ccPublier');
+  msg.style.color = '#ff8080';
+  const titre = validateText(document.getElementById('ccTitre').value, 80);
+  const date = new Date(document.getElementById('ccDate').value);
+  const voteOuvert = ccEtatSeance(s) === 'vote';
+  if(!titre){ msg.textContent = 'Donne un titre à ta séance.'; return; }
+  if(isNaN(date) || date.getTime() < Date.now() + 5 * 60000){ msg.textContent = 'Choisis une date à venir.'; return; }
+  let finVote = new Date(s.fin_vote);
+  if(voteOuvert){
+    finVote = ccFinVoteCalculee();
+    if(!finVote || finVote <= new Date()){ msg.textContent = 'La fin du vote serait déjà passée : choisis un délai plus court.'; return; }
+    if(finVote > date){ msg.textContent = 'La fin du vote doit être avant la séance : choisis un autre délai.'; return; }
+  }
+  const lien = ccModeChoisi === 'visio' ? validateText(document.getElementById('ccLien').value, 300) : '';
+  if(lien && safeUrl(lien) === '#'){ msg.textContent = 'Le lien de la visio doit commencer par https://'; return; }
+  const lieu = ccModeChoisi === 'lieu' ? validateText(document.getElementById('ccLieu').value, 150) : '';
+  const maj = {
+    titre,
+    description: validateText(document.getElementById('ccDescription').value, 1000) || null,
+    date_seance: date.toISOString(), fin_vote: finVote.toISOString(),
+    mode: ccModeChoisi, lien: lien || null, lieu: lieu || null
+  };
+  if(voteOuvert) maj.propositions_ouvertes = document.getElementById('ccPropositions').checked;
+  btn.disabled = true;
+  msg.style.color = 'var(--muted)'; msg.textContent = 'Enregistrement…';
+  const {error} = await sb.from('seances').update(maj).eq('id', s.id);
+  btn.disabled = false;
+  if(error){ msg.style.color = '#ff8080'; msg.textContent = '❌ ' + error.message; return; }
+  ccFermerCreation();
+  await loadCineClub(); // redessine aussi la fiche ouverte
+}
+
+document.getElementById('ccPublier').addEventListener('click', async () => {
+  if(ccEdition) return ccEnregistrerEdition();
+  const msg = document.getElementById('ccNewMsg');
+  const btn = document.getElementById('ccPublier');
+  msg.style.color = '#ff8080';
+  const titre = validateText(document.getElementById('ccTitre').value, 80);
+  const date = new Date(document.getElementById('ccDate').value);
+  const propositions = document.getElementById('ccPropositions').checked;
+  if(!titre){ msg.textContent = 'Donne un titre à ta séance.'; return; }
+  if(isNaN(date) || date.getTime() < Date.now() + 30 * 60000){ msg.textContent = 'Choisis une date à venir (au moins dans 30 minutes).'; return; }
+  if(!ccNouveauFilms.length && !propositions){ msg.textContent = 'Ajoute au moins un film, ou laisse les membres en proposer.'; return; }
+  const sansVote = ccSansVote();
+  const finVote = sansVote ? new Date() : ccFinVoteCalculee();
+  if(!sansVote && finVote <= new Date()){ msg.textContent = 'La fin du vote serait déjà passée : choisis un délai plus court.'; return; }
+  const lien = ccModeChoisi === 'visio' ? validateText(document.getElementById('ccLien').value, 300) : '';
+  if(lien && safeUrl(lien) === '#'){ msg.textContent = 'Le lien de la visio doit commencer par https://'; return; }
+  const lieu = ccModeChoisi === 'lieu' ? validateText(document.getElementById('ccLieu').value, 150) : '';
+  btn.disabled = true;
+  msg.style.color = 'var(--muted)'; msg.textContent = 'Publication…';
+  const {data:s, error} = await sb.from('seances').insert({
+    created_by: currentUser.id, titre,
+    description: validateText(document.getElementById('ccDescription').value, 1000) || null,
+    date_seance: date.toISOString(), fin_vote: finVote.toISOString(),
+    mode: ccModeChoisi, lien: lien || null, lieu: lieu || null,
+    propositions_ouvertes: propositions
+  }).select().single();
+  if(error){ btn.disabled = false; msg.style.color = '#ff8080'; msg.textContent = '❌ ' + error.message; return; }
+  if(ccNouveauFilms.length){
+    const {error:e2} = await sb.from('seance_films').insert(ccNouveauFilms.map(f => ({
+      seance_id: s.id, propose_par: currentUser.id, tmdb_id: String(f.id), titre: f.title || '',
+      annee: (f.release_date || '').slice(0, 4) || null,
+      poster_url: 'https://image.tmdb.org/t/p/w500' + f.poster_path,
+      backdrop_url: f.backdrop_path ? 'https://image.tmdb.org/t/p/w780' + f.backdrop_path : null
+    })));
+    if(e2) console.warn('Films de la séance non enregistrés :', e2.message);
+  }
+  btn.disabled = false;
+  ccFermerCreation();
+  await loadCineClub();
+  ouvrirSeance(s.id);
+});
+
+// Les deux fenêtres sont déclarées dans Les Extras (masqué hors de cette section) :
+// on les place juste avant la fiche membre, pour les ouvrir aussi depuis le fil d'accueil
+(function(){
+  const om = document.getElementById('overlayMember');
+  ['overlaySeance', 'overlaySeanceNew'].forEach(id => { const el = document.getElementById(id); if(el && om) om.parentNode.insertBefore(el, om); });
+})();
 
 // ── GÉOCODAGE ET CARTE ──
 let mapInstance = null;
@@ -6236,7 +6953,7 @@ const REACTIONS = [
 ];
 // Cartes que l'on peut commenter directement dans le fil (table commentaires).
 // Les cartes « note » ont déjà leur discussion sur la fiche du film (film_note_comments).
-const COMMENTABLES = ['ajouts','post','deal','sondage','flashback'];
+const COMMENTABLES = ['ajouts','post','deal','sondage','flashback','seance'];
 // ouverts : cartes dont la zone de commentaire est dépliée ; brouillons : texte en cours de saisie par carte
 let accueilEtat = {reactions:[], profils:new Map(), items:[], commentaires:[], commentairesOk:false, ouverts:new Set(), brouillons:new Map(), focus:null};
 function cleItem(item){ return item.type+'|'+item.cible; }
@@ -6246,6 +6963,7 @@ function titreItem(item){
   const d = item.data;
   if(item.type==='ajouts') return d.films.length===1 ? d.films[0].title : d.films.length+' films';
   if(item.type==='sondage') return d.question||'';
+  if(item.type==='seance') return d.titre||'';
   if(item.type==='post') return (d.content||'').length>40 ? d.content.slice(0,40)+'…' : (d.content||'');
   if(item.type==='flashback') return d.titre||'';
   return d.title||'';
@@ -6347,6 +7065,18 @@ async function loadAccueil(){
   (posts.data||[]).forEach(p=>items.push({type:'post', cible:p.id, date:p.created_at, uid:p.user_id, username:p.profiles?.username, avatar_url:p.profiles?.avatar_url, avatar_position:p.profiles?.avatar_position, data:p}));
   // 4. Bons plans
   (deals.data||[]).forEach(d=>{ const p=profils.get(d.user_id)||{}; items.push({type:'deal', cible:d.id, date:d.created_at, uid:d.user_id, username:d.username||p.username, avatar_url:p.avatar_url, avatar_position:p.avatar_position, data:d}); });
+  // 5 bis. Séances du Ciné-Club (silencieux tant que les tables n'existent pas)
+  try{
+    const {data:seancesFil, error:eSeances} = await sb.from('seances').select('*').gte('created_at', depuis).order('created_at',{ascending:false}).limit(10);
+    if(!eSeances && seancesFil && seancesFil.length){
+      const {data:sf} = await sb.from('seance_films').select('seance_id,titre,poster_url,backdrop_url,created_at').in('seance_id', seancesFil.map(s=>s.id)).order('created_at');
+      seancesFil.forEach(s=>{
+        const p = profils.get(s.created_by)||{};
+        items.push({type:'seance', cible:s.id, date:s.created_at, uid:s.created_by, username:p.username, avatar_url:p.avatar_url, avatar_position:p.avatar_position,
+          data:Object.assign({}, s, {films:(sf||[]).filter(f=>f.seance_id===s.id)})});
+      });
+    }
+  }catch(e){ console.warn('Séances du fil non chargées :', e); }
   // 5. Sondages
   (polls.data||[]).forEach(s=>items.push({type:'sondage', cible:s.id, date:s.created_at, uid:s.created_by, username:s.profiles?.username, avatar_url:s.profiles?.avatar_url, avatar_position:s.profiles?.avatar_position, data:s}));
 
@@ -6522,6 +7252,15 @@ function renderAccueil(){
         + '<div><div style="font-weight:600;">'+escHtml(d.title)+'</div>'
         + '<div class="feed-sub"><b style="color:var(--pink);font-size:16px;">'+escHtml(String(d.price_deal))+' €</b>'
         + (d.price_normal?' <s>'+escHtml(String(d.price_normal))+' €</s>':'')+(d.merchant?' · '+escHtml(d.merchant):'')+'</div></div></div>';
+    } else if(item.type==='seance'){
+      const etat = ccEtatSeance(d), films = d.films||[];
+      action = 'organise une séance au Ciné-Club';
+      corps = '<div class="feed-note" data-seance-ouvrir="'+escHtml(d.id)+'"><div style="min-width:0;">'
+        + '<div style="font-weight:600;">🍿 '+escHtml(d.titre)+'</div>'
+        + '<div class="feed-sub">📅 '+escHtml(ccDateLongue(d.date_seance))+' · '+(CC_MODES[d.mode]||'')+'</div>'
+        + (films.length ? '<div class="cc-mini-affiches" style="margin-top:8px;">'+films.slice(0,7).map(f=>ccImg(f.poster_url)).join('')+'</div>' : '')
+        + '<div class="feed-sub" style="color:var(--cyan);margin-top:6px;">'+(etat==='vote' ? '🗳️ Voter pour le film →' : etat==='programmee' ? '🎟️ Je viens →' : 'Voir la séance →')+'</div>'
+        + '</div></div>';
     } else if(item.type==='sondage'){
       action = 'a lancé un sondage';
       corps = '<div class="feed-note" data-sondage="1"><div><div style="font-weight:600;">📊 '+escHtml(d.question||'Sondage')+'</div><div class="feed-sub" style="color:var(--cyan);">Voter</div></div></div>';
@@ -6542,11 +7281,12 @@ function renderAccueil(){
     }
     // Bandeau illustré en haut de la carte : l'affiche du film, recadrée (aucune requête en plus)
     const imgBandeau = item.type==='ajouts' ? (d.films.find(f=>f.poster_url)||{}).poster_url
-      : (item.type==='note' || item.type==='deal') ? d.poster_url : null;
+      : (item.type==='note' || item.type==='deal') ? d.poster_url
+      : item.type==='seance' ? ((d.films||[])[0]||{}).backdrop_url || ((d.films||[])[0]||{}).poster_url : null;
     const urlBandeau = imgBandeau && safeUrl(imgBandeau)!=='#' ? safeUrl(imgBandeau).replace(/["'()\\\s<>]/g, c=>encodeURIComponent(c)) : '';
     const bandeau = urlBandeau ? '<div class="feed-bandeau" style="background-image:url(&quot;'+escHtml(urlBandeau)+'&quot;)"></div>' : '';
     const qui = item.aff || item; // personne affichée en tête de carte
-    const etiquette = {ajouts:'🎞️ Ajout', note:(d.fil?'💬 Discussion':'💬 Avis'), post:'📝 Le Mur', deal:'🔥 Bon plan', sondage:'📊 Sondage', flashback:'⏪ Flashback'}[item.type]||'';
+    const etiquette = {ajouts:'🎞️ Ajout', note:(d.fil?'💬 Discussion':'💬 Avis'), post:'📝 Le Mur', deal:'🔥 Bon plan', sondage:'📊 Sondage', seance:'🍿 Ciné-Club', flashback:'⏪ Flashback'}[item.type]||'';
     const tete = item.type==='flashback'
       ? '<div class="feed-head"><div class="feed-avatar" style="width:36px;height:36px;"><span>⏪</span></div>'
         + '<div style="min-width:0;"><div class="feed-action"><b>Le Flashback de la semaine</b></div><div class="feed-when">'+escHtml(getFlashbackDateStr())+'</div></div></div>'
@@ -6602,6 +7342,8 @@ document.addEventListener('click', async e=>{
   if(aller){ showSection(aller.dataset.aller); window.scrollTo(0,0); return; }
   if(e.target.closest('[data-flashback]')){ ouvrirFlashback(); return; }
   if(e.target.closest('[data-sondage]')){ showSection('sectionExtras'); showExtrasSection('extrasSondage'); window.scrollTo(0,0); return; }
+  const seanceFil = e.target.closest('[data-seance-ouvrir]');
+  if(seanceFil){ ouvrirSeance(seanceFil.dataset.seanceOuvrir); return; }
   const film = e.target.closest('[data-film]');
   if(film){
     const {data:r} = await sb.from('collection').select('*').eq('id', film.dataset.film).maybeSingle();
