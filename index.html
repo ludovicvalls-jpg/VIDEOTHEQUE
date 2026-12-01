@@ -919,6 +919,65 @@
   .album-onglet.active{background:var(--pink);border-color:var(--pink);color:#fff;}
   .album-onglet.active small{color:rgba(255,255,255,.8);}
 
+  /* ════════ MARKET : avertissement, avis entre membres, conseils ════════ */
+  .market-avert{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:16px 16px 0;padding:12px 14px;border-radius:10px;
+    background:rgba(255,159,67,.08);border:1px solid rgba(255,159,67,.35);font-family:'Inter',sans-serif;font-size:13px;line-height:1.5;color:var(--text);}
+  .market-avert > div{flex:1;min-width:240px;}
+  .market-avert b{color:#ffb36b;}
+  .market-avert-btn{flex-shrink:0;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;text-transform:none;letter-spacing:0;padding:8px 14px;border-radius:999px;
+    background:transparent;border:1px solid #ffb36b;color:#ffb36b;margin:0;}
+  .market-avert-btn:hover{background:rgba(255,179,107,.12);border-color:#ffb36b;color:#ffb36b;}
+  .note-vendeur{color:#ffd23f;font-weight:700;font-size:12px;white-space:nowrap;}
+  .confiance-btn{font-family:'Inter',sans-serif;font-size:12px;font-weight:500;text-transform:none;letter-spacing:0;margin:6px 0 0;padding:3px 10px;border-radius:999px;
+    background:rgba(255,210,63,.1);border:1px solid rgba(255,210,63,.4);color:var(--text);cursor:pointer;}
+  .confiance-btn b{color:#ffd23f;}
+  .confiance-btn.vide{background:transparent;border-color:var(--card-border);color:var(--muted);}
+  .confiance-btn:hover{border-color:#ffd23f;color:var(--text);}
+  .conv-confiance .confiance-btn{margin:0 0 0 8px;}
+  .conv-noter{white-space:nowrap;}
+  .mf-vendeur{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--card-border);font-family:'Inter',sans-serif;font-size:13px;color:var(--muted);}
+  .mf-vendeur .confiance-btn{margin:0;}
+  .mf-prudence{font-family:'Inter',sans-serif;font-size:12px;line-height:1.5;color:#ffb36b;padding:8px 10px;border-radius:8px;background:rgba(255,159,67,.07);}
+  .mf-prudence a{color:#ffb36b;text-decoration:underline;}
+  .avis-modal,.conseils-modal{max-width:560px;}
+  .avis-titre{margin:0 0 12px;}
+  .avis-resume{display:flex;align-items:center;gap:14px;margin-bottom:14px;}
+  .avis-moyenne b{font-family:'Bebas Neue',sans-serif;font-size:48px;line-height:1;color:#ffd23f;}
+  .avis-moyenne span{font-size:14px;color:var(--muted);margin-left:2px;}
+  .avis-compte{font-family:'Inter',sans-serif;font-size:12px;color:var(--muted);margin-top:2px;}
+  .avis-vide{font-family:'Inter',sans-serif;font-size:13px;line-height:1.6;color:var(--muted);}
+  .avis-stars{color:#ffd23f;letter-spacing:1px;font-size:16px;}
+  .avis-stars .vides{color:#3a3448;}
+  .avis-form{margin:6px 0 16px;padding:14px;border-radius:10px;background:#1a1622;border:1px solid var(--card-border);display:flex;flex-direction:column;gap:10px;}
+  .avis-form-titre{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:1px;color:var(--pink);}
+  .avis-types{display:flex;gap:8px;flex-wrap:wrap;}
+  .avis-types label{display:flex;align-items:center;gap:6px;font-family:'Inter',sans-serif;font-size:13px;text-transform:none;letter-spacing:0;color:var(--text);
+    padding:6px 10px;border:1px solid var(--card-border);border-radius:999px;cursor:pointer;margin:0;}
+  .avis-types label:has(input:checked){border-color:var(--cyan);background:rgba(46,230,255,.08);}
+  .avis-types input{width:auto;margin:0;}
+  .avis-etoiles{display:flex;align-items:center;gap:2px;}
+  .avis-etoiles button{background:none;border:none;padding:0 2px;margin:0;font-size:32px;line-height:1;color:#3a3448;cursor:pointer;transition:transform .1s,color .1s;}
+  .avis-etoiles button:hover{transform:scale(1.15);border:none;}
+  .avis-etoiles button.on{color:#ffd23f;text-shadow:0 0 10px rgba(255,210,63,.5);}
+  #avisEtoilesTexte{font-family:'Inter',sans-serif;font-size:13px;color:var(--muted);margin-left:10px;}
+  .avis-msg{font-family:'Inter',sans-serif;font-size:13px;min-height:16px;}
+  .avis-form-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;}
+  .avis-liste{display:flex;flex-direction:column;gap:10px;margin-bottom:8px;}
+  .avis-item{padding:12px;border-radius:10px;background:var(--card);border:1px solid var(--card-border);}
+  .avis-item-tete{font-family:'Inter',sans-serif;font-size:14px;}
+  .avis-quoi{color:var(--muted);}
+  .avis-item-note{margin-top:4px;}
+  .avis-date{font-family:'Inter',sans-serif;font-size:11px;color:var(--muted);margin-left:6px;}
+  .avis-item-texte{font-size:14px;line-height:1.55;margin-top:6px;white-space:pre-wrap;overflow-wrap:anywhere;}
+  .avis-item-actions{display:flex;gap:6px;justify-content:flex-end;margin-top:6px;}
+  .avis-item-actions button{font-size:11px;padding:3px 8px;margin:0;}
+  .conseils-modal h2{margin:0 0 12px;}
+  .conseils-modal h3{font-family:'Bebas Neue',sans-serif;font-size:21px;letter-spacing:1px;color:var(--cyan);margin:18px 0 6px;font-weight:400;}
+  .conseils-modal ul{margin:0;padding-left:20px;}
+  .conseils-modal li{font-size:14px;line-height:1.55;margin-bottom:6px;}
+  .conseils-alerte{font-size:14px;line-height:1.55;padding:12px 14px;border-radius:10px;background:rgba(255,159,67,.08);border:1px solid rgba(255,159,67,.35);}
+  .conseils-alerte a{color:#ffb36b;}
+
   /* La carte façon TCG */
   .tcg-card{width:100%;aspect-ratio:63/88;border-radius:6%/4.3%;padding:4.5%;box-sizing:border-box;position:relative;overflow:hidden;container-type:inline-size;
     background:linear-gradient(145deg,#e6e6ef,#8d8d9c 45%,#d9d9e3 70%,#6b6b7a);box-shadow:0 4px 14px rgba(0,0,0,.45);
@@ -1419,7 +1478,7 @@
         <div class="hamburger-header" id="hamburgerHeader"></div>
         <div class="hamburger-item nav-mobile-item" data-section="sectionAccueil">Accueil</div>
         <div class="hamburger-item nav-mobile-item" data-section="sectionRayon">Mon Rayon</div>
-        <div class="hamburger-item nav-mobile-item" data-section="sectionWantlist">MARKET</div>
+        <div class="hamburger-item nav-mobile-item" data-section="sectionWantlist">Market</div>
         <div class="hamburger-item nav-mobile-item" data-section="sectionMembers">Membres</div>
         <div class="hamburger-item nav-mobile-item" data-section="sectionMessages">Messages <span id="msgBadgeMenu" style="background:var(--cyan);color:#0d0d14;font-size:12px;padding:1px 6px;border-radius:10px;margin-left:4px;font-weight:700;display:none;"></span></div>
         <div class="hamburger-item nav-mobile-item" data-section="sectionActivity">Derniers Ajouts</div>
@@ -1440,7 +1499,7 @@
 <div class="nav-tabs">
   <button class="nav-tab active" data-section="sectionAccueil">Accueil</button>
   <button class="nav-tab" data-section="sectionRayon">Mon Rayon</button>
-  <button class="nav-tab" data-section="sectionWantlist">MARKET</button>
+  <button class="nav-tab" data-section="sectionWantlist">Market</button>
   <button class="nav-tab" data-section="sectionMembers">Membres</button>
   <button class="nav-tab" data-section="sectionMessages">Messages <span id="msgBadge" style="display:none;background:#0d0d14;color:var(--cyan);font-size:12px;padding:1px 6px;border-radius:10px;margin-left:4px;font-weight:700;"></span></button>
   <button class="nav-tab" data-section="sectionActivity">Derniers Ajouts</button>
@@ -1932,6 +1991,12 @@
 </div>
 
 <div class="section" id="sectionWantlist">
+  <div class="market-avert">
+    <div><b>⚠️ Les ventes et échanges se font directement entre membres.</b>
+      Pas de paiement sur le site, pas de service client : Ma Vidéothèque ne peut pas être tenue responsable en cas d'arnaque ou de litige.
+      Vérifie les avis ⭐ du membre et prends tes précautions.</div>
+    <button type="button" class="market-avert-btn" onclick="ouvrirConseils()">🛡️ Conseils anti-arnaque</button>
+  </div>
   <div style="display:flex;gap:8px;padding:16px 16px 0;flex-wrap:wrap;">
     <button class="deals-filter-btn market-subtab active" data-markettab="sale">💰 Ventes</button>
     <button class="deals-filter-btn market-subtab" data-markettab="buy">🔎 Wantlist</button>
@@ -2095,6 +2160,89 @@
     <div class="modal-actions"><button id="installTutoFermer">J'ai compris</button></div>
   </div>
 </div>
+<!-- AVIS SUR UN MEMBRE (Market : ventes, achats, échanges) -->
+<div class="overlay" id="overlayAvis" style="z-index:100002;">
+  <div class="modal avis-modal">
+    <h2 id="avisTitre" class="avis-titre"></h2>
+    <div id="avisResume" class="avis-resume"></div>
+    <button type="button" class="primary" id="avisOuvrirForm" style="display:none;">⭐ Laisser un avis</button>
+    <div id="avisFormWrap" class="avis-form" style="display:none;">
+      <div class="avis-form-titre" id="avisFormTitre">Ton avis</div>
+      <div class="avis-types" id="avisTypes">
+        <label><input type="radio" name="avisType" value="achat" checked> Je lui ai acheté</label>
+        <label><input type="radio" name="avisType" value="vente"> Je lui ai vendu</label>
+        <label><input type="radio" name="avisType" value="echange"> On a échangé</label>
+      </div>
+      <div class="avis-etoiles" id="avisEtoiles" role="radiogroup" aria-label="Note">
+        <button type="button" data-note="1" aria-label="1 étoile">★</button><button type="button" data-note="2" aria-label="2 étoiles">★</button><button type="button" data-note="3" aria-label="3 étoiles">★</button><button type="button" data-note="4" aria-label="4 étoiles">★</button><button type="button" data-note="5" aria-label="5 étoiles">★</button>
+        <span id="avisEtoilesTexte"></span>
+      </div>
+      <input type="text" id="avisFilm" maxlength="150" placeholder="Film concerné (facultatif)">
+      <textarea id="avisCommentaire" maxlength="500" rows="3" placeholder="Comment ça s'est passé ? Envoi, état du film, communication… (facultatif)"></textarea>
+      <div class="hint">Ton avis est visible par tous les membres. Tu ne peux noter qu'un membre avec qui tu as échangé des messages. Reste factuel et poli.</div>
+      <div id="avisMsg" class="avis-msg"></div>
+      <div class="avis-form-actions">
+        <button type="button" id="avisSupprimer" style="display:none;">Retirer mon avis</button>
+        <button type="button" id="avisAnnuler">Annuler</button>
+        <button type="button" class="primary" id="avisEnvoyer">Publier mon avis</button>
+      </div>
+    </div>
+    <div id="avisListe" class="avis-liste"></div>
+    <div class="modal-actions"><button type="button" id="avisFermer">Fermer</button></div>
+  </div>
+</div>
+
+<!-- CONSEILS POUR ACHETER / VENDRE / ÉCHANGER SANS SE FAIRE ARNAQUER -->
+<div class="overlay" id="overlayConseils" style="z-index:100002;">
+  <div class="modal conseils-modal">
+    <h2>🛡️ Acheter, vendre et échanger sans risque</h2>
+    <div class="conseils-alerte">
+      <b>Ma Vidéothèque n'est qu'une vitrine.</b> Les ventes et les échanges se font directement entre membres :
+      il n'y a <b>ni paiement sur le site, ni service client, ni garantie</b>, et le site ne peut pas être tenu responsable
+      d'une arnaque, d'un colis perdu ou d'un litige (<a href="#" class="conseils-cgu">CGU, article 4</a>). Ces quelques réflexes te protègent.
+    </div>
+
+    <h3>👀 Avant de te lancer</h3>
+    <ul>
+      <li>Regarde les <b>avis ⭐</b> du membre, l'ancienneté de son compte et sa collection : un compte tout neuf, sans avis ni films, appelle à la prudence.</li>
+      <li>Demande une <b>photo du film réel</b> (pas une image d'internet), avec ton pseudo écrit sur un papier à côté, et l'état du boîtier et du disque.</li>
+      <li><b>Un prix trop beau</b> pour une édition rare, c'est souvent une arnaque.</li>
+      <li>Reste sur la <b>messagerie du site</b> : garde une trace écrite de ce qui est convenu (prix, état, frais de port).</li>
+    </ul>
+
+    <h3>💶 Le paiement</h3>
+    <ul>
+      <li>Le plus sûr : <b>la remise en main propre</b>, dans un lieu public, en vérifiant le film avant de payer.</li>
+      <li>À distance, préfère un paiement qui te protège, comme <b>PayPal « Biens et services »</b>. Jamais « entre proches » avec un inconnu : en cas de problème, tu ne pourras rien récupérer.</li>
+      <li><b>Refuse</b> les cartes cadeaux, coupons (PCS, Transcash, Neosurf…), mandats cash, Western Union et cryptomonnaies : c'est irrécupérable.</li>
+      <li>Ne donne <b>jamais</b> tes codes bancaires, un code reçu par SMS, ni tes identifiants. Personne n'en a besoin pour te payer.</li>
+    </ul>
+
+    <h3>📦 L'envoi</h3>
+    <ul>
+      <li>Envoie avec un <b>numéro de suivi</b> et garde la preuve de dépôt.</li>
+      <li>Protège bien le film (papier bulle, carton rigide). Une photo du colis avant l'envoi peut servir.</li>
+      <li>Pour un échange, mettez-vous d'accord et <b>envoyez le même jour</b>, en partageant vos numéros de suivi. Pour un film de valeur, préférez la main propre.</li>
+    </ul>
+
+    <h3>🚩 Les signaux d'alerte</h3>
+    <ul>
+      <li>On te presse (« il faut payer maintenant, quelqu'un d'autre est intéressé »).</li>
+      <li>On veut continuer sur WhatsApp, par email ou par SMS dès le premier message.</li>
+      <li>On t'envoie un <b>lien</b> pour « recevoir ton paiement » ou « valider la livraison » : c'est un faux site.</li>
+      <li>Le vendeur refuse toute photo, ou change de prix ou de mode de paiement au dernier moment.</li>
+    </ul>
+
+    <h3>🤝 Après la transaction</h3>
+    <ul>
+      <li>Laisse un <b>avis ⭐</b> au membre (bouton « Noter » dans la conversation ou sur sa fiche) : c'est ce qui crée la confiance pour tous.</li>
+      <li>En cas de problème : <b>signale le membre 🚩</b>, garde tous les messages et preuves de paiement, contacte PayPal ou ta banque au plus vite,
+        et porte plainte (commissariat, gendarmerie, ou en ligne sur la plateforme <b>THESEE</b> pour les escroqueries sur internet). Le service <b>Info Escroqueries</b> répond au 0 805 805 817 (gratuit).</li>
+    </ul>
+    <div class="modal-actions"><button type="button" class="primary" id="conseilsFermer">J'ai compris</button></div>
+  </div>
+</div>
+
 <!-- MODAL FICHE FILM MEMBRE -->
 <div class="overlay" id="overlayMemberFilm" style="z-index:100001;">
   <div class="modal" style="max-width:480px;">
@@ -2565,6 +2713,7 @@
         <div>
           <h2 id="memberModalTitle" style="margin:0 0 4px;"></h2>
           <div id="memberLastSeen" style="font-family:'Inter',monospace;font-size:12px;color:var(--muted);"></div>
+          <div id="memberConfiance"></div>
           <div id="memberProfileBadge" style="display:flex;align-items:center;gap:8px;margin-top:4px;"></div>
         <div id="memberExternalLinks" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;"></div>
         <div id="memberAdminToggle" style="margin-top:8px;"></div>
@@ -3424,7 +3573,8 @@ document.getElementById('logoAccueil').addEventListener('click', e=>{
 [
   ['overlaySeance','#seanceFermer'], ['overlaySeanceNew','#ccNewAnnuler'], ['dealOverlay','#cancelDealBtn'], ['overlayMemberFilm','#mfCloseBtn'], ['overlayFicheFilm','#ficheFilmCloseBtn'], ['overlayExtrasListe','#extrasListeCloseBtn'],
   ['overlayCDC','#cdcCancelBtn'], ['overlayStats','#statsCloseBtn'], ['overlay','#cancelBtn'],
-  ['overlayWant','#wantCancelBtn'], ['overlayWantBulk','#wantBulkCancelBtn'], ['cguOverlay', null]
+  ['overlayWant','#wantCancelBtn'], ['overlayWantBulk','#wantBulkCancelBtn'], ['cguOverlay', null],
+  ['overlayAvis','#avisFermer'], ['overlayConseils','#conseilsFermer']
 ].forEach(([overlayId, boutonFermer])=>{
   const modal=document.querySelector('#'+overlayId+' > .modal');
   if(!modal) return;
@@ -4139,7 +4289,9 @@ async function openConversation(userId, username){
     <div class="conv-header">
       <button id="backToList" style="font-size:13px;padding:4px 10px;margin-right:10px;display:none;" class="mobile-back">← Retour</button>
       ${lienMembre(userId, username)}
+      <span class="conv-confiance" id="convConfiance"></span>
       <span style="margin-left:auto;display:inline-flex;gap:6px;">
+        <button type="button" class="btn-moderation conv-noter" id="convNoter" title="Noter ce membre après une vente ou un échange">⭐ Noter</button>
         <button type="button" class="btn-moderation" id="convSignaler" title="Signaler cette conversation">🚩 Signaler</button>
         <button type="button" class="btn-moderation" id="convBloquer">🚫 Bloquer</button>
       </span>
@@ -4151,6 +4303,8 @@ async function openConversation(userId, username){
     </div>
   `;
 
+  document.getElementById('convNoter').addEventListener('click', ()=>ouvrirAvis(userId, username, true));
+  afficherConfiance(userId, username, document.getElementById('convConfiance'), true);
   document.getElementById('convSignaler').addEventListener('click', async ()=>{
     // On joint les derniers messages reçus de ce membre, pour que l'admin voie ce qui pose problème
     const {data:derniers} = await sb.from('messages').select('id,content,created_at')
@@ -4419,6 +4573,13 @@ function openMemberFilm(it, memberUserId, memberUsername, onClose){
       <span style="font-size:15px;font-weight:600;">${i.val}</span>
     </div>`
   ).join('');
+  // Film en vente / à l'échange chez un autre membre : sa note de confiance + rappel des précautions
+  if(memberUserId && memberUserId!==currentUser.id && (it.forSale||it.forTrade)){
+    document.getElementById('mfInfos').insertAdjacentHTML('beforeend',
+      `<div class="mf-vendeur"><span>${it.forSale?'Vendeur':'Proposé par'} : ${lienMembre(memberUserId, memberUsername)}</span><span id="mfConfiance"></span></div>
+       <div class="mf-prudence">⚠️ Transaction directe entre membres, sans garantie du site. <a href="#" onclick="ouvrirConseils();return false;">Nos conseils anti-arnaque</a></div>`);
+    afficherConfiance(memberUserId, memberUsername, document.getElementById('mfConfiance'), false);
+  }
 
   // Notes : seulement si c'est sa propre fiche
   const notesEl = document.getElementById('mfNotes');
@@ -6873,7 +7034,8 @@ async function loadMarketListings(kind){
   grid.innerHTML = data.map(r=>{
     const it = fromRow(r);
     const owner = r.profiles ? r.profiles.username : 'Membre';
-    const priceLine = (kind==='for_sale' && it.salePrice) ? ('💰 '+it.salePrice+' € · '+lienMembre(r.user_id, owner)) : lienMembre(r.user_id, owner);
+    const vendeur = lienMembre(r.user_id, owner) + '<span data-note-uid="'+escHtml(r.user_id||'')+'"></span>';
+    const priceLine = (kind==='for_sale' && it.salePrice) ? ('💰 '+it.salePrice+' € · '+vendeur) : vendeur;
     return '<div class="want-card" data-cid="'+r.id+'">'
       +'<div class="poster-wrap">'+(it.posterUrl?'<img src="'+it.posterUrl+'">':'<div class="poster-placeholder">'+escHtml(it.title)+'</div>')+'</div>'
       +'<div class="tape-info"><p class="tape-title">'+escHtml(it.title)+'</p>'+(it.year?'<span class="tape-year">'+it.year+'</span>':'')+'</div>'
@@ -6886,6 +7048,7 @@ async function loadMarketListings(kind){
       if(r) openMemberFilm(fromRow(r), r.user_id, r.profiles?r.profiles.username:'Membre', null);
     });
   });
+  remplirNotesVendeurs(grid); // ★ note moyenne du vendeur, s'il a des avis
 }
 
 document.querySelectorAll('.market-subtab').forEach(btn=>{
@@ -7808,6 +7971,7 @@ async function openMemberCollection(userId, username, onClose){
   }
   renderMemberAlbumBtn(userId, username);
   renderMemberModoBtns(userId, username);
+  afficherConfiance(userId, username, document.getElementById('memberConfiance'));
 
   // Critiques Letterboxd
   const lbBlock = document.getElementById('memberLetterboxd');
@@ -9216,6 +9380,228 @@ function renderMemberModoBtns(userId, username){
     if(await basculerBlocage(userId, username)) renderMemberModoBtns(userId, username);
   });
 }
+
+// ── AVIS ENTRE MEMBRES (Market) ──
+// Table avis_membres (script supabase/2026-12-01_14_avis_membres.sql) : un avis par auteur et par membre,
+// note 1-5 + type (achat / vente / échange) + film et commentaire facultatifs. La base n'accepte un avis
+// que si les deux membres se sont écrit dans les deux sens. Tant que le script n'est pas exécuté,
+// avisOk passe à faux et tout reste masqué.
+let avisOk = true;
+const avisCache = new Map();          // uid -> {somme, nb}
+let avisCible = null;                 // {uid, pseudo} de la fenêtre ouverte
+let avisMien = null;                  // mon avis sur ce membre, s'il existe
+let avisNote = 0;
+let avisDerniereFiche = null;         // {uid, pseudo} de la fiche membre ouverte (pour la rafraîchir)
+const AVIS_PHRASES = {achat:'lui a acheté', vente:'lui a vendu', echange:'a échangé avec lui'};
+const AVIS_NOTES = ['', 'Très mauvaise expérience', 'Décevant', 'Correct', 'Bien', 'Parfait !'];
+
+function avisMoyenne(m){ return m.toFixed(1).replace('.', ','); }
+function avisEtoiles(note){
+  const n = Math.max(0, Math.min(5, Math.round(note)));
+  return '<span class="avis-stars">' + '★'.repeat(n) + '<span class="vides">' + '★'.repeat(5 - n) + '</span></span>';
+}
+// Moyenne et nombre d'avis de plusieurs membres (une seule requête, gardée en mémoire)
+async function resumesAvis(uids){
+  const manquants = [...new Set(uids.filter(Boolean).map(String))].filter(u => !avisCache.has(u));
+  if(manquants.length && avisOk){
+    const {data, error} = await sb.from('avis_membres').select('membre_id,note').in('membre_id', manquants);
+    if(error){
+      if(objetAbsent(error)) avisOk = false;
+      else console.warn('Avis non chargés :', error.message);
+    } else {
+      manquants.forEach(u => avisCache.set(u, {somme:0, nb:0}));
+      (data || []).forEach(a => { const s = avisCache.get(String(a.membre_id)); if(s){ s.somme += a.note; s.nb++; } });
+    }
+  }
+  const out = {};
+  uids.forEach(u => { const s = avisCache.get(String(u)); out[u] = s && s.nb ? {nb:s.nb, moyenne:s.somme / s.nb} : {nb:0, moyenne:0}; });
+  return out;
+}
+// Petit bouton « ★ 4,7 · 12 avis » qui ouvre les avis (fiche membre, conversation)
+async function afficherConfiance(uid, pseudo, el, compact){
+  if(!el) return;
+  el.innerHTML = '';
+  if(!compact) avisDerniereFiche = {uid:String(uid), pseudo};
+  if(!avisOk || !uid) return;
+  const r = (await resumesAvis([uid]))[uid];
+  if(!avisOk) return;
+  if(compact && !r.nb) return;
+  el.innerHTML = '<button type="button" class="confiance-btn' + (r.nb ? '' : ' vide') + '">'
+    + (r.nb ? '<b>★ ' + avisMoyenne(r.moyenne) + '</b> · ' + r.nb + ' avis' : (uid === currentUser?.id ? 'Pas encore d\'avis' : '⭐ Pas encore d\'avis · Noter'))
+    + '</button>';
+  el.querySelector('button').addEventListener('click', e => { e.stopPropagation(); ouvrirAvis(uid, pseudo, false); });
+}
+// Notes des vendeurs sur les cartes du Market (<span data-note-uid>)
+async function remplirNotesVendeurs(conteneur){
+  const spans = [...conteneur.querySelectorAll('[data-note-uid]')];
+  if(!spans.length || !avisOk) return;
+  const res = await resumesAvis(spans.map(s => s.dataset.noteUid));
+  spans.forEach(s => {
+    const r = res[s.dataset.noteUid];
+    s.innerHTML = r && r.nb ? ' <span class="note-vendeur" title="' + r.nb + ' avis">★ ' + avisMoyenne(r.moyenne) + '</span>' : '';
+  });
+}
+
+async function ouvrirAvis(uid, pseudo, ouvrirFormulaire){
+  if(!avisOk){ alert('Les avis entre membres seront bientôt disponibles.'); return; }
+  avisCible = {uid:String(uid), pseudo: pseudo || 'Membre'};
+  avisMien = null;
+  document.getElementById('avisTitre').textContent = 'Avis sur ' + avisCible.pseudo;
+  document.getElementById('avisResume').innerHTML = '';
+  document.getElementById('avisListe').innerHTML = '<div class="hint">Chargement...</div>';
+  document.getElementById('avisFormWrap').style.display = 'none';
+  document.getElementById('avisOuvrirForm').style.display = 'none';
+  document.getElementById('overlayAvis').classList.add('open');
+  document.body.classList.add('modal-open');
+
+  const {data, error} = await sb.from('avis_membres').select('id,auteur_id,type,note,film,commentaire,created_at,updated_at')
+    .eq('membre_id', avisCible.uid).order('created_at', {ascending:false});
+  if(error){
+    if(objetAbsent(error)){ avisOk = false; document.getElementById('overlayAvis').classList.remove('open'); alert('Les avis entre membres seront bientôt disponibles.'); return; }
+    document.getElementById('avisListe').innerHTML = '<div class="hint">Avis indisponibles pour le moment.</div>';
+    return;
+  }
+  const avis = (data || []).filter(a => !estBloque(a.auteur_id));
+  avisMien = (data || []).find(a => a.auteur_id === currentUser.id) || null;
+  const auteurs = [...new Set(avis.map(a => a.auteur_id))];
+  const pseudos = {};
+  if(auteurs.length){
+    const {data:profs} = await sb.from('profiles').select('id,username').in('id', auteurs);
+    (profs || []).forEach(p => { pseudos[p.id] = p.username; });
+  }
+  // Résumé
+  const nb = (data || []).length;
+  const moy = nb ? (data.reduce((s, a) => s + a.note, 0) / nb) : 0;
+  const parType = t => (data || []).filter(a => a.type === t).length;
+  document.getElementById('avisResume').innerHTML = nb
+    ? '<div class="avis-moyenne"><b>' + avisMoyenne(moy) + '</b><span>/ 5</span></div>'
+      + '<div>' + avisEtoiles(moy) + '<div class="avis-compte">' + nb + ' avis · ' + [parType('achat') ? parType('achat') + ' achat' + (parType('achat') > 1 ? 's' : '') : '', parType('vente') ? parType('vente') + ' vente' + (parType('vente') > 1 ? 's' : '') : '', parType('echange') ? parType('echange') + ' échange' + (parType('echange') > 1 ? 's' : '') : ''].filter(Boolean).join(', ') + '</div></div>'
+    : '<div class="avis-vide">Aucun avis pour l\'instant.' + (avisCible.uid !== currentUser.id ? '<br>Tu as acheté, vendu ou échangé avec ' + escHtml(avisCible.pseudo) + ' ? Sois le premier à le noter.' : '') + '</div>';
+  // Liste
+  const admin = !!currentProfile?.is_admin;
+  document.getElementById('avisListe').innerHTML = avis.map(a => {
+    const auteur = pseudos[a.auteur_id] || 'Membre';
+    const mien = a.auteur_id === currentUser.id;
+    return '<div class="avis-item" data-avis-id="' + escHtml(a.id) + '">'
+      + '<div class="avis-item-tete">' + lienMembre(a.auteur_id, auteur) + ' <span class="avis-quoi">' + (AVIS_PHRASES[a.type] || '') + (a.film ? ' « ' + escHtml(a.film) + ' »' : '') + '</span></div>'
+      + '<div class="avis-item-note">' + avisEtoiles(a.note) + ' <span class="avis-date">' + ilYa(a.updated_at || a.created_at) + (a.updated_at ? ' (modifié)' : '') + '</span></div>'
+      + (a.commentaire ? '<div class="avis-item-texte">' + escHtml(a.commentaire) + '</div>' : '')
+      + '<div class="avis-item-actions">'
+      +   (mien ? '<button type="button" data-avis-modifier>✏️ Modifier</button>' : '')
+      +   (mien || admin ? '<button type="button" data-avis-retirer>🗑️ Retirer</button>' : '')
+      +   (!mien ? '<button type="button" data-avis-signaler>🚩</button>' : '')
+      + '</div></div>';
+  }).join('');
+  // Laisser / modifier mon avis (pas sur soi-même)
+  const peutNoter = avisCible.uid !== currentUser.id;
+  const btn = document.getElementById('avisOuvrirForm');
+  btn.style.display = peutNoter ? '' : 'none';
+  btn.textContent = avisMien ? '✏️ Modifier mon avis' : '⭐ Laisser un avis';
+  if(peutNoter && ouvrirFormulaire) avisOuvrirFormulaire();
+}
+
+function avisChoisirNote(n){
+  avisNote = n;
+  document.querySelectorAll('#avisEtoiles [data-note]').forEach(b => b.classList.toggle('on', Number(b.dataset.note) <= n));
+  document.getElementById('avisEtoilesTexte').textContent = AVIS_NOTES[n] || '';
+}
+function avisOuvrirFormulaire(){
+  const m = avisMien;
+  document.getElementById('avisFormTitre').textContent = m ? 'Modifier ton avis sur ' + avisCible.pseudo : 'Ton avis sur ' + avisCible.pseudo;
+  document.querySelectorAll('#avisTypes input').forEach(r => { r.checked = r.value === (m ? m.type : 'achat'); });
+  avisChoisirNote(m ? m.note : 0);
+  document.getElementById('avisFilm').value = m ? (m.film || '') : '';
+  document.getElementById('avisCommentaire').value = m ? (m.commentaire || '') : '';
+  document.getElementById('avisMsg').textContent = '';
+  document.getElementById('avisSupprimer').style.display = m ? '' : 'none';
+  document.getElementById('avisEnvoyer').disabled = false;
+  document.getElementById('avisFormWrap').style.display = '';
+  document.getElementById('avisOuvrirForm').style.display = 'none';
+}
+function avisApresChangement(){
+  const cible = avisCible;
+  avisCache.delete(cible.uid);
+  if(activeConvUserId && String(activeConvUserId) === cible.uid) afficherConfiance(cible.uid, cible.pseudo, document.getElementById('convConfiance'), true);
+  if(avisDerniereFiche && avisDerniereFiche.uid === cible.uid) afficherConfiance(cible.uid, cible.pseudo, document.getElementById('memberConfiance'));
+  ouvrirAvis(cible.uid, cible.pseudo, false);
+}
+async function avisEnvoyer(){
+  const msg = document.getElementById('avisMsg');
+  msg.style.color = '#ff8080';
+  if(!avisNote){ msg.textContent = 'Choisis une note de 1 à 5 étoiles.'; return; }
+  const ligne = {
+    type: (document.querySelector('#avisTypes input:checked') || {}).value || 'achat',
+    note: avisNote,
+    film: validateText(document.getElementById('avisFilm').value, 150) || null,
+    commentaire: validateText(document.getElementById('avisCommentaire').value, 500) || null
+  };
+  const btn = document.getElementById('avisEnvoyer');
+  btn.disabled = true;
+  msg.style.color = 'var(--muted)'; msg.textContent = 'Publication...';
+  const {error} = avisMien
+    ? await sb.from('avis_membres').update({...ligne, updated_at: new Date().toISOString()}).eq('id', avisMien.id)
+    : await sb.from('avis_membres').insert({...ligne, membre_id: avisCible.uid});
+  btn.disabled = false;
+  if(error){
+    msg.style.color = '#ff8080';
+    msg.textContent = (error.code === '42501' || /row-level security|policy/i.test(error.message))
+      ? '❌ Tu peux noter un membre seulement après avoir échangé des messages avec lui (chacun doit avoir écrit à l\'autre).'
+      : (error.code === '23505' ? '❌ Tu as déjà laissé un avis à ce membre.' : '❌ ' + error.message);
+    return;
+  }
+  avisApresChangement();
+}
+async function avisRetirer(id){
+  if(!confirm('Retirer cet avis ?')) return;
+  const {error} = await sb.from('avis_membres').delete().eq('id', id);
+  if(error){ alert('❌ ' + error.message); return; }
+  avisApresChangement();
+}
+document.getElementById('avisEtoiles').addEventListener('click', e => {
+  const b = e.target.closest('[data-note]');
+  if(b) avisChoisirNote(Number(b.dataset.note));
+});
+document.getElementById('avisOuvrirForm').addEventListener('click', avisOuvrirFormulaire);
+document.getElementById('avisAnnuler').addEventListener('click', () => {
+  document.getElementById('avisFormWrap').style.display = 'none';
+  document.getElementById('avisOuvrirForm').style.display = '';
+});
+document.getElementById('avisEnvoyer').addEventListener('click', avisEnvoyer);
+document.getElementById('avisSupprimer').addEventListener('click', () => { if(avisMien) avisRetirer(avisMien.id); });
+document.getElementById('avisListe').addEventListener('click', e => {
+  if(e.target.closest('.user-link')){ fermerAvis(); return; } // la fiche du membre s'ouvre (écouteur global)
+  const item = e.target.closest('[data-avis-id]');
+  if(!item) return;
+  const id = item.dataset.avisId;
+  if(e.target.closest('[data-avis-modifier]')) avisOuvrirFormulaire();
+  else if(e.target.closest('[data-avis-retirer]')) avisRetirer(id);
+  else if(e.target.closest('[data-avis-signaler]')){
+    const auteur = item.querySelector('.user-link');
+    signaler('membre', id, auteur ? auteur.dataset.linkUid : null, 'Un avis laissé sur ' + avisCible.pseudo,
+      (item.querySelector('.avis-item-texte') || {}).textContent || '(avis sans commentaire)');
+  }
+});
+function fermerAvis(){
+  document.getElementById('overlayAvis').classList.remove('open');
+  if(!document.querySelector('.overlay.open')) document.body.classList.remove('modal-open');
+}
+document.getElementById('avisFermer').addEventListener('click', fermerAvis);
+document.getElementById('overlayAvis').addEventListener('click', e => { if(e.target.id === 'overlayAvis') fermerAvis(); });
+
+// ── CONSEILS ANTI-ARNAQUE ──
+function ouvrirConseils(){
+  document.getElementById('overlayConseils').classList.add('open');
+  document.body.classList.add('modal-open');
+}
+function fermerConseils(){
+  document.getElementById('overlayConseils').classList.remove('open');
+  if(!document.querySelector('.overlay.open')) document.body.classList.remove('modal-open');
+}
+document.getElementById('conseilsFermer').addEventListener('click', fermerConseils);
+document.getElementById('overlayConseils').addEventListener('click', e => {
+  if(e.target.id === 'overlayConseils') fermerConseils();
+  if(e.target.closest('.conseils-cgu')){ e.preventDefault(); fermerConseils(); openCGU(); }
+});
 
 // ── Signaler ──
 function signaler(cibleType, cibleId, membreId, quoi, extrait){
