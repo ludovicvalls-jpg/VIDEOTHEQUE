@@ -25,7 +25,10 @@
   button{background:#1c1c26;border:1px solid var(--card-border);color:var(--text);padding:10px 14px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;}
   button.primaire{background:var(--pink);border-color:var(--pink);color:#fff;}
   button:disabled{opacity:.5;cursor:default;}
-  #lecteur{width:100%;max-width:420px;margin:12px auto 0;border-radius:10px;overflow:hidden;display:none;}
+  #lecteur{width:100%;max-width:480px;margin:12px auto 0;border-radius:10px;overflow:hidden;display:none;position:relative;background:#000;}
+  /* Viseur du lecteur intégré : un cadre large au milieu de l'image */
+  .viseur{position:absolute;left:6%;right:6%;top:30%;bottom:30%;border:2px solid var(--pink);border-radius:8px;box-shadow:0 0 0 9999px rgba(0,0,0,.35);pointer-events:none;}
+  .bouton-photo{display:inline-flex;align-items:center;background:#1c1c26;border:1px solid var(--card-border);color:var(--text);padding:10px 14px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;}
   .alerte{padding:12px 14px;border-radius:10px;background:rgba(255,159,67,.1);border:1px solid rgba(255,159,67,.4);color:#ffb36b;margin-bottom:14px;font-size:14px;}
   .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center;}
   .stats div{background:#1c1c26;border-radius:8px;padding:8px 4px;}
@@ -56,8 +59,11 @@
   <div class="bloc">
     <div class="ligne">
       <button type="button" class="primaire" id="scanBtn">📷 Scanner avec l'appareil photo</button>
+      <label class="bouton-photo">📸 Photo du code<input type="file" id="photoInput" accept="image/*" capture="environment" hidden></label>
     </div>
     <div id="lecteur"></div>
+    <div id="lecteurPhoto" style="display:none;"></div>
+    <div id="derniereLecture" style="font-size:12px;color:var(--muted);margin-top:8px;font-family:monospace;"></div>
     <div class="ligne" style="margin-top:12px;">
       <input type="text" id="codeSaisi" inputmode="numeric" placeholder="ou tape les chiffres du code" autocomplete="off">
       <button type="button" id="testerBtn">Tester</button>
@@ -214,28 +220,99 @@ document.getElementById('testerBtn').addEventListener('click', () => {
 document.getElementById('codeSaisi').addEventListener('keydown', e => { if(e.key === 'Enter') document.getElementById('testerBtn').click(); });
 
 // ── Scan à l'appareil photo ──
-let lecteur = null, dernier = '', dernierQuand = 0;
+// 1) Lecteur intégré au navigateur (BarcodeDetector : Chrome sur Android), le plus fiable :
+//    vidéo en haute définition, mise au point continue, image entière analysée.
+// 2) Sinon (iPhone…) : bibliothèque html5-qrcode, avec une grande zone de lecture.
+// 3) Toujours possible : prendre une PHOTO du code (bouton 📸), plus nette qu'une vidéo.
+const FORMATS_NATIFS = ['ean_13', 'ean_8', 'upc_a', 'upc_e'];
+let flux = null, boucle = null, lecteur = null, dernier = '', dernierQuand = 0;
+
+function codeLu(texte, d_ou){
+  // Le même code est lu plusieurs fois par seconde : on l'ignore pendant 3 s
+  if(texte === dernier && Date.now() - dernierQuand < 3000) return;
+  dernier = texte; dernierQuand = Date.now();
+  if(navigator.vibrate) navigator.vibrate(60);
+  document.getElementById('derniereLecture').textContent = 'Dernier code lu (' + d_ou + ') : ' + texte;
+  tester(texte);
+}
+async function detecteurNatif(){
+  if(!('BarcodeDetector' in window)) return null;
+  try{
+    const dispo = await BarcodeDetector.getSupportedFormats();
+    const f = FORMATS_NATIFS.filter(x => dispo.includes(x));
+    return f.length ? new BarcodeDetector({formats: f}) : null;
+  }catch(e){ return null; }
+}
+async function arreterScan(){
+  if(boucle){ clearInterval(boucle); boucle = null; }
+  if(flux){ flux.getTracks().forEach(t => t.stop()); flux = null; }
+  if(lecteur){ await lecteur.stop().catch(() => {}); lecteur.clear?.(); lecteur = null; }
+  const zone = document.getElementById('lecteur');
+  zone.innerHTML = ''; zone.style.display = 'none';
+  document.getElementById('scanBtn').textContent = '📷 Scanner avec l\'appareil photo';
+}
 document.getElementById('scanBtn').addEventListener('click', async () => {
   const zone = document.getElementById('lecteur');
   const btn = document.getElementById('scanBtn');
-  if(lecteur){ await lecteur.stop().catch(() => {}); lecteur = null; zone.style.display = 'none'; btn.textContent = '📷 Scanner avec l\'appareil photo'; return; }
-  if(typeof Html5Qrcode === 'undefined'){ msg('❌ Le lecteur n\'a pas pu se charger.', '#ff8080'); return; }
+  if(flux || lecteur){ await arreterScan(); msg(''); return; }
   zone.style.display = 'block';
-  const F = Html5QrcodeSupportedFormats;
-  lecteur = new Html5Qrcode('lecteur', {formatsToSupport: [F.EAN_13, F.EAN_8, F.UPC_A, F.UPC_E], experimentalFeatures: {useBarCodeDetectorIfSupported: true}, verbose: false});
+  const natif = await detecteurNatif();
   try{
-    await lecteur.start({facingMode: 'environment'}, {fps: 10, qrbox: {width: 280, height: 140}}, texte => {
-      // Le même code est lu plusieurs fois par seconde : on l'ignore pendant 3 s
-      if(texte === dernier && Date.now() - dernierQuand < 3000) return;
-      dernier = texte; dernierQuand = Date.now();
-      if(navigator.vibrate) navigator.vibrate(60);
-      tester(texte);
-    });
+    if(natif){
+      flux = await navigator.mediaDevices.getUserMedia({video: {facingMode: {ideal: 'environment'}, width: {ideal: 1920}, height: {ideal: 1080}}, audio: false});
+      const piste = flux.getVideoTracks()[0];
+      try{ await piste.applyConstraints({advanced: [{focusMode: 'continuous'}]}); }catch(e){}
+      zone.innerHTML = '<video id="video" playsinline muted style="width:100%;display:block;"></video><div class="viseur"></div>';
+      const video = document.getElementById('video');
+      video.srcObject = flux; await video.play();
+      let occupe = false;
+      boucle = setInterval(async () => {
+        if(occupe || video.readyState < 2) return;
+        occupe = true;
+        try{ const codes = await natif.detect(video); if(codes[0]) codeLu(codes[0].rawValue, 'appareil photo'); }catch(e){}
+        occupe = false;
+      }, 200);
+    } else {
+      if(typeof Html5Qrcode === 'undefined') throw new Error('le lecteur n\'a pas pu se charger');
+      const F = Html5QrcodeSupportedFormats;
+      lecteur = new Html5Qrcode('lecteur', {formatsToSupport: [F.EAN_13, F.EAN_8, F.UPC_A, F.UPC_E], experimentalFeatures: {useBarCodeDetectorIfSupported: true}, verbose: false});
+      await lecteur.start({facingMode: 'environment'},
+        {fps: 15, qrbox: (l, h) => ({width: Math.floor(l * 0.9), height: Math.floor(Math.min(h * 0.5, l * 0.5))}),
+         videoConstraints: {facingMode: 'environment', width: {ideal: 1920}, height: {ideal: 1080}, focusMode: 'continuous'}},
+        texte => codeLu(texte, 'appareil photo'));
+    }
     btn.textContent = '⏹ Arrêter le scan';
-    msg('Vise le code-barres d\'un boîtier : il est testé tout seul. Passe ensuite au suivant.');
+    msg('Vise le code-barres à 10-15 cm, bien à plat et sans reflet : il est testé tout seul. Si rien ne se passe, utilise 📸 Photo du code.');
   }catch(e){
-    lecteur = null; zone.style.display = 'none';
-    msg('❌ Appareil photo inaccessible : ' + (e && e.message ? e.message : e) + '. Tu peux taper les codes à la main.', '#ff8080');
+    await arreterScan();
+    msg('❌ Appareil photo inaccessible : ' + (e && e.message ? e.message : e) + '. Utilise 📸 Photo du code ou tape les chiffres.', '#ff8080');
+  }
+});
+
+// ── Lecture depuis une photo du code-barres ──
+document.getElementById('photoInput').addEventListener('change', async e => {
+  const fichier = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if(!fichier) return;
+  msg('Lecture de la photo…');
+  try{
+    let texte = null;
+    const natif = await detecteurNatif();
+    if(natif){
+      const image = await createImageBitmap(fichier);
+      const codes = await natif.detect(image).catch(() => []);
+      if(codes[0]) texte = codes[0].rawValue;
+    }
+    if(!texte && typeof Html5Qrcode !== 'undefined'){
+      const F = Html5QrcodeSupportedFormats;
+      const tmp = new Html5Qrcode('lecteurPhoto', {formatsToSupport: [F.EAN_13, F.EAN_8, F.UPC_A, F.UPC_E], verbose: false});
+      texte = await tmp.scanFile(fichier, false).catch(() => null);
+      tmp.clear?.();
+    }
+    if(texte) codeLu(texte, 'photo');
+    else msg('Aucun code-barres trouvé sur la photo. Recadre bien le code, sans reflet, ou tape les chiffres.', '#ffb36b');
+  }catch(err){
+    msg('❌ Photo illisible : ' + err.message, '#ff8080');
   }
 });
 
