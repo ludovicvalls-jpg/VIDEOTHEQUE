@@ -718,6 +718,8 @@
   .stats-bar-fill{height:100%;border-radius:4px;transition:width .5s;}
   .stats-bar-val{font-family:'Inter',monospace;font-size:13px;color:var(--muted);width:50px;text-align:right;flex-shrink:0;}
   .messages-layout{display:flex;height:calc(100vh - 120px);}
+  /* Ordinateur : tient compte du grand en-tête (≈ 230 px) pour que la zone de saisie reste à l'écran */
+  @media(min-width:601px){ .messages-layout{height:calc(100vh - 250px);height:calc(100dvh - 250px);min-height:420px;} }
   /* BONS PLANS */
   .deals-filter-btn{font-family:'Inter',monospace;font-size:13px;padding:6px 14px;border-radius:3px;cursor:pointer;background:transparent;border:1px solid var(--card-border);color:var(--muted);transition:all .15s;}
   .deals-filter-btn:hover{border-color:var(--pink);color:var(--pink);}
@@ -777,6 +779,26 @@
   .conv-input textarea{flex:1;resize:none;background:#1c1c26;border:1px solid var(--card-border);color:var(--text);padding:10px;border-radius:6px;font-family:'Inter',sans-serif;font-size:15px;max-height:100px;}
   .conv-input textarea:focus{outline:1px solid var(--cyan);border-color:var(--cyan);}
   @media(max-width:600px){.conversations-list{width:100%;}.messages-layout{flex-direction:column;}.conversation-view{display:none;}.conversation-view.open{display:flex;}.conversations-list.hidden{display:none;}}
+  /* Téléphone : une conversation ouverte occupe l'écran au-dessus de la barre du bas,
+     pour que la zone de saisie et « Envoyer » soient toujours visibles (avant, elles
+     passaient sous la barre). Pendant la frappe, la barre du bas laisse la place au clavier. */
+  @media(max-width:600px){
+    #sectionMessages.active .conversation-view.open{position:fixed;left:0;right:0;top:0;bottom:calc(64px + env(safe-area-inset-bottom));z-index:8500;background:var(--bg);}
+    /* Les sections forment une couche basse (z-index 1) : sans ça, l'en-tête du site et les
+       bandeaux (installation, plein écran) passeraient par-dessus la conversation */
+    /* … mais toujours SOUS la barre du bas (z-index 9000), qui doit rester cliquable */
+    body:has(#sectionMessages.active .conversation-view.open) #sectionMessages{z-index:8999;}
+    body:has(#sectionMessages.active .conversation-view.open) #installBandeau,
+    body:has(#sectionMessages.active .conversation-view.open) #pleinEcranBandeau{display:none !important;}
+    #sectionMessages.active .conversation-view.open .conv-header{padding:10px 12px;font-size:20px;}
+    #sectionMessages.active .conversation-view.open .conv-messages{padding:12px;}
+    .conv-input{padding:10px 12px;align-items:flex-end;background:var(--card);}
+    .conv-input textarea{font-size:16px;min-height:44px;} /* 16 px : évite le zoom automatique de l'iPhone */
+    body:has(#msgInput:focus) .barre-bas{display:none;}
+    body:has(#msgInput:focus) #sectionMessages.active .conversation-view.open{bottom:0;}
+    body:has(#sectionMessages.active .conversation-view.open) .conseillers-btn,
+    body:has(#sectionMessages.active .conversation-view.open) #remonterBtn{display:none !important;}
+  }
   .activity-day{font-family:'Inter',monospace;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;padding:4px 0;border-bottom:1px solid var(--card-border);margin-bottom:12px;}
   .activity-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
   @media(min-width:600px){.activity-grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;}}
@@ -985,6 +1007,15 @@
   body.conseillers-dispo .conseillers-btn{display:inline-flex;}
   /* La flèche « remonter » se place au-dessus du bouton */
   body.conseillers-dispo #remonterBtn{bottom:calc(76px + env(safe-area-inset-bottom));}
+  /* Après 10 s, le bouton se rétracte : point vert + nombre (déplié au survol, ou 10 s à l'arrivée d'un conseiller) */
+  .conseillers-nombre{display:none;}
+  .conseillers-btn.compact{padding:9px 13px;gap:7px;}
+  .conseillers-btn.compact .conseillers-nombre{display:inline;}
+  .conseillers-btn.compact .conseillers-texte{display:none;}
+  @media(hover:hover){
+    .conseillers-btn.compact:hover .conseillers-nombre{display:none;}
+    .conseillers-btn.compact:hover .conseillers-texte{display:inline;}
+  }
   .conseillers-point{width:9px;height:9px;border-radius:50%;background:#7dff9b;box-shadow:0 0 0 0 rgba(125,255,155,.7);animation:conseillersPouls 1.8s infinite;}
   @keyframes conseillersPouls{0%{box-shadow:0 0 0 0 rgba(125,255,155,.7);}70%{box-shadow:0 0 0 8px rgba(125,255,155,0);}100%{box-shadow:0 0 0 0 rgba(125,255,155,0);}}
   @keyframes conseillersArrive{from{transform:translateY(20px);opacity:0;}}
@@ -3147,7 +3178,7 @@
 <button id="remonterBtn" title="Remonter en haut" aria-label="Remonter en haut">↑</button>
 <!-- Conseillers du vidéoclub : visible quand au moins un conseiller (autre que moi) est en ligne -->
 <button type="button" id="conseillersBtn" class="conseillers-btn" aria-haspopup="dialog" aria-expanded="false">
-  <span class="conseillers-point"></span><span id="conseillersBtnTexte">1 conseiller disponible</span>
+  <span class="conseillers-point"></span><span id="conseillersBtnNombre" class="conseillers-nombre">1</span><span id="conseillersBtnTexte" class="conseillers-texte">1 conseiller disponible</span>
 </button>
 <div id="conseillersPanneau" class="conseillers-panneau" role="dialog" aria-label="Conseillers disponibles">
   <div class="conseillers-tete">
@@ -4657,12 +4688,24 @@ async function sendMessage(){
   const input = document.getElementById('msgInput');
   const content = input ? input.value.trim() : '';
   if(!content || !activeConvUserId) return;
+  const btn = document.getElementById('sendMsgBtn');
+  if(btn){ btn.disabled = true; btn.textContent = 'Envoi…'; }
   input.value = '';
-  await sb.from('messages').insert({
+  const {error} = await sb.from('messages').insert({
     from_user_id: currentUser.id,
     to_user_id: activeConvUserId,
     content
   });
+  if(btn){ btn.disabled = false; btn.textContent = 'Envoyer'; }
+  if(error){
+    // On rend le texte pour ne rien perdre
+    input.value = content;
+    alert(/row-level security|policy/i.test(error.message || '')
+      ? 'Message non envoyé : ce membre ne peut pas recevoir tes messages.'
+      : 'Message non envoyé. Vérifie ta connexion et réessaie.');
+    return;
+  }
+  input.focus(); // on peut enchaîner un autre message
   await fetchMessages();
   loadConversations();
 }
@@ -9892,7 +9935,7 @@ function conseillersDemarrer(){
 }
 async function conseillersArreter(){
   if(conseillersCanal){ try{ await sb.removeChannel(conseillersCanal); }catch(e){} }
-  conseillersCanal = null; conseillersSuivi = false; conseillersEnLigne = [];
+  conseillersCanal = null; conseillersSuivi = false; conseillersEnLigne = []; conseillersNbAffiche = 0;
   conseillersAfficher();
 }
 // Se déclarer (ou se retirer) comme conseiller disponible
@@ -9918,9 +9961,22 @@ async function conseillersSync(){
   conseillersEnLigne = (data || []).filter(p => p.conseiller).sort((a, b) => (a.username || '').localeCompare(b.username || ''));
   conseillersAfficher();
 }
+// Le bouton s'affiche en entier 10 s, puis se rétracte (point vert + nombre).
+// Il se redéplie 10 s quand le nombre de conseillers augmente.
+let conseillersNbAffiche = 0, conseillersMinuteurCompact = null;
+function conseillersDeplier(){
+  const btn = document.getElementById('conseillersBtn');
+  btn.classList.remove('compact');
+  clearTimeout(conseillersMinuteurCompact);
+  conseillersMinuteurCompact = setTimeout(() => btn.classList.add('compact'), 10000);
+}
 function conseillersAfficher(){
   const n = conseillersEnLigne.length;
   document.body.classList.toggle('conseillers-dispo', n > 0);
+  if(n > conseillersNbAffiche) conseillersDeplier();
+  conseillersNbAffiche = n;
+  document.getElementById('conseillersBtnNombre').textContent = n;
+  document.getElementById('conseillersBtn').title = n + ' conseiller' + (n > 1 ? 's' : '') + ' disponible' + (n > 1 ? 's' : '');
   document.getElementById('conseillersBtnTexte').textContent = n + ' conseiller' + (n > 1 ? 's' : '') + ' disponible' + (n > 1 ? 's' : '');
   if(!n) conseillersFermerPanneau();
   document.getElementById('conseillersListe').innerHTML = conseillersEnLigne.map(p =>
