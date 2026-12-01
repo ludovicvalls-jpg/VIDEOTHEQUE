@@ -3315,7 +3315,7 @@ async function onLogin(user){
   setTimeout(proposerInstallation, 4000);
   setTimeout(()=>proposerPleinEcran(), 9000); // mobile : proposé une fois, jamais imposé // mobile uniquement, jamais une fois installée
   await chargerModeration(); // membres bloqués (avant le fil et les messages) + signalements pour les admins
-  conseillersDemarrer(); // conseillers du vidéoclub en ligne (et moi, si je le suis)
+  try{ conseillersDemarrer(); }catch(e){ console.warn('Conseillers non démarrés :', e); } // conseillers du vidéoclub en ligne (et moi, si je le suis)
   await loadCollection();
   await loadWantlist();
   await loadNotifications();
@@ -9878,9 +9878,17 @@ let conseillersCanal = null, conseillersSuivi = false, conseillersEnLigne = [], 
 function jeSuisConseiller(){ return !!(currentProfile && currentProfile.conseiller); }
 function conseillersDemarrer(){
   if(!currentUser || conseillersCanal || !currentProfile || !('conseiller' in currentProfile)) return;
-  conseillersCanal = sb.channel('conseillers', {config: {presence: {key: currentUser.id}}});
-  conseillersCanal.on('presence', {event: 'sync'}, conseillersSync);
-  conseillersCanal.subscribe(statut => { if(statut === 'SUBSCRIBED') conseillersMajPresence(); });
+  // Le temps réel peut être indisponible (réseau, pare-feu, navigateur…) : ça ne doit
+  // jamais bloquer le reste de la connexion (rayon, accueil…), d'où le try/catch.
+  try{
+    conseillersCanal = sb.channel('conseillers', {config: {presence: {key: currentUser.id}}});
+    conseillersCanal.on('presence', {event: 'sync'}, conseillersSync);
+    conseillersCanal.subscribe(statut => { if(statut === 'SUBSCRIBED') conseillersMajPresence(); });
+  }catch(e){
+    console.warn('Conseillers indisponibles (temps réel) :', e.message || e);
+    try{ if(conseillersCanal) sb.removeChannel(conseillersCanal); }catch(err){}
+    conseillersCanal = null;
+  }
 }
 async function conseillersArreter(){
   if(conseillersCanal){ try{ await sb.removeChannel(conseillersCanal); }catch(e){} }
