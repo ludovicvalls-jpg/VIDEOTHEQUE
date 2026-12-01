@@ -146,6 +146,50 @@ function variantesTitre(titre, description){
       titreNettoye(avantTiret(avantCrochet(titre))), titreNettoye(titre)
     ].map(v => v.replace(/^[\s\-–—:|]+|[\s\-–—:|]+$/g, '')).filter(v => v && v.length >= 2))];
 }
+// ── Du ou des titres d'annonces au film TMDB ──
+// On essaie plusieurs morceaux des titres (segments entre tirets, premiers mots…), et on n'accepte
+// un film TMDB que si tous les mots de son titre (français ou original) se retrouvent dans les annonces.
+const normal = s => (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+function candidatsTitre(titres, description){
+  const compte = new Map();
+  const ajouter = (v, poids) => { v = v.replace(/^[\s\-–—:|,.]+|[\s\-–—:|,.]+$/g, '').trim(); if(v.length >= 2) compte.set(v, (compte.get(v) || 0) + poids); };
+  titres.slice(0, 6).forEach((t, i) => {
+    const poids = i === 0 ? 1.5 : 1;
+    variantesTitre(t, i === 0 ? description : '').forEach(v => ajouter(v, poids));
+    // Segments entre séparateurs : « DVD - Terminator 2 - Arnold » → « Terminator 2 »
+    (t || '').split(/\s[-–—|\/]\s|[\[\]()|,]/).forEach(s => ajouter(titreNettoye(s), poids));
+    // Premiers mots du titre nettoyé (5, 4, 3, 2, 1)
+    const mots = titreNettoye(t).split(/\s+/).filter(Boolean);
+    for(let n = Math.min(5, mots.length); n >= 1; n--) ajouter(mots.slice(0, n).join(' '), poids * (0.5 + n / 10));
+  });
+  return [...compte.entries()].sort((a, b) => b[1] - a[1]).map(e => e[0]).slice(0, 10);
+}
+function motsCouverts(titreFilm, texte){
+  const mots = normal(titreFilm).split(' ').filter(Boolean);
+  return mots.length > 0 && mots.every(m => (' ' + texte + ' ').includes(' ' + m + ' '));
+}
+async function trouverFilm(titres, description){
+  const texte = normal(titres.join(' ') + ' ' + (description || ''));
+  let suggestion = null;
+  for(const c of candidatsTitre(titres, description)){
+    const r = await fetch('https://api.themoviedb.org/3/search/multi?api_key=' + TMDB_KEY + '&language=fr-FR&query=' + encodeURIComponent(c)).then(x => x.json()).catch(() => ({}));
+    const films = (r.results || []).filter(x => x.media_type === 'movie' || x.media_type === 'tv').slice(0, 6);
+    if(!suggestion && films[0]) suggestion = {f: films[0], c};
+    const bon = films.find(f => motsCouverts(f.title || f.name, texte) || motsCouverts(f.original_title || f.original_name, texte));
+    if(bon) return {film: filmTmdb(bon), cherche: c, sur: true};
+  }
+  return suggestion ? {film: filmTmdb(suggestion.f), cherche: suggestion.c, sur: false} : {film: null, cherche: '', sur: false};
+}
+function filmTmdb(f){
+  return {id: f.id, type: f.media_type, titre: f.title || f.name, annee: (f.release_date || f.first_air_date || '').slice(0, 4),
+    affiche: f.poster_path ? 'https://image.tmdb.org/t/p/w154' + f.poster_path : null};
+}
+function formatMajoritaire(titres){
+  const votes = {};
+  titres.forEach(t => { const f = formatDetecte(t); if(f) votes[f] = (votes[f] || 0) + 1; });
+  return Object.entries(votes).sort((a, b) => b[1] - a[1])[0]?.[0] || null;
+}
+
 async function chercherTmdb(titre){
   if(!titre) return null;
   const r = await fetch('https://api.themoviedb.org/3/search/multi?api_key=' + TMDB_KEY + '&language=fr-FR&query=' + encodeURIComponent(titre));
@@ -177,22 +221,21 @@ async function tester(codeBrut){
     }
     if(data.erreur === 'limite'){ msg('⏳ Quota gratuit du jour épuisé (100 recherches). Réessaie demain.', '#ffb36b'); return {statut:'erreur', texte:'Quota du jour épuisé'}; }
     if(data.erreur && data.erreur !== 'code_invalide'){ msg('❌ Service indisponible : ' + data.erreur, '#ff8080'); return {statut:'erreur', texte:'Service indisponible'}; }
-    let film = null, nettoye = '';
-    if(data.trouve){
-      const variantes = variantesTitre(data.titre, data.description);
-      nettoye = variantes[0] || '';
-      for(const v of variantes){
-        film = await chercherTmdb(v).catch(() => null);
-        if(film){ nettoye = v; break; }
-      }
+    let film = null, nettoye = '', suggestion = null;
+    const titres = (data.titres && data.titres.length) ? data.titres : (data.titre ? [data.titre] : []);
+    if(data.trouve && titres.length){
+      const r = await trouverFilm(titres, data.description).catch(() => ({film: null, cherche: '', sur: false}));
+      nettoye = r.cherche;
+      if(r.sur) film = r.film; else suggestion = r.film;
     }
-    resultats.unshift({code, trouve: !!data.trouve, produit: data.titre, marque: data.marque, nettoye,
-      format: formatDetecte(data.titre), film, invalide: data.erreur === 'code_invalide', quand: Date.now()});
+    resultats.unshift({code, trouve: !!data.trouve, produit: data.titre, marque: data.marque, nettoye, source: data.source,
+      nbAnnonces: data.source === 'eBay' ? titres.length : null, suggestion,
+      format: formatMajoritaire(titres), film, invalide: data.erreur === 'code_invalide', quand: Date.now()});
     if(typeof data.restant === 'number') localStorage.setItem(CLE + 'Quota', String(data.restant));
     sauver(); afficher();
     msg(data.trouve ? '✓ ' + code + ' testé.' : '✗ ' + code + ' inconnu de la base.', data.trouve ? '#2fae5e' : '#ff8080');
     if(film) return {statut:'ok', texte:film.titre + (film.annee ? ' (' + film.annee + ')' : '')};
-    if(data.trouve) return {statut:'moyen', texte:'Produit trouvé, film à préciser'};
+    if(data.trouve) return {statut:'moyen', texte: suggestion ? 'Peut-être : ' + suggestion.titre : 'Produit trouvé, film à préciser'};
     return {statut:'ko', texte:'Inconnu de la base'};
   }catch(e){
     msg('❌ ' + e.message, '#ff8080');
@@ -220,8 +263,9 @@ function afficher(){
       + (r.film && r.film.affiche ? '<img src="' + esc(r.film.affiche) + '" alt="">' : '<div class="vide">' + (r.trouve ? '?' : '∅') + '</div>')
       + '<div class="info"><div class="verdict">' + verdict + (r.format ? '<span class="format">' + esc(r.format) + '</span>' : '') + '</div>'
       + '<div class="code">' + esc(r.code) + '</div>'
-      + (r.produit ? '<div class="brut">Produit : ' + esc(r.produit) + (r.marque ? ' · ' + esc(r.marque) : '') + '</div>' : '')
+      + (r.produit ? '<div class="brut">' + (r.source === 'eBay' ? 'Annonce eBay' + (r.nbAnnonces > 1 ? ' (' + r.nbAnnonces + ' trouvées)' : '') : 'Produit') + ' : ' + esc(r.produit) + (r.marque ? ' · ' + esc(r.marque) : '') + '</div>' : '')
       + (r.film ? '<div class="film">🎬 ' + esc(r.film.titre) + (r.film.annee ? ' (' + esc(r.film.annee) + ')' : '') + (r.film.type === 'tv' ? ' · série' : '') + '</div>'
+               : r.suggestion ? '<div class="brut">Peut-être : ' + esc(r.suggestion.titre) + (r.suggestion.annee ? ' (' + esc(r.suggestion.annee) + ')' : '') + ' — à confirmer</div>'
                : (r.trouve ? '<div class="brut">Recherche TMDB : « ' + esc(r.nettoye) + ' » sans résultat</div>' : ''))
       + '</div><button type="button" class="retirer" data-i="' + i + '" title="Retirer">✕</button></div>';
   }).join('');

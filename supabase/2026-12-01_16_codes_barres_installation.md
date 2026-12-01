@@ -1,10 +1,19 @@
 # Tester le scan des codes-barres (1er décembre 2026)
 
-Avant de coder le vrai scan (ou de payer un service), la page **`/test-codes-barres.html`**
-mesure combien de boîtiers de ton rayon la base gratuite **UPCitemdb** reconnaît.
-Elle passe par une fonction relais Supabase nommée **`codes-barres`** (UPCitemdb refuse
-les appels directs depuis un navigateur). Son code est dans
-`supabase/functions/codes-barres/index.ts`. Aucune clé n'est nécessaire.
+Avant de coder le vrai scan, la page **`/test-codes-barres.html`** mesure combien de
+boîtiers de ton rayon sont reconnus. Elle passe par une fonction relais Supabase nommée
+**`codes-barres`**, dont le code est dans `supabase/functions/codes-barres/index.ts`.
+
+La fonction cherche le code-barres :
+1. **sur eBay France** (annonces qui portent ce code-barres) : c'est la source qui connaît
+   le mieux les éditions françaises. Elle utilise **les mêmes secrets que `prix-ebay`**
+   (`EBAY_CLIENT_ID`, `EBAY_CLIENT_SECRET`), déjà en place : rien à ajouter ;
+2. sinon dans la base gratuite **UPCitemdb** (surtout américaine, 100 recherches par jour).
+
+Le site recoupe ensuite les titres des annonces avec TMDB pour trouver le film.
+
+**Après une mise à jour du code**, il faut redéployer la fonction : Edge Functions →
+`codes-barres` → onglet *Code* → coller le nouveau contenu → *Deploy*.
 
 La page n'est reliée à aucun menu du site : on l'ouvre en tapant son adresse.
 
@@ -30,9 +39,10 @@ La page n'est reliée à aucun menu du site : on l'ouvre en tapant son adresse.
 
 ## À savoir
 
-- Formule gratuite d'UPCitemdb : **100 recherches par jour pour tout le site**
-  (le compteur est affiché). Un code déjà testé n'est pas recompté tant que la fonction
-  reste en mémoire.
+- eBay : environ 5 000 recherches par jour, gratuites. UPCitemdb n'est interrogé que si
+  eBay ne trouve rien : **100 recherches par jour pour tout le site** (le compteur affiché
+  ne concerne que lui). Un code déjà testé n'est pas recompté tant que la fonction reste
+  en mémoire.
 - Les résultats restent sur le téléphone (rien n'est ajouté au rayon, rien n'est enregistré
   en base).
 - `vercel.json` autorise maintenant l'appareil photo pour le site lui-même
