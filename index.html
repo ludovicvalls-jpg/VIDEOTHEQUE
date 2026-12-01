@@ -4195,13 +4195,36 @@ function surChangementFenetre(el){
     if(!fermetureParRetour && etatHistorique && etatHistorique.fenetre === el.id){ retourIgnorer++; history.back(); }
   }
 }
+// ── FILET DE SÉCURITÉ DU DÉFILEMENT ──
+// Ouvrir une fenêtre bloque le défilement de la page (body.modal-open, parfois overflow:hidden).
+// Si un chemin de fermeture oublie de le retirer, la page reste bloquée jusqu'au redémarrage.
+// Ici : dès qu'aucune fenêtre n'est ouverte, on retire le blocage, quel que soit le chemin suivi.
+function fenetreBloqueLaPage(){
+  if(document.querySelector('.overlay.open, .booster-overlay.open, #cardViewer.open, .scan-ecran.ouvert')) return true;
+  if([...document.querySelectorAll('.overlay')].some(o => o.style.display === 'flex' || o.style.display === 'block')) return true;
+  const lb = document.getElementById('flashbackLightbox');
+  return !!(lb && lb.style.display === 'flex');
+}
+function verifierDefilement(){
+  if(fenetreBloqueLaPage()) return;
+  document.body.classList.remove('modal-open');
+  if(document.body.style.overflow === 'hidden') document.body.style.overflow = '';
+  if(document.documentElement.style.overflow === 'hidden') document.documentElement.style.overflow = '';
+}
+
 (() => {
   const obs = new MutationObserver(liste => {
     const vus = new Set();
     liste.forEach(m => { if(!vus.has(m.target)){ vus.add(m.target); surChangementFenetre(m.target); } });
+    setTimeout(verifierDefilement, 60); // une fenêtre s'est ouverte ou fermée : le blocage est-il encore justifié ?
   });
   const cibles = [...document.querySelectorAll('.overlay'), ...FENETRES_ID.map(id => document.getElementById(id)).filter(Boolean)];
   cibles.forEach(el => { if(el.id) obs.observe(el, {attributes: true, attributeFilter: ['class', 'style']}); });
+  // Blocage posé sans fenêtre ouverte (ou laissé par erreur) : retiré peu après
+  new MutationObserver(() => setTimeout(verifierDefilement, 400))
+    .observe(document.body, {attributes: true, attributeFilter: ['class', 'style']});
+  document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') verifierDefilement(); });
+  setInterval(verifierDefilement, 2000); // dernier filet, très léger
 })();
 
 window.addEventListener('popstate', e=>{
@@ -4223,6 +4246,7 @@ window.addEventListener('popstate', e=>{
     history.pushState({section:'sectionAccueil'}, '', '#sectionAccueil');
   }
   sauterEtapePerimee();
+  verifierDefilement();
 });
 
 // Navigation depuis le menu hamburger (mobile)
