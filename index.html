@@ -3207,7 +3207,15 @@ document.getElementById('forgotBtn').addEventListener('click', async ()=>{
   showLoginMsg("Envoi en cours...");
   const {error}=await sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + window.location.pathname });
   if(error){
-    showLoginError("❌ Erreur : "+error.message);
+    // Pas de nouvel essai automatique : Supabase n'accepte qu'une demande par minute et par adresse,
+    // et la première est souvent bien arrivée (c'est la réponse qui s'est perdue).
+    if(erreurReseau(error)){
+      showLoginError("⚠️ La connexion a été coupée avant la réponse. L'email est peut-être quand même parti : regarde ta boite mail (et les spams) d'ici quelques minutes. Sinon, réessaie dans une minute, si possible depuis un autre navigateur ou sans bloqueur de publicité.");
+    } else if(/rate limit|security purposes|seconds/i.test(error.message||'')){
+      showLoginError("⏳ Une demande vient déjà d'être faite pour cette adresse. Attends une minute avant de réessayer, et regarde ta boite mail (et les spams).");
+    } else {
+      showLoginError("❌ Erreur : "+error.message);
+    }
   } else {
     showLoginSuccess("✓ Si un compte existe avec cet email, un lien de réinitialisation vient d'être envoyé. Vérifie ta boite mail (et les spams).");
   }
