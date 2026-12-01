@@ -4125,15 +4125,105 @@ function showSection(section, pushHistory=true){
   if(section==='sectionWantlist' && pushHistory){ const b=document.querySelector('.market-subtab[data-markettab="sale"]'); if(b) b.click(); }
   if(pushHistory) history.pushState({section}, '', '#'+section);
 }
+history.replaceState({section:'sectionRayon'}, '', '#sectionRayon');
+
+// ── BOUTON RETOUR (flèche Android, ou « précédent » du navigateur) ──
+// Chaque fenêtre qui s'ouvre (fiches, menu ☰, notifications, scan, carte, conversation sur
+// téléphone…) ajoute une étape d'historique {section, fenetre}. Le retour ferme alors la dernière
+// fenêtre ouverte ; s'il n'y en a plus, il revient à la section précédente (comportement d'origine).
+// Une fenêtre fermée par sa croix laisse une étape « périmée » : on la saute automatiquement.
+// Détection par MutationObserver : aucune fonction d'ouverture n'a besoin d'être modifiée.
+let etatHistorique = history.state;
+['pushState', 'replaceState'].forEach(m => {
+  const original = history[m].bind(history);
+  history[m] = (etat, titre, url) => { original(etat, titre, url); etatHistorique = etat; };
+});
+let retourIgnorer = 0;            // retours déclenchés par le code lui-même, à ne pas traiter
+let fermetureParRetour = false;   // la fenêtre se ferme à cause du retour : ne rien ajouter
+const pileFenetres = [];          // ids des fenêtres ouvertes, dans l'ordre d'ouverture
+const FENETRES_ID = ['boosterOverlay', 'cardViewer', 'scanEcran', 'hamburgerMenu', 'notifDropdown', 'conseillersPanneau', 'conversationView', 'flashbackLightbox'];
+function fenetreOuverte(el){
+  if(!el) return false;
+  if(el.id === 'conversationView') // sur téléphone seulement, la conversation est une « page » à part
+    return el.classList.contains('open') && window.matchMedia('(max-width:600px)').matches && document.getElementById('sectionMessages').classList.contains('active');
+  if(el.classList.contains('open') || el.classList.contains('ouvert')) return true;
+  // Fenêtres ouvertes par style.display (bons plans, pages légales, visionneuse du Flashback)
+  return (el.classList.contains('overlay') || el.id === 'flashbackLightbox') && (el.style.display === 'flex' || el.style.display === 'block');
+}
+function fermerFenetre(id){
+  const el = document.getElementById(id);
+  if(!el || !fenetreOuverte(el)) return;
+  const fermetures = {
+    scanEcran: () => scanFermer(),
+    boosterOverlay: () => closeBoosters(false),
+    cardViewer: () => { el.classList.remove('open'); document.getElementById('cardViewerInner').innerHTML = ''; },
+    flashbackLightbox: () => closeFlashbackLightbox(),
+    conseillersPanneau: () => conseillersFermerPanneau(),
+    conversationView: () => { const b = document.getElementById('backToList'); if(b) b.click(); else el.classList.remove('open'); },
+    cguOverlay: () => closeCGU(),
+    confidOverlay: () => fermerPageLegale('confidOverlay'),
+    mentionsOverlay: () => fermerPageLegale('mentionsOverlay')
+  };
+  try{
+    if(fermetures[id]) fermetures[id]();
+    else {
+      // Fenêtre classique : son bouton ✕ fait le ménage habituel ; sinon on retire simplement « open »
+      const croix = el.querySelector('.modal-close-x');
+      if(croix) croix.click();
+      else { el.classList.remove('open', 'ouvert'); if(el.style.display === 'flex' || el.style.display === 'block') el.style.display = 'none'; }
+    }
+  }catch(e){ console.warn('Fenêtre non fermée par le retour :', id, e); }
+  // Filet de sécurité : si la fenêtre est restée ouverte, on la masque quand même
+  if(fenetreOuverte(el)){ el.classList.remove('open', 'ouvert'); if(el.style.display === 'flex' || el.style.display === 'block') el.style.display = 'none'; }
+  if(!document.querySelector('.overlay.open')) document.body.classList.remove('modal-open');
+}
+// Étape d'historique d'une fenêtre déjà fermée ?
+const etapePerimee = etat => !!(etat && etat.fenetre && !fenetreOuverte(document.getElementById(etat.fenetre)));
+function sauterEtapePerimee(){
+  if(etapePerimee(etatHistorique)){ retourIgnorer++; history.back(); }
+}
+function surChangementFenetre(el){
+  const ouverte = fenetreOuverte(el);
+  const i = pileFenetres.indexOf(el.id);
+  if(ouverte && i < 0){
+    pileFenetres.push(el.id);
+    const section = (document.querySelector('.section.active') || {}).id || (etatHistorique && etatHistorique.section) || 'sectionAccueil';
+    history.pushState({section, fenetre: el.id}, '', location.href);
+  } else if(!ouverte && i >= 0){
+    pileFenetres.splice(i, 1);
+    // Fermée par sa croix (pas par le retour) : on retire son étape si c'est la dernière
+    if(!fermetureParRetour && etatHistorique && etatHistorique.fenetre === el.id){ retourIgnorer++; history.back(); }
+  }
+}
+(() => {
+  const obs = new MutationObserver(liste => {
+    const vus = new Set();
+    liste.forEach(m => { if(!vus.has(m.target)){ vus.add(m.target); surChangementFenetre(m.target); } });
+  });
+  const cibles = [...document.querySelectorAll('.overlay'), ...FENETRES_ID.map(id => document.getElementById(id)).filter(Boolean)];
+  cibles.forEach(el => { if(el.id) obs.observe(el, {attributes: true, attributeFilter: ['class', 'style']}); });
+})();
+
 window.addEventListener('popstate', e=>{
+  etatHistorique = e.state;
+  if(retourIgnorer > 0){ retourIgnorer--; return; }
+  // 1. Une fenêtre est ouverte : le retour ferme la dernière
+  const ouvertes = pileFenetres.filter(id => fenetreOuverte(document.getElementById(id)));
+  if(ouvertes.length){
+    fermetureParRetour = true;
+    try{ fermerFenetre(ouvertes[ouvertes.length - 1]); } finally { setTimeout(() => { fermetureParRetour = false; }, 0); }
+    setTimeout(sauterEtapePerimee, 0);
+    return;
+  }
+  // 2. Sinon, retour à la section précédente (comportement d'origine)
   if(e.state&&e.state.section){
     showSection(e.state.section, false);
   } else {
     showSection('sectionAccueil', false);
     history.pushState({section:'sectionAccueil'}, '', '#sectionAccueil');
   }
+  sauterEtapePerimee();
 });
-history.replaceState({section:'sectionRayon'}, '', '#sectionRayon');
 
 // Navigation depuis le menu hamburger (mobile)
 document.querySelectorAll('.nav-mobile-item').forEach(item=>{
