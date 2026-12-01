@@ -1222,6 +1222,14 @@
   .install-btn:hover{background:var(--cyan);color:#06141a;border:none;}
   .install-x{flex-shrink:0;width:28px;height:28px;padding:0;margin:0;border:none;background:none;color:var(--muted);font-size:14px;}
   .install-x:hover{border:none;color:var(--text);}
+  .ville-modal{max-width:420px !important;text-align:center;}
+  .ville-icone{font-size:40px;line-height:1;margin-bottom:8px;}
+  .ville-modal h3{font-family:'Bebas Neue',sans-serif;font-size:28px;font-weight:400;letter-spacing:1px;color:var(--pink);margin:0 0 10px;}
+  .ville-modal p{font-size:14px;line-height:1.55;margin:0 0 10px;}
+  .ville-modal .ville-note{font-size:12px;color:var(--muted);}
+  .ville-actions{display:flex;flex-direction:column;gap:8px;margin-top:16px;}
+  .ville-actions button{width:100%;}
+  #profileCity.ville-attention{border-color:var(--pink);box-shadow:0 0 0 2px rgba(255,46,136,.35);}
   .install-modal{max-width:420px !important;}
   .install-tete{display:flex;gap:14px;align-items:center;margin-bottom:18px;}
   .install-tete img{width:56px;height:56px;border-radius:14px;flex-shrink:0;box-shadow:0 0 18px rgba(255,46,136,.35);}
@@ -1974,6 +1982,19 @@
   <button type="button" id="installOuvrir" class="install-texte"><b>Ma Vidéothèque en appli</b><span>Ajoute-la à ton écran d'accueil</span></button>
   <button type="button" id="installAction" class="install-btn">Installer</button>
   <button type="button" id="installFermer" class="install-x" aria-label="Plus tard">✕</button>
+</div>
+<!-- Proposition de renseigner sa ville (à la connexion, tant qu'elle est vide et pas refusée) -->
+<div class="overlay" id="overlayVille">
+  <div class="modal ville-modal">
+    <div class="ville-icone">📍</div>
+    <h3>Et toi, tu es d'où ?</h3>
+    <p>Indique ta ville pour apparaître sur la <b>carte des membres</b> et rencontrer des cinéphiles de ta région.</p>
+    <p class="ville-note">Aucune géolocalisation : seule la ville que tu tapes est affichée, jamais ton adresse ni ta position.</p>
+    <div class="ville-actions">
+      <button type="button" class="primary" id="villeRemplir">OK, je la remplis maintenant</button>
+      <button type="button" id="villeRefuser">Cette option ne m'intéresse pas</button>
+    </div>
+  </div>
 </div>
 <div class="overlay" id="overlayInstall">
   <div class="modal install-modal">
@@ -2776,6 +2797,8 @@ async function initAuth(){
   if(session) await onLogin(session.user);
   sb.auth.onAuthStateChange(async(event,session)=>{
     if(event==='PASSWORD_RECOVERY'){ showResetForm(); return; }
+    // Mise à jour du compte (mot de passe, métadonnées comme le refus de la ville) : pas besoin de tout recharger
+    if(event==='USER_UPDATED' && session && currentUser){ currentUser=session.user; return; }
     if(session) await onLogin(session.user); else onLogout();
   });
 }
@@ -2827,6 +2850,7 @@ async function onLogin(user){
   }
 
   chargerVedette(); // grande image du haut, sans attendre
+  setTimeout(proposerVille, 2500); // ville vide et jamais refusée
   setTimeout(proposerInstallation, 4000); // mobile uniquement, jamais une fois installée
   await chargerModeration(); // membres bloqués (avant le fil et les messages) + signalements pour les admins
   await loadCollection();
@@ -3352,6 +3376,36 @@ window.addEventListener('appinstalled', ()=>{
   document.getElementById('installBandeau').classList.remove('visible');
   document.getElementById('overlayInstall').classList.remove('open');
 });
+// ── PROPOSER DE RENSEIGNER SA VILLE ──
+// À la connexion, si la ville est vide. « Ça ne m'intéresse pas » est gardé dans les métadonnées
+// du compte (tous les appareils) et dans localStorage (au cas où l'enregistrement échoue).
+function villeRefusee(){
+  if(currentUser?.user_metadata?.ville_refusee) return true;
+  try{ return localStorage.getItem('villeRefusee_'+currentUser.id)==='1'; }catch(e){ return false; }
+}
+function proposerVille(){
+  if(!currentUser || !currentProfile || currentProfile.city || villeRefusee()) return;
+  if(document.querySelector('.overlay.open')) { setTimeout(proposerVille, 5000); return; } // une autre fenêtre est ouverte : plus tard
+  document.getElementById('overlayVille').classList.add('open');
+}
+document.getElementById('villeRemplir').addEventListener('click', ()=>{
+  document.getElementById('overlayVille').classList.remove('open');
+  showSection('sectionProfile');
+  const champ=document.getElementById('profileCity');
+  const msg=document.getElementById('geocodeMsg');
+  msg.style.color='var(--cyan)';
+  msg.textContent='Tape ta ville, puis clique sur « Enregistrer le profil » juste en dessous.';
+  champ.classList.add('ville-attention');
+  setTimeout(()=>{ champ.scrollIntoView({behavior:'smooth', block:'center'}); champ.focus({preventScroll:true}); }, 150);
+});
+document.getElementById('profileCity').addEventListener('input', e=>e.target.classList.remove('ville-attention'));
+document.getElementById('villeRefuser').addEventListener('click', async ()=>{
+  document.getElementById('overlayVille').classList.remove('open');
+  try{ localStorage.setItem('villeRefusee_'+currentUser.id, '1'); }catch(e){}
+  const {error}=await sb.auth.updateUser({data:{ville_refusee:true}});
+  if(error) console.warn('Refus de la ville non enregistré sur le compte :', error.message);
+});
+
 function proposerInstallation(){
   try{
     if(!currentUser || estAppInstallee() || localStorage.getItem('appInstallee')) return;
@@ -7837,8 +7891,30 @@ document.getElementById('saveProfileBtn').addEventListener('click',async()=>{
   updates.coups_de_coeur = cdcFinal;
   // Sauvegarder ville
   updates.city = document.getElementById('profileCity').value.trim() || null;
-  updates.city_lat = currentProfile.city_lat || null;
-  updates.city_lng = currentProfile.city_lng || null;
+  if(!updates.city){
+    updates.city_lat = null; updates.city_lng = null; // ville effacée : on disparaît de la carte
+  } else if(updates.city !== currentProfile.city || !currentProfile.city_lat){
+    // Ville tapée sans cliquer « Localiser » : on la place sur la carte à l'enregistrement
+    try{
+      const res = await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(updates.city)}&format=json&limit=1`);
+      const data = await res.json();
+      if(!data.length){
+        const msg=document.getElementById('geocodeMsg');
+        msg.style.color='#ff8080'; msg.textContent='Ville non trouvée, essaie un nom plus précis.';
+        document.getElementById('profileCity').scrollIntoView({behavior:'smooth', block:'center'});
+        return;
+      }
+      updates.city_lat = parseFloat(data[0].lat);
+      updates.city_lng = parseFloat(data[0].lon);
+    }catch(e){ // localisation impossible : on garde l'ancien point seulement si c'est la même ville
+      const meme = updates.city === currentProfile.city;
+      updates.city_lat = meme ? (currentProfile.city_lat || null) : null;
+      updates.city_lng = meme ? (currentProfile.city_lng || null) : null;
+    }
+  } else {
+    updates.city_lat = currentProfile.city_lat || null;
+    updates.city_lng = currentProfile.city_lng || null;
+  }
   await sb.from('profiles').update(updates).eq('id',currentUser.id);
   currentProfile={...currentProfile,...updates};
   updateHamburger({...currentProfile, username});
