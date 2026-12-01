@@ -1,49 +1,34 @@
-# Tester le scan des codes-barres (1er décembre 2026)
+# Scan des codes-barres (1er décembre 2026)
 
-Avant de coder le vrai scan, la page **`/test-codes-barres.html`** mesure combien de
-boîtiers de ton rayon sont reconnus. Elle passe par une fonction relais Supabase nommée
-**`codes-barres`**, dont le code est dans `supabase/functions/codes-barres/index.ts`.
+Dans **Mon Rayon**, le bouton **📷 Scanner** (et le lien « Scanne leurs codes-barres » de la
+fenêtre d'ajout) ouvre l'écran de scan : on vise les codes-barres des boîtiers les uns après
+les autres, chaque film reconnu entre dans une liste, on vérifie / corrige, puis
+« Ajouter N films à mon rayon ».
 
-La fonction cherche le code-barres :
-1. **sur eBay France** (annonces qui portent ce code-barres) : c'est la source qui connaît
-   le mieux les éditions françaises. Elle utilise **les mêmes secrets que `prix-ebay`**
-   (`EBAY_CLIENT_ID`, `EBAY_CLIENT_SECRET`), déjà en place : rien à ajouter ;
-2. sinon dans la base gratuite **UPCitemdb** (surtout américaine, 100 recherches par jour).
+Pour reconnaître un code, le site cherche dans cet ordre :
+1. **la mémoire partagée** des membres (table `codes_barres`) : chaque film ajouté par scan
+   y est enregistré (« ce code = ce film, ce format »), et le film choisi par le plus de
+   membres l'emporte ;
+2. **la fonction relais `codes-barres`** (`supabase/functions/codes-barres/index.ts`) :
+   annonces **eBay France** qui portent ce code-barres (mêmes secrets que `prix-ebay` :
+   `EBAY_CLIENT_ID`, `EBAY_CLIENT_SECRET`), puis la base gratuite **UPCitemdb** ;
+3. le site recoupe les titres des annonces avec TMDB pour trouver le film.
 
-Le site recoupe ensuite les titres des annonces avec TMDB pour trouver le film.
+## À faire une fois
 
-**Après une mise à jour du code**, il faut redéployer la fonction : Edge Functions →
-`codes-barres` → onglet *Code* → coller le nouveau contenu → *Deploy*.
-
-La page n'est reliée à aucun menu du site : on l'ouvre en tapant son adresse.
-
-## Créer la fonction (une seule fois)
-
-1. Dans Supabase : **Edge Functions → Deploy a new function → Via Editor**.
-2. Nom de la fonction : `codes-barres` (exactement, tout en minuscules, avec le tiret).
-3. Effacer le code d'exemple du fichier `index.ts` et coller tout le contenu de
-   `supabase/functions/codes-barres/index.ts`.
-4. Cliquer sur **Deploy function**.
-5. Laisser **Verify JWT** activé : seuls les membres connectés peuvent l'utiliser.
-
-## Faire le test
-
-1. Sur le téléphone, se connecter à Ma Vidéothèque, puis ouvrir
-   `https://videotheque-tau.vercel.app/test-codes-barres.html` dans le même navigateur.
-2. **📷 Scanner avec l'appareil photo** (autoriser la caméra), puis viser les codes-barres
-   les uns après les autres. On peut aussi taper les chiffres sous les barres.
-3. Tester une vingtaine de boîtiers variés : DVD, Blu-ray, 4K, éditions récentes et anciennes,
-   steelbooks.
-4. Lire le bilan en haut : ✅ film trouvé, 🟡 produit trouvé mais film non identifié,
-   ❌ inconnu de la base.
+1. **Script SQL** : exécuter `supabase/2026-12-01_17_scan_codes_barres.sql` dans
+   Supabase → SQL Editor (table `codes_barres` + colonne `collection.barcode`).
+   Sans lui, le scan marche quand même, mais sans mémoire partagée ni code-barres gardé.
+2. **Fonction `codes-barres`** (déjà installée le 1er décembre 2026) : si son code change,
+   Edge Functions → `codes-barres` → onglet *Code* → coller le nouveau contenu → *Deploy*.
+   Laisser **Verify JWT** activé (membres connectés seulement).
 
 ## À savoir
 
 - eBay : environ 5 000 recherches par jour, gratuites. UPCitemdb n'est interrogé que si
-  eBay ne trouve rien : **100 recherches par jour pour tout le site** (le compteur affiché
-  ne concerne que lui). Un code déjà testé n'est pas recompté tant que la fonction reste
-  en mémoire.
-- Les résultats restent sur le téléphone (rien n'est ajouté au rayon, rien n'est enregistré
-  en base).
-- `vercel.json` autorise maintenant l'appareil photo pour le site lui-même
-  (`Permissions-Policy: camera=(self)`) : c'était bloqué avant.
+  eBay ne trouve rien (100 recherches par jour pour tout le site, surtout des produits US).
+- Les éditions françaises absentes d'eBay restent « inconnues » au premier scan : le membre
+  choisit le film à la main, et le code est ensuite reconnu pour tout le monde.
+- La liste des codes scannés reste sur le téléphone (localStorage `panierScan_<id>`) tant
+  qu'ils ne sont pas ajoutés.
+- `vercel.json` autorise l'appareil photo pour le site (`Permissions-Policy: camera=(self)`).

@@ -977,6 +977,59 @@
   .conseils-modal li{font-size:14px;line-height:1.55;margin-bottom:6px;}
   .conseils-alerte{font-size:14px;line-height:1.55;padding:12px 14px;border-radius:10px;background:rgba(255,159,67,.08);border:1px solid rgba(255,159,67,.35);}
   .conseils-alerte a{color:#ffb36b;}
+  /* ════════ SCAN DES CODES-BARRES ════════ */
+  .scan-ecran{display:none;position:fixed;inset:0;z-index:100006;background:var(--bg);flex-direction:column;}
+  .scan-ecran.ouvert{display:flex;}
+  .scan-tete{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--card-border);font-family:'Inter',sans-serif;font-size:16px;}
+  .scan-fermer{background:none;border:none;color:var(--muted);font-size:20px;padding:4px 8px;margin:0;}
+  .scan-corps{flex:1;overflow-y:auto;padding:12px 16px;max-width:640px;width:100%;margin:0 auto;box-sizing:border-box;position:relative;}
+  .scan-camera{position:relative;border-radius:12px;overflow:hidden;background:#000;min-height:180px;}
+  .scan-camera video{width:100%;display:block;max-height:42vh;object-fit:cover;}
+  .scan-camera-vide{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:28px 16px;text-align:center;background:var(--card);min-height:180px;}
+  .scan-camera .viseur{position:absolute;left:6%;right:6%;top:28%;bottom:28%;border:2px solid var(--pink);border-radius:8px;box-shadow:0 0 0 9999px rgba(0,0,0,.35);pointer-events:none;transition:border-color .2s;}
+  .scan-camera.en-pause .viseur{border-color:#8a8a9a;}
+  .scan-camera.en-pause::after{content:'Recherche…';position:absolute;left:0;right:0;bottom:10px;text-align:center;color:#fff;font-weight:700;text-shadow:0 1px 4px #000;}
+  .scan-outils{display:flex;gap:8px;align-items:center;margin:10px 0;}
+  .scan-outils input{flex:1;min-width:0;margin:0;}
+  .scan-outils button{margin:0;}
+  .scan-photo{display:inline-flex;align-items:center;padding:9px 12px;border-radius:8px;border:1px solid var(--card-border);background:var(--card);font-family:'Inter',sans-serif;font-size:13px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--text);cursor:pointer;margin:0;}
+  .scan-liste-tete{display:flex;justify-content:space-between;align-items:center;font-family:'Inter',sans-serif;font-size:13px;color:var(--muted);margin:6px 0;}
+  .scan-lien{background:none;border:none;color:var(--muted);text-decoration:underline;font-size:12px;padding:0;margin:0;text-transform:none;letter-spacing:0;}
+  .scan-liste{display:flex;flex-direction:column;gap:8px;padding-bottom:12px;}
+  .scan-item{display:flex;gap:10px;align-items:center;padding:8px;border-radius:10px;background:var(--card);border:1px solid var(--card-border);}
+  .scan-item.st-choix{border-color:rgba(255,210,63,.5);}
+  .scan-item.st-inconnu,.scan-item.st-erreur{border-color:rgba(255,92,92,.45);}
+  .scan-item input[type=checkbox]{width:22px;height:22px;margin:0;flex-shrink:0;}
+  .scan-item img,.scan-item .scan-vide{width:44px;height:66px;border-radius:4px;object-fit:cover;flex-shrink:0;background:#1c1c26;display:flex;align-items:center;justify-content:center;font-size:18px;}
+  .scan-item .scan-info{flex:1;min-width:0;font-family:'Inter',sans-serif;font-size:13px;line-height:1.4;}
+  .scan-item .scan-titre{font-weight:700;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .scan-item .scan-sous{color:var(--muted);font-size:12px;}
+  .scan-item .scan-alerte{color:#ffd23f;font-size:12px;}
+  .scan-item .scan-alerte.rouge{color:#ff8080;}
+  .scan-item select{width:auto;font-size:12px;padding:4px 6px;margin:4px 0 0;}
+  .scan-item .scan-modif{flex-shrink:0;margin:0;padding:8px 10px;font-size:13px;}
+  .scan-pied{padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--card-border);background:var(--bg);display:flex;justify-content:center;}
+  .scan-pied button{width:100%;max-width:640px;margin:0;padding:14px;font-size:15px;}
+  .scan-ecran .scan-retour{position:sticky;top:0;z-index:5;margin:0 auto 8px;display:none;max-width:100%;padding:10px 14px;border-radius:10px;font-family:'Inter',sans-serif;font-size:15px;font-weight:700;text-align:center;
+    background:#1c1c26;border:2px solid var(--muted);color:var(--text);}
+  .scan-ecran .scan-retour.visible{display:block;}
+  .scan-retour.lu{border-color:var(--cyan);}
+  .scan-retour.ok{border-color:#2fae5e;background:#123322;}
+  .scan-retour.choix{border-color:#ffd23f;background:#33300f;}
+  .scan-retour.inconnu,.scan-retour.erreur{border-color:#ff5c5c;background:#3a1414;}
+  .scan-fix-modal{max-width:560px;}
+  .scan-fix-modal h2{margin:0 0 6px;}
+  .scan-fix-choix{display:flex;gap:10px;overflow-x:auto;padding:4px 0 10px;}
+  .scan-fix-film{flex-shrink:0;width:96px;cursor:pointer;text-align:center;font-family:'Inter',sans-serif;font-size:12px;line-height:1.3;border-radius:8px;padding:4px;border:2px solid transparent;}
+  .scan-fix-film.choisi{border-color:var(--pink);background:rgba(255,46,136,.08);}
+  .scan-fix-film img,.scan-fix-film .scan-vide{width:84px;height:126px;object-fit:cover;border-radius:4px;background:#1c1c26;display:flex;align-items:center;justify-content:center;margin:0 auto 4px;}
+  .scan-fix-modal .ligne-recherche{display:flex;gap:8px;margin:6px 0;}
+  .scan-fix-modal .ligne-recherche input{flex:1;margin:0;}
+  .scan-fix-modal .ligne-recherche button{margin:0;}
+  .scan-fix-options{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:8px 0 12px;}
+  .scan-fix-options label{display:flex;align-items:center;gap:8px;font-family:'Inter',sans-serif;font-size:13px;text-transform:none;letter-spacing:0;color:var(--text);margin:0;}
+  .scan-fix-options select{width:auto;margin:0;}
+  .scan-fix-check input{width:18px;height:18px;margin:0;}
   /* Admin : gérer l'annonce d'un membre */
   .want-card{position:relative;}
   .annonce-admin-btn{position:absolute;top:6px;right:6px;z-index:3;width:32px;height:32px;padding:0;margin:0;border-radius:50%;font-size:15px;line-height:1;
@@ -1842,6 +1895,7 @@
 <div class="section" id="sectionRayon">
   <div class="toolbar">
     <button id="addBtn" class="primary">+ Ajouter<span class="toolbar-desktop">&nbsp;un titre</span></button>
+    <button id="scanOuvrirBtn" type="button" title="Scanner les codes-barres de tes boîtiers">📷 Scanner</button>
 
     <!-- Menu "..." qui regroupe tout sur mobile -->
     <details class="dd" id="moreMenu">
@@ -2263,6 +2317,61 @@
   </div>
 </div>
 
+<!-- SCAN DES CODES-BARRES : appareil photo + panier, puis ajout groupé au rayon -->
+<div id="scanEcran" class="scan-ecran" role="dialog" aria-label="Scanner mes films">
+  <div class="scan-tete">
+    <b>📷 Scanner mes films</b>
+    <button type="button" class="scan-fermer" id="scanFermer" aria-label="Fermer">✕</button>
+  </div>
+  <div class="scan-corps">
+    <div id="scanRetour" class="scan-retour" role="status" aria-live="polite"></div>
+    <div class="scan-camera" id="scanCamera">
+      <div class="scan-camera-vide" id="scanCameraVide">
+        <button type="button" class="primary" id="scanDemarrer">📷 Allumer l'appareil photo</button>
+        <div class="hint">Vise les codes-barres de tes boîtiers les uns après les autres : chaque film reconnu s'ajoute à la liste.</div>
+      </div>
+    </div>
+    <div class="scan-outils">
+      <label class="scan-photo">📸 Photo du code<input type="file" id="scanPhoto" accept="image/*" capture="environment" hidden></label>
+      <input type="text" id="scanSaisie" inputmode="numeric" placeholder="ou tape les chiffres du code" autocomplete="off">
+      <button type="button" id="scanSaisieBtn">OK</button>
+    </div>
+    <div class="scan-liste-tete"><span id="scanCompte">Aucun film scanné</span><button type="button" id="scanVider" class="scan-lien">Vider la liste</button></div>
+    <div id="scanListe" class="scan-liste"></div>
+  </div>
+  <div class="scan-pied">
+    <button type="button" class="primary" id="scanAjouter" disabled>Ajouter à mon rayon</button>
+  </div>
+</div>
+<div id="scanLecturePhoto" style="display:none;"></div>
+
+<!-- Corriger un film du panier de scan -->
+<div class="overlay" id="overlayScanFix" style="z-index:100007;">
+  <div class="modal scan-fix-modal">
+    <h2 id="scanFixTitre">Choisir le film</h2>
+    <div class="hint" id="scanFixInfo" style="margin:0 0 10px;"></div>
+    <div id="scanFixChoix" class="scan-fix-choix"></div>
+    <div class="ligne-recherche">
+      <input type="text" id="scanFixRecherche" placeholder="Chercher un autre film ou une série…" autocomplete="off">
+      <button type="button" id="scanFixChercher" class="primary">🔍</button>
+    </div>
+    <div id="scanFixResultats" class="scan-fix-choix"></div>
+    <div class="scan-fix-options">
+      <label>Format
+        <select id="scanFixFormat">
+          <option value="VHS">VHS</option><option value="DVD">DVD</option><option value="BLURAY">Blu-ray</option>
+          <option value="BLURAY4K">Blu-ray 4K</option><option value="LASERDISC">Laser Disc</option>
+        </select>
+      </label>
+      <label class="scan-fix-check"><input type="checkbox" id="scanFixSteelbook"> SteelBook</label>
+    </div>
+    <div class="avis-form-actions">
+      <button type="button" class="annonce-admin-retirer" id="scanFixRetirer">Retirer de la liste</button>
+      <button type="button" class="primary" id="scanFixOk">Valider</button>
+    </div>
+  </div>
+</div>
+
 <!-- ADMIN : GÉRER L'ANNONCE D'UN MEMBRE (Market) -->
 <div class="overlay" id="overlayAnnonceAdmin" style="z-index:100002;">
   <div class="modal annonce-admin-modal">
@@ -2552,7 +2661,8 @@
               <input type="text" id="inputTitle" placeholder="Ex: Terminator" autocomplete="off">
               <button id="searchPosterBtn" type="button" class="primary" title="Chercher le film et son affiche">🔍 Chercher</button>
             </div>
-            <div class="hint">Tape le titre puis <b>Entrée</b> : choisis le bon film, l'affiche et les infos se remplissent toutes seules.</div>
+            <div class="hint">Tape le titre puis <b>Entrée</b> : choisis le bon film, l'affiche et les infos se remplissent toutes seules.
+              Plusieurs boîtiers à ajouter ? <a href="#" id="scanDepuisAjout">📷 Scanne leurs codes-barres</a>.</div>
           </div>
           <div class="row2">
             <div class="field">
@@ -3150,6 +3260,7 @@ async function onLogin(user){
 function onLogout(){
   document.getElementById("installBandeau")?.classList.remove("visible");
   document.getElementById("pleinEcranBandeau")?.classList.remove("visible");
+  if(document.getElementById("scanEcran")?.classList.contains("ouvert")) scanFermer();
   currentUser=null; currentProfile=null; collection=[]; wantlist=[];
   membresBloques=new Set();
   document.body.classList.remove('modo-a-traiter');
@@ -3435,7 +3546,10 @@ function toRow(it){
     // On force ces colonnes à vide pour ne jamais les rendre visibles aux autres membres.
     cast_crew:it.castCrew||null,loaned_to:null,loaned_at:null,
     is_series:!!it.isSeries,seasons:it.seasons||null,episodes:it.episodes||null,
-    genres:it.genres||null,directors:it.directors||null};
+    genres:it.genres||null,directors:it.directors||null,
+    // Code-barres (scan) : envoyé seulement s'il existe, pour que les enregistrements
+    // marchent encore si la colonne n'a pas été créée (script 2026-12-01_17)
+    ...(it.barcode ? {barcode:it.barcode} : {})};
 }
 function fromRow(r){
   return {id:r.id,title:r.title,titleOriginal:r.title_original||'',format:r.format,year:r.year||'',watched:r.watched,shelf:r.shelf||'',
@@ -3443,7 +3557,8 @@ function fromRow(r){
     notes:r.notes||'',publicNote:r.public_note||'',posterUrl:r.poster_url||null,customPhoto:r.custom_photo,tmdbId:r.tmdb_id||null,
     estimatedValue:r.estimated_value||null,forTrade:r.for_trade||false,forSale:r.for_sale||false,salePrice:r.sale_price||null,isSteelbook:r.is_steelbook||false,
     castCrew:r.cast_crew||'',loanedTo:r.loaned_to||'',loanedAt:r.loaned_at||null,
-    isSeries:r.is_series||false,seasons:r.seasons||'',episodes:r.episodes||'',createdAt:r.created_at||null,updatedAt:r.updated_at||null};
+    isSeries:r.is_series||false,seasons:r.seasons||'',episodes:r.episodes||'',createdAt:r.created_at||null,updatedAt:r.updated_at||null,
+    barcode:r.barcode||null};
 }
 // Rappel des prêts : au-delà de ce nombre de jours, le badge PRÊTÉ passe en rouge
 const PRET_RAPPEL_JOURS=30;
@@ -9675,6 +9790,488 @@ document.getElementById('overlayConseils').addEventListener('click', e => {
   if(e.target.id === 'overlayConseils') fermerConseils();
   if(e.target.closest('.conseils-cgu')){ e.preventDefault(); fermerConseils(); openCGU(); }
 });
+
+// ════════ SCAN DES CODES-BARRES ════════
+// Bouton « 📷 Scanner » du rayon (et lien dans la fenêtre d'ajout) → #scanEcran.
+// Chaque code lu (appareil photo, photo ou saisie) entre dans un panier (scanPanier, gardé sur
+// l'appareil) puis est cherché : 1) mémoire partagée codes_barres (votes des membres, script
+// 2026-12-01_17) ; 2) fonction « codes-barres » (annonces eBay France, puis UPCitemdb) et
+// recoupement des titres avec TMDB (scanTrouverFilm). Le membre coche, corrige (#overlayScanFix)
+// puis « Ajouter à mon rayon » crée les films (saveItem) et enregistre son vote pour chaque code.
+const SCAN_FORMATS = {VHS:'VHS', DVD:'DVD', BLURAY:'Blu-ray', BLURAY4K:'Blu-ray 4K', LASERDISC:'Laser Disc'};
+let scanPanier = [];
+let scanCodesOk = true;      // faux si la table codes_barres n'existe pas encore
+let scanOccupe = false, scanDernier = '', scanDernierQuand = 0;
+let scanFlux = null, scanBoucle = null, scanLecteur = null, scanAudio = null;
+let scanFixIdx = -1, scanFixFilm = null;
+
+function scanCle(){ return 'panierScan_' + (currentUser ? currentUser.id : ''); }
+function scanSauver(){ try{ localStorage.setItem(scanCle(), JSON.stringify(scanPanier.slice(0, 300))); }catch(e){} }
+function scanFormatDefaut(){ const f = localStorage.getItem('lastUsedFormat'); return SCAN_FORMATS[f] ? f : 'DVD'; }
+
+// ── Du titre des annonces au film TMDB ──
+const scanNormal = s => (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+function scanFormatDetecte(t){
+  const s = (t || '').toLowerCase();
+  if(/4k|uhd|ultra hd/.test(s)) return 'BLURAY4K';
+  if(/blu[\s-]?ray|bluray|\bbd\b/.test(s)) return 'BLURAY';
+  if(/\bdvd\b/.test(s)) return 'DVD';
+  if(/\bvhs\b|\bk7\b/.test(s)) return 'VHS';
+  if(/laser ?disc/.test(s)) return 'LASERDISC';
+  return null;
+}
+function scanFormatMajoritaire(titres){
+  const votes = {};
+  titres.forEach(t => { const f = scanFormatDetecte(t); if(f) votes[f] = (votes[f] || 0) + 1; });
+  return Object.entries(votes).sort((a, b) => b[1] - a[1])[0]?.[0] || null;
+}
+function scanTitreNettoye(t){
+  return (t || '')
+    .replace(/\[[^\]]*\]|\([^)]*\)/g, ' ')
+    // limites de mot qui marchent aussi avec les lettres accentuées
+    .replace(/(?<![\p{L}\d])(4k|uhd|ultra hd|blu[\s-]?ray|bluray|dvd|vhs|k7|laser ?disc|steelbook|combo|digital|hd|bd|import|region\s*\w+|zone\s*\w+|édition|edition|collector|limitée?|limited|spéciale?|special|ultimate|définitive|definitive|director'?s cut|version longue|coffret|box set|widescreen|fullscreen|french|français|vf|vost?f?|neuf|sous blister|blister|occasion|très bon état|bon état|\d+\s*(?:disques|discs?))(?![\p{L}\d])/giu, ' ')
+    .replace(/[-–—:|+\/]+\s*$/g, ' ').replace(/\s{2,}/g, ' ').trim();
+}
+function scanCandidats(titres, description){
+  const compte = new Map();
+  const ajouter = (v, poids) => { v = (v || '').replace(/^[\s\-–—:|,.]+|[\s\-–—:|,.]+$/g, '').trim(); if(v.length >= 2) compte.set(v, (compte.get(v) || 0) + poids); };
+  const avantCrochet = s => (s || '').split(/[\[(]/)[0];
+  titres.slice(0, 6).forEach((t, i) => {
+    const poids = i === 0 ? 1.5 : 1;
+    ajouter(scanTitreNettoye(avantCrochet(t)), poids);
+    if(i === 0 && description) ajouter(scanTitreNettoye(avantCrochet(description)), poids);
+    ajouter(scanTitreNettoye(avantCrochet(t).split(/\s[-–—:|]\s/)[0]), poids);
+    (t || '').split(/\s[-–—|\/]\s|[\[\]()|,]/).forEach(s => ajouter(scanTitreNettoye(s), poids));
+    const mots = scanTitreNettoye(t).split(/\s+/).filter(Boolean);
+    for(let n = Math.min(5, mots.length); n >= 1; n--) ajouter(mots.slice(0, n).join(' '), poids * (0.5 + n / 10));
+  });
+  return [...compte.entries()].sort((a, b) => b[1] - a[1]).map(e => e[0]).slice(0, 10);
+}
+function scanMotsCouverts(titreFilm, texte){
+  const mots = scanNormal(titreFilm).split(' ').filter(Boolean);
+  return mots.length > 0 && mots.every(m => (' ' + texte + ' ').includes(' ' + m + ' '));
+}
+function scanFilm(f){
+  return {id: String(f.id), type: f.media_type === 'tv' ? 'tv' : 'movie', titre: f.title || f.name || '',
+    titreOriginal: f.original_title || f.original_name || '', annee: (f.release_date || f.first_air_date || '').slice(0, 4),
+    affiche: f.poster_path ? 'https://image.tmdb.org/t/p/w500' + f.poster_path : null};
+}
+async function scanTmdbRecherche(q){
+  const r = await fetch('https://api.themoviedb.org/3/search/multi?api_key=' + TMDB_KEY + '&language=fr-FR&query=' + encodeURIComponent(q)).then(x => x.json()).catch(() => ({}));
+  return (r.results || []).filter(x => x.media_type === 'movie' || x.media_type === 'tv');
+}
+// Même titre pour plusieurs films (Evil Dead 1981 / 2013) : année à 2 ans près +5,
+// réalisateur cité +4, chaque acteur principal cité +2.
+async function scanDepartager(films, texte){
+  const annees = (texte.match(/\b(19|20)\d\d\b/g) || []).map(Number);
+  const notes = await Promise.all(films.slice(0, 4).map(async f => {
+    let score = 0;
+    const an = Number((f.release_date || f.first_air_date || '').slice(0, 4));
+    if(an && annees.some(a => Math.abs(a - an) <= 2)) score += 5;
+    const d = await fetch('https://api.themoviedb.org/3/' + f.media_type + '/' + f.id + '?api_key=' + TMDB_KEY + '&language=fr-FR&append_to_response=credits').then(x => x.json()).catch(() => ({}));
+    const cite = nom => { const m = scanNormal(nom).split(' ').filter(x => x.length > 2); const der = m[m.length - 1]; return !!der && (' ' + texte + ' ').includes(' ' + der + ' '); };
+    const reals = f.media_type === 'tv' ? (d.created_by || []).map(p => p.name) : (d.credits?.crew || []).filter(p => p.job === 'Director').map(p => p.name);
+    if(reals.some(cite)) score += 4;
+    (d.credits?.cast || []).slice(0, 5).forEach(p => { if(cite(p.name)) score += 2; });
+    return {f, score};
+  }));
+  return notes.sort((a, b) => b.score - a.score);
+}
+async function scanTrouverFilm(titres, description){
+  // « zone 2 », « 2 DVD »… ne doivent pas faire croire à une suite
+  const texte = scanNormal(titres.join(' ') + ' ' + (description || ''))
+    .replace(/\b(zone|region|regions?)\s*\d{1,2}\b|\b\d{1,2}\s*(dvd|disques?|discs?|bd|blu ray|films?)\b/g, ' ').replace(/\s+/g, ' ');
+  let suggestion = null;
+  for(const c of scanCandidats(titres, description)){
+    const films = (await scanTmdbRecherche(c)).slice(0, 8);
+    if(!suggestion && films[0]) suggestion = films[0];
+    const bons = films.filter(f => scanMotsCouverts(f.title || f.name, texte) || scanMotsCouverts(f.original_title || f.original_name, texte));
+    if(!bons.length) continue;
+    const longueur = f => scanNormal(f.title || f.name).split(' ').length;
+    const max = Math.max(...bons.map(longueur));
+    const memeTitre = bons.filter(f => longueur(f) === max);
+    if(memeTitre.length === 1) return {film: scanFilm(memeTitre[0]), sur: true, autres: []};
+    const notes = await scanDepartager(memeTitre, texte);
+    const sur = notes[0].score > 0 && notes[0].score > (notes[1]?.score ?? -1);
+    return {film: scanFilm(notes[0].f), sur, autres: notes.slice(1, 4).map(n => scanFilm(n.f))};
+  }
+  return {film: suggestion ? scanFilm(suggestion) : null, sur: false, autres: []};
+}
+
+// ── Mémoire partagée : le film choisi par le plus de membres pour ce code ──
+async function scanCommunaute(code){
+  if(!scanCodesOk) return null;
+  const {data, error} = await sb.from('codes_barres').select('tmdb_id,is_series,format,titre,titre_original,annee,affiche').eq('code', code);
+  if(error){ if(objetAbsent(error)) scanCodesOk = false; else console.warn('Codes partagés non lus :', error.message); return null; }
+  if(!data || !data.length) return null;
+  const votes = new Map();
+  data.forEach(v => {
+    const k = (v.is_series ? 'tv:' : 'movie:') + v.tmdb_id;
+    const e = votes.get(k) || {n: 0, v, formats: {}};
+    e.n++; if(v.format) e.formats[v.format] = (e.formats[v.format] || 0) + 1;
+    votes.set(k, e);
+  });
+  const tri = [...votes.values()].sort((a, b) => b.n - a.n);
+  const enFilm = e => ({id: String(e.v.tmdb_id), type: e.v.is_series ? 'tv' : 'movie', titre: e.v.titre || '', titreOriginal: e.v.titre_original || '', annee: e.v.annee || '', affiche: e.v.affiche || null});
+  return {film: enFilm(tri[0]), autres: tri.slice(1, 3).map(enFilm), votes: tri[0].n,
+    format: Object.entries(tri[0].formats).sort((a, b) => b[1] - a[1])[0]?.[0] || null};
+}
+
+async function scanRechercher(p){
+  try{
+    const com = await scanCommunaute(p.code);
+    if(com){ Object.assign(p, {statut: 'ok', film: com.film, autres: com.autres, format: com.format || p.format, source: 'communaute', votes: com.votes}); return; }
+    const {data, error} = await sb.functions.invoke('codes-barres', {body: {code: p.code}});
+    if(error || !data){ p.statut = 'erreur'; p.message = 'Recherche impossible pour le moment'; return; }
+    if(data.erreur === 'code_invalide'){ p.statut = 'erreur'; p.message = 'Code-barres non valide'; return; }
+    const titres = data.titres && data.titres.length ? data.titres : (data.titre ? [data.titre] : []);
+    if(!data.trouve || !titres.length){ p.statut = 'inconnu'; return; }
+    p.produit = data.titre; p.source = data.source;
+    const fmt = scanFormatMajoritaire(titres);
+    if(fmt) p.format = fmt;
+    if(/steelbook/i.test(titres.join(' '))) p.steelbook = true;
+    const r = await scanTrouverFilm(titres, data.description);
+    p.film = r.film; p.autres = r.autres || [];
+    p.statut = r.film ? (r.sur ? 'ok' : 'choix') : 'inconnu';
+  }catch(e){
+    p.statut = 'erreur'; p.message = e.message;
+  }
+}
+function scanDoublon(p){
+  return !!p.film && collection.some(i => String(i.tmdbId) === String(p.film.id) && i.format === p.format && !!i.isSeries === (p.film.type === 'tv'));
+}
+
+// ── Bip, vibration et bandeau ──
+function scanPreparerSon(){
+  try{ scanAudio = scanAudio || new (window.AudioContext || window.webkitAudioContext)(); if(scanAudio.state === 'suspended') scanAudio.resume(); }catch(e){}
+}
+function scanBip(notes){
+  if(!scanAudio) return;
+  let t = scanAudio.currentTime;
+  notes.forEach(([freq, duree]) => {
+    const o = scanAudio.createOscillator(), g = scanAudio.createGain();
+    o.type = 'square'; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.001, t + duree);
+    o.connect(g); g.connect(scanAudio.destination); o.start(t); o.stop(t + duree);
+    t += duree + 0.04;
+  });
+}
+const SCAN_SONS = {
+  lu: {notes: [[1200, .09]], vibre: 60, icone: '🔎'},
+  ok: {notes: [[880, .1], [1320, .16]], vibre: [60, 40, 60], icone: '✅'},
+  choix: {notes: [[880, .14]], vibre: 120, icone: '🟡'},
+  inconnu: {notes: [[300, .25]], vibre: [200, 80, 200], icone: '❌'},
+  erreur: {notes: [[220, .3]], vibre: [300], icone: '⚠️'},
+  deja: {notes: [[660, .08], [660, .08]], vibre: 80, icone: '↩️'}
+};
+function scanSignaler(statut, texte){
+  const s = SCAN_SONS[statut] || SCAN_SONS.lu;
+  scanBip(s.notes);
+  if(navigator.vibrate) navigator.vibrate(s.vibre);
+  const b = document.getElementById('scanRetour');
+  b.className = 'scan-retour visible ' + statut;
+  b.textContent = s.icone + ' ' + texte;
+  clearTimeout(scanSignaler.minuteur);
+  if(statut !== 'lu') scanSignaler.minuteur = setTimeout(() => b.classList.remove('visible'), 3000);
+}
+
+// ── Un code lu : il entre dans le panier puis est cherché ──
+async function scanCodeLu(brut){
+  const code = String(brut || '').replace(/\D/g, '');
+  if(scanOccupe) return;
+  if(code === scanDernier && Date.now() - scanDernierQuand < 4000) return; // le même code est lu plusieurs fois par seconde
+  scanDernier = code; scanDernierQuand = Date.now();
+  if(code.length < 8 || code.length > 14){ scanSignaler('erreur', 'Code-barres non valide'); return; }
+  const deja = scanPanier.find(p => p.code === code);
+  if(deja){ scanSignaler('deja', 'Déjà dans la liste' + (deja.film ? ' : ' + deja.film.titre : '')); return; }
+  scanOccupe = true;
+  document.getElementById('scanCamera').classList.add('en-pause');
+  const p = {code, statut: 'recherche', film: null, autres: [], format: scanFormatDefaut(), steelbook: false, coche: false, ajoute: false};
+  scanPanier.unshift(p);
+  scanRendre();
+  scanSignaler('lu', 'Code lu : ' + code + ' — recherche…');
+  try{
+    await scanRechercher(p);
+    p.coche = p.statut === 'ok' && !scanDoublon(p);
+    scanSauver(); scanRendre();
+    const nom = p.film ? p.film.titre + (p.film.annee ? ' (' + p.film.annee + ')' : '') : '';
+    if(p.statut === 'ok') scanSignaler('ok', nom + (scanDoublon(p) ? ' — déjà dans ton rayon' : ''));
+    else if(p.statut === 'choix') scanSignaler('choix', 'À vérifier : ' + nom + (p.autres.length ? ' ou ' + p.autres.map(a => a.titre + (a.annee ? ' (' + a.annee + ')' : '')).join(' ou ') : ''));
+    else if(p.statut === 'inconnu') scanSignaler('inconnu', 'Code inconnu : choisis le film dans la liste');
+    else scanSignaler('erreur', p.message || 'Erreur');
+  }finally{
+    setTimeout(() => { scanOccupe = false; document.getElementById('scanCamera').classList.remove('en-pause'); scanDernierQuand = Date.now(); }, 1200);
+  }
+}
+
+// ── La liste (panier) ──
+const SCAN_SOURCES = {communaute: 'reconnu grâce aux membres', eBay: 'trouvé sur eBay', UPCitemdb: 'trouvé sur UPCitemdb', manuel: 'choisi à la main'};
+function scanRendre(){
+  const liste = document.getElementById('scanListe');
+  liste.innerHTML = scanPanier.map((p, i) => {
+    const doublon = scanDoublon(p);
+    const titre = p.film ? escHtml(p.film.titre) + (p.film.annee ? ' (' + escHtml(p.film.annee) + ')' : '')
+                : (p.statut === 'recherche' ? 'Recherche…' : 'Film non identifié');
+    const alerte = p.statut === 'recherche' ? ''
+      : p.statut === 'choix' ? '<div class="scan-alerte">🟡 À vérifier : plusieurs films possibles</div>'
+      : p.statut === 'inconnu' ? '<div class="scan-alerte rouge">❌ Code inconnu : touche « Choisir »</div>'
+      : p.statut === 'erreur' ? '<div class="scan-alerte rouge">⚠️ ' + escHtml(p.message || 'Erreur') + '</div>'
+      : doublon ? '<div class="scan-alerte">↩️ Déjà dans ton rayon dans ce format</div>' : '';
+    return '<div class="scan-item st-' + p.statut + '" data-i="' + i + '">'
+      + '<input type="checkbox" data-coche' + (p.coche ? ' checked' : '') + (p.film && p.statut !== 'recherche' ? '' : ' disabled') + ' aria-label="Ajouter ce film">'
+      + (p.film && p.film.affiche ? '<img src="' + escHtml(p.film.affiche) + '" alt="" loading="lazy">' : '<div class="scan-vide">' + (p.statut === 'recherche' ? '⏳' : '?') + '</div>')
+      + '<div class="scan-info"><div class="scan-titre">' + titre + (p.steelbook ? ' <span style="color:var(--cyan);font-size:11px;">STEELBOOK</span>' : '') + '</div>'
+      + '<div class="scan-sous">' + escHtml(p.code) + (p.source && SCAN_SOURCES[p.source] ? ' · ' + SCAN_SOURCES[p.source] : '') + '</div>'
+      + alerte
+      + '<select data-format aria-label="Format">' + Object.entries(SCAN_FORMATS).map(([k, v]) => '<option value="' + k + '"' + (p.format === k ? ' selected' : '') + '>' + v + '</option>').join('') + '</select>'
+      + '</div>'
+      + (p.statut !== 'recherche' ? '<button type="button" class="scan-modif" data-modif>' + (p.film ? '✏️' : 'Choisir') + '</button>' : '')
+      + '</div>';
+  }).join('');
+  const n = scanPanier.filter(p => p.coche && p.film).length;
+  document.getElementById('scanCompte').textContent = scanPanier.length ? scanPanier.length + ' code' + (scanPanier.length > 1 ? 's' : '') + ' scanné' + (scanPanier.length > 1 ? 's' : '') : 'Aucun film scanné';
+  const btn = document.getElementById('scanAjouter');
+  btn.disabled = !n;
+  btn.textContent = n ? 'Ajouter ' + n + ' film' + (n > 1 ? 's' : '') + ' à mon rayon' : 'Ajouter à mon rayon';
+}
+document.getElementById('scanListe').addEventListener('change', e => {
+  const ligne = e.target.closest('[data-i]');
+  if(!ligne) return;
+  const p = scanPanier[Number(ligne.dataset.i)];
+  if(!p) return;
+  if(e.target.matches('[data-coche]')) p.coche = e.target.checked;
+  if(e.target.matches('[data-format]')){ p.format = e.target.value; if(scanDoublon(p)) p.coche = false; }
+  scanSauver(); scanRendre();
+});
+document.getElementById('scanListe').addEventListener('click', e => {
+  const b = e.target.closest('[data-modif]');
+  if(b) scanOuvrirFix(Number(b.closest('[data-i]').dataset.i));
+});
+document.getElementById('scanVider').addEventListener('click', () => {
+  if(scanPanier.length && !confirm('Vider la liste des codes scannés ?')) return;
+  scanPanier = []; scanSauver(); scanRendre();
+});
+
+// ── Corriger un film ──
+function scanTuile(f, choisi){
+  return '<div class="scan-fix-film' + (choisi ? ' choisi' : '') + '" data-film="' + escHtml(JSON.stringify(f)) + '">'
+    + (f.affiche ? '<img src="' + escHtml(f.affiche) + '" alt="" loading="lazy">' : '<div class="scan-vide">?</div>')
+    + escHtml(f.titre) + (f.annee ? '<br><span style="color:var(--muted);">' + escHtml(f.annee) + (f.type === 'tv' ? ' · série' : '') + '</span>' : '') + '</div>';
+}
+function scanOuvrirFix(i){
+  const p = scanPanier[i];
+  if(!p) return;
+  scanFixIdx = i;
+  scanFixFilm = p.film ? {...p.film} : null;
+  document.getElementById('scanFixTitre').textContent = p.film ? 'Vérifier le film' : 'Choisir le film';
+  document.getElementById('scanFixInfo').textContent = 'Code ' + p.code + (p.produit ? ' · Annonce : ' + p.produit : '');
+  const choix = [p.film, ...(p.autres || [])].filter(Boolean);
+  document.getElementById('scanFixChoix').innerHTML = choix.map(f => scanTuile(f, scanFixFilm && f.id === scanFixFilm.id && f.type === scanFixFilm.type)).join('');
+  document.getElementById('scanFixResultats').innerHTML = '';
+  document.getElementById('scanFixRecherche').value = p.film ? '' : scanTitreNettoye((p.produit || '').split(/[\[(]/)[0]);
+  document.getElementById('scanFixFormat').value = p.format;
+  document.getElementById('scanFixSteelbook').checked = !!p.steelbook;
+  document.getElementById('overlayScanFix').classList.add('open');
+  if(!p.film && document.getElementById('scanFixRecherche').value) scanFixChercher();
+}
+async function scanFixChercher(){
+  const q = document.getElementById('scanFixRecherche').value.trim();
+  const box = document.getElementById('scanFixResultats');
+  if(!q){ box.innerHTML = ''; return; }
+  box.innerHTML = '<div class="hint">Recherche…</div>';
+  const films = (await scanTmdbRecherche(q)).slice(0, 12).map(scanFilm);
+  box.innerHTML = films.length ? films.map(f => scanTuile(f, false)).join('') : '<div class="hint">Aucun résultat.</div>';
+}
+function scanFermerFix(){ document.getElementById('overlayScanFix').classList.remove('open'); scanFixIdx = -1; }
+document.getElementById('overlayScanFix').addEventListener('click', e => {
+  if(e.target.id === 'overlayScanFix'){ scanFermerFix(); return; }
+  const t = e.target.closest('[data-film]');
+  if(!t) return;
+  try{ scanFixFilm = JSON.parse(t.dataset.film); }catch(err){ return; }
+  document.querySelectorAll('#overlayScanFix .scan-fix-film').forEach(x => x.classList.toggle('choisi', x === t));
+});
+document.getElementById('scanFixChercher').addEventListener('click', scanFixChercher);
+document.getElementById('scanFixRecherche').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); scanFixChercher(); } });
+document.getElementById('scanFixOk').addEventListener('click', () => {
+  const p = scanPanier[scanFixIdx];
+  if(!p) return scanFermerFix();
+  if(!scanFixFilm){ alert('Choisis un film (ou cherche-le).'); return; }
+  const change = !p.film || p.film.id !== scanFixFilm.id || p.film.type !== scanFixFilm.type;
+  p.film = scanFixFilm;
+  if(change) p.source = 'manuel';
+  p.format = document.getElementById('scanFixFormat').value;
+  p.steelbook = document.getElementById('scanFixSteelbook').checked;
+  p.statut = 'ok';
+  p.coche = !scanDoublon(p);
+  scanSauver(); scanRendre(); scanFermerFix();
+});
+document.getElementById('scanFixRetirer').addEventListener('click', () => {
+  if(scanFixIdx >= 0) scanPanier.splice(scanFixIdx, 1);
+  scanSauver(); scanRendre(); scanFermerFix();
+});
+
+// ── Ajouter les films cochés au rayon ──
+async function scanAjouterAuRayon(){
+  const choisis = scanPanier.filter(p => p.coche && p.film);
+  if(!choisis.length) return;
+  const btn = document.getElementById('scanAjouter');
+  btn.disabled = true;
+  let ajoutes = 0, erreurs = 0, sansColonne = false;
+  for(const p of choisis){
+    btn.textContent = 'Ajout… ' + (ajoutes + erreurs + 1) + ' / ' + choisis.length;
+    const it = {id: uid(), title: p.film.titre, titleOriginal: p.film.titreOriginal && p.film.titreOriginal !== p.film.titre ? p.film.titreOriginal : null,
+      format: p.format, year: p.film.annee || '', watched: false, forTrade: false, forSale: false, salePrice: null, isSteelbook: !!p.steelbook,
+      loanedTo: null, loanedAt: null, isSeries: p.film.type === 'tv', seasons: null, episodes: null, shelf: '', estimatedValue: null,
+      notes: '', publicNote: '', posterUrl: p.film.affiche || null, customPhoto: false, tmdbId: String(p.film.id), castCrew: '',
+      barcode: sansColonne ? null : p.code};
+    try{
+      await saveItem(it);
+    }catch(e){
+      // Colonne barcode pas encore créée (script 17) : on enregistre sans le code-barres
+      if(it.barcode && /barcode/i.test(e.message || '')){
+        sansColonne = true; it.barcode = null;
+        try{ await saveItem(it); }catch(e2){ erreurs++; continue; }
+      } else { erreurs++; continue; }
+    }
+    ajoutes++; p.ajoute = true;
+    // Vote pour la mémoire partagée : ce code = ce film, ce format
+    if(scanCodesOk){
+      const {error} = await sb.from('codes_barres').upsert({code: p.code, user_id: currentUser.id, tmdb_id: String(p.film.id), is_series: p.film.type === 'tv',
+        format: p.format, titre: p.film.titre, titre_original: p.film.titreOriginal || null, annee: p.film.annee || null, affiche: p.film.affiche || null,
+        updated_at: new Date().toISOString()}, {onConflict: 'code,user_id'});
+      if(error){ if(objetAbsent(error)) scanCodesOk = false; else console.warn('Code non mémorisé :', error.message); }
+    }
+  }
+  scanPanier = scanPanier.filter(p => !p.ajoute);
+  scanSauver();
+  await loadCollection();
+  scanRendre();
+  checkNewCards(); // une carte à gagner ?
+  if(erreurs) scanSignaler('erreur', ajoutes + ' ajouté' + (ajoutes > 1 ? 's' : '') + ', ' + erreurs + ' en erreur : vérifie ta connexion et réessaie');
+  else scanSignaler('ok', ajoutes + ' film' + (ajoutes > 1 ? 's' : '') + ' ajouté' + (ajoutes > 1 ? 's' : '') + ' à ton rayon !');
+  if(!scanPanier.length && !erreurs) setTimeout(scanFermer, 1600);
+}
+document.getElementById('scanAjouter').addEventListener('click', scanAjouterAuRayon);
+
+// ── Appareil photo ──
+// Android (Chrome) : lecteur intégré au navigateur (BarcodeDetector), le plus fiable.
+// Sinon (iPhone…) : bibliothèque html5-qrcode, chargée seulement à ce moment-là.
+const SCAN_FORMATS_NATIFS = ['ean_13', 'ean_8', 'upc_a', 'upc_e'];
+function scanChargerLib(){
+  return new Promise((ok, ko) => {
+    if(window.Html5Qrcode) return ok();
+    const s = document.createElement('script');
+    s.src = 'https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js';
+    s.onload = () => ok(); s.onerror = () => ko(new Error('le lecteur de codes-barres n\'a pas pu se charger'));
+    document.head.appendChild(s);
+  });
+}
+async function scanDetecteurNatif(){
+  if(!('BarcodeDetector' in window)) return null;
+  try{
+    const dispo = await BarcodeDetector.getSupportedFormats();
+    const f = SCAN_FORMATS_NATIFS.filter(x => dispo.includes(x));
+    return f.length ? new BarcodeDetector({formats: f}) : null;
+  }catch(e){ return null; }
+}
+async function scanArreterCamera(){
+  if(scanBoucle){ clearInterval(scanBoucle); scanBoucle = null; }
+  if(scanFlux){ scanFlux.getTracks().forEach(t => t.stop()); scanFlux = null; }
+  // html5-qrcode lève une erreur immédiate (pas une promesse rejetée) s'il ne tournait pas
+  if(scanLecteur){ try{ await scanLecteur.stop(); }catch(e){} try{ scanLecteur.clear(); }catch(e){} scanLecteur = null; }
+  const cam = document.getElementById('scanCamera');
+  cam.querySelectorAll('video, .viseur, #scanLecteurLib').forEach(el => el.remove());
+  document.getElementById('scanCameraVide').style.display = '';
+}
+async function scanDemarrerCamera(){
+  scanPreparerSon();
+  if(scanFlux || scanLecteur) return;
+  const cam = document.getElementById('scanCamera');
+  const vide = document.getElementById('scanCameraVide');
+  try{
+    const natif = await scanDetecteurNatif();
+    if(natif){
+      scanFlux = await navigator.mediaDevices.getUserMedia({video: {facingMode: {ideal: 'environment'}, width: {ideal: 1920}, height: {ideal: 1080}}, audio: false});
+      try{ await scanFlux.getVideoTracks()[0].applyConstraints({advanced: [{focusMode: 'continuous'}]}); }catch(e){}
+      vide.style.display = 'none';
+      cam.insertAdjacentHTML('beforeend', '<video playsinline muted></video><div class="viseur"></div>');
+      const video = cam.querySelector('video');
+      video.srcObject = scanFlux; await video.play();
+      let occupe = false;
+      scanBoucle = setInterval(async () => {
+        if(occupe || scanOccupe || video.readyState < 2) return;
+        occupe = true;
+        try{ const codes = await natif.detect(video); if(codes[0]) scanCodeLu(codes[0].rawValue); }catch(e){}
+        occupe = false;
+      }, 200);
+    } else {
+      await scanChargerLib();
+      vide.style.display = 'none';
+      cam.insertAdjacentHTML('beforeend', '<div id="scanLecteurLib"></div>');
+      const F = Html5QrcodeSupportedFormats;
+      scanLecteur = new Html5Qrcode('scanLecteurLib', {formatsToSupport: [F.EAN_13, F.EAN_8, F.UPC_A, F.UPC_E], experimentalFeatures: {useBarCodeDetectorIfSupported: true}, verbose: false});
+      await scanLecteur.start({facingMode: 'environment'},
+        {fps: 15, qrbox: (l, h) => ({width: Math.floor(l * 0.9), height: Math.floor(Math.min(h * 0.5, l * 0.5))}),
+         videoConstraints: {facingMode: 'environment', width: {ideal: 1920}, height: {ideal: 1080}, focusMode: 'continuous'}},
+        texte => scanCodeLu(texte));
+    }
+  }catch(e){
+    await scanArreterCamera();
+    scanSignaler('erreur', 'Appareil photo inaccessible : utilise 📸 Photo du code ou tape les chiffres');
+  }
+}
+document.getElementById('scanDemarrer').addEventListener('click', scanDemarrerCamera);
+
+// Lecture depuis une photo du code-barres (plus nette qu'une vidéo)
+document.getElementById('scanPhoto').addEventListener('change', async e => {
+  const fichier = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if(!fichier) return;
+  try{
+    let texte = null;
+    const natif = await scanDetecteurNatif();
+    if(natif){
+      const codes = await natif.detect(await createImageBitmap(fichier)).catch(() => []);
+      if(codes[0]) texte = codes[0].rawValue;
+    }
+    if(!texte){
+      await scanChargerLib();
+      const F = Html5QrcodeSupportedFormats;
+      const tmp = new Html5Qrcode('scanLecturePhoto', {formatsToSupport: [F.EAN_13, F.EAN_8, F.UPC_A, F.UPC_E], verbose: false});
+      texte = await tmp.scanFile(fichier, false).catch(() => null);
+      try{ tmp.clear(); }catch(err){}
+    }
+    if(texte){ scanDernier = ''; scanCodeLu(texte); }
+    else scanSignaler('erreur', 'Aucun code-barres sur la photo : recadre bien le code, sans reflet');
+  }catch(err){ scanSignaler('erreur', 'Photo illisible'); }
+});
+document.querySelector('.scan-photo').addEventListener('click', scanPreparerSon, true);
+document.getElementById('scanSaisieBtn').addEventListener('click', () => {
+  const champ = document.getElementById('scanSaisie');
+  scanPreparerSon(); scanDernier = '';
+  scanCodeLu(champ.value); champ.value = '';
+});
+document.getElementById('scanSaisie').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); document.getElementById('scanSaisieBtn').click(); } });
+
+// ── Ouvrir / fermer l'écran de scan ──
+function scanOuvrir(){
+  if(!currentUser) return;
+  try{ scanPanier = JSON.parse(localStorage.getItem(scanCle()) || '[]'); }catch(e){ scanPanier = []; }
+  document.getElementById('scanEcran').classList.add('ouvert');
+  document.body.classList.add('modal-open');
+  scanRendre();
+  // Recherches interrompues (appli fermée pendant la recherche) : on les relance
+  scanPanier.filter(p => p.statut === 'recherche').forEach(async p => { await scanRechercher(p); p.coche = p.statut === 'ok' && !scanDoublon(p); scanSauver(); scanRendre(); });
+  scanDemarrerCamera();
+}
+async function scanFermer(){
+  await scanArreterCamera();
+  document.getElementById('scanEcran').classList.remove('ouvert');
+  if(!document.querySelector('.overlay.open')) document.body.classList.remove('modal-open');
+}
+document.getElementById('scanOuvrirBtn').addEventListener('click', scanOuvrir);
+document.getElementById('scanFermer').addEventListener('click', scanFermer);
+document.getElementById('scanDepuisAjout').addEventListener('click', e => { e.preventDefault(); closeModal(); scanOuvrir(); });
 
 // ── ADMIN : GÉRER L'ANNONCE D'UN MEMBRE ──
 // Passe par la fonction admin_modifier_annonce (script supabase/2026-12-01_15_admin_market.sql),
