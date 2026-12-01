@@ -2549,7 +2549,7 @@
           <div class="field">
             <label id="titleLabel">Titre du film</label>
             <div class="fiche-recherche">
-              <input type="text" id="inputTitle" placeholder="Ex: Hard Revenge Milly" autocomplete="off">
+              <input type="text" id="inputTitle" placeholder="Ex: Terminator" autocomplete="off">
               <button id="searchPosterBtn" type="button" class="primary" title="Chercher le film et son affiche">🔍 Chercher</button>
             </div>
             <div class="hint">Tape le titre puis <b>Entrée</b> : choisis le bon film, l'affiche et les infos se remplissent toutes seules.</div>
@@ -8401,7 +8401,7 @@ function setMediaType(type){
   btnSerie.dataset.active=isS?'1':'0';
   document.getElementById('seasonsBlock').style.display=isS?'block':'none';
   document.getElementById('titleLabel').textContent=isS?'Titre de la série':'Titre du film';
-  document.getElementById('inputTitle').placeholder=isS?'Ex: Breaking Bad':'Ex: Hard Revenge Milly';
+  document.getElementById('inputTitle').placeholder=isS?'Ex: Breaking Bad':'Ex: Terminator';
 }
 document.getElementById('addBtn').addEventListener('click', openAdd);
 function fillFormFromItem(it){
