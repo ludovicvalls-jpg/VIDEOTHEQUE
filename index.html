@@ -1150,11 +1150,17 @@
   .liste-options label{display:flex;align-items:center;gap:8px;font-family:'Inter',sans-serif;font-size:13px;text-transform:none;letter-spacing:0;color:var(--text);margin:0;}
   .liste-options select{width:auto;margin:0;}
   .liste-options button{margin:0 0 0 auto;}
+  /* « Vu » et note perso sur chaque film du panier (scan et liste), avant l'ajout au rayon */
+  .panier-extras{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:6px;}
+  .panier-vu{display:inline-flex;align-items:center;gap:6px;font-family:'Inter',sans-serif;font-size:12px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--text);margin:0;cursor:pointer;}
+  .scan-item .panier-vu input[type=checkbox]{width:18px;height:18px;margin:0;}
+  .scan-item textarea[data-note-texte]{width:100%;box-sizing:border-box;margin:6px 0 0;font-family:'Inter',sans-serif;font-size:13px;line-height:1.4;resize:vertical;min-height:52px;}
   /* Admin : gérer l'annonce d'un membre */
   .want-card{position:relative;}
   .annonce-admin-btn{position:absolute;top:6px;right:6px;z-index:3;width:32px;height:32px;padding:0;margin:0;border-radius:50%;font-size:15px;line-height:1;
     background:rgba(13,13,20,.85);border:1px solid #ffb36b;color:#ffb36b;}
   .annonce-admin-btn:hover{background:#ffb36b;color:#0d0d14;border-color:#ffb36b;}
+  .want-card .annonce-admin-btn{top:24px;z-index:4;} /* sous l'étiquette du format */
   .annonce-admin-fiche{align-self:flex-start;font-size:12px;padding:6px 12px;margin:0;border-color:#ffb36b;color:#ffb36b;}
   .annonce-admin-modal{max-width:460px;}
   .annonce-admin-modal h2{margin:0 0 10px;}
@@ -3385,6 +3391,8 @@ const FMT_BANNER_LABEL={VHS:'VHS',DVD:'DVD',BLURAY:'BLU-RAY',BLURAY4K:'4K UHD',L
 const FMT_BANNER_ICON_REEL='<svg viewBox="0 0 24 24"><circle cx="7" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="17" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
 const FMT_BANNER_ICON_DISC='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="2.4" fill="currentColor"/></svg>';
 function fmtBannerHtml(f){
+  // Format inconnu (colonne écrite par un autre membre via l'API) : pas d'étiquette plutôt que du HTML non échappé
+  if(!Object.prototype.hasOwnProperty.call(FMT_BANNER_LABEL, f)) return '';
   const icon=f==='VHS'?FMT_BANNER_ICON_REEL:FMT_BANNER_ICON_DISC;
   const label=FMT_BANNER_LABEL[f]||f;
   return '<div class="fmt-banner b-'+f+'">'+icon+label+'</div>';
@@ -7588,8 +7596,8 @@ async function loadMarketListings(kind){
     const adminBtn = (currentProfile?.is_admin && r.user_id!==currentUser.id) ? '<button type="button" class="annonce-admin-btn" title="Gérer cette annonce (admin)">🛠️</button>' : '';
     return '<div class="want-card" data-cid="'+r.id+'">'
       +adminBtn
-      +'<div class="poster-wrap">'+(it.posterUrl?'<img src="'+escHtml(it.posterUrl)+'">':'<div class="poster-placeholder">'+escHtml(it.title)+'</div>')+'</div>'
-      +'<div class="tape-info"><p class="tape-title">'+escHtml(it.title)+'</p>'+(it.year?'<span class="tape-year">'+it.year+'</span>':'')+'</div>'
+      +'<div class="poster-wrap">'+fmtBannerHtml(it.format)+(it.posterUrl?'<img src="'+escHtml(it.posterUrl)+'">':'<div class="poster-placeholder">'+escHtml(it.title)+'</div>')+'</div>'
+      +'<div class="tape-info"><p class="tape-title">'+escHtml(it.title)+'</p>'+(it.year?'<span class="tape-year">'+escHtml(it.year)+'</span>':'')+'</div>'
       +'<div class="want-owners">'+priceLine+'</div>'
       +'</div>';
   }).join('');
@@ -10517,6 +10525,32 @@ async function scanRechercher(p){
 function scanDoublon(p){
   return !!p.film && collection.some(i => String(i.tmdbId) === String(p.film.id) && i.format === p.format && !!i.isSeries === (p.film.type === 'tv'));
 }
+// « 👁️ Vu » et note perso d'un film du panier (scan ou liste de titres), repris à l'ajout au rayon
+function panierExtrasHtml(p){
+  if(!p.film || p.statut === 'recherche') return '';
+  return '<div class="panier-extras"><label class="panier-vu"><input type="checkbox" data-vu' + (p.vu ? ' checked' : '') + '> 👁️ Vu</label>'
+    + '<button type="button" class="scan-lien" data-note-ouvrir>' + (p.note && p.note.trim() ? '📝 Note ✓' : '📝 Ajouter une note') + '</button></div>'
+    + (p.noteOuverte ? '<textarea data-note-texte rows="2" maxlength="2000" placeholder="Note perso : jaquette abîmée, édition japonaise…">' + escHtml(p.note || '') + '</textarea>' : '');
+}
+function panierExtrasEcouter(idListe, liste, sauver, rendre){
+  const box = document.getElementById(idListe);
+  const filmDe = el => { const l = el.closest('[data-i]'); return l ? {i: l.dataset.i, p: liste()[Number(l.dataset.i)]} : {}; };
+  box.addEventListener('input', e => {
+    if(!e.target.matches('[data-note-texte]')) return;
+    const {p} = filmDe(e.target);
+    if(p){ p.note = e.target.value.slice(0, 2000); sauver(); }   // sans redessiner : on garde le curseur
+  });
+  box.addEventListener('click', e => {
+    const b = e.target.closest('[data-note-ouvrir]');
+    if(!b) return;
+    const {i, p} = filmDe(b);
+    if(!p) return;
+    p.noteOuverte = !p.noteOuverte;
+    sauver(); rendre();
+    const t = p.noteOuverte && box.querySelector('[data-i="' + i + '"] [data-note-texte]');
+    if(t){ t.focus(); t.setSelectionRange(t.value.length, t.value.length); }
+  });
+}
 
 // ── Bip, vibration et bandeau ──
 function scanPreparerSon(){
@@ -10601,6 +10635,7 @@ function scanRendre(){
       + '<div class="scan-sous">' + escHtml(p.code) + (p.source && SCAN_SOURCES[p.source] ? ' · ' + SCAN_SOURCES[p.source] : '') + '</div>'
       + alerte
       + '<select data-format aria-label="Format">' + Object.entries(SCAN_FORMATS).map(([k, v]) => '<option value="' + k + '"' + (p.format === k ? ' selected' : '') + '>' + v + '</option>').join('') + '</select>'
+      + panierExtrasHtml(p)
       + '</div>'
       + (p.statut !== 'recherche' ? '<button type="button" class="scan-modif" data-modif>' + (p.film ? '✏️' : 'Choisir') + '</button>' : '')
       + '</div>';
@@ -10616,6 +10651,8 @@ document.getElementById('scanListe').addEventListener('change', e => {
   if(!ligne) return;
   const p = scanPanier[Number(ligne.dataset.i)];
   if(!p) return;
+  if(e.target.matches('[data-note-texte]')) return; // déjà gardée à la frappe (redessiner ici perdrait le clic suivant)
+  if(e.target.matches('[data-vu]')) p.vu = e.target.checked;
   if(e.target.matches('[data-coche]')) p.coche = e.target.checked;
   if(e.target.matches('[data-format]')){ p.format = e.target.value; if(scanDoublon(p)) p.coche = false; }
   scanSauver(); scanRendre();
@@ -10624,6 +10661,7 @@ document.getElementById('scanListe').addEventListener('click', e => {
   const b = e.target.closest('[data-modif]');
   if(b) scanOuvrirFix(Number(b.closest('[data-i]').dataset.i));
 });
+panierExtrasEcouter('scanListe', () => scanPanier, scanSauver, scanRendre);
 document.getElementById('scanVider').addEventListener('click', () => {
   if(scanPanier.length && !confirm('Vider la liste des codes scannés ?')) return;
   scanPanier = []; scanSauver(); scanRendre();
@@ -10704,9 +10742,9 @@ async function scanAjouterAuRayon(){
   for(const p of choisis){
     btn.textContent = 'Ajout… ' + (ajoutes + erreurs + 1) + ' / ' + choisis.length;
     const it = {id: uid(), title: p.film.titre, titleOriginal: p.film.titreOriginal && p.film.titreOriginal !== p.film.titre ? p.film.titreOriginal : null,
-      format: p.format, year: p.film.annee || '', watched: false, forTrade: false, forSale: false, salePrice: null, isSteelbook: !!p.steelbook,
+      format: p.format, year: p.film.annee || '', watched: !!p.vu, forTrade: false, forSale: false, salePrice: null, isSteelbook: !!p.steelbook,
       loanedTo: null, loanedAt: null, isSeries: p.film.type === 'tv', seasons: null, episodes: null, shelf: '', estimatedValue: null,
-      notes: '', publicNote: '', posterUrl: p.film.affiche || null, customPhoto: false, tmdbId: String(p.film.id), castCrew: '',
+      notes: (p.note || '').trim(), publicNote: '', posterUrl: p.film.affiche || null, customPhoto: false, tmdbId: String(p.film.id), castCrew: '',
       barcode: sansColonne ? null : p.code};
     try{
       await saveItem(it);
@@ -10957,6 +10995,7 @@ function listeRendre(){
       + '<div class="scan-sous">« ' + escHtml(p.saisie) + ' »</div>'
       + alerte
       + '<select data-format aria-label="Format">' + Object.entries(SCAN_FORMATS).map(([k, v]) => '<option value="' + k + '"' + (p.format === k ? ' selected' : '') + '>' + v + '</option>').join('') + '</select>'
+      + panierExtrasHtml(p)
       + '</div>'
       + (p.statut !== 'recherche' ? '<button type="button" class="scan-modif" data-modif>' + (p.film ? '✏️' : 'Choisir') + '</button>' : '')
       + '</div>';
@@ -10971,6 +11010,8 @@ document.getElementById('listeListe').addEventListener('change', e => {
   const ligne = e.target.closest('[data-i]');
   const p = ligne && listePanier[Number(ligne.dataset.i)];
   if(!p) return;
+  if(e.target.matches('[data-note-texte]')) return; // déjà gardée à la frappe
+  if(e.target.matches('[data-vu]')) p.vu = e.target.checked;
   if(e.target.matches('[data-coche]')) p.coche = e.target.checked;
   if(e.target.matches('[data-format]')){ p.format = e.target.value; if(scanDoublon(p)) p.coche = false; }
   listeSauver(); listeRendre();
@@ -10979,6 +11020,7 @@ document.getElementById('listeListe').addEventListener('click', e => {
   const b = e.target.closest('[data-modif]');
   if(b) scanOuvrirFix(Number(b.closest('[data-i]').dataset.i), 'liste');
 });
+panierExtrasEcouter('listeListe', () => listePanier, listeSauver, listeRendre);
 document.getElementById('listeVider').addEventListener('click', () => {
   if(listePanier.length && !confirm('Vider la liste des films à ajouter ?')) return;
   listePanier = []; listeSauver(); listeRendre();
@@ -10992,9 +11034,9 @@ async function listeAjouterAuRayon(){
   for(const p of choisis){
     btn.textContent = 'Ajout… ' + (ajoutes + erreurs + 1) + ' / ' + choisis.length;
     const it = {id: uid(), title: p.film.titre, titleOriginal: p.film.titreOriginal && p.film.titreOriginal !== p.film.titre ? p.film.titreOriginal : null,
-      format: p.format, year: p.film.annee || '', watched: false, forTrade: false, forSale: false, salePrice: null, isSteelbook: !!p.steelbook,
+      format: p.format, year: p.film.annee || '', watched: !!p.vu, forTrade: false, forSale: false, salePrice: null, isSteelbook: !!p.steelbook,
       loanedTo: null, loanedAt: null, isSeries: p.film.type === 'tv', seasons: null, episodes: null, shelf: '', estimatedValue: null,
-      notes: '', publicNote: '', posterUrl: p.film.affiche || null, customPhoto: false, tmdbId: String(p.film.id), castCrew: ''};
+      notes: (p.note || '').trim(), publicNote: '', posterUrl: p.film.affiche || null, customPhoto: false, tmdbId: String(p.film.id), castCrew: ''};
     try{ await saveItem(it); ajoutes++; p.ajoute = true; }
     catch(e){ erreurs++; console.warn('Film non ajouté :', p.film.titre, e.message); }
   }
