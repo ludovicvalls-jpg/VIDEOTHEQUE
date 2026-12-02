@@ -761,8 +761,10 @@
   .actu-source{font-weight:700;color:var(--cyan);}
   .actu-source.s-allocine{color:#ffd23f;}
   .actu-source.s-premiere{color:#ff8a8a;}
-  .actu-source.s-bluray{color:#6fb3ff;}
-  .actu-langue{display:inline-block;font-size:10px;font-weight:700;padding:0 5px;margin-left:5px;border-radius:4px;border:1px solid var(--muted);color:var(--muted);vertical-align:1px;}
+  .actu-source.s-horreurquebec{color:#ff5c5c;}
+  .actu-theme{display:inline-block;font-size:11px;font-weight:700;padding:0 6px;margin-left:6px;border-radius:4px;background:rgba(200,20,40,.18);color:#ff6b6b;}
+  .actus-filtre.filtre-horreur{border-color:rgba(255,92,92,.5);color:#ff8080;}
+  .actus-filtre.filtre-horreur.active{background:#c8142a;border-color:#c8142a;color:#fff;}
   .actu-titre{font-size:15px;font-weight:700;line-height:1.35;}
   .actu-resume{font-size:13px;line-height:1.5;color:var(--muted);margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
   .actu-lire{font-size:12px;color:var(--pink);margin-top:6px;}
@@ -1417,10 +1419,11 @@
     #app:has(#sectionAccueil.active) #heroFond{height:470px;}
     header, header.cache{padding:50px 12px 4px;}
     /* En haut, seulement ce qui n'est pas dans la barre du bas : plein écran (coin gauche)
-       et notifications (coin droit). Messages et menu ☰ sont dans la barre du bas. */
+       et, à droite, messages + notifications (Messages n'est plus dans la barre du bas : Actus a
+       pris sa place). Le menu ☰ est dans la barre du bas (« Plus »). */
     header > .header-right{top:8px;left:8px;right:8px;}
-    header .notif-wrap:has(#msgIconBtn), #hamburgerBtn{display:none !important;}
-    header .notif-wrap:has(#notifBellBtn){margin-left:auto;}
+    #hamburgerBtn{display:none !important;}
+    header .notif-wrap:has(#msgIconBtn){margin-left:auto;}
     .neon-title{font-size:27px;letter-spacing:2px;white-space:nowrap;}
     .neon-sub{display:block;font-size:9px;letter-spacing:2px;margin-top:8px;}
     /* Onglets du haut : masqués sur téléphone (tout est dans la barre du bas et son menu « Plus ») */
@@ -1655,6 +1658,7 @@
       <div class="hamburger-menu" id="hamburgerMenu">
         <div class="hamburger-header" id="hamburgerHeader"></div>
         <div class="hamburger-item nav-mobile-item" data-section="sectionAccueil">Accueil</div>
+        <div class="hamburger-item nav-mobile-item" data-section="sectionActus">📰 Actus ciné</div>
         <div class="hamburger-item nav-mobile-item" data-section="sectionRayon">Mon Rayon</div>
         <div class="hamburger-item nav-mobile-item" data-section="sectionWantlist">Market</div>
         <div class="hamburger-item nav-mobile-item" data-section="sectionMembers">Membres</div>
@@ -1677,6 +1681,7 @@
 <!-- NAV -->
 <div class="nav-tabs">
   <button class="nav-tab active" data-section="sectionAccueil">Accueil</button>
+  <button class="nav-tab" data-section="sectionActus">Actus</button>
   <button class="nav-tab" data-section="sectionRayon">Mon Rayon</button>
   <button class="nav-tab" data-section="sectionWantlist">Market</button>
   <button class="nav-tab" data-section="sectionMembers">Membres</button>
@@ -1693,8 +1698,9 @@
   <button class="nav-tab active" data-section="sectionAccueil"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Accueil</button>
   <button class="nav-tab" data-section="sectionRayon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="4" height="16" rx="1"/><rect x="10" y="4" width="4" height="16" rx="1"/><path d="M17.5 5.2l3.3.9-3.6 14.2-3.3-.9z"/></svg>Rayon</button>
   <button class="nav-tab" data-section="sectionWantlist"><svg viewBox="0 0 24 24"><path d="M4 8h14l-3-3M20 16H6l3 3"/></svg>Market</button>
-  <button class="nav-tab" data-section="sectionMessages"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Messages<span id="msgBadgeBas" class="barre-bas-badge" style="display:none;"></span></button>
-  <button type="button" id="barreBasPlus"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Plus</button>
+  <button class="nav-tab" data-section="sectionActus"><svg viewBox="0 0 24 24"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2h-1"/><path d="M7 9h7M7 12h7M7 15h4"/></svg>Actus</button>
+  <!-- Messages est passé dans « Plus » (et l'enveloppe en haut) : le nombre de messages non lus s'affiche sur « Plus » -->
+  <button type="button" id="barreBasPlus"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Plus<span id="msgBadgeBas" class="barre-bas-badge" style="display:none;"></span></button>
 </nav>
 
 <!-- SECTION ALBUM DE CARTES -->
@@ -1772,16 +1778,26 @@
   </div>
 </div>
 
+<!-- SECTION ACTUS CINÉ (flux RSS via la fonction actus-cine ; onglet, menu ☰ et barre du bas) -->
+<div class="section" id="sectionActus">
+  <div style="padding:20px 16px 40px;max-width:760px;margin:0 auto;">
+    <h2 style="font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:1px;margin:0 0 4px;">📰 Actus ciné</h2>
+    <p style="font-family:'Inter',monospace;font-size:13px;color:var(--muted);margin:0 0 14px;">Les titres des derniers articles ; un clic ouvre l'article complet sur le site d'origine.</p>
+    <div class="actus-filtres" id="actusFiltres"></div>
+    <div class="actus-liste" id="actusListe"></div>
+  </div>
+</div>
+
 <!-- SECTION LES EXTRAS -->
 <div class="section" id="sectionExtras">
   <div id="extrasHome" style="padding:24px;max-width:680px;margin:0 auto;">
     <h2 style="font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:2px;margin:0 0 6px;">🎁 Les Extras</h2>
     <p style="font-family:'Inter',monospace;font-size:13px;color:var(--muted);margin:0 0 24px;">Des petits bonus pour les vrais cinéphiles</p>
     <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;">
-      <div class="extras-card" id="extrasCardActus" onclick="showExtrasSection('extrasActus')">
+      <div class="extras-card" id="extrasCardActus" onclick="showSection('sectionActus')">
         <div class="extras-card-icon">📰</div>
         <div class="extras-card-title">Actus ciné</div>
-        <div class="extras-card-desc">Les dernières actualités d'Écran Large, AlloCiné, Première et les sorties Blu-ray de Blu-ray.com</div>
+        <div class="extras-card-desc">Les dernières actualités d'Écran Large, AlloCiné et Première, avec un coin 🩸 Horreur</div>
       </div>
       <div class="extras-card" id="extrasCardFilms" onclick="showExtrasSection('extrasFilms')">
         <div class="extras-card-icon">🎬</div>
@@ -1883,15 +1899,6 @@
   </div>
 
   <!-- SOUS-SECTION CLASSEMENT -->
-  <!-- SOUS-SECTION ACTUS CINÉ (flux RSS via la fonction actus-cine) -->
-  <div id="extrasActus" style="display:none;padding:20px 16px 40px;max-width:760px;margin:0 auto;">
-    <button onclick="showExtrasSection(null)" style="font-family:'Inter',monospace;font-size:13px;margin-bottom:16px;">← Retour aux Extras</button>
-    <h2 style="font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:1px;margin:0 0 4px;">📰 Actus ciné</h2>
-    <p style="font-family:'Inter',monospace;font-size:13px;color:var(--muted);margin:0 0 14px;">Les titres des derniers articles ; un clic ouvre l'article complet sur le site d'origine.</p>
-    <div class="actus-filtres" id="actusFiltres"></div>
-    <div class="actus-liste" id="actusListe"></div>
-  </div>
-
   <div id="extrasClassement" style="display:none;padding:20px 24px;max-width:680px;margin:0 auto;">
     <button onclick="showExtrasSection(null)" style="font-family:'Inter',monospace;font-size:13px;margin-bottom:16px;">← Retour aux Extras</button>
     <h2 style="font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:1px;margin:0 0 4px;">🏆 Classement des collectionneurs</h2>
@@ -4210,6 +4217,7 @@ function showSection(section, pushHistory=true){
   if(section==='sectionMessages') loadMessages();
   if(section==='sectionDeals') loadDeals();
   if(section==='sectionAlbum') loadAlbum();
+  if(section==='sectionActus') afficherActusExtras();
   // MARKET s'ouvre toujours sur l'onglet Ventes (sauf retour arrière / retour depuis « Tous les titres »)
   if(section==='sectionWantlist' && pushHistory){ const b=document.querySelector('.market-subtab[data-markettab="sale"]'); if(b) b.click(); }
   if(pushHistory) history.pushState({section}, '', '#'+section);
@@ -5903,8 +5911,6 @@ function showExtrasSection(id){
   document.getElementById('extrasFlashback').style.display = id==='extrasFlashback' ? 'block' : 'none';
   document.getElementById('extrasClassement').style.display = id==='extrasClassement' ? 'block' : 'none';
   document.getElementById('extrasSondage').style.display = id==='extrasSondage' ? 'block' : 'none';
-  document.getElementById('extrasActus').style.display = id==='extrasActus' ? 'block' : 'none';
-  if(id==='extrasActus') afficherActusExtras();
   if(id==='extrasFilms') buildExtrasKonbiniGrid();
   if(id==='extrasQuiz') document.getElementById('extrasQuizCard').innerHTML = '<button onclick="initExtrasQuiz()" class="primary">Lancer le quiz</button>';
   if(id==='extrasCDC') loadAllCDC();
@@ -10114,11 +10120,13 @@ document.getElementById('overlayConseils').addEventListener('click', e => {
 
 // ════════ ACTUS CINÉ ════════
 // Edge Function « actus-cine » (supabase/functions/actus-cine, notice 2026-12-01_19) : flux RSS
-// d'Écran Large, AlloCiné, Première et Blu-ray.com → titre, source, date, court résumé, image, lien.
-// On n'affiche que ça : l'article se lit sur le site d'origine (nouvel onglet). Gardé 10 min en
-// mémoire. Sous-page #extrasActus (filtres par source) + bloc « À la une » (#accueilActus, 3 actus).
-// Tout est silencieux si la fonction ne répond pas (bloc masqué) : ne jamais bloquer l'accueil.
-const ACTUS_SOURCES = {ecranlarge: 'Écran Large', allocine: 'AlloCiné', premiere: 'Première', bluray: 'Blu-ray.com'};
+// d'Écran Large, AlloCiné, Première, plus l'horreur (rubrique d'Écran Large, Horreur Québec, theme
+// « horreur ») → titre, source, date, court résumé, image, lien. On n'affiche que ça : l'article se
+// lit sur le site d'origine (nouvel onglet). Gardé 10 min en mémoire. Page #sectionActus (onglet
+// « Actus », menu ☰, barre du bas ; filtres Tout / 🩸 Horreur / par site) + bloc « À la une »
+// (#accueilActus, 3 actus). Silencieux si la fonction ne répond pas : ne jamais bloquer l'accueil.
+// Seules les sources de ACTUS_SOURCES sont affichées (une source retirée disparaît tout de suite).
+const ACTUS_SOURCES = {ecranlarge: 'Écran Large', allocine: 'AlloCiné', premiere: 'Première', horreurquebec: 'Horreur Québec'};
 let actusCache = null, actusQuand = 0, actusEnCours = null, actusFiltre = 'tout';
 function chargerActus(){
   if(actusCache && Date.now() - actusQuand < 10 * 60 * 1000) return Promise.resolve(actusCache);
@@ -10127,7 +10135,7 @@ function chargerActus(){
     try{
       const {data, error} = await sb.functions.invoke('actus-cine', {body: {}});
       if(error || !data || !Array.isArray(data.actus)) return actusCache;
-      actusCache = data.actus.filter(a => a && a.titre && safeUrl(a.lien) !== '#');
+      actusCache = data.actus.filter(a => a && a.titre && ACTUS_SOURCES[a.source] && safeUrl(a.lien) !== '#');
       actusQuand = Date.now();
       return actusCache;
     }catch(e){ return actusCache; }
@@ -10142,7 +10150,7 @@ function actuCarteHtml(a, compacte){
     + (image ? '<img class="actu-image" src="' + escHtml(image) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : '')
     + '<div class="actu-texte">'
     +   '<div class="actu-meta"><span class="actu-source s-' + escHtml(a.source || '') + '">' + escHtml(ACTUS_SOURCES[a.source] || a.sourceNom || '') + '</span>'
-    +   (a.langue === 'en' ? '<span class="actu-langue">EN</span>' : '')
+    +   (a.theme === 'horreur' ? '<span class="actu-theme">🩸 Horreur</span>' : '')
     +   ' · ' + escHtml(ilYa(a.date)) + '</div>'
     +   '<div class="actu-titre">' + escHtml(a.titre) + '</div>'
     +   (!compacte && a.resume ? '<div class="actu-resume">' + escHtml(a.resume) + '</div>' : '')
@@ -10160,11 +10168,15 @@ async function afficherActusExtras(){
     liste.innerHTML = '<div class="hint">Les actus ne sont pas disponibles pour le moment. Réessaie un peu plus tard.</div>';
     return;
   }
+  // Filtres : Tout, 🩸 Horreur (s'il y a des actus horreur), puis un par site présent
   const presentes = Object.keys(ACTUS_SOURCES).filter(s => actus.some(a => a.source === s));
-  if(actusFiltre !== 'tout' && !presentes.includes(actusFiltre)) actusFiltre = 'tout';
-  filtres.innerHTML = ['tout', ...presentes].map(s =>
-    '<button type="button" class="actus-filtre' + (s === actusFiltre ? ' active' : '') + '" data-actus-filtre="' + s + '">' + (s === 'tout' ? 'Tout' : escHtml(ACTUS_SOURCES[s])) + '</button>').join('');
-  const vues = actus.filter(a => actusFiltre === 'tout' || a.source === actusFiltre);
+  const avecHorreur = actus.some(a => a.theme === 'horreur');
+  const choix = ['tout', ...(avecHorreur ? ['horreur'] : []), ...presentes];
+  if(!choix.includes(actusFiltre)) actusFiltre = 'tout';
+  const libelle = s => s === 'tout' ? 'Tout' : s === 'horreur' ? '🩸 Horreur' : escHtml(ACTUS_SOURCES[s]);
+  filtres.innerHTML = choix.map(s =>
+    '<button type="button" class="actus-filtre' + (s === 'horreur' ? ' filtre-horreur' : '') + (s === actusFiltre ? ' active' : '') + '" data-actus-filtre="' + s + '">' + libelle(s) + '</button>').join('');
+  const vues = actus.filter(a => actusFiltre === 'tout' || (actusFiltre === 'horreur' ? a.theme === 'horreur' : a.source === actusFiltre));
   liste.innerHTML = vues.map(a => actuCarteHtml(a, false)).join('');
 }
 document.getElementById('actusFiltres').addEventListener('click', e => {
@@ -10183,7 +10195,7 @@ function afficherActusAccueil(){
       + '<button type="button" class="accueil-actus-tout" id="accueilActusTout">Toutes les actus →</button></div>'
       + '<div class="accueil-actus-liste">' + actus.slice(0, 3).map(a => actuCarteHtml(a, true)).join('') + '</div>';
     bloc.style.display = '';
-    document.getElementById('accueilActusTout').addEventListener('click', () => { showSection('sectionExtras'); showExtrasSection('extrasActus'); });
+    document.getElementById('accueilActusTout').addEventListener('click', () => showSection('sectionActus'));
   }).catch(() => { bloc.style.display = 'none'; });
 }
 

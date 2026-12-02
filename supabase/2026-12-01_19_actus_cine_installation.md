@@ -1,8 +1,9 @@
 # Installer les « Actus ciné » (2 décembre 2026)
 
-Les **📰 Actus ciné** (carte dans Les Extras + bloc « À la une » sur l'accueil) affichent
-les derniers articles d'**Écran Large**, **AlloCiné**, **Première** et **Blu-ray.com**
-(en anglais, pour les annonces d'éditions Blu-ray et 4K). Elles passent par une fonction
+Les **📰 Actus ciné** (onglet « Actus », menu ☰, barre du bas sur téléphone, carte dans
+Les Extras + bloc « À la une » sur l'accueil) affichent les derniers articles d'**Écran Large**,
+**AlloCiné** et **Première**, plus un coin **🩸 Horreur** (rubrique horreur d'Écran Large et
+**Horreur Québec**). Blu-ray.com (en anglais) a été retiré le 2 décembre 2026. Elles passent par une fonction
 relais Supabase nommée **`actus-cine`**, dont le code est dans
 `supabase/functions/actus-cine/index.ts`.
 
@@ -18,6 +19,10 @@ de résumé, l'image et le lien sont repris ; l'article complet se lit sur le si
    `supabase/functions/actus-cine/index.ts`.
 4. Cliquer sur **Deploy function**.
 5. Laisser **Verify JWT** activé : seuls les membres connectés peuvent l'utiliser.
+
+**Après une mise à jour du code** (par exemple l'ajout de l'horreur et le retrait de
+Blu-ray.com), il faut redéployer : Edge Functions → `actus-cine` → onglet *Code* → coller
+le nouveau contenu → *Deploy*.
 
 ## Tester
 
