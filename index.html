@@ -1140,6 +1140,16 @@
   .scan-fix-options label{display:flex;align-items:center;gap:8px;font-family:'Inter',sans-serif;font-size:13px;text-transform:none;letter-spacing:0;color:var(--text);margin:0;}
   .scan-fix-options select{width:auto;margin:0;}
   .scan-fix-check input{width:18px;height:18px;margin:0;}
+  /* Scan en bêta + ajout de plusieurs films par une liste de titres (#listeEcran) */
+  .beta-badge{display:inline-block;font-family:'Inter',sans-serif;font-size:9px;font-weight:800;letter-spacing:.5px;line-height:1;padding:3px 5px;border-radius:5px;background:#ffd23f;color:#111;vertical-align:middle;margin-left:5px;text-transform:uppercase;}
+  .scan-beta{font-family:'Inter',sans-serif;font-size:13px;line-height:1.45;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,210,63,.5);background:rgba(255,210,63,.08);margin:0 0 10px;}
+  .scan-beta a{color:var(--cyan);}
+  .liste-aide{font-family:'Inter',sans-serif;font-size:13px;line-height:1.45;color:var(--muted);margin:0 0 8px;}
+  #listeSaisie{width:100%;box-sizing:border-box;min-height:130px;resize:vertical;font-family:'Inter',sans-serif;font-size:14px;line-height:1.5;margin:0;}
+  .liste-options{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0;}
+  .liste-options label{display:flex;align-items:center;gap:8px;font-family:'Inter',sans-serif;font-size:13px;text-transform:none;letter-spacing:0;color:var(--text);margin:0;}
+  .liste-options select{width:auto;margin:0;}
+  .liste-options button{margin:0 0 0 auto;}
   /* Admin : gérer l'annonce d'un membre */
   .want-card{position:relative;}
   .annonce-admin-btn{position:absolute;top:6px;right:6px;z-index:3;width:32px;height:32px;padding:0;margin:0;border-radius:50%;font-size:15px;line-height:1;
@@ -2029,7 +2039,8 @@
 <div class="section" id="sectionRayon">
   <div class="toolbar">
     <button id="addBtn" class="primary">+ Ajouter<span class="toolbar-desktop">&nbsp;un titre</span></button>
-    <button id="scanOuvrirBtn" type="button" title="Scanner les codes-barres de tes boîtiers">📷 Scanner</button>
+    <button id="listeOuvrirBtn" type="button" title="Ajouter plusieurs films d'un coup à partir d'une liste de titres">📝 Plusieurs<span class="toolbar-desktop">&nbsp;films</span></button>
+    <button id="scanOuvrirBtn" type="button" title="Scanner les codes-barres de tes boîtiers (en bêta : beaucoup de codes ne sont pas encore reconnus)">📷 Scanner<span class="beta-badge">bêta</span></button>
 
     <!-- Menu "..." qui regroupe tout sur mobile -->
     <details class="dd" id="moreMenu">
@@ -2454,11 +2465,14 @@
 <!-- SCAN DES CODES-BARRES : appareil photo + panier, puis ajout groupé au rayon -->
 <div id="scanEcran" class="scan-ecran" role="dialog" aria-label="Scanner mes films">
   <div class="scan-tete">
-    <b>📷 Scanner mes films</b>
+    <b>📷 Scanner mes films<span class="beta-badge">bêta</span></b>
     <button type="button" class="scan-fermer" id="scanFermer" aria-label="Fermer">✕</button>
   </div>
   <div class="scan-corps">
     <div id="scanRetour" class="scan-retour" role="status" aria-live="polite"></div>
+    <div class="scan-beta">🧪 <b>Le scan est encore en bêta et ne fonctionne pas bien :</b> beaucoup de codes-barres ne sont pas reconnus,
+      ou donnent le mauvais film. Vérifie chaque film avant de l'ajouter.
+      Pour ajouter vite plusieurs films, <a href="#" id="scanVersListe">📝 tape plutôt une liste de titres</a>.</div>
     <div class="scan-camera" id="scanCamera">
       <div class="scan-camera-vide" id="scanCameraVide">
         <button type="button" class="primary" id="scanDemarrer">📷 Allumer l'appareil photo</button>
@@ -2478,6 +2492,34 @@
   </div>
 </div>
 <div id="scanLecturePhoto" style="display:none;"></div>
+
+<!-- AJOUTER PLUSIEURS FILMS : une liste de titres, reconnus sur TMDB, puis ajout groupé au rayon -->
+<div id="listeEcran" class="scan-ecran" role="dialog" aria-label="Ajouter plusieurs films">
+  <div class="scan-tete">
+    <b>📝 Ajouter plusieurs films</b>
+    <button type="button" class="scan-fermer" id="listeFermer" aria-label="Fermer">✕</button>
+  </div>
+  <div class="scan-corps">
+    <div id="listeRetour" class="scan-retour" role="status" aria-live="polite"></div>
+    <div class="liste-aide">Écris ou colle tes titres, <b>un par ligne</b>. Ajoute l'année si tu la connais (« Alien 1979 ») :
+      le bon film est trouvé à coup sûr. Tu peux aussi préciser le format sur la ligne (« Alien 4K », « Akira VHS »).</div>
+    <textarea id="listeSaisie" rows="6" placeholder="Alien 1979&#10;Terminator 2&#10;La Haine&#10;Akira VHS" autocomplete="off"></textarea>
+    <div class="liste-options">
+      <label>Format par défaut
+        <select id="listeFormat">
+          <option value="VHS">VHS</option><option value="DVD">DVD</option><option value="BLURAY">Blu-ray</option>
+          <option value="BLURAY4K">Blu-ray 4K</option><option value="LASERDISC">Laser Disc</option>
+        </select>
+      </label>
+      <button type="button" class="primary" id="listeChercher">🔍 Chercher ces films</button>
+    </div>
+    <div class="scan-liste-tete"><span id="listeCompte">Aucun film dans la liste</span><button type="button" id="listeVider" class="scan-lien">Vider la liste</button></div>
+    <div id="listeListe" class="scan-liste"></div>
+  </div>
+  <div class="scan-pied">
+    <button type="button" class="primary" id="listeAjouter" disabled>Ajouter à mon rayon</button>
+  </div>
+</div>
 
 <!-- Corriger un film du panier de scan -->
 <div class="overlay" id="overlayScanFix" style="z-index:100007;">
@@ -2811,7 +2853,8 @@
               <button id="searchPosterBtn" type="button" class="primary" title="Chercher le film et son affiche">🔍 Chercher</button>
             </div>
             <div class="hint">Tape le titre puis <b>Entrée</b> : choisis le bon film, l'affiche et les infos se remplissent toutes seules.
-              Plusieurs boîtiers à ajouter ? <a href="#" id="scanDepuisAjout">📷 Scanne leurs codes-barres</a>.</div>
+              Plusieurs films à ajouter ? <a href="#" id="listeDepuisAjout">📝 Tape ou colle une liste de titres</a>
+              (ou <a href="#" id="scanDepuisAjout">📷 scanne leurs codes-barres</a>, encore en bêta).</div>
           </div>
           <div class="row2">
             <div class="field">
@@ -4238,7 +4281,7 @@ let etatHistorique = history.state;
 let retourIgnorer = 0;            // retours déclenchés par le code lui-même, à ne pas traiter
 let fermetureParRetour = false;   // la fenêtre se ferme à cause du retour : ne rien ajouter
 const pileFenetres = [];          // ids des fenêtres ouvertes, dans l'ordre d'ouverture
-const FENETRES_ID = ['boosterOverlay', 'cardViewer', 'scanEcran', 'hamburgerMenu', 'notifDropdown', 'conseillersPanneau', 'conversationView', 'flashbackLightbox'];
+const FENETRES_ID = ['boosterOverlay', 'cardViewer', 'scanEcran', 'listeEcran','hamburgerMenu', 'notifDropdown', 'conseillersPanneau', 'conversationView', 'flashbackLightbox'];
 function fenetreOuverte(el){
   if(!el) return false;
   if(el.id === 'conversationView') // sur téléphone seulement, la conversation est une « page » à part
@@ -4252,6 +4295,7 @@ function fermerFenetre(id){
   if(!el || !fenetreOuverte(el)) return;
   const fermetures = {
     scanEcran: () => scanFermer(),
+    listeEcran: () => listeFermer(),
     boosterOverlay: () => closeBoosters(false),
     cardViewer: () => { el.classList.remove('open'); document.getElementById('cardViewerInner').innerHTML = ''; },
     flashbackLightbox: () => closeFlashbackLightbox(),
@@ -10591,17 +10635,24 @@ function scanTuile(f, choisi){
     + (f.affiche ? '<img src="' + escHtml(f.affiche) + '" alt="" loading="lazy">' : '<div class="scan-vide">?</div>')
     + escHtml(f.titre) + (f.annee ? '<br><span style="color:var(--muted);">' + escHtml(f.annee) + (f.type === 'tv' ? ' · série' : '') + '</span>' : '') + '</div>';
 }
-function scanOuvrirFix(i){
-  const p = scanPanier[i];
+// La même fenêtre sert au scan et à la liste de titres (« Ajouter plusieurs films »)
+let scanFixMode = 'scan';
+const scanFixListe = () => scanFixMode === 'liste' ? listePanier : scanPanier;
+function scanFixApres(){ if(scanFixMode === 'liste'){ listeSauver(); listeRendre(); } else { scanSauver(); scanRendre(); } }
+function scanOuvrirFix(i, mode){
+  scanFixMode = mode === 'liste' ? 'liste' : 'scan';
+  const p = scanFixListe()[i];
   if(!p) return;
   scanFixIdx = i;
   scanFixFilm = p.film ? {...p.film} : null;
   document.getElementById('scanFixTitre').textContent = p.film ? 'Vérifier le film' : 'Choisir le film';
-  document.getElementById('scanFixInfo').textContent = 'Code ' + p.code + (p.produit ? ' · Annonce : ' + p.produit : '');
+  document.getElementById('scanFixInfo').textContent = scanFixMode === 'liste' ? 'Ligne tapée : « ' + p.saisie + ' »'
+    : 'Code ' + p.code + (p.produit ? ' · Annonce : ' + p.produit : '');
   const choix = [p.film, ...(p.autres || [])].filter(Boolean);
   document.getElementById('scanFixChoix').innerHTML = choix.map(f => scanTuile(f, scanFixFilm && f.id === scanFixFilm.id && f.type === scanFixFilm.type)).join('');
   document.getElementById('scanFixResultats').innerHTML = '';
-  document.getElementById('scanFixRecherche').value = p.film ? '' : scanTitreNettoye((p.produit || '').split(/[\[(]/)[0]);
+  document.getElementById('scanFixRecherche').value = p.film ? ''
+    : scanFixMode === 'liste' ? p.titre : scanTitreNettoye((p.produit || '').split(/[\[(]/)[0]);
   document.getElementById('scanFixFormat').value = p.format;
   document.getElementById('scanFixSteelbook').checked = !!p.steelbook;
   document.getElementById('overlayScanFix').classList.add('open');
@@ -10626,7 +10677,7 @@ document.getElementById('overlayScanFix').addEventListener('click', e => {
 document.getElementById('scanFixChercher').addEventListener('click', scanFixChercher);
 document.getElementById('scanFixRecherche').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); scanFixChercher(); } });
 document.getElementById('scanFixOk').addEventListener('click', () => {
-  const p = scanPanier[scanFixIdx];
+  const p = scanFixListe()[scanFixIdx];
   if(!p) return scanFermerFix();
   if(!scanFixFilm){ alert('Choisis un film (ou cherche-le).'); return; }
   const change = !p.film || p.film.id !== scanFixFilm.id || p.film.type !== scanFixFilm.type;
@@ -10636,11 +10687,11 @@ document.getElementById('scanFixOk').addEventListener('click', () => {
   p.steelbook = document.getElementById('scanFixSteelbook').checked;
   p.statut = 'ok';
   p.coche = !scanDoublon(p);
-  scanSauver(); scanRendre(); scanFermerFix();
+  scanFixApres(); scanFermerFix();
 });
 document.getElementById('scanFixRetirer').addEventListener('click', () => {
-  if(scanFixIdx >= 0) scanPanier.splice(scanFixIdx, 1);
-  scanSauver(); scanRendre(); scanFermerFix();
+  if(scanFixIdx >= 0) scanFixListe().splice(scanFixIdx, 1);
+  scanFixApres(); scanFermerFix();
 });
 
 // ── Ajouter les films cochés au rayon ──
@@ -10805,6 +10856,178 @@ async function scanFermer(){
 document.getElementById('scanOuvrirBtn').addEventListener('click', scanOuvrir);
 document.getElementById('scanFermer').addEventListener('click', scanFermer);
 document.getElementById('scanDepuisAjout').addEventListener('click', e => { e.preventDefault(); closeModal(); scanOuvrir(); });
+document.getElementById('scanVersListe').addEventListener('click', async e => { e.preventDefault(); await scanFermer(); listeOuvrir(); });
+
+// ════════ AJOUTER PLUSIEURS FILMS (liste de titres) ════════
+// Bouton « 📝 Plusieurs films » du rayon (+ liens dans la fenêtre d'ajout et l'écran de scan) → #listeEcran.
+// Une ligne = un film, avec l'année et le format facultatifs (« Alien 1979 4K »). Chaque ligne est
+// cherchée sur TMDB (listeTrouver) ; le membre coche, corrige (#overlayScanFix, mode « liste »)
+// puis « Ajouter à mon rayon » crée les films (saveItem), comme le scan.
+let listePanier = [];
+function listeCle(){ return 'listeAjout_' + (currentUser ? currentUser.id : ''); }
+function listeSauver(){ try{ localStorage.setItem(listeCle(), JSON.stringify(listePanier.slice(0, 300))); }catch(e){} }
+function listeSignaler(statut, texte){
+  const b = document.getElementById('listeRetour');
+  b.className = 'scan-retour visible ' + statut;
+  b.textContent = ((SCAN_SONS[statut] || SCAN_SONS.lu).icone) + ' ' + texte;
+  clearTimeout(listeSignaler.minuteur);
+  if(statut !== 'lu') listeSignaler.minuteur = setTimeout(() => b.classList.remove('visible'), 4000);
+}
+// « Alien (1979) 4K » → {titre: 'Alien', annee: '1979', format: 'BLURAY4K'}
+const LISTE_MOTS_FORMAT = /(?<![\p{L}\d])(4k|uhd|ultra hd|blu[\s-]?ray|bluray|dvd|vhs|k7|laser ?disc)(?![\p{L}\d])/giu;
+function listeAnalyser(ligne, formatDefaut){
+  let t = ligne.replace(/^\s*(?:[-*•·]|\d+[.)])\s+/, '').replace(/\s+/g, ' ').trim(); // puces et numéros de liste
+  const format = scanFormatDetecte(t);
+  if(format){ const sans = t.replace(LISTE_MOTS_FORMAT, ' ').replace(/[\s,;:–—-]+$/, '').replace(/\s+/g, ' ').trim(); if(sans) t = sans; }
+  let annee = '';
+  const m = t.match(/^(.+?)[\s,;–—-]*\(?((?:19|20)\d\d)\)?$/);   // année à la fin seulement (« 1917 » reste un titre)
+  // « Blade Runner 2049 » : une année future n'en est pas une
+  if(m && m[1].trim() && Number(m[2]) <= new Date().getFullYear() + 2){ t = m[1].replace(/[\s,;:–—-]+$/, '').trim(); annee = m[2]; }
+  return {titre: t, annee, format: format || formatDefaut};
+}
+async function listeTrouver(p){
+  try{
+    const films = (await scanTmdbRecherche(p.titre)).slice(0, 10);
+    if(!films.length){ p.statut = 'inconnu'; return; }
+    const cible = scanNormal(p.titre);
+    const titres = f => [scanNormal(f.title || f.name), scanNormal(f.original_title || f.original_name)];
+    const exact = f => titres(f).includes(cible);
+    const debut = f => titres(f).some(t => t.startsWith(cible + ' '));   // « Terminator 2 » → « Terminator 2 : Le Jugement dernier »
+    const votes = f => f.vote_count || 0;
+    const anDe = f => Number((f.release_date || f.first_air_date || '').slice(0, 4));
+    const bonneAnnee = f => !!p.annee && !!anDe(f) && Math.abs(anDe(f) - Number(p.annee)) <= 1;
+    // Titre identique ou qui commence pareil, bonne année, film connu (nombre de votes TMDB)
+    const notes = films.map((f, i) => ({f, score: (exact(f) ? 10 : debut(f) ? 6 : 0) + (p.annee ? (bonneAnnee(f) ? 8 : -4) : 0)
+      + Math.log10(votes(f) + 1) * 2.5 - i * 0.3})).sort((a, b) => b.score - a.score);
+    const premier = notes[0].f;
+    // Sûr : bon titre (et bonne année si elle est donnée), et aucun autre film du même titre
+    // n'est assez connu pour qu'on puisse hésiter (Evil Dead 1981 / 2013 → à vérifier)
+    const candidat = f => (exact(f) || debut(f)) && (!p.annee || bonneAnnee(f));
+    const sur = candidat(premier) && (exact(premier) || votes(premier) >= 500)
+      && films.filter(f => f !== premier && candidat(f)).every(f => votes(f) * 5 <= votes(premier));
+    p.film = scanFilm(premier);
+    p.autres = notes.slice(1, 5).map(n => scanFilm(n.f));
+    p.statut = sur ? 'ok' : 'choix';
+  }catch(e){
+    p.statut = 'erreur'; p.message = 'Recherche impossible pour le moment';
+  }
+}
+async function listeChercher(){
+  const champ = document.getElementById('listeSaisie');
+  const formatDefaut = document.getElementById('listeFormat').value;
+  try{ localStorage.setItem('lastUsedFormat', formatDefaut); }catch(e){}
+  const lignes = champ.value.split(/\r?\n/).map(l => l.trim()).filter(l => l.length >= 1).slice(0, 150);
+  if(!lignes.length){ listeSignaler('erreur', 'Écris au moins un titre (un par ligne)'); champ.focus(); return; }
+  const nouveaux = lignes.map(l => ({...listeAnalyser(l, formatDefaut), saisie: l, statut: 'recherche', film: null, autres: [], steelbook: false, coche: false, ajoute: false}))
+    .filter(p => p.titre);
+  listePanier = [...nouveaux, ...listePanier];
+  champ.value = '';
+  listeSauver(); listeRendre();
+  listeSignaler('lu', 'Recherche de ' + nouveaux.length + ' titre' + (nouveaux.length > 1 ? 's' : '') + '…');
+  let i = 0;
+  const ouvrier = async () => {
+    while(i < nouveaux.length){
+      const p = nouveaux[i++];
+      await listeTrouver(p);
+      p.coche = p.statut === 'ok' && !scanDoublon(p);
+      listeSauver(); listeRendre();
+    }
+  };
+  await Promise.all([ouvrier(), ouvrier(), ouvrier()]); // 3 recherches à la fois
+  const aVoir = nouveaux.filter(p => p.statut !== 'ok').length;
+  if(aVoir) listeSignaler('choix', aVoir + ' titre' + (aVoir > 1 ? 's' : '') + ' à vérifier (en jaune ou rouge) : touche ✏️ ou « Choisir »');
+  else listeSignaler('ok', 'Tous les films sont reconnus : vérifie les formats puis ajoute-les');
+}
+function listeRendre(){
+  const liste = document.getElementById('listeListe');
+  liste.innerHTML = listePanier.map((p, i) => {
+    const doublon = scanDoublon(p);
+    const titre = p.film ? escHtml(p.film.titre) + (p.film.annee ? ' (' + escHtml(p.film.annee) + ')' : '')
+                : (p.statut === 'recherche' ? 'Recherche…' : 'Film non trouvé');
+    const alerte = p.statut === 'recherche' ? ''
+      : p.statut === 'choix' ? '<div class="scan-alerte">🟡 À vérifier : est-ce bien ce film ?</div>'
+      : p.statut === 'inconnu' ? '<div class="scan-alerte rouge">❌ Aucun film trouvé : touche « Choisir »</div>'
+      : p.statut === 'erreur' ? '<div class="scan-alerte rouge">⚠️ ' + escHtml(p.message || 'Erreur') + '</div>'
+      : doublon ? '<div class="scan-alerte">↩️ Déjà dans ton rayon dans ce format</div>' : '';
+    return '<div class="scan-item st-' + p.statut + '" data-i="' + i + '">'
+      + '<input type="checkbox" data-coche' + (p.coche ? ' checked' : '') + (p.film && p.statut !== 'recherche' ? '' : ' disabled') + ' aria-label="Ajouter ce film">'
+      + (p.film && p.film.affiche ? '<img src="' + escHtml(p.film.affiche) + '" alt="" loading="lazy">' : '<div class="scan-vide">' + (p.statut === 'recherche' ? '⏳' : '?') + '</div>')
+      + '<div class="scan-info"><div class="scan-titre">' + titre + (p.film && p.film.type === 'tv' ? ' <span style="color:var(--muted);font-size:11px;">SÉRIE</span>' : '')
+      + (p.steelbook ? ' <span style="color:var(--cyan);font-size:11px;">STEELBOOK</span>' : '') + '</div>'
+      + '<div class="scan-sous">« ' + escHtml(p.saisie) + ' »</div>'
+      + alerte
+      + '<select data-format aria-label="Format">' + Object.entries(SCAN_FORMATS).map(([k, v]) => '<option value="' + k + '"' + (p.format === k ? ' selected' : '') + '>' + v + '</option>').join('') + '</select>'
+      + '</div>'
+      + (p.statut !== 'recherche' ? '<button type="button" class="scan-modif" data-modif>' + (p.film ? '✏️' : 'Choisir') + '</button>' : '')
+      + '</div>';
+  }).join('');
+  const n = listePanier.filter(p => p.coche && p.film).length;
+  document.getElementById('listeCompte').textContent = listePanier.length ? listePanier.length + ' titre' + (listePanier.length > 1 ? 's' : '') + ' dans la liste' : 'Aucun film dans la liste';
+  const btn = document.getElementById('listeAjouter');
+  btn.disabled = !n;
+  btn.textContent = n ? 'Ajouter ' + n + ' film' + (n > 1 ? 's' : '') + ' à mon rayon' : 'Ajouter à mon rayon';
+}
+document.getElementById('listeListe').addEventListener('change', e => {
+  const ligne = e.target.closest('[data-i]');
+  const p = ligne && listePanier[Number(ligne.dataset.i)];
+  if(!p) return;
+  if(e.target.matches('[data-coche]')) p.coche = e.target.checked;
+  if(e.target.matches('[data-format]')){ p.format = e.target.value; if(scanDoublon(p)) p.coche = false; }
+  listeSauver(); listeRendre();
+});
+document.getElementById('listeListe').addEventListener('click', e => {
+  const b = e.target.closest('[data-modif]');
+  if(b) scanOuvrirFix(Number(b.closest('[data-i]').dataset.i), 'liste');
+});
+document.getElementById('listeVider').addEventListener('click', () => {
+  if(listePanier.length && !confirm('Vider la liste des films à ajouter ?')) return;
+  listePanier = []; listeSauver(); listeRendre();
+});
+async function listeAjouterAuRayon(){
+  const choisis = listePanier.filter(p => p.coche && p.film && !p.ajoute);
+  if(!choisis.length) return;
+  const btn = document.getElementById('listeAjouter');
+  btn.disabled = true;
+  let ajoutes = 0, erreurs = 0;
+  for(const p of choisis){
+    btn.textContent = 'Ajout… ' + (ajoutes + erreurs + 1) + ' / ' + choisis.length;
+    const it = {id: uid(), title: p.film.titre, titleOriginal: p.film.titreOriginal && p.film.titreOriginal !== p.film.titre ? p.film.titreOriginal : null,
+      format: p.format, year: p.film.annee || '', watched: false, forTrade: false, forSale: false, salePrice: null, isSteelbook: !!p.steelbook,
+      loanedTo: null, loanedAt: null, isSeries: p.film.type === 'tv', seasons: null, episodes: null, shelf: '', estimatedValue: null,
+      notes: '', publicNote: '', posterUrl: p.film.affiche || null, customPhoto: false, tmdbId: String(p.film.id), castCrew: ''};
+    try{ await saveItem(it); ajoutes++; p.ajoute = true; }
+    catch(e){ erreurs++; console.warn('Film non ajouté :', p.film.titre, e.message); }
+  }
+  listePanier = listePanier.filter(p => !p.ajoute);
+  listeSauver();
+  await loadCollection();
+  listeRendre();
+  checkNewCards(); // une carte à gagner ?
+  if(erreurs) listeSignaler('erreur', ajoutes + ' ajouté' + (ajoutes > 1 ? 's' : '') + ', ' + erreurs + ' en erreur : vérifie ta connexion et réessaie');
+  else listeSignaler('ok', ajoutes + ' film' + (ajoutes > 1 ? 's' : '') + ' ajouté' + (ajoutes > 1 ? 's' : '') + ' à ton rayon !');
+  if(!listePanier.length && !erreurs) setTimeout(listeFermer, 1600);
+}
+document.getElementById('listeAjouter').addEventListener('click', listeAjouterAuRayon);
+document.getElementById('listeChercher').addEventListener('click', listeChercher);
+function listeOuvrir(){
+  if(!currentUser) return;
+  try{ listePanier = JSON.parse(localStorage.getItem(listeCle()) || '[]'); }catch(e){ listePanier = []; }
+  document.getElementById('listeFormat').value = scanFormatDefaut();
+  document.getElementById('listeRetour').classList.remove('visible');
+  document.getElementById('listeEcran').classList.add('ouvert');
+  document.body.classList.add('modal-open');
+  listeRendre();
+  // Recherches interrompues (appli fermée pendant la recherche) : on les relance
+  listePanier.filter(p => p.statut === 'recherche').forEach(async p => { await listeTrouver(p); p.coche = p.statut === 'ok' && !scanDoublon(p); listeSauver(); listeRendre(); });
+  if(!listePanier.length && window.matchMedia('(pointer:fine)').matches) document.getElementById('listeSaisie').focus();
+}
+function listeFermer(){
+  document.getElementById('listeEcran').classList.remove('ouvert');
+  if(!document.querySelector('.overlay.open')) document.body.classList.remove('modal-open');
+}
+document.getElementById('listeOuvrirBtn').addEventListener('click', listeOuvrir);
+document.getElementById('listeFermer').addEventListener('click', listeFermer);
+document.getElementById('listeDepuisAjout').addEventListener('click', e => { e.preventDefault(); closeModal(); listeOuvrir(); });
 
 // ── ADMIN : GÉRER L'ANNONCE D'UN MEMBRE ──
 // Passe par la fonction admin_modifier_annonce (script supabase/2026-12-01_15_admin_market.sql),
