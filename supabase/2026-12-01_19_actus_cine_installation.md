@@ -38,5 +38,8 @@ par source. Tant que la fonction n'est pas installée, le bloc ne s'affiche simp
 - Le flux de Première a une date d'origine fausse : la vraie date est lue dans son texte.
   Il n'a pas de vrai résumé (titre + image seulement). Sa case « paywall » ne veut rien dire
   (les articles vérifiés sont en accès libre) : elle est ignorée.
+- Les flux horreur (Écran Large horreur, Horreur Québec) n'ont pas d'images : la fonction
+  lit l'image de partage sur la page de chaque article (5 pages à la fois, 8 secondes au plus),
+  et la garde en mémoire. Les vignettes arrivent donc au fil des rafraîchissements.
 - Ajouter une source : une ligne dans `SOURCES` de la fonction (flux RSS, domaine des liens)
   et son nom dans `ACTUS_SOURCES` de `index.html`.

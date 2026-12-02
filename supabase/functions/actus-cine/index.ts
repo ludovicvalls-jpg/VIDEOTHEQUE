@@ -102,6 +102,47 @@ async function lireSource(src: typeof SOURCES[number]): Promise<Actu[]> {
   return actus.sort((a, b) => b.date.localeCompare(a.date)).slice(0, PAR_SOURCE);
 }
 
+// ── Images manquantes ──
+// Les flux horreur n'ont pas d'image : on lit l'image de partage (og:image) sur la page de
+// l'article. Gardée en mémoire article par article : seuls les nouveaux articles sont visités.
+const imagesPages = new Map<string, string | null>(); // lien -> image (null = la page n'en a pas)
+const IMAGE_PAR_DEFAUT = /par-defaut|default|placeholder|logo/i;
+async function imageDePage(lien: string): Promise<string | null | undefined> {
+  const ctrl = new AbortController();
+  const minuteur = setTimeout(() => ctrl.abort(), 5000);
+  try {
+    const rep = await fetch(lien, { headers: { 'User-Agent': 'MaVideotheque/1.0 (lecteur RSS)' }, signal: ctrl.signal });
+    if (!rep.ok) return undefined;                       // échec : on réessaiera plus tard
+    const html = (await rep.text()).slice(0, 300000);     // les balises meta sont en haut de page
+    const balise = html.match(/<meta[^>]+(?:property|name)=["'](?:og:image|twitter:image)["'][^>]*>/i);
+    const contenu = balise && balise[0].match(/content=["']([^"']+)["']/i);
+    if (!contenu) return null;                            // page lue, sans image
+    const url = decoder(contenu[1]).trim();
+    if (!/^https:\/\//.test(url) || IMAGE_PAR_DEFAUT.test(url)) return null;
+    return url;
+  } catch {
+    return undefined;
+  } finally {
+    clearTimeout(minuteur);
+  }
+}
+async function completerImages(actus: Actu[]) {
+  const sansImage = actus.filter((a) => !a.image);
+  sansImage.forEach((a) => { if (imagesPages.has(a.lien)) a.image = imagesPages.get(a.lien) ?? null; });
+  const aVisiter = sansImage.filter((a) => !imagesPages.has(a.lien)).slice(0, 30);
+  const limite = Date.now() + 8000;   // on ne fait pas attendre la réponse plus de 8 s
+  let i = 0;
+  const ouvrier = async () => {
+    while (i < aVisiter.length && Date.now() < limite) {
+      const a = aVisiter[i++];
+      const image = await imageDePage(a.lien);
+      if (image !== undefined) { imagesPages.set(a.lien, image); a.image = image; }
+    }
+  };
+  await Promise.all(Array.from({ length: 5 }, ouvrier)); // 5 pages à la fois
+  if (imagesPages.size > 500) imagesPages.clear();        // garde la mémoire raisonnable
+}
+
 async function actualites(): Promise<Actu[]> {
   if (cache && Date.now() - cache.quand < DUREE_CACHE) return cache.actus;
   const listes = await Promise.all(SOURCES.map((s) => lireSource(s).catch(() => [])));
@@ -118,6 +159,7 @@ async function actualites(): Promise<Actu[]> {
     .filter((a) => new Date(a.date).getTime() >= limite && new Date(a.date).getTime() <= Date.now() + 3600000)
     .sort((a, b) => b.date.localeCompare(a.date))
     .slice(0, 70);
+  await completerImages(actus).catch(() => {}); // vignettes des articles horreur (sans bloquer)
   // On ne remplace le cache que si on a bien reçu quelque chose
   if (actus.length || !cache) cache = { quand: Date.now(), actus };
   return cache.actus;
