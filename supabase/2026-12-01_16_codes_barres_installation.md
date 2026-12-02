@@ -12,7 +12,10 @@ Pour reconnaître un code, le site cherche dans cet ordre :
 2. **la fonction relais `codes-barres`** (`supabase/functions/codes-barres/index.ts`) :
    annonces **eBay France** qui portent ce code-barres (mêmes secrets que `prix-ebay` :
    `EBAY_CLIENT_ID`, `EBAY_CLIENT_SECRET`), sinon les eBay voisins (Belgique, Allemagne,
-   Italie, Espagne, Royaume-Uni, États-Unis), puis la base gratuite **UPCitemdb**.
+   Italie, Espagne, Royaume-Uni, États-Unis), puis **EAN-DB** (ean-db.com, si eBay n'a rien
+   de sûr), puis une **recherche web** du code (Brave Search API : titres des résultats des
+   boutiques Fnac, Cultura, Leclerc, Gibert, Momox…, sans visiter ces sites), puis la base
+   gratuite **UPCitemdb**.
    Pour les 3 premières annonces, la fonction lit aussi la fiche détaillée (titre du film,
    année, réalisateur, format : champs `fiches` de la réponse) ;
 3. le site cherche d'abord le titre de la fiche (+ année) sur TMDB, sinon recoupe les titres
@@ -30,6 +33,18 @@ mais sans ces améliorations.
 2. **Fonction `codes-barres`** (déjà installée le 1er décembre 2026) : si son code change,
    Edge Functions → `codes-barres` → onglet *Code* → coller le nouveau contenu → *Deploy*.
    Laisser **Verify JWT** activé (membres connectés seulement).
+
+3. **EAN-DB** (ajoutée le 2 décembre 2026) : compte sur https://ean-db.com (250 recherches
+   offertes, puis 9 € les 5 000, seules les recherches qui trouvent un produit sont décomptées).
+   Sa clé va dans Supabase → Edge Functions → **Secrets**, sous le nom `EANDB_JWT`, puis
+   redéployer `codes-barres`. Sans ce secret, la fonction l'ignore. Le solde restant se voit
+   sur le tableau de bord d'EAN-DB.
+4. **Recherche web Brave** (ajoutée le 2 décembre 2026) : compte sur https://brave.com/api
+   (formule Search, environ 5 $ de crédit offert par mois ≈ 1 000 recherches, carte bancaire
+   demandée). Sa clé va dans les secrets Supabase sous le nom `BRAVE_SEARCH_KEY`, puis
+   redéployer `codes-barres`. Sans ce secret, la fonction l'ignore.
+- Diagnostic : la réponse de la fonction contient `eandb` et `web` (`trouve`, `inconnu`,
+  `cle_refusee`, `pas_de_cle`, `limite`, `injoignable`, `non_interrogee`).
 
 ## À savoir
 

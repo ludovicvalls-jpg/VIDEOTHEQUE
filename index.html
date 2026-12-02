@@ -10647,7 +10647,7 @@ async function scanCodeLu(brut){
 }
 
 // ── La liste (panier) ──
-const SCAN_SOURCES = {communaute: 'reconnu grâce aux membres', eBay: 'trouvé sur eBay', UPCitemdb: 'trouvé sur UPCitemdb', manuel: 'choisi à la main'};
+const SCAN_SOURCES = {communaute: 'reconnu grâce aux membres', eBay: 'trouvé sur eBay', 'EAN-DB': 'trouvé sur EAN-DB', Web: 'trouvé par une recherche web', UPCitemdb: 'trouvé sur UPCitemdb', manuel: 'choisi à la main'};
 function scanRendre(){
   const liste = document.getElementById('scanListe');
   liste.innerHTML = scanPanier.map((p, i) => {

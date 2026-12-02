@@ -13,7 +13,11 @@
 //      seule la 1re annonce est gardée et la réponse est marquée « incertain ».
 //      Utilise les mêmes secrets que « prix-ebay » : EBAY_CLIENT_ID et EBAY_CLIENT_SECRET
 //      (gratuit, ~5 000 appels/jour).
-//   2) sinon UPCitemdb (formule d'essai gratuite, 100 recherches/jour, surtout US).
+//   2) sinon (ou si eBay n'est pas sûr) EAN-DB (ean-db.com, payant à l'unité, seules les
+//      recherches réussies sont décomptées ; secret EANDB_JWT, ignoré s'il manque) ;
+//   3) sinon une recherche web du code (Brave Search API, secret BRAVE_SEARCH_KEY, ignorée s'il
+//      manque) : titres des résultats des boutiques (Fnac, Cultura, Leclerc, Gibert, Momox…) ;
+//   4) sinon UPCitemdb (formule d'essai gratuite, 100 recherches/jour, surtout US).
 // Renvoie les titres trouvés ; le site en déduit le film TMDB.
 // Les réponses sont gardées en mémoire pour ne pas user les quotas.
 //
@@ -39,6 +43,8 @@ type Resultat = {
   source: string;
   pays?: string;               // marché eBay où le code a été trouvé
   incertain?: boolean;         // aucune annonce ne porte vraiment ce code : film à vérifier
+  eandb?: string;              // état de l'interrogation EAN-DB (diagnostic)
+  web?: string;                // état de la recherche web Brave (diagnostic)
   restant?: number | null;     // recherches UPCitemdb restantes aujourd'hui
   erreur?: string;
 };
@@ -165,6 +171,105 @@ async function chercherEbay(code: string): Promise<Resultat | null> {
   };
 }
 
+// ── EAN-DB (ean-db.com) ──
+// Base payante à l'unité : seules les recherches qui trouvent un produit sont décomptées.
+// Clé dans le secret EANDB_JWT ; sans lui, cette source est simplement ignorée.
+// État de la dernière interrogation, renvoyé dans la réponse (champ « eandb ») pour comprendre un échec :
+// pas_de_cle / non_interrogee / trouve / inconnu / cle_refusee / erreur_<statut> / injoignable
+let etatEandb = 'non_interrogee';
+async function chercherEandb(code: string): Promise<Resultat | null> {
+  const cle = Deno.env.get('EANDB_JWT');
+  if (!cle) { etatEandb = 'pas_de_cle'; return null; }
+  const ctrl = new AbortController();
+  const minuteur = setTimeout(() => ctrl.abort(), 8000);
+  try {
+    const rep = await fetch('https://ean-db.com/api/v2/product/' + encodeURIComponent(code), {
+      headers: { 'Authorization': 'Bearer ' + cle.trim(), 'Accept': 'application/json' }, signal: ctrl.signal,
+    });
+    if (!rep.ok) {                            // 404 = inconnu (non décompté), 401/403 = clé refusée
+      etatEandb = rep.status === 404 ? 'inconnu' : (rep.status === 401 || rep.status === 403) ? 'cle_refusee' : 'erreur_' + rep.status;
+      return null;
+    }
+    const d = await rep.json().catch(() => ({}));
+    const p = d && d.product;
+    if (!p) { etatEandb = 'inconnu'; return null; }
+    etatEandb = 'trouve';
+    // Titres par langue : français d'abord, puis anglais, puis les autres
+    const titresObj: Record<string, string> = p.titles || {};
+    const langues = ['fr', 'en', ...Object.keys(titresObj).filter((l) => l !== 'fr' && l !== 'en')];
+    const titres = [...new Set(langues.map((l) => titresObj[l]).filter((t) => typeof t === 'string' && t.trim()).map((t) => t.trim().slice(0, 200)))];
+    if (!titres.length) return null;
+    const nom = (o: any) => o && o.titles ? (o.titles.fr || o.titles.en || Object.values(o.titles)[0] || null) : null;
+    const categories = (p.categories || []).map(nom).filter(Boolean).join(', ');
+    const image = Array.isArray(p.images) && p.images[0] && /^https:\/\//.test(p.images[0].url || '') ? p.images[0].url : null;
+    return {
+      code, trouve: true, source: 'EAN-DB',
+      titre: titres[0], titres, fiches: [],
+      marque: nom(p.manufacturer),
+      description: categories ? categories.slice(0, 400) : null,
+      image,
+    };
+  } catch {
+    etatEandb = 'injoignable';
+    return null;
+  } finally {
+    clearTimeout(minuteur);
+  }
+}
+
+// ── Recherche web (Brave Search API) ──
+// Fait ce qu'on ferait à la main dans un moteur de recherche : chercher le code entre guillemets
+// et lire les TITRES des résultats des boutiques qui vendent le DVD (Fnac, Cultura, Leclerc,
+// Gibert, Momox…). On ne visite aucun de ces sites : seuls les résultats du moteur sont lus.
+// Clé dans le secret BRAVE_SEARCH_KEY ; sans lui, cette source est ignorée.
+let etatWeb = 'non_interrogee';
+const ENTITES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', hellip: '…', rsquo: '’', laquo: '«', raquo: '»', eacute: 'é', egrave: 'è', agrave: 'à', ccedil: 'ç' };
+const decoder = (s: string) => s.replace(/<[^>]*>/g, '')
+  .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+  .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+  .replace(/&([a-z]+);/gi, (m, nom) => ENTITES[nom.toLowerCase()] ?? m);
+const BOUTIQUES = /(^|\.)(fnac\.com|cultura\.com|e\.leclerc|leclerc|gibert\.com|gibertjoseph\.com|momox-shop\.fr|momox\.fr|rakuten\.(com|fr)|cdiscount\.com|amazon\.(fr|de|co\.uk|it|es|com)|ebay\.(fr|de|co\.uk|it|es|com|be)|dvdfr\.com|leboncoin\.fr|label-emmaus\.co|recyclivre\.com|cinemaparadise\.fr|zavvi\.(fr|com)|blu-ray\.com|bol\.com|jpc\.de|ecranlarge\.com|allocine\.fr)$/i;
+// « Le Baltringue DVD - DVD Zone 2 - Achat & prix | fnac » → « Le Baltringue DVD - DVD Zone 2 »
+function titreDeResultat(t: string): string {
+  return decoder(String(t || ''))
+    .replace(/\s*[|–—-]\s*(achat\s*&?\s*prix|prix|neuf\s*&?\s*occasion|achat|en stock)\b.*$/i, '')
+    .replace(/\s*[|–—-]\s*(fnac|cultura|e\.?leclerc|leclerc|gibert( joseph)?|momox( shop)?|rakuten|cdiscount|amazon(\.\w+)*|ebay|dvdfr|leboncoin|label emma[üu]s|recyclivre)\b.*$/i, '')
+    .replace(/\s{2,}/g, ' ').trim().slice(0, 200);
+}
+async function chercherWeb(code: string): Promise<Resultat | null> {
+  const cle = Deno.env.get('BRAVE_SEARCH_KEY');
+  if (!cle) { etatWeb = 'pas_de_cle'; return null; }
+  const ctrl = new AbortController();
+  const minuteur = setTimeout(() => ctrl.abort(), 8000);
+  try {
+    const url = 'https://api.search.brave.com/res/v1/web/search?q=' + encodeURIComponent('"' + code + '"')
+      + '&country=FR&search_lang=fr&count=20&safesearch=moderate';
+    const rep = await fetch(url, { headers: { 'X-Subscription-Token': cle.trim(), 'Accept': 'application/json' }, signal: ctrl.signal });
+    if (!rep.ok) { etatWeb = (rep.status === 401 || rep.status === 403) ? 'cle_refusee' : rep.status === 429 ? 'limite' : 'erreur_' + rep.status; return null; }
+    const d = await rep.json().catch(() => ({}));
+    const resultats: any[] = (d.web && d.web.results) || [];
+    const hote = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
+    // Les boutiques connues d'abord ; sinon, les pages qui citent le code dans leur titre ou leur résumé
+    let bons = resultats.filter((r) => BOUTIQUES.test(hote(r.url)));
+    if (!bons.length) bons = resultats.filter((r) => String((r.title || '') + ' ' + (r.description || '')).includes(code));
+    const titres = [...new Set(bons.map((r) => titreDeResultat(r.title)).filter((t) => t.length >= 2))].slice(0, 12);
+    if (!titres.length) { etatWeb = 'inconnu'; return null; }
+    etatWeb = 'trouve';
+    return {
+      code, trouve: true, source: 'Web',
+      titre: titres[0], titres, fiches: [],
+      marque: null,
+      description: [...new Set(bons.map((r) => hote(r.url)))].slice(0, 5).join(', '),   // sites où il a été trouvé
+      image: null,
+    };
+  } catch {
+    etatWeb = 'injoignable';
+    return null;
+  } finally {
+    clearTimeout(minuteur);
+  }
+}
+
 // ── UPCitemdb ──
 async function chercherUpcitemdb(code: string): Promise<Resultat> {
   const rep = await fetch('https://api.upcitemdb.com/prod/trial/lookup?upc=' + encodeURIComponent(code), {
@@ -197,9 +302,19 @@ Deno.serve(async (req) => {
     const deja = cache.get(propre);
     if (deja) return reponse({ ...deja, cache: true });
     const ebay = await chercherEbay(propre).catch(() => null);
-    const res = ebay || await chercherUpcitemdb(propre);
+    // eBay sûr : on s'arrête là. Sinon EAN-DB (payant, mais seulement si trouvé), puis l'eBay
+    // « incertain » s'il existe, puis UPCitemdb en dernier recours.
+    etatEandb = 'non_interrogee'; etatWeb = 'non_interrogee';
+    let res = ebay && !ebay.incertain ? ebay : null;
+    if (!res) res = await chercherEandb(propre);
+    if (!res) res = await chercherWeb(propre);
+    if (!res) res = ebay || await chercherUpcitemdb(propre);
+    if (!res) return reponse(vide(propre, 'aucune'));
+    res = { ...res, eandb: etatEandb, web: etatWeb };
     // On ne garde en mémoire que les vraies réponses (pas les erreurs de quota ou de service)
-    if (!res.erreur || res.erreur === 'code_invalide') cache.set(propre, res);
+    // (ni quand EAN-DB n'a pas pu répondre : on réessaiera)
+    const eandbEnPanne = /^(cle_refusee|erreur_|injoignable|limite)/.test(etatEandb) || /^(cle_refusee|erreur_|injoignable|limite)/.test(etatWeb);
+    if ((!res.erreur || res.erreur === 'code_invalide') && !eandbEnPanne) cache.set(propre, res);
     if (cache.size > 2000) cache.clear();
     return reponse(res);
   } catch (e) {
