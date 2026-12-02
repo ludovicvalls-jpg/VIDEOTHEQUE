@@ -7,7 +7,10 @@
 //      cours, on essaie les eBay voisins (Belgique, Allemagne, Italie, Espagne, Royaume-Uni,
 //      États-Unis) : beaucoup d'éditions françaises y sont aussi vendues, avec le même code.
 //      Pour les premières annonces, on lit aussi la fiche détaillée (« caractéristiques » :
-//      titre du film, année, réalisateur, format), bien plus propre que le titre de l'annonce.
+//      titre du film, année, réalisateur, format), bien plus propre que le titre de l'annonce,
+//      et on vérifie que l'annonce porte vraiment ce code : eBay complète ses résultats avec
+//      des annonces sans rapport, qui faisaient trouver le mauvais film. Si aucune ne le porte,
+//      seule la 1re annonce est gardée et la réponse est marquée « incertain ».
 //      Utilise les mêmes secrets que « prix-ebay » : EBAY_CLIENT_ID et EBAY_CLIENT_SECRET
 //      (gratuit, ~5 000 appels/jour).
 //   2) sinon UPCitemdb (formule d'essai gratuite, 100 recherches/jour, surtout US).
@@ -35,6 +38,7 @@ type Resultat = {
   image: string | null;
   source: string;
   pays?: string;               // marché eBay où le code a été trouvé
+  incertain?: boolean;         // aucune annonce ne porte vraiment ce code : film à vérifier
   restant?: number | null;     // recherches UPCitemdb restantes aujourd'hui
   erreur?: string;
 };
@@ -85,12 +89,18 @@ async function annoncesEbay(tk: string, code: string, marche: string, langue: st
   return [];
 }
 
-// Caractéristiques d'une annonce : noms selon la langue du marché
-const ASPECT_TITRE = /^(titre( du film)?|film|movie\/tv title|movie title|film title|title|titel|filmtitel|film-?\/?serientitel|titolo|titolo del film|t[íi]tulo|t[íi]tulo de la pel[íi]cula)$/i;
+// Caractéristiques d'une annonce : noms selon la langue du marché.
+// Titre : tout nom qui contient « titre / title / titel / titolo / título », sauf les sous-titres.
+const ASPECT_TITRE = /(titre|title|titel|titolo|t[íi]tulo)/i;
+const ASPECT_PAS_TITRE = /(sous|sub|unter|sotto|subt)[\s-]?(titre|title|titel|titol|t[íi]tul)|langue|language|sprache|lingua|idioma/i;
+const ASPECT_FILM = /^(film|movie|pel[íi]cula)$/i;
 const ASPECT_ANNEE = /(ann[ée]e|year|jahr|anno|a[ñn]o)/i;
 const ASPECT_REAL = /(r[ée]alisat|director|regisseur|regie|regista|direttore)/i;
 const ASPECT_FORMAT = /^(format|formato|type de support|support)$/i;
-async function ficheEbay(tk: string, item: any, marche: string, langue: string): Promise<Fiche | null> {
+const ASPECT_CODE = /(ean|upc|gtin|isbn|code[\s-]?barre|barcode)/i;
+
+type Detail = { fiche: Fiche | null; porteLeCode: boolean };
+async function detailEbay(tk: string, item: any, code: string, marche: string, langue: string): Promise<Detail | null> {
   if (!item.itemId) return null;
   const rep = await fetch('https://api.ebay.com/buy/browse/v1/item/' + encodeURIComponent(item.itemId) + '?fieldgroups=PRODUCT', {
     headers: { 'Authorization': 'Bearer ' + tk, 'X-EBAY-C-MARKETPLACE-ID': marche, 'Accept-Language': langue },
@@ -101,38 +111,57 @@ async function ficheEbay(tk: string, item: any, marche: string, langue: string):
     ...(d.localizedAspects || []),
     ...((d.product && d.product.aspectGroups) || []).flatMap((g: any) => (g.aspects || []).map((a: any) => ({ name: a.localizedName, value: (a.localizedValues || [])[0] }))),
   ].filter((a) => a && a.name && a.value);
-  const val = (re: RegExp) => { const a = aspects.find((x) => re.test(String(x.name).trim())); return a ? String(a.value).trim().slice(0, 200) : null; };
+  // L'annonce porte-t-elle vraiment ce code ? (eBay complète ses résultats avec des annonces sans rapport)
+  const sansZeros = (s: string) => String(s || '').replace(/\D/g, '').replace(/^0+/, '');
+  const cible = sansZeros(code);
+  const codes = [d.gtin, d.upc, d.ean, ...((d.product && d.product.gtins) || []),
+    ...aspects.filter((a) => ASPECT_CODE.test(a.name)).map((a) => a.value)].filter(Boolean).flatMap((c) => String(c).split(/[,;\s]+/));
+  const porteLeCode = codes.some((c) => sansZeros(c) === cible);
+  const val = (re: RegExp, sauf?: RegExp) => {
+    const a = aspects.find((x) => re.test(String(x.name).trim()) && !(sauf && sauf.test(String(x.name))));
+    return a ? String(a.value).trim().slice(0, 200) : null;
+  };
   const annee = (val(ASPECT_ANNEE) || '').match(/\b(19|20)\d\d\b/);
   const fiche: Fiche = {
-    titre: val(ASPECT_TITRE) || (d.product && d.product.title ? String(d.product.title).slice(0, 200) : null),
+    titre: val(ASPECT_TITRE, ASPECT_PAS_TITRE) || val(ASPECT_FILM) || (d.product && d.product.title ? String(d.product.title).slice(0, 200) : null),
     annee: annee ? annee[0] : null,
     realisateur: val(ASPECT_REAL),
     format: val(ASPECT_FORMAT),
   };
-  return fiche.titre || fiche.annee || fiche.realisateur ? fiche : null;
+  return { fiche: fiche.titre || fiche.annee || fiche.realisateur ? fiche : null, porteLeCode };
+}
+
+// Annonces d'un marché, vérifiées une à une : on ne garde que celles qui portent le code
+async function annoncesVerifiees(tk: string, code: string, marche: string, langue: string, combien: number) {
+  const items = await annoncesEbay(tk, code, marche, langue);
+  if (!items.length) return null;
+  const details = await Promise.all(items.slice(0, combien).map((it: any) => detailEbay(tk, it, code, marche, langue).catch(() => null)));
+  const bonnes = items.slice(0, combien).map((it: any, i: number) => ({ it, d: details[i] })).filter((x) => x.d && x.d.porteLeCode);
+  return { items, details, bonnes, marche };
 }
 
 async function chercherEbay(code: string): Promise<Resultat | null> {
   const tk = await jetonEbay();
   if (!tk) return null;
-  let marche = 'EBAY_FR', langue = 'fr-FR';
-  let items = await annoncesEbay(tk, code, marche, langue);
-  if (!items.length) {
-    const autres = await Promise.all(MARCHES_VOISINS.map(([m, l]) => annoncesEbay(tk, code, m, l).catch(() => [])));
-    const i = autres.findIndex((x) => x.length);
-    if (i < 0) return null;
-    items = autres[i]; [marche, langue] = MARCHES_VOISINS[i];
+  // eBay France d'abord (6 annonces vérifiées), puis les marchés voisins ensemble (3 chacun)
+  let res = await annoncesVerifiees(tk, code, 'EBAY_FR', 'fr-FR', 6);
+  const premierEssai = res;
+  if (!res || !res.bonnes.length) {
+    const autres = await Promise.all(MARCHES_VOISINS.map(([m, l]) => annoncesVerifiees(tk, code, m, l, 3).catch(() => null)));
+    const verifie = autres.find((x) => x && x.bonnes.length);
+    res = verifie || premierEssai || autres.find((x) => x) || null;
   }
-  // Fiches détaillées des 3 premières annonces (en parallèle)
-  const fiches = (await Promise.all(items.slice(0, 3).map((it: any) => ficheEbay(tk, it, marche, langue).catch(() => null))))
-    .filter(Boolean) as Fiche[];
+  if (!res) return null;
+  const incertain = !res.bonnes.length;
+  // Aucune annonce ne porte le code : on ne garde que la 1re (la plus pertinente selon eBay), à vérifier
+  const retenues = incertain ? [{ it: res.items[0], d: res.details[0] }] : res.bonnes;
   return {
-    code, trouve: true, source: 'eBay', pays: marche,
-    titre: items[0].title,
-    titres: [...new Set(items.map((it: any) => String(it.title)))].slice(0, 12) as string[],
-    fiches,
+    code, trouve: true, source: 'eBay', pays: res.marche, incertain,
+    titre: retenues[0].it.title,
+    titres: [...new Set(retenues.map((x: any) => String(x.it.title)))].slice(0, 12) as string[],
+    fiches: retenues.map((x: any) => x.d && x.d.fiche).filter(Boolean) as Fiche[],
     marque: null, description: null,
-    image: items[0].image?.imageUrl || null,
+    image: retenues[0].it.image?.imageUrl || null,
   };
 }
 

@@ -41,8 +41,12 @@ mais sans ces améliorations.
   rappeler eBay pour un code déjà reconnu.
 - Quand ça rate, le site dit pourquoi : « Code inconnu des bases » (aucune source ne connaît
   le code) ou « Produit trouvé (…) mais film non reconnu » (le titre ne correspond à aucun film).
-- Caméra : boutons 🔦 Lampe et 🔍 zoom quand le téléphone les permet, et conseil affiché si
-  aucun code n'est lu pendant 12 secondes.
+- eBay complète ses résultats « par code-barres » avec des annonces sans rapport : la fonction
+  vérifie dans la fiche de chaque annonce qu'elle porte vraiment le code, et ne garde que
+  celles-là (6 annonces vérifiées en France, 3 par pays voisin). Si aucune ne le porte, le film
+  proposé est marqué « à vérifier ». Un code jamais vu coûte donc jusqu'à ~30 appels eBay.
+- Caméra : boutons 🔦 Lampe et 🔍 zoom quand le téléphone les permet, et petite astuce
+  discrète en bas de l'image si aucun code n'est lu pendant 15 secondes.
 - Les éditions françaises absentes d'eBay restent « inconnues » au premier scan : le membre
   choisit le film à la main, et le code est ensuite reconnu pour tout le monde.
 - La liste des codes scannés reste sur le téléphone (localStorage `panierScan_<id>`) tant

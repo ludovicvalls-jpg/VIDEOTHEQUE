@@ -1121,6 +1121,10 @@
   .scan-cam-outils{position:absolute;top:8px;right:8px;z-index:4;display:flex;gap:6px;}
   .scan-cam-outils button{margin:0;padding:7px 11px;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;text-transform:none;letter-spacing:0;background:rgba(13,13,20,.75);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;}
   .scan-cam-outils button.actif{background:#ffd23f;border-color:#ffd23f;color:#111;}
+  .scan-astuce{position:absolute;left:8px;right:8px;bottom:8px;z-index:3;text-align:center;font-family:'Inter',sans-serif;font-size:12px;line-height:1.35;color:#fff;
+    background:rgba(13,13,20,.6);border-radius:8px;padding:5px 8px;pointer-events:none;animation:astuceApparait .4s ease;}
+  .scan-camera.en-pause .scan-astuce{display:none;}
+  @keyframes astuceApparait{from{opacity:0;}to{opacity:1;}}
   .scan-pied{padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--card-border);background:var(--bg);display:flex;justify-content:center;}
   .scan-pied button{width:100%;max-width:640px;margin:0;padding:14px;font-size:15px;}
   .scan-ecran .scan-retour{position:sticky;top:0;z-index:5;margin:0 auto 8px;display:none;max-width:100%;padding:10px 14px;border-radius:10px;font-family:'Inter',sans-serif;font-size:15px;font-weight:700;text-align:center;
@@ -10528,11 +10532,13 @@ async function scanRechercher(p){
       if(essai.film && (!parFiche || (essai.statut === 'ok' && parFiche.statut !== 'ok'))) parFiche = essai;
       if(parFiche && parFiche.statut === 'ok') break;
     }
-    if(parFiche && parFiche.statut === 'ok'){ p.film = parFiche.film; p.autres = parFiche.autres || []; p.statut = 'ok'; return; }
+    // Réponse « incertaine » (aucune annonce ne porte vraiment ce code) : jamais coché d'office
+    const sur = data.incertain ? 'choix' : 'ok';
+    if(parFiche && parFiche.statut === 'ok'){ p.film = parFiche.film; p.autres = parFiche.autres || []; p.statut = sur; return; }
     // 2) Sinon : recoupement des titres d'annonces (et du titre de la fiche) avec TMDB
     const ficheTitres = (data.fiches || []).map(f => f && f.titre).filter(Boolean);
     const r = await scanTrouverFilm([...titres, ...ficheTitres], data.description);
-    if(r.film && r.sur){ p.film = r.film; p.autres = r.autres || []; p.statut = 'ok'; return; }
+    if(r.film && r.sur){ p.film = r.film; p.autres = r.autres || []; p.statut = sur; return; }
     if(!parFiche && r.devine){   // rien ne colle : pas de film au hasard, la piste reste proposée dans « Choisir »
       p.film = null; p.autres = r.film ? [r.film] : []; p.statut = 'inconnu'; p.etape = 'film'; return;
     }
@@ -10831,7 +10837,7 @@ async function scanArreterCamera(){
   // html5-qrcode lève une erreur immédiate (pas une promesse rejetée) s'il ne tournait pas
   if(scanLecteur){ try{ await scanLecteur.stop(); }catch(e){} try{ scanLecteur.clear(); }catch(e){} scanLecteur = null; }
   const cam = document.getElementById('scanCamera');
-  cam.querySelectorAll('video, .viseur, #scanLecteurLib, .scan-cam-outils').forEach(el => el.remove());
+  cam.querySelectorAll('video, .viseur, #scanLecteurLib, .scan-cam-outils, .scan-astuce').forEach(el => el.remove());
   document.getElementById('scanCameraVide').style.display = '';
 }
 
@@ -10882,24 +10888,25 @@ function scanOutilsCamera(){
   });
   return {lampe, zoom};
 }
-// Rien lu depuis un moment : on explique comment s'y prendre (sans bip)
+// Rien lu depuis un moment : une petite astuce discrète en bas de l'image, une seule fois
+// par ouverture de la caméra, qui s'efface d'elle-même (ou dès qu'un code est lu)
 function scanDemarrerAide(outils){
   scanCameraDebut = Date.now();
+  scanAideQuand = 0;
   if(scanAideMinuteur) clearInterval(scanAideMinuteur);
   scanAideMinuteur = setInterval(() => {
-    const ecran = document.getElementById('scanEcran');
-    if(!ecran.classList.contains('ouvert') || scanOccupe || document.hidden) return;
-    const depuis = Math.max(scanCameraDebut, scanDernierQuand, scanAideQuand);
-    if(Date.now() - depuis < 12000) return;
+    const cam = document.getElementById('scanCamera');
+    const astuce = cam.querySelector('.scan-astuce');
+    if(astuce){
+      if(scanDernierQuand > scanAideQuand || Date.now() - scanAideQuand > 9000){ astuce.remove(); clearInterval(scanAideMinuteur); scanAideMinuteur = null; }
+      return;
+    }
+    if(!document.getElementById('scanEcran').classList.contains('ouvert') || scanOccupe || document.hidden) return;
+    if(Date.now() - Math.max(scanCameraDebut, scanDernierQuand) < 15000) return;
     scanAideQuand = Date.now();
-    const b = document.getElementById('scanRetour');
-    b.className = 'scan-retour visible choix';
-    b.textContent = '💡 Le code ne se lit pas ? Tiens le boîtier à 15-20 cm, bien à plat, le code dans le cadre et sans reflet'
-      + (outils.lampe ? ', allume la 🔦 lampe' : '') + (outils.zoom ? ', essaie le 🔍 zoom' : '')
-      + '. Sinon : 📸 Photo du code, ou tape les chiffres.';
-    clearTimeout(scanSignaler.minuteur);
-    scanSignaler.minuteur = setTimeout(() => b.classList.remove('visible'), 7000);
-  }, 2000);
+    cam.insertAdjacentHTML('beforeend', '<div class="scan-astuce">💡 Code pas lu ? Éloigne un peu le boîtier'
+      + (outils.zoom ? ', essaie 🔍' : '') + (outils.lampe ? ', 🔦' : '') + ' — ou 📸 Photo du code</div>');
+  }, 1000);
 }
 async function scanDemarrerCamera(){
   scanPreparerSon();
