@@ -746,6 +746,35 @@
   .extras-card-title{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:1px;color:var(--cyan);margin-bottom:8px;}
   .extras-card-desc{font-size:15px;color:var(--muted);line-height:1.6;}
   a.extras-card-lien{display:block;text-decoration:none;color:inherit;}
+  /* ════════ ACTUS CINÉ (Extras + « À la une » de l'accueil) ════════ */
+  .actus-filtres{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;}
+  .actus-filtre{font-family:'Inter',sans-serif;font-size:13px;font-weight:600;text-transform:none;letter-spacing:0;padding:6px 12px;margin:0;border-radius:999px;
+    background:var(--card);border:1px solid var(--card-border);color:var(--text);}
+  .actus-filtre.active{background:var(--cyan);border-color:var(--cyan);color:#08080a;}
+  .actus-liste{display:flex;flex-direction:column;gap:10px;}
+  a.actu{display:flex;gap:12px;padding:12px;border-radius:12px;background:var(--card);border:1px solid var(--card-border);text-decoration:none;color:var(--text);
+    transition:border-color .15s,transform .15s;}
+  a.actu:hover{border-color:var(--pink);transform:translateY(-2px);}
+  .actu-image{width:120px;height:80px;object-fit:cover;border-radius:8px;flex-shrink:0;background:#1c1c26;}
+  .actu-texte{flex:1;min-width:0;font-family:'Inter',sans-serif;}
+  .actu-meta{font-size:12px;color:var(--muted);margin-bottom:4px;}
+  .actu-source{font-weight:700;color:var(--cyan);}
+  .actu-source.s-allocine{color:#ffd23f;}
+  .actu-source.s-premiere{color:#ff8a8a;}
+  .actu-source.s-bluray{color:#6fb3ff;}
+  .actu-langue{display:inline-block;font-size:10px;font-weight:700;padding:0 5px;margin-left:5px;border-radius:4px;border:1px solid var(--muted);color:var(--muted);vertical-align:1px;}
+  .actu-titre{font-size:15px;font-weight:700;line-height:1.35;}
+  .actu-resume{font-size:13px;line-height:1.5;color:var(--muted);margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+  .actu-lire{font-size:12px;color:var(--pink);margin-top:6px;}
+  .accueil-actus{margin:8px 0 4px;}
+  .accueil-actus-tete{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:24px 2px 12px;}
+  .accueil-actus-tout{font-family:'Inter',sans-serif;font-size:13px;font-weight:600;text-transform:none;letter-spacing:0;background:none;border:none;color:var(--cyan);padding:0;margin:0;}
+  .accueil-actus-tout:hover{border:none;color:var(--text);}
+  .accueil-actus-liste{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+  .accueil-actus-liste a.actu{flex-direction:column;}
+  .accueil-actus-liste .actu-image{width:100%;height:130px;}
+  @media(max-width:899px){ .accueil-actus-liste{grid-template-columns:1fr;} .accueil-actus-liste a.actu{flex-direction:row;} .accueil-actus-liste .actu-image{width:96px;height:64px;} }
+  @media(max-width:599px){ .actu-image{width:88px;height:60px;} .actu-titre{font-size:14px;} }
   .extras-card-externe{font-family:'Inter',sans-serif;font-size:15px;color:var(--muted);vertical-align:2px;}
   .kc-card{cursor:pointer;text-align:center;}
   .kc-card:hover .kc-img{border-color:var(--pink);}
@@ -1749,6 +1778,11 @@
     <h2 style="font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:2px;margin:0 0 6px;">🎁 Les Extras</h2>
     <p style="font-family:'Inter',monospace;font-size:13px;color:var(--muted);margin:0 0 24px;">Des petits bonus pour les vrais cinéphiles</p>
     <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;">
+      <div class="extras-card" id="extrasCardActus" onclick="showExtrasSection('extrasActus')">
+        <div class="extras-card-icon">📰</div>
+        <div class="extras-card-title">Actus ciné</div>
+        <div class="extras-card-desc">Les dernières actualités d'Écran Large, AlloCiné, Première et les sorties Blu-ray de Blu-ray.com</div>
+      </div>
       <div class="extras-card" id="extrasCardFilms" onclick="showExtrasSection('extrasFilms')">
         <div class="extras-card-icon">🎬</div>
         <div class="extras-card-title">Films préférés</div>
@@ -1849,6 +1883,15 @@
   </div>
 
   <!-- SOUS-SECTION CLASSEMENT -->
+  <!-- SOUS-SECTION ACTUS CINÉ (flux RSS via la fonction actus-cine) -->
+  <div id="extrasActus" style="display:none;padding:20px 16px 40px;max-width:760px;margin:0 auto;">
+    <button onclick="showExtrasSection(null)" style="font-family:'Inter',monospace;font-size:13px;margin-bottom:16px;">← Retour aux Extras</button>
+    <h2 style="font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:1px;margin:0 0 4px;">📰 Actus ciné</h2>
+    <p style="font-family:'Inter',monospace;font-size:13px;color:var(--muted);margin:0 0 14px;">Les titres des derniers articles ; un clic ouvre l'article complet sur le site d'origine.</p>
+    <div class="actus-filtres" id="actusFiltres"></div>
+    <div class="actus-liste" id="actusListe"></div>
+  </div>
+
   <div id="extrasClassement" style="display:none;padding:20px 24px;max-width:680px;margin:0 auto;">
     <button onclick="showExtrasSection(null)" style="font-family:'Inter',monospace;font-size:13px;margin-bottom:16px;">← Retour aux Extras</button>
     <h2 style="font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:1px;margin:0 0 4px;">🏆 Classement des collectionneurs</h2>
@@ -1964,6 +2007,7 @@
     <div class="online-strip" id="accueilEnLigne"></div>
     <div class="feed-section-title titre-nouveautes">Les nouveautés des membres</div>
     <div class="nouveautes" id="accueilNouveautes"></div>
+    <div id="accueilActus" class="accueil-actus" style="display:none;"></div>
     <div id="accueilFlashback"></div>
     <div class="feed-actions">
       <button onclick="showSection('sectionForum')">✏️ Publier sur Le Mur</button>
@@ -5387,11 +5431,8 @@ function showExtrasSection(id){
 }
 
 document.querySelectorAll('.nav-tab').forEach(tab=>{
-  if(tab.dataset.section==='sectionExtras') tab.addEventListener('click',()=>{
-    document.getElementById('extrasHome').style.display='block';
-    document.getElementById('extrasFilms').style.display='none';
-    document.getElementById('extrasQuiz').style.display='none';
-  });
+  // Revenir sur l'onglet Extras réaffiche l'accueil des Extras (toutes les sous-pages se referment)
+  if(tab.dataset.section==='sectionExtras') tab.addEventListener('click',()=>showExtrasSection(null));
 });
 
 // ── FILMS PRÉFÉRÉS ──
@@ -5862,6 +5903,8 @@ function showExtrasSection(id){
   document.getElementById('extrasFlashback').style.display = id==='extrasFlashback' ? 'block' : 'none';
   document.getElementById('extrasClassement').style.display = id==='extrasClassement' ? 'block' : 'none';
   document.getElementById('extrasSondage').style.display = id==='extrasSondage' ? 'block' : 'none';
+  document.getElementById('extrasActus').style.display = id==='extrasActus' ? 'block' : 'none';
+  if(id==='extrasActus') afficherActusExtras();
   if(id==='extrasFilms') buildExtrasKonbiniGrid();
   if(id==='extrasQuiz') document.getElementById('extrasQuizCard').innerHTML = '<button onclick="initExtrasQuiz()" class="primary">Lancer le quiz</button>';
   if(id==='extrasCDC') loadAllCDC();
@@ -7904,6 +7947,7 @@ async function loadAccueil(){
   });
   groupes.forEach(g=>items.push({type:'ajouts', cible:g.cle, date:g.date, uid:g.uid, username:g.username, avatar_url:g.avatar_url, avatar_position:g.avatar_position, data:g}));
   renderNouveautes(act.data||[]);
+  afficherActusAccueil(); // « À la une » : indépendant du fil, ne bloque jamais l'accueil
 
   // 2. Avis publics
   (notes.data||[]).forEach(n=>{
@@ -10067,6 +10111,81 @@ document.getElementById('overlayConseils').addEventListener('click', e => {
   if(e.target.id === 'overlayConseils') fermerConseils();
   if(e.target.closest('.conseils-cgu')){ e.preventDefault(); fermerConseils(); openCGU(); }
 });
+
+// ════════ ACTUS CINÉ ════════
+// Edge Function « actus-cine » (supabase/functions/actus-cine, notice 2026-12-01_19) : flux RSS
+// d'Écran Large, AlloCiné, Première et Blu-ray.com → titre, source, date, court résumé, image, lien.
+// On n'affiche que ça : l'article se lit sur le site d'origine (nouvel onglet). Gardé 10 min en
+// mémoire. Sous-page #extrasActus (filtres par source) + bloc « À la une » (#accueilActus, 3 actus).
+// Tout est silencieux si la fonction ne répond pas (bloc masqué) : ne jamais bloquer l'accueil.
+const ACTUS_SOURCES = {ecranlarge: 'Écran Large', allocine: 'AlloCiné', premiere: 'Première', bluray: 'Blu-ray.com'};
+let actusCache = null, actusQuand = 0, actusEnCours = null, actusFiltre = 'tout';
+function chargerActus(){
+  if(actusCache && Date.now() - actusQuand < 10 * 60 * 1000) return Promise.resolve(actusCache);
+  if(actusEnCours) return actusEnCours;
+  actusEnCours = (async () => {
+    try{
+      const {data, error} = await sb.functions.invoke('actus-cine', {body: {}});
+      if(error || !data || !Array.isArray(data.actus)) return actusCache;
+      actusCache = data.actus.filter(a => a && a.titre && safeUrl(a.lien) !== '#');
+      actusQuand = Date.now();
+      return actusCache;
+    }catch(e){ return actusCache; }
+    finally{ actusEnCours = null; }
+  })();
+  return actusEnCours;
+}
+function actuCarteHtml(a, compacte){
+  const lien = safeUrl(a.lien);
+  const image = a.image && safeUrl(a.image) !== '#' ? safeUrl(a.image) : null;
+  return '<a class="actu' + (compacte ? ' compacte' : '') + '" href="' + escHtml(lien) + '" target="_blank" rel="noopener noreferrer">'
+    + (image ? '<img class="actu-image" src="' + escHtml(image) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : '')
+    + '<div class="actu-texte">'
+    +   '<div class="actu-meta"><span class="actu-source s-' + escHtml(a.source || '') + '">' + escHtml(ACTUS_SOURCES[a.source] || a.sourceNom || '') + '</span>'
+    +   (a.langue === 'en' ? '<span class="actu-langue">EN</span>' : '')
+    +   ' · ' + escHtml(ilYa(a.date)) + '</div>'
+    +   '<div class="actu-titre">' + escHtml(a.titre) + '</div>'
+    +   (!compacte && a.resume ? '<div class="actu-resume">' + escHtml(a.resume) + '</div>' : '')
+    +   '<div class="actu-lire">Lire sur ' + escHtml(ACTUS_SOURCES[a.source] || a.sourceNom || 'le site') + ' ↗</div>'
+    + '</div></a>';
+}
+async function afficherActusExtras(){
+  const liste = document.getElementById('actusListe');
+  const filtres = document.getElementById('actusFiltres');
+  if(!liste) return;
+  if(!actusCache) liste.innerHTML = '<div class="hint">Chargement des actus…</div>';
+  const actus = await chargerActus();
+  if(!actus || !actus.length){
+    filtres.innerHTML = '';
+    liste.innerHTML = '<div class="hint">Les actus ne sont pas disponibles pour le moment. Réessaie un peu plus tard.</div>';
+    return;
+  }
+  const presentes = Object.keys(ACTUS_SOURCES).filter(s => actus.some(a => a.source === s));
+  if(actusFiltre !== 'tout' && !presentes.includes(actusFiltre)) actusFiltre = 'tout';
+  filtres.innerHTML = ['tout', ...presentes].map(s =>
+    '<button type="button" class="actus-filtre' + (s === actusFiltre ? ' active' : '') + '" data-actus-filtre="' + s + '">' + (s === 'tout' ? 'Tout' : escHtml(ACTUS_SOURCES[s])) + '</button>').join('');
+  const vues = actus.filter(a => actusFiltre === 'tout' || a.source === actusFiltre);
+  liste.innerHTML = vues.map(a => actuCarteHtml(a, false)).join('');
+}
+document.getElementById('actusFiltres').addEventListener('click', e => {
+  const b = e.target.closest('[data-actus-filtre]');
+  if(!b) return;
+  actusFiltre = b.dataset.actusFiltre;
+  afficherActusExtras();
+});
+// Bloc « À la une » de l'accueil : jamais d'erreur qui remonte (appelé depuis loadAccueil)
+function afficherActusAccueil(){
+  const bloc = document.getElementById('accueilActus');
+  if(!bloc) return;
+  chargerActus().then(actus => {
+    if(!actus || !actus.length){ bloc.style.display = 'none'; return; }
+    bloc.innerHTML = '<div class="accueil-actus-tete"><span class="feed-section-title" style="margin:0;">📰 À la une</span>'
+      + '<button type="button" class="accueil-actus-tout" id="accueilActusTout">Toutes les actus →</button></div>'
+      + '<div class="accueil-actus-liste">' + actus.slice(0, 3).map(a => actuCarteHtml(a, true)).join('') + '</div>';
+    bloc.style.display = '';
+    document.getElementById('accueilActusTout').addEventListener('click', () => { showSection('sectionExtras'); showExtrasSection('extrasActus'); });
+  }).catch(() => { bloc.style.display = 'none'; });
+}
 
 // ════════ CONSEILLERS DU VIDÉOCLUB ════════
 // Un membre coche « Je veux bien être conseiller » (profiles.conseiller, script 2026-12-01_18).

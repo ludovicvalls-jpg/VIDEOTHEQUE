@@ -1,0 +1,37 @@
+# Installer les « Actus ciné » (2 décembre 2026)
+
+Les **📰 Actus ciné** (carte dans Les Extras + bloc « À la une » sur l'accueil) affichent
+les derniers articles d'**Écran Large**, **AlloCiné**, **Première** et **Blu-ray.com**
+(en anglais, pour les annonces d'éditions Blu-ray et 4K). Elles passent par une fonction
+relais Supabase nommée **`actus-cine`**, dont le code est dans
+`supabase/functions/actus-cine/index.ts`.
+
+Aucune clé n'est nécessaire : ces flux RSS sont publics. Seuls le titre, quelques lignes
+de résumé, l'image et le lien sont repris ; l'article complet se lit sur le site d'origine
+(nouvel onglet).
+
+## Créer la fonction (une seule fois)
+
+1. Dans Supabase : **Edge Functions → Deploy a new function → Via Editor**.
+2. Nom de la fonction : `actus-cine` (exactement, tout en minuscules, avec le tiret).
+3. Effacer le code d'exemple du fichier `index.ts` et coller tout le contenu de
+   `supabase/functions/actus-cine/index.ts`.
+4. Cliquer sur **Deploy function**.
+5. Laisser **Verify JWT** activé : seuls les membres connectés peuvent l'utiliser.
+
+## Tester
+
+Ouvrir le site, se connecter : le bloc **📰 À la une** apparaît sur l'accueil (sous les
+nouveautés des membres), et **Les Extras → Actus ciné** liste les articles avec des filtres
+par source. Tant que la fonction n'est pas installée, le bloc ne s'affiche simplement pas.
+
+## À savoir
+
+- Les flux sont relus au plus toutes les 30 minutes (côté fonction), et le site garde la
+  liste 10 minutes en mémoire.
+- 15 articles par source au plus, de moins de 14 jours, triés du plus récent au plus ancien.
+- Le flux de Première a une date d'origine fausse : la vraie date est lue dans son texte.
+  Il n'a pas de vrai résumé (titre + image seulement). Sa case « paywall » ne veut rien dire
+  (les articles vérifiés sont en accès libre) : elle est ignorée.
+- Ajouter une source : une ligne dans `SOURCES` de la fonction (flux RSS, domaine des liens)
+  et son nom dans `ACTUS_SOURCES` de `index.html`.
