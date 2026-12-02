@@ -1118,6 +1118,9 @@
   .scan-item .scan-alerte.rouge{color:#ff8080;}
   .scan-item select{width:auto;font-size:12px;padding:4px 6px;margin:4px 0 0;}
   .scan-item .scan-modif{flex-shrink:0;margin:0;padding:8px 10px;font-size:13px;}
+  .scan-cam-outils{position:absolute;top:8px;right:8px;z-index:4;display:flex;gap:6px;}
+  .scan-cam-outils button{margin:0;padding:7px 11px;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;text-transform:none;letter-spacing:0;background:rgba(13,13,20,.75);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;}
+  .scan-cam-outils button.actif{background:#ffd23f;border-color:#ffd23f;color:#111;}
   .scan-pied{padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--card-border);background:var(--bg);display:flex;justify-content:center;}
   .scan-pied button{width:100%;max-width:640px;margin:0;padding:14px;font-size:15px;}
   .scan-ecran .scan-retour{position:sticky;top:0;z-index:5;margin:0 auto 8px;display:none;max-width:100%;padding:10px 14px;border-radius:10px;font-family:'Inter',sans-serif;font-size:15px;font-weight:700;text-align:center;
@@ -10480,7 +10483,8 @@ async function scanTrouverFilm(titres, description){
     const sur = notes[0].score > 0 && notes[0].score > (notes[1]?.score ?? -1);
     return {film: scanFilm(notes[0].f), sur, autres: notes.slice(1, 4).map(n => scanFilm(n.f))};
   }
-  return {film: suggestion ? scanFilm(suggestion) : null, sur: false, autres: []};
+  // Aucun titre ne colle vraiment : simple piste (devine), proposée seulement dans « Choisir »
+  return {film: suggestion ? scanFilm(suggestion) : null, sur: false, autres: [], devine: true};
 }
 
 // ── Mémoire partagée : le film choisi par le plus de membres pour ce code ──
@@ -10510,14 +10514,33 @@ async function scanRechercher(p){
     if(error || !data){ p.statut = 'erreur'; p.message = 'Recherche impossible pour le moment'; return; }
     if(data.erreur === 'code_invalide'){ p.statut = 'erreur'; p.message = 'Code-barres non valide'; return; }
     const titres = data.titres && data.titres.length ? data.titres : (data.titre ? [data.titre] : []);
-    if(!data.trouve || !titres.length){ p.statut = 'inconnu'; return; }
-    p.produit = data.titre; p.source = data.source;
+    if(!data.trouve || !titres.length){ p.statut = 'inconnu'; p.etape = 'code'; return; }   // code absent des bases
+    p.produit = data.titre; p.source = data.source; p.pays = data.pays || null;
     const fmt = scanFormatMajoritaire(titres);
     if(fmt) p.format = fmt;
     if(/steelbook/i.test(titres.join(' '))) p.steelbook = true;
-    const r = await scanTrouverFilm(titres, data.description);
-    p.film = r.film; p.autres = r.autres || [];
-    p.statut = r.film ? (r.sur ? 'ok' : 'choix') : 'inconnu';
+    // 1) Fiche détaillée eBay (« Titre du film », « Année ») : bien plus propre que le titre de l'annonce
+    let parFiche = null;
+    for(const f of (data.fiches || []).filter(f => f && f.titre).slice(0, 2)){
+      const essai = {titre: listeAnalyser(f.titre, p.format).titre, annee: /^(19|20)\d\d$/.test(f.annee || '') ? f.annee : ''};
+      if(!essai.titre) continue;
+      await listeTrouver(essai);
+      if(essai.film && (!parFiche || (essai.statut === 'ok' && parFiche.statut !== 'ok'))) parFiche = essai;
+      if(parFiche && parFiche.statut === 'ok') break;
+    }
+    if(parFiche && parFiche.statut === 'ok'){ p.film = parFiche.film; p.autres = parFiche.autres || []; p.statut = 'ok'; return; }
+    // 2) Sinon : recoupement des titres d'annonces (et du titre de la fiche) avec TMDB
+    const ficheTitres = (data.fiches || []).map(f => f && f.titre).filter(Boolean);
+    const r = await scanTrouverFilm([...titres, ...ficheTitres], data.description);
+    if(r.film && r.sur){ p.film = r.film; p.autres = r.autres || []; p.statut = 'ok'; return; }
+    if(!parFiche && r.devine){   // rien ne colle : pas de film au hasard, la piste reste proposée dans « Choisir »
+      p.film = null; p.autres = r.film ? [r.film] : []; p.statut = 'inconnu'; p.etape = 'film'; return;
+    }
+    const meilleur = parFiche || (r.film ? {film: r.film, autres: r.autres || []} : null);
+    p.film = meilleur ? meilleur.film : null;
+    p.autres = meilleur ? [...(meilleur.autres || []), ...(r.film && meilleur.film.id !== r.film.id ? [r.film] : [])].slice(0, 4) : [];
+    p.statut = p.film ? 'choix' : 'inconnu';
+    if(!p.film) p.etape = 'film';   // code trouvé, mais aucun film ne correspond
   }catch(e){
     p.statut = 'erreur'; p.message = e.message;
   }
@@ -10608,7 +10631,9 @@ async function scanCodeLu(brut){
     const nom = p.film ? p.film.titre + (p.film.annee ? ' (' + p.film.annee + ')' : '') : '';
     if(p.statut === 'ok') scanSignaler('ok', nom + (scanDoublon(p) ? ' — déjà dans ton rayon' : ''));
     else if(p.statut === 'choix') scanSignaler('choix', 'À vérifier : ' + nom + (p.autres.length ? ' ou ' + p.autres.map(a => a.titre + (a.annee ? ' (' + a.annee + ')' : '')).join(' ou ') : ''));
-    else if(p.statut === 'inconnu') scanSignaler('inconnu', 'Code inconnu : choisis le film dans la liste');
+    else if(p.statut === 'inconnu') scanSignaler('inconnu', p.etape === 'film'
+      ? 'Produit trouvé (« ' + (p.produit || '').slice(0, 60) + ' ») mais film non reconnu : choisis-le dans la liste'
+      : 'Code inconnu des bases : choisis le film dans la liste (les membres en profiteront)');
     else scanSignaler('erreur', p.message || 'Erreur');
   }finally{
     setTimeout(() => { scanOccupe = false; document.getElementById('scanCamera').classList.remove('en-pause'); scanDernierQuand = Date.now(); }, 1200);
@@ -10625,14 +10650,17 @@ function scanRendre(){
                 : (p.statut === 'recherche' ? 'Recherche…' : 'Film non identifié');
     const alerte = p.statut === 'recherche' ? ''
       : p.statut === 'choix' ? '<div class="scan-alerte">🟡 À vérifier : plusieurs films possibles</div>'
-      : p.statut === 'inconnu' ? '<div class="scan-alerte rouge">❌ Code inconnu : touche « Choisir »</div>'
+      : p.statut === 'inconnu' ? '<div class="scan-alerte rouge">' + (p.etape === 'film' && p.produit
+          ? '❌ Produit trouvé (« ' + escHtml(p.produit.slice(0, 70)) + ' ») mais film non reconnu : touche « Choisir »'
+          : '❌ Code inconnu des bases : touche « Choisir »') + '</div>'
       : p.statut === 'erreur' ? '<div class="scan-alerte rouge">⚠️ ' + escHtml(p.message || 'Erreur') + '</div>'
       : doublon ? '<div class="scan-alerte">↩️ Déjà dans ton rayon dans ce format</div>' : '';
     return '<div class="scan-item st-' + p.statut + '" data-i="' + i + '">'
       + '<input type="checkbox" data-coche' + (p.coche ? ' checked' : '') + (p.film && p.statut !== 'recherche' ? '' : ' disabled') + ' aria-label="Ajouter ce film">'
       + (p.film && p.film.affiche ? '<img src="' + escHtml(p.film.affiche) + '" alt="" loading="lazy">' : '<div class="scan-vide">' + (p.statut === 'recherche' ? '⏳' : '?') + '</div>')
       + '<div class="scan-info"><div class="scan-titre">' + titre + (p.steelbook ? ' <span style="color:var(--cyan);font-size:11px;">STEELBOOK</span>' : '') + '</div>'
-      + '<div class="scan-sous">' + escHtml(p.code) + (p.source && SCAN_SOURCES[p.source] ? ' · ' + SCAN_SOURCES[p.source] : '') + '</div>'
+      + '<div class="scan-sous">' + escHtml(p.code) + (p.source && SCAN_SOURCES[p.source] ? ' · ' + SCAN_SOURCES[p.source]
+          + (p.source === 'eBay' && p.pays && p.pays !== 'EBAY_FR' ? ' ' + escHtml(String(p.pays).replace('EBAY_', '')) : '') : '') + '</div>'
       + alerte
       + '<select data-format aria-label="Format">' + Object.entries(SCAN_FORMATS).map(([k, v]) => '<option value="' + k + '"' + (p.format === k ? ' selected' : '') + '>' + v + '</option>').join('') + '</select>'
       + panierExtrasHtml(p)
@@ -10798,12 +10826,80 @@ async function scanDetecteurNatif(){
 }
 async function scanArreterCamera(){
   if(scanBoucle){ clearInterval(scanBoucle); scanBoucle = null; }
+  if(scanAideMinuteur){ clearInterval(scanAideMinuteur); scanAideMinuteur = null; }
   if(scanFlux){ scanFlux.getTracks().forEach(t => t.stop()); scanFlux = null; }
   // html5-qrcode lève une erreur immédiate (pas une promesse rejetée) s'il ne tournait pas
   if(scanLecteur){ try{ await scanLecteur.stop(); }catch(e){} try{ scanLecteur.clear(); }catch(e){} scanLecteur = null; }
   const cam = document.getElementById('scanCamera');
-  cam.querySelectorAll('video, .viseur, #scanLecteurLib').forEach(el => el.remove());
+  cam.querySelectorAll('video, .viseur, #scanLecteurLib, .scan-cam-outils').forEach(el => el.remove());
   document.getElementById('scanCameraVide').style.display = '';
+}
+
+// ── Lampe, zoom et aide quand aucun code n'est lu ──
+let scanAideMinuteur = null, scanCameraDebut = 0, scanAideQuand = 0;
+function scanPiste(){
+  try{
+    if(scanFlux){
+      const t = scanFlux.getVideoTracks()[0];
+      return {caps: (t.getCapabilities && t.getCapabilities()) || {}, appliquer: c => t.applyConstraints(c)};
+    }
+    if(scanLecteur) return {caps: scanLecteur.getRunningTrackCapabilities() || {}, appliquer: c => scanLecteur.applyVideoConstraints(c)};
+  }catch(e){}
+  return null;
+}
+function scanOutilsCamera(){
+  const piste = scanPiste();
+  const cam = document.getElementById('scanCamera');
+  cam.querySelectorAll('.scan-cam-outils').forEach(el => el.remove());
+  if(!piste) return {lampe: false, zoom: false};
+  const lampe = !!piste.caps.torch;
+  const zMax = piste.caps.zoom && piste.caps.zoom.max ? piste.caps.zoom.max : 1;
+  const zoom = zMax >= 1.5;
+  if(!lampe && !zoom) return {lampe, zoom};
+  cam.insertAdjacentHTML('beforeend', '<div class="scan-cam-outils">'
+    + (lampe ? '<button type="button" data-lampe aria-pressed="false" title="Allumer la lampe">🔦 Lampe</button>' : '')
+    + (zoom ? '<button type="button" data-zoom title="Zoomer : aide quand le téléphone n\'arrive pas à faire la mise au point de près">🔍 x1</button>' : '')
+    + '</div>');
+  const boite = cam.querySelector('.scan-cam-outils');
+  let allumee = false;
+  const niveaux = [1, 2, ...(zMax >= 3 ? [3] : [])].map(z => Math.max(piste.caps.zoom ? piste.caps.zoom.min || 1 : 1, Math.min(z, zMax)));
+  let iZoom = 0;
+  boite.addEventListener('click', async e => {
+    const b = e.target.closest('button');
+    if(!b) return;
+    try{
+      if(b.matches('[data-lampe]')){
+        allumee = !allumee;
+        await piste.appliquer({advanced: [{torch: allumee}]});
+        b.classList.toggle('actif', allumee); b.setAttribute('aria-pressed', String(allumee));
+      } else if(b.matches('[data-zoom]')){
+        iZoom = (iZoom + 1) % niveaux.length;
+        await piste.appliquer({advanced: [{zoom: niveaux[iZoom]}]});
+        b.textContent = '🔍 x' + Math.round(niveaux[iZoom]);
+        b.classList.toggle('actif', iZoom > 0);
+      }
+    }catch(err){ scanSignaler('erreur', 'Ton téléphone refuse ce réglage'); }
+  });
+  return {lampe, zoom};
+}
+// Rien lu depuis un moment : on explique comment s'y prendre (sans bip)
+function scanDemarrerAide(outils){
+  scanCameraDebut = Date.now();
+  if(scanAideMinuteur) clearInterval(scanAideMinuteur);
+  scanAideMinuteur = setInterval(() => {
+    const ecran = document.getElementById('scanEcran');
+    if(!ecran.classList.contains('ouvert') || scanOccupe || document.hidden) return;
+    const depuis = Math.max(scanCameraDebut, scanDernierQuand, scanAideQuand);
+    if(Date.now() - depuis < 12000) return;
+    scanAideQuand = Date.now();
+    const b = document.getElementById('scanRetour');
+    b.className = 'scan-retour visible choix';
+    b.textContent = '💡 Le code ne se lit pas ? Tiens le boîtier à 15-20 cm, bien à plat, le code dans le cadre et sans reflet'
+      + (outils.lampe ? ', allume la 🔦 lampe' : '') + (outils.zoom ? ', essaie le 🔍 zoom' : '')
+      + '. Sinon : 📸 Photo du code, ou tape les chiffres.';
+    clearTimeout(scanSignaler.minuteur);
+    scanSignaler.minuteur = setTimeout(() => b.classList.remove('visible'), 7000);
+  }, 2000);
 }
 async function scanDemarrerCamera(){
   scanPreparerSon();
@@ -10837,6 +10933,7 @@ async function scanDemarrerCamera(){
          videoConstraints: {facingMode: 'environment', width: {ideal: 1920}, height: {ideal: 1080}, focusMode: 'continuous'}},
         texte => scanCodeLu(texte));
     }
+    scanDemarrerAide(scanOutilsCamera());
   }catch(e){
     await scanArreterCamera();
     scanSignaler('erreur', 'Appareil photo inaccessible : utilise 📸 Photo du code ou tape les chiffres');
@@ -10933,7 +11030,8 @@ async function listeTrouver(p){
     const debut = f => titres(f).some(t => t.startsWith(cible + ' '));   // « Terminator 2 » → « Terminator 2 : Le Jugement dernier »
     const votes = f => f.vote_count || 0;
     const anDe = f => Number((f.release_date || f.first_air_date || '').slice(0, 4));
-    const bonneAnnee = f => !!p.annee && !!anDe(f) && Math.abs(anDe(f) - Number(p.annee)) <= 1;
+    // ±2 ans : la date française (ou celle de l'édition) diffère souvent de la sortie d'origine
+    const bonneAnnee = f => !!p.annee && !!anDe(f) && Math.abs(anDe(f) - Number(p.annee)) <= 2;
     // Titre identique ou qui commence pareil, bonne année, film connu (nombre de votes TMDB)
     const notes = films.map((f, i) => ({f, score: (exact(f) ? 10 : debut(f) ? 6 : 0) + (p.annee ? (bonneAnnee(f) ? 8 : -4) : 0)
       + Math.log10(votes(f) + 1) * 2.5 - i * 0.3})).sort((a, b) => b.score - a.score);

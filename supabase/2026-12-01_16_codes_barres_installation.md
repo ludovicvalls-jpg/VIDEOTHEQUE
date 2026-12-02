@@ -11,8 +11,16 @@ Pour reconnaître un code, le site cherche dans cet ordre :
    membres l'emporte ;
 2. **la fonction relais `codes-barres`** (`supabase/functions/codes-barres/index.ts`) :
    annonces **eBay France** qui portent ce code-barres (mêmes secrets que `prix-ebay` :
-   `EBAY_CLIENT_ID`, `EBAY_CLIENT_SECRET`), puis la base gratuite **UPCitemdb** ;
-3. le site recoupe les titres des annonces avec TMDB pour trouver le film.
+   `EBAY_CLIENT_ID`, `EBAY_CLIENT_SECRET`), sinon les eBay voisins (Belgique, Allemagne,
+   Italie, Espagne, Royaume-Uni, États-Unis), puis la base gratuite **UPCitemdb**.
+   Pour les 3 premières annonces, la fonction lit aussi la fiche détaillée (titre du film,
+   année, réalisateur, format : champs `fiches` de la réponse) ;
+3. le site cherche d'abord le titre de la fiche (+ année) sur TMDB, sinon recoupe les titres
+   des annonces avec TMDB pour trouver le film.
+
+**Mise à jour du 2 décembre 2026** (eBay voisins + fiches détaillées) : il faut **redéployer**
+la fonction `codes-barres` (voir ci-dessous). Le site marche aussi avec l'ancienne version,
+mais sans ces améliorations.
 
 ## À faire une fois
 
@@ -27,6 +35,14 @@ Pour reconnaître un code, le site cherche dans cet ordre :
 
 - eBay : environ 5 000 recherches par jour, gratuites. UPCitemdb n'est interrogé que si
   eBay ne trouve rien (100 recherches par jour pour tout le site, surtout des produits US).
+- Un scan coûte jusqu'à 1 recherche eBay France, 6 recherches sur les eBay voisins (seulement
+  si la France n'a rien) et 3 lectures de fiches : environ 500 codes nouveaux par jour au pire.
+  Les réponses sont gardées en mémoire par la fonction, et la mémoire partagée évite de
+  rappeler eBay pour un code déjà reconnu.
+- Quand ça rate, le site dit pourquoi : « Code inconnu des bases » (aucune source ne connaît
+  le code) ou « Produit trouvé (…) mais film non reconnu » (le titre ne correspond à aucun film).
+- Caméra : boutons 🔦 Lampe et 🔍 zoom quand le téléphone les permet, et conseil affiché si
+  aucun code n'est lu pendant 12 secondes.
 - Les éditions françaises absentes d'eBay restent « inconnues » au premier scan : le membre
   choisit le film à la main, et le code est ensuite reconnu pour tout le monde.
 - La liste des codes scannés reste sur le téléphone (localStorage `panierScan_<id>`) tant
