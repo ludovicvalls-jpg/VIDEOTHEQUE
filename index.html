@@ -880,6 +880,86 @@
   .notif-card .notif-text{flex:1;line-height:1.5;}
   .notif-card .notif-mark{font-size:13px;color:var(--muted);cursor:pointer;border:none;background:transparent;padding:4px 8px;white-space:nowrap;}
   .notif-card .notif-mark:hover{color:var(--cyan);}
+  /* ════════ FICHE MEMBRE (#overlayMember) : qui il est → ce qu'il aime → sa collection ════════ */
+  .fm-banniere{width:100%;height:120px;overflow:hidden;flex-shrink:0;background:linear-gradient(120deg,rgba(255,46,136,.28),rgba(46,230,255,.18) 60%,#16161f);}
+  .fm-banniere img{width:100%;height:100%;object-fit:cover;display:block;}
+  .fm-corps{padding:0 20px 16px;}
+  .fm-tete{display:flex;align-items:flex-end;gap:14px;margin-top:-38px;}
+  .fm-avatar{width:76px;height:76px;border-radius:50%;overflow:hidden;background:#1c1c26;border:3px solid var(--card);flex-shrink:0;position:relative;display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:30px;color:var(--cyan);}
+  .fm-avatar img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;}
+  .fm-ident{flex:1;min-width:0;padding-bottom:2px;}
+  .fm-nom-ligne{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .fm-nom-ligne h2{margin:0;font-size:24px;line-height:1.1;overflow-wrap:anywhere;}
+  .fm-rang:empty{display:none;}
+  .fm-rang{display:inline-flex;align-items:center;gap:6px;font-family:'Inter',sans-serif;font-size:12px;font-weight:600;color:var(--pink);padding:3px 10px 3px 3px;border-radius:999px;border:1px solid rgba(255,46,136,.4);background:rgba(255,46,136,.08);}
+  .fm-rang img{width:18px;height:27px;object-fit:cover;border-radius:2px;}
+  .fm-meta{display:flex;align-items:center;flex-wrap:wrap;gap:4px 0;margin-top:5px;font-family:'Inter',sans-serif;font-size:12px;color:var(--muted);}
+  .fm-meta > span:empty{display:none;}
+  .fm-meta > span:not(:empty) ~ span:not(:empty)::before{content:'·';margin:0 7px;color:var(--card-border);}
+  .fm-meta .confiance-btn{margin:0;padding:2px 8px;font-size:12px;}
+  .fm-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px;}
+  .fm-actions > span:empty{display:none;}
+  .fm-actions button, .fm-liens a{margin:0;font-size:13px;padding:8px 14px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;flex-direction:row;}
+  .fm-liens{display:contents;}
+  .fm-liens a{display:inline-flex;align-items:center;gap:6px;font-family:'Inter',sans-serif;color:var(--text);text-decoration:none;border:1px solid var(--card-border);border-radius:4px;}
+  .fm-liens a:hover{border-color:var(--cyan);color:var(--cyan);}
+  .fm-plus{position:relative;margin-left:auto;}
+  .fm-plus.vide{display:none;}
+  .fm-plus-btn{font-size:18px !important;line-height:1;padding:6px 12px !important;}
+  .fm-plus-menu{display:none;position:absolute;right:0;top:calc(100% + 6px);z-index:20;min-width:200px;padding:6px;background:var(--card);border:1px solid var(--card-border);border-radius:8px;box-shadow:0 12px 30px rgba(0,0,0,.6);}
+  .fm-plus.ouvert .fm-plus-menu{display:block;}
+  .fm-plus-menu button, .fm-plus-menu label{display:flex;align-items:center;gap:8px;width:100%;margin:0;padding:9px 10px;font-size:13px !important;text-align:left;background:none;border:none;border-radius:5px;color:var(--text);cursor:pointer;font-family:'Inter',sans-serif;text-transform:none;letter-spacing:0;}
+  .fm-plus-menu button:hover, .fm-plus-menu label:hover{background:#1c1c26;color:var(--text);border:none;}
+  .fm-plus-menu #memberModoBtns{display:block !important;}
+  .fm-plus-menu #memberAdminToggle:not(:empty){border-top:1px solid var(--card-border);margin-top:4px;padding-top:4px;}
+  .fm-chiffres{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-top:16px;}
+  .fm-chiffre{background:#1c1c26;border:1px solid var(--card-border);border-radius:8px;padding:10px 8px;text-align:center;font-family:'Inter',sans-serif;}
+  .fm-chiffre b{display:block;font-size:20px;font-weight:800;color:var(--cyan);line-height:1.1;}
+  .fm-chiffre span{font-size:11px;color:var(--muted);}
+  .fm-bloc{margin-top:20px;}
+  .fm-titre{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:1px;margin:0 0 10px;font-weight:400;}
+  .fm-top3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:470px;}
+  .fm-top3-film{cursor:pointer;min-width:0;}
+  .fm-top3-affiche{position:relative;aspect-ratio:2/3;border-radius:6px;overflow:hidden;background:#1c1c26;border:1px solid var(--card-border);transition:transform .15s,border-color .15s;}
+  .fm-top3-film:hover .fm-top3-affiche{transform:translateY(-3px);border-color:var(--pink);}
+  .fm-top3-affiche img{width:100%;height:100%;object-fit:cover;display:block;}
+  .fm-top3-num{position:absolute;top:6px;left:6px;width:24px;height:24px;border-radius:50%;background:rgba(13,13,20,.85);border:1px solid var(--pink);color:var(--pink);font-family:'Bebas Neue',sans-serif;font-size:16px;display:flex;align-items:center;justify-content:center;}
+  .fm-top3-titre{font-family:'Inter',sans-serif;font-size:13px;font-weight:600;margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .fm-top3-mot{font-family:'Inter',sans-serif;font-size:12px;color:var(--muted);font-style:italic;line-height:1.4;margin-top:2px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+  .fm-conseiller{margin-top:16px;padding:10px 12px;border-radius:8px;border:1px solid rgba(125,255,155,.35);background:rgba(125,255,155,.07);font-family:'Inter',sans-serif;font-size:13px;line-height:1.5;}
+  .fm-conseiller b{color:#7dff9b;}
+  .fm-onglets{display:flex;gap:2px;margin-top:24px;border-bottom:1px solid var(--card-border);overflow-x:auto;scrollbar-width:none;}
+  .fm-onglets::-webkit-scrollbar{display:none;}
+  .member-filter-btn.fm-onglet{flex-shrink:0;margin:0 0 -1px;padding:10px 14px;font-size:14px;background:none;border:none;border-bottom:2px solid transparent;border-radius:0;color:var(--muted);font-family:'Inter',sans-serif;font-weight:600;text-transform:none;letter-spacing:0;}
+  .member-filter-btn.fm-onglet:hover{background:none;border:none;border-bottom:2px solid var(--card-border);color:var(--text);}
+  .member-filter-btn.fm-onglet.active{background:none;border:none;border-bottom:2px solid var(--cyan);color:var(--text);font-weight:700;}
+  .fm-outils{display:flex;gap:8px;margin-top:12px;align-items:stretch;}
+  .fm-filtres-btn{margin:0;font-size:13px;padding:8px 12px;flex-shrink:0;}
+  .fm-filtres-btn[aria-expanded="true"]{border-color:var(--cyan);color:var(--cyan);}
+  .fm-filtres-nb:not(:empty){display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;margin-left:6px;border-radius:9px;background:var(--cyan);color:#0d0d14;font-size:11px;font-weight:800;}
+  .fm-filtres{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:10px;padding:12px;border:1px solid var(--card-border);border-radius:8px;background:#1a1a23;font-family:'Inter',sans-serif;font-size:12px;color:var(--muted);}
+  .fm-filtres label{display:flex;align-items:center;gap:6px;}
+  .fm-filtres select{font-size:13px;padding:6px 8px;}
+  .fm-case{cursor:pointer;color:var(--text);font-size:13px;}
+  .fm-case input{width:auto;margin:0;}
+  .fm-compte{font-family:'Inter',sans-serif;font-size:12px;color:var(--muted);margin:10px 0 8px;}
+  .fm-compte:empty{display:none;}
+  @media(max-width:599px){
+    .fm-corps{padding:0 14px 14px;}
+    .fm-banniere{height:96px;}
+    /* La photo chevauche la bannière, le pseudo et les infos passent dessous */
+    .fm-tete{margin-top:-34px;gap:8px;flex-direction:column;align-items:flex-start;}
+    .fm-avatar{width:68px;height:68px;}
+    .fm-nom-ligne h2{font-size:22px;}
+    .fm-actions{flex-wrap:nowrap;gap:6px;}
+    .fm-lien-txt{display:none;}
+    .fm-liens a{padding:8px 10px;}
+    .fm-chiffres{grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:6px;}
+    .fm-chiffre{padding:8px 4px;}
+    .fm-chiffre b{font-size:18px;}
+    .fm-top3{gap:8px;}
+    .fm-actions button, .fm-liens a{padding:8px 11px;}
+  }
   .member-filter-btn{font-size:13px;padding:6px 14px;}
   .member-filter-btn.active{background:var(--cyan);border-color:var(--cyan);color:#0d0d14;font-weight:700;}
   .member-filter-annotations{border-color:var(--pink);color:var(--pink);border-radius:14px;}
@@ -3188,60 +3268,80 @@
 
 <!-- MODAL COLLECTION MEMBRE -->
 <div class="overlay" id="overlayMember">
-  <div class="modal" id="memberModal" style="max-width:700px;padding:0;overflow-x:hidden;overflow-y:auto;position:relative;">
+  <div class="modal fiche-membre" id="memberModal" style="max-width:700px;padding:0;overflow-x:hidden;overflow-y:auto;position:relative;">
     <!-- Croix collante : reste visible quand toute la fiche défile -->
     <button class="modal-close-x sticky" title="Fermer" aria-label="Fermer" onclick="document.getElementById('memberCloseBtn').click()">✕</button>
-    <!-- Bannière -->
-    <div id="memberBanner" style="width:100%;height:100px;background:#1c1c26;overflow:hidden;flex-shrink:0;"></div>
-    <div style="padding:16px 20px;">
-      <div id="memberProfileHeader" style="display:flex;align-items:center;gap:16px;margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid var(--card-border);">
-        <div id="memberProfileAvatar" style="width:64px;height:64px;border-radius:50%;overflow:hidden;background:#1c1c26;border:2px solid var(--card-border);flex-shrink:0;position:relative;display:flex;align-items:center;justify-content:center;margin-top:-40px;box-shadow:0 0 0 3px var(--card);"></div>
-        <div>
-          <h2 id="memberModalTitle" style="margin:0 0 4px;"></h2>
-          <div id="memberLastSeen" style="font-family:'Inter',monospace;font-size:12px;color:var(--muted);"></div>
-          <div id="memberConfiance"></div>
-          <div id="memberProfileBadge" style="display:flex;align-items:center;gap:8px;margin-top:4px;"></div>
-        <div id="memberExternalLinks" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;"></div>
-        <div id="memberAdminToggle" style="margin-top:8px;"></div>
+    <!-- 1. Qui est le membre : bannière, photo, pseudo + rang, ville · dernière connexion · avis -->
+    <div id="memberBanner" class="fm-banniere"></div>
+    <div class="fm-corps">
+      <div id="memberProfileHeader" class="fm-tete">
+        <div id="memberProfileAvatar" class="fm-avatar"></div>
+        <div class="fm-ident">
+          <div class="fm-nom-ligne"><h2 id="memberModalTitle"></h2><span id="memberProfileBadge" class="fm-rang"></span></div>
+          <div class="fm-meta"><span id="memberVille"></span><span id="memberLastSeen"></span><span id="memberConfiance"></span></div>
         </div>
-        <div style="margin-left:auto;display:flex;flex-direction:column;gap:6px;align-items:flex-end;"><div id="memberMsgBtn"></div><div id="memberAlbumBtn"></div><div id="memberModoBtns" style="display:flex;gap:6px;"></div></div>
       </div>
-      <!-- Recherche dans la collection -->
-      <div style="display:flex;gap:8px;margin-bottom:8px;">
-        <div class="search-wrap" style="flex:1;">
-          <input type="text" id="memberSearchBox" placeholder="Chercher dans sa collection...">
+      <!-- Une seule rangée d'actions ; ce qui sert rarement est dans « • • • » -->
+      <div class="fm-actions">
+        <span id="memberMsgBtn"></span>
+        <span id="memberAlbumBtn"></span>
+        <span id="memberExternalLinks" class="fm-liens"></span>
+        <div class="fm-plus" id="memberPlus">
+          <button type="button" id="memberPlusBtn" class="fm-plus-btn" aria-haspopup="menu" aria-expanded="false" title="Plus d'actions">⋯</button>
+          <div id="memberPlusMenu" class="fm-plus-menu" role="menu">
+            <div id="memberModoBtns"></div>
+            <div id="memberAdminToggle"></div>
+          </div>
+        </div>
+      </div>
+      <!-- 2. Chiffres clés -->
+      <div id="memberChiffres" class="fm-chiffres"></div>
+      <!-- 3. Ce qu'il aime : son top 3 (coups de cœur du profil) -->
+      <div id="memberTop3Bloc" class="fm-bloc" style="display:none;">
+        <h3 class="fm-titre">❤️ Son top 3</h3>
+        <div id="memberTop3" class="fm-top3"></div>
+      </div>
+      <div id="memberConseiller" class="fm-conseiller" style="display:none;"></div>
+      <!-- 4. Sa collection : onglets, recherche, filtres repliés -->
+      <div class="fm-onglets" role="tablist">
+        <button type="button" class="member-filter-btn fm-onglet active" data-filter="all">Collection</button>
+        <button type="button" class="member-filter-btn fm-onglet" data-filter="market">Ventes et échanges</button>
+        <button type="button" class="member-filter-btn fm-onglet" data-filter="annotations">💬 Annotations</button>
+        <button type="button" class="member-filter-btn fm-onglet" data-filter="critiques" id="memberCritiquesBtn" style="display:none;">🎬 Critiques</button>
+      </div>
+      <div id="memberOutils" class="fm-outils">
+        <div class="search-wrap" style="flex:1;min-width:0;">
+          <input type="text" id="memberSearchBox" placeholder="Chercher dans sa collection (titre, acteur…)">
           <button id="clearMemberSearchBox" class="clear-btn">✕</button>
         </div>
+        <button type="button" id="memberFiltresBtn" class="fm-filtres-btn" aria-expanded="false">⚙️ Filtres<span id="memberFiltresNb" class="fm-filtres-nb"></span></button>
       </div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;align-items:center;">
-        <button class="member-filter-btn active" data-filter="all">Tous</button>
-        <button class="member-filter-btn" data-filter="trade">Échanges</button>
-        <button class="member-filter-btn" data-filter="sale">Ventes</button>
-        <button class="member-filter-btn" data-filter="steelbook">✦ SteelBook</button>
-        <button class="member-filter-btn" data-filter="watched">Vus</button>
-        <button class="member-filter-btn member-filter-annotations" data-filter="annotations">💬 Annotations</button>
-        <button class="member-filter-btn" data-filter="critiques" id="memberCritiquesBtn" style="display:none;">🎬 Critiques</button>
+      <div id="memberFiltres" class="fm-filtres" style="display:none;">
+        <label>Format
+          <select id="memberFormatFilter">
+            <option value="">Tous formats</option>
+            <option value="VHS">VHS</option>
+            <option value="DVD">DVD</option>
+            <option value="BLURAY">Blu-ray</option>
+            <option value="BLURAY4K">Blu-ray 4K</option>
+            <option value="LASERDISC">Laser Disc</option>
+          </select>
+        </label>
+        <label>Tri
+          <select id="memberSortOrder">
+            <option value="alpha">A → Z</option>
+            <option value="alpha_desc">Z → A</option>
+            <option value="year_desc">Année ↓</option>
+            <option value="year_asc">Année ↑</option>
+            <option value="added_desc">Ajout récent</option>
+            <option value="added_asc">Ajout ancien</option>
+            <option value="format">Par format</option>
+          </select>
+        </label>
+        <label class="fm-case"><input type="checkbox" id="memberOptSteelbook"> ✦ SteelBook</label>
+        <label class="fm-case"><input type="checkbox" id="memberOptVus"> 👁️ Vus</label>
       </div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;align-items:center;">
-        <select id="memberFormatFilter" style="font-family:'Inter',monospace;font-size:12px;padding:4px 8px;background:var(--card);border:1px solid var(--card-border);color:var(--text);border-radius:4px;">
-          <option value="">Tous formats</option>
-          <option value="VHS">VHS</option>
-          <option value="DVD">DVD</option>
-          <option value="BLURAY">Blu-ray</option>
-          <option value="BLURAY4K">Blu-ray 4K</option>
-          <option value="LASERDISC">Laser Disc</option>
-        </select>
-        <select id="memberSortOrder" style="font-family:'Inter',monospace;font-size:12px;padding:4px 8px;background:var(--card);border:1px solid var(--card-border);color:var(--text);border-radius:4px;">
-          <option value="alpha">A → Z</option>
-          <option value="alpha_desc">Z → A</option>
-          <option value="year_desc">Année ↓</option>
-          <option value="year_asc">Année ↑</option>
-          <option value="added_desc">Ajout récent</option>
-          <option value="added_asc">Ajout ancien</option>
-          <option value="format">Par format</option>
-        </select>
-        <span id="memberCollCount" style="font-family:'Inter',monospace;font-size:12px;color:var(--muted);margin-left:4px;"></span>
-      </div>
+      <div id="memberCollCount" class="fm-compte"></div>
       <div id="memberModalContent">
         <div class="grid" style="padding:0;" id="memberGrid"></div>
         <div id="memberLetterboxd" style="display:none;padding:12px 0;">
@@ -9034,53 +9134,61 @@ function formatDerniereConnexion(iso, court=false){
 }
 
 // ── BANNIÈRE dans la modal membre ──
+// ── FICHE MEMBRE (#overlayMember) ──
+// De haut en bas : qui il est (photo, pseudo + rang, ville · dernière connexion · avis), une rangée
+// d'actions (Message, Album, liens ; Signaler / Bloquer / Droits admin dans « • • • »), ses chiffres clés,
+// son top 3 (coups de cœur du profil), le bandeau conseiller, puis sa collection en onglets
+// (Collection / Ventes et échanges / Annotations) avec recherche et filtres repliés.
+let memberFicheJeton = 0;
 async function openMemberCollection(userId, username, onClose){
+  const jeton = ++memberFicheJeton;
   document.getElementById('memberModalTitle').textContent = username;
   document.getElementById('memberGrid').innerHTML='<div style="padding:20px;color:var(--muted);">Chargement...</div>';
   document.getElementById('overlayMember')._onClose=onClose||null;
   document.getElementById('overlayMember').classList.add('open');
   document.getElementById('memberModal').scrollTop = 0;
   document.body.classList.add('modal-open');
+  // Remise à zéro (la fiche précédente ne doit pas apparaître le temps du chargement)
+  ['memberProfileBadge','memberVille','memberLastSeen','memberConfiance','memberExternalLinks','memberChiffres','memberTop3','memberCollCount'].forEach(id=>{ document.getElementById(id).innerHTML=''; });
+  document.getElementById('memberTop3Bloc').style.display = 'none';
+  document.getElementById('memberConseiller').style.display = 'none';
+  document.getElementById('memberProfileAvatar').innerHTML = '';
+  document.getElementById('memberBanner').innerHTML = '';
+  memberFermerMenuPlus();
+  document.querySelectorAll('.member-filter-btn').forEach(b=>b.classList.toggle('active', b.dataset.filter==='all'));
 
-  // Charger le profil du membre pour la photo et le badge
-  const {data:profile} = await sb.from('profiles').select('avatar_url,avatar_position,banner_url,letterboxd_username,senscritique_username,is_admin,last_seen_at').eq('id',userId).single();
-  const {count:countExact} = await sb.from('collection').select('id', {count:'exact', head:true}).eq('user_id',userId);
+  // Profil (select * : certaines colonnes, comme conseiller, n'existent que si leur script a été exécuté)
+  const [{data:profile}, {count:countExact}] = await Promise.all([
+    sb.from('profiles').select('*').eq('id',userId).single(),
+    sb.from('collection').select('id', {count:'exact', head:true}).eq('user_id',userId)
+  ]);
+  if(jeton !== memberFicheJeton) return; // une autre fiche a été ouverte entre-temps
   const count = countExact || 0;
-  const badge = await getBadge(count);
 
-  // Dernière connexion
-  const lastSeenEl = document.getElementById('memberLastSeen');
-  lastSeenEl.innerHTML = formatDerniereConnexion(profile?.last_seen_at);
-
-  // Bannière
-  const bannerEl = document.getElementById('memberBanner');
-  if(profile?.banner_url){
-    bannerEl.innerHTML = `<img src="${safeUrl(profile.banner_url)}" style="width:100%;height:100%;object-fit:cover;">`;
-  } else {
-    bannerEl.innerHTML = '';
-    bannerEl.style.background = '#1c1c26';
-  }
-
-  // Avatar (variable locale pour ne pas écraser l'avatar du profil)
+  // Bannière et photo
+  if(profile?.banner_url) document.getElementById('memberBanner').innerHTML = `<img src="${safeUrl(profile.banner_url)}" alt="">`;
   const memberAvatarEl = document.getElementById('memberProfileAvatar');
-  const pos = profile?.avatar_position || '50% 25%';
   if(profile?.avatar_url){
-    memberAvatarEl.innerHTML = `<img src="${safeUrl(profile.avatar_url)}" style="width:100%;height:100%;object-fit:cover;object-position:${escHtml(pos)};position:absolute;top:0;left:0;">`;
+    memberAvatarEl.innerHTML = `<img src="${safeUrl(profile.avatar_url)}" alt="" style="object-position:${escHtml(profile.avatar_position || '50% 25%')};">`;
   } else {
-    memberAvatarEl.innerHTML = `<span style="font-family:'Bebas Neue',sans-serif;font-size:24px;color:var(--cyan);">${username.slice(0,1).toUpperCase()}</span>`;
+    memberAvatarEl.textContent = (username||'?').slice(0,1).toUpperCase();
   }
 
-  // Badge
-  const badgeEl = document.getElementById('memberProfileBadge');
-  if(badge){
-    badgeEl.innerHTML = (badge.poster?`<img src="${badge.poster}" style="width:32px;height:48px;object-fit:cover;border-radius:3px;border:1px solid var(--card-border);">`:'')
-      +`<div style="font-family:'Inter',monospace;font-size:13px;color:var(--pink);">${badge.name}</div>`;
-  }
+  // Ville · dernière connexion · avis
+  document.getElementById('memberVille').textContent = profile?.city ? '📍 ' + profile.city : '';
+  document.getElementById('memberLastSeen').innerHTML = formatDerniereConnexion(profile?.last_seen_at, true) || '';
+  afficherConfiance(userId, username, document.getElementById('memberConfiance'));
 
-  // Bouton message
+  // Rang (badge selon la taille de la collection)
+  getBadge(count).then(badge=>{
+    if(jeton !== memberFicheJeton || !badge) return;
+    document.getElementById('memberProfileBadge').innerHTML = (badge.poster ? `<img src="${badge.poster}" alt="">` : '') + escHtml(badge.name);
+  });
+
+  // Actions
   const msgBtnEl = document.getElementById('memberMsgBtn');
   if(userId !== currentUser.id){
-    msgBtnEl.innerHTML = `<button id="modalMsgBtn" style="font-size:13px;padding:8px 12px;">✉️ Message</button>`;
+    msgBtnEl.innerHTML = `<button id="modalMsgBtn" class="primary">✉️ Message</button>`;
     document.getElementById('modalMsgBtn').addEventListener('click',()=>{
       document.getElementById('overlayMember').classList.remove('open');
       document.body.classList.remove('modal-open');
@@ -9094,76 +9202,121 @@ async function openMemberCollection(userId, username, onClose){
     msgBtnEl.innerHTML = '';
   }
   renderMemberAlbumBtn(userId, username);
+  document.getElementById('memberExternalLinks').innerHTML = [
+    profile?.letterboxd_username ? `<a href="https://letterboxd.com/${encodeURIComponent(profile.letterboxd_username)}/" target="_blank" rel="noopener" title="Letterboxd">🎬 <span class="fm-lien-txt">Letterboxd</span></a>` : '',
+    profile?.senscritique_username ? `<a href="https://www.senscritique.com/${encodeURIComponent(profile.senscritique_username)}" target="_blank" rel="noopener" title="SensCritique">🌟 <span class="fm-lien-txt">SensCritique</span></a>` : ''
+  ].join('');
+
+  // Menu « • • • » : Signaler / Bloquer, et Droits admin pour les admins
   renderMemberModoBtns(userId, username);
-  afficherConfiance(userId, username, document.getElementById('memberConfiance'));
-
-  // Critiques Letterboxd
-  const lbBlock = document.getElementById('memberLetterboxd');
-  const lbContent = document.getElementById('memberLetterboxdContent');
-  const critiquesBtn = document.getElementById('memberCritiquesBtn');
-
-  // Liens externes
-  const linksHtml = [
-    profile?.letterboxd_username ? `<a href="https://letterboxd.com/${encodeURIComponent(profile.letterboxd_username)}/" target="_blank" style="display:inline-flex;align-items:center;gap:6px;font-family:'Inter',monospace;font-size:13px;color:var(--cyan);text-decoration:none;border:1px solid var(--card-border);padding:5px 10px;border-radius:4px;">🎬 Letterboxd</a>` : '',
-    profile?.senscritique_username ? `<a href="https://www.senscritique.com/${encodeURIComponent(profile.senscritique_username)}" target="_blank" style="display:inline-flex;align-items:center;gap:6px;font-family:'Inter',monospace;font-size:13px;color:var(--cyan);text-decoration:none;border:1px solid var(--card-border);padding:5px 10px;border-radius:4px;">🌟 Sens Critique</a>` : ''
-  ].filter(Boolean).join('');
-
-  const linksEl = document.getElementById('memberExternalLinks');
-  if(linksEl) linksEl.innerHTML = linksHtml;
-
-  // Case "Droits admin" — visible seulement si JE suis admin et que ce n'est pas ma propre fiche
   const adminToggleEl = document.getElementById('memberAdminToggle');
-  if(adminToggleEl){
-    if(currentProfile?.is_admin && userId !== currentUser.id){
-      const isTargetAdmin = !!profile?.is_admin;
-      adminToggleEl.innerHTML = `<label style="display:flex;align-items:center;gap:6px;font-family:'Inter',monospace;font-size:13px;color:var(--muted);cursor:pointer;">
-        <input type="checkbox" id="memberAdminCheckbox" ${isTargetAdmin?'checked':''}> Droits admin
-      </label>`;
-      document.getElementById('memberAdminCheckbox').addEventListener('change', async (e)=>{
-        const checked = e.target.checked;
-        const ok = confirm(checked ? `Donner les droits admin à ${username} ?` : `Retirer les droits admin à ${username} ?`);
-        if(!ok){ e.target.checked = !checked; return; }
-        const {error} = await sb.from('profiles').update({is_admin: checked}).eq('id', userId);
-        if(error){
-          alert("❌ Impossible de modifier les droits admin : " + error.message);
-          e.target.checked = !checked;
-        }
-      });
-    } else {
-      adminToggleEl.innerHTML = '';
-    }
+  if(currentProfile?.is_admin && userId !== currentUser.id){
+    adminToggleEl.innerHTML = `<label><input type="checkbox" id="memberAdminCheckbox" ${profile?.is_admin?'checked':''} style="width:auto;margin:0;"> 🛠️ Droits admin</label>`;
+    document.getElementById('memberAdminCheckbox').addEventListener('change', async (e)=>{
+      const checked = e.target.checked;
+      const ok = confirm(checked ? `Donner les droits admin à ${username} ?` : `Retirer les droits admin à ${username} ?`);
+      if(!ok){ e.target.checked = !checked; return; }
+      const {error} = await sb.from('profiles').update({is_admin: checked}).eq('id', userId);
+      if(error){ alert("❌ Impossible de modifier les droits admin : " + error.message); e.target.checked = !checked; }
+    });
+  } else {
+    adminToggleEl.innerHTML = '';
+  }
+  document.getElementById('memberPlus').classList.toggle('vide', !document.getElementById('memberModoBtns').innerHTML.trim() && !adminToggleEl.innerHTML.trim());
+
+  // Son top 3 (coups de cœur choisis dans « Mon profil »)
+  const top3 = (Array.isArray(profile?.coups_de_coeur) ? profile.coups_de_coeur : []).filter(f=>f && (f.tmdb_id || f.title)).slice(0,3);
+  if(top3.length){
+    const box = document.getElementById('memberTop3');
+    box.innerHTML = top3.map((f,i)=>`
+      <div class="fm-top3-film" data-i="${i}" title="Voir la fiche du film">
+        <div class="fm-top3-affiche">${f.poster_url ? `<img src="${safeUrl(f.poster_url)}" alt="" loading="lazy" onerror="this.remove()">` : ''}<span class="fm-top3-num">${i+1}</span></div>
+        <div class="fm-top3-titre">${escHtml(f.title||'')}</div>
+        ${f.text ? `<div class="fm-top3-mot">« ${escHtml(f.text)} »</div>` : ''}
+      </div>`).join('');
+    box.querySelectorAll('.fm-top3-film').forEach(el=>el.addEventListener('click', ()=>{
+      const f = top3[Number(el.dataset.i)];
+      if(f.tmdb_id) ouvrirFicheFilm({tmdbId: Number(f.tmdb_id), title: f.title || ''});
+    }));
+    document.getElementById('memberTop3Bloc').style.display = '';
   }
 
-  critiquesBtn.style.display = 'none';
-  lbBlock.style.display = 'none';
+  // Conseiller du vidéoclub
+  if(profile?.conseiller){
+    const c = document.getElementById('memberConseiller');
+    c.innerHTML = `💬 <b>Conseiller du vidéoclub</b>${profile.conseiller_specialites ? ' : ' + escHtml(profile.conseiller_specialites) : ''}`;
+    c.style.display = '';
+  }
+
+  // Chiffres clés (complétés une fois la collection chargée)
+  const chiffres = (vus, marche, serie) => {
+    const t = (val, lib) => `<div class="fm-chiffre"><b>${val}</b><span>${lib}</span></div>`;
+    document.getElementById('memberChiffres').innerHTML =
+      t(count, 'film' + (count>1?'s':''))
+      + t(vus ?? '…', 'vu' + (vus>1?'s':''))
+      + t(marche ?? '…', 'vente / échange')
+      + (serie ? t('🔥 ' + serie + ' j', 'série du quiz') : '');
+  };
+  chiffres(null, null, 0);
+
+  document.getElementById('memberCritiquesBtn').style.display = 'none';
+  document.getElementById('memberLetterboxd').style.display = 'none';
 
   const {data} = await lireTout(()=>sb.from('collection').select('*').eq('user_id',userId));
+  if(jeton !== memberFicheJeton) return;
   const allItems=(data||[]).map(fromRow).sort((a,b)=>a.title.localeCompare(b.title));
-  if(allItems.length===0){ document.getElementById('memberGrid').innerHTML='<div style="padding:20px;color:var(--muted);">Collection vide.</div>'; return; }
+  const nbVus = allItems.filter(i=>i.watched).length, nbMarche = allItems.filter(i=>i.forSale||i.forTrade).length;
+  chiffres(nbVus, nbMarche, 0);
+  // Série du quiz (si le quiz du jour est installé)
+  sb.rpc('quiz_classement').then(({data:q, error})=>{
+    if(error || jeton !== memberFicheJeton) return;
+    const r = (q||[]).find(x=>x.user_id===userId);
+    if(r && r.serie_actuelle > 0) chiffres(nbVus, nbMarche, r.serie_actuelle);
+  });
 
   const memberSB = document.getElementById('memberSearchBox');
   const memberClear = document.getElementById('clearMemberSearchBox');
   const memberFormatFilter = document.getElementById('memberFormatFilter');
   const memberSortOrder = document.getElementById('memberSortOrder');
+  const optSteel = document.getElementById('memberOptSteelbook');
+  const optVus = document.getElementById('memberOptVus');
   const memberCollCount = document.getElementById('memberCollCount');
+  const filtresBtn = document.getElementById('memberFiltresBtn');
+  const filtresPanneau = document.getElementById('memberFiltres');
   memberSB.value = '';
   memberFormatFilter.value = '';
   memberSortOrder.value = 'alpha';
+  optSteel.checked = false; optVus.checked = false;
+  filtresPanneau.style.display = 'none'; filtresBtn.setAttribute('aria-expanded', 'false');
 
+  const ongletActif = ()=> document.querySelector('.member-filter-btn.active')?.dataset.filter || 'all';
   const refreshMemberGrid = ()=>{
     memberClear.style.display = memberSB.value ? 'block' : 'none';
-    const active = document.querySelector('.member-filter-btn.active');
-    renderMemberGrid(active ? active.dataset.filter : 'all');
+    // Nombre de filtres actifs sur le bouton « Filtres » (le tri n'en est pas un)
+    const nb = (memberFormatFilter.value?1:0) + (optSteel.checked?1:0) + (optVus.checked?1:0);
+    document.getElementById('memberFiltresNb').textContent = nb || '';
+    renderMemberGrid(ongletActif());
   };
   memberSB.oninput = refreshMemberGrid;
   memberFormatFilter.onchange = refreshMemberGrid;
   memberSortOrder.onchange = refreshMemberGrid;
+  optSteel.onchange = refreshMemberGrid;
+  optVus.onchange = refreshMemberGrid;
   memberClear.onclick = ()=>{ memberSB.value = ''; refreshMemberGrid(); };
+  filtresBtn.onclick = ()=>{
+    const ouvrir = filtresPanneau.style.display === 'none';
+    filtresPanneau.style.display = ouvrir ? '' : 'none';
+    filtresBtn.setAttribute('aria-expanded', String(ouvrir));
+  };
 
   function renderMemberGrid(filter){
     const memberGrid = document.getElementById('memberGrid');
     const lbBlock = document.getElementById('memberLetterboxd');
     const annotationsBlock = document.getElementById('memberAnnotations');
+    // Recherche et filtres ne concernent que les films (pas les annotations)
+    const surFilms = filter !== 'annotations' && filter !== 'critiques';
+    document.getElementById('memberOutils').style.display = surFilms ? '' : 'none';
+    if(!surFilms){ filtresPanneau.style.display = 'none'; filtresBtn.setAttribute('aria-expanded', 'false'); }
 
     if(filter === 'critiques'){
       memberGrid.style.display = 'none';
@@ -9191,10 +9344,9 @@ async function openMemberCollection(userId, username, onClose){
     const sort = memberSortOrder.value;
 
     let items = allItems.slice();
-    if(filter==='trade') items=items.filter(i=>i.forTrade);
-    else if(filter==='sale') items=items.filter(i=>i.forSale);
-    else if(filter==='steelbook') items=items.filter(i=>i.isSteelbook);
-    else if(filter==='watched') items=items.filter(i=>i.watched);
+    if(filter==='market') items=items.filter(i=>i.forSale||i.forTrade);
+    if(optSteel.checked) items=items.filter(i=>i.isSteelbook);
+    if(optVus.checked) items=items.filter(i=>i.watched);
     if(fmt) items=items.filter(i=>i.format===fmt);
     if(search) items=items.filter(i=>{
       const hay=[i.title,i.titleOriginal,i.notes,i.castCrew,i.shelf].filter(Boolean).join(' ').toLowerCase();
@@ -9213,22 +9365,23 @@ async function openMemberCollection(userId, username, onClose){
       return 0;
     });
 
-    memberCollCount.textContent = items.length + ' titre' + (items.length>1?'s':'');
-    if(items.length===0){ document.getElementById('memberGrid').innerHTML='<div style="padding:20px;color:var(--muted);">Aucun titre.</div>'; return; }
-    document.getElementById('memberGrid').innerHTML=items.map(it=>{
+    memberCollCount.textContent = items.length + ' titre' + (items.length>1?'s':'') + (items.length !== allItems.length ? ' sur ' + allItems.length : '');
+    if(allItems.length===0){ memberGrid.innerHTML='<div style="padding:20px;color:var(--muted);">Collection vide.</div>'; memberCollCount.textContent=''; return; }
+    if(items.length===0){ memberGrid.innerHTML='<div style="padding:20px;color:var(--muted);">' + (filter==='market' && !search && !fmt && !optSteel.checked && !optVus.checked ? 'Rien en vente ni à l\'échange pour le moment.' : 'Aucun titre ne correspond.') + '</div>'; return; }
+    memberGrid.innerHTML=items.map(it=>{
       const contactable = (it.forSale||it.forTrade) && userId!==currentUser.id;
       const badgesHtml=[
-        it.forSale?'<span class="sale-badge">VENTE'+(it.salePrice?' '+it.salePrice+'€':'')+'</span>':(it.forTrade?'<span class="trade-badge">ÉCHANGE</span>':''),
+        it.forSale?'<span class="sale-badge">VENTE'+(it.salePrice?' '+escHtml(it.salePrice)+'€':'')+'</span>':(it.forTrade?'<span class="trade-badge">ÉCHANGE</span>':''),
         it.isSteelbook?'<span style="font-family:Inter,monospace;font-size:11px;font-weight:700;padding:2px 6px;border-radius:2px;background:linear-gradient(90deg,#ff2e88,#2ee6ff);color:#0d0d14;">STEELBOOK®</span>':'',
         contactable?'<span style="font-family:Inter,monospace;font-size:11px;color:var(--cyan);">✉️ Contacter</span>':''
       ].filter(Boolean).join('');
-      return '<div class="tape '+(it.isSteelbook?'steelbook':'')+'" style="cursor:pointer;" data-id="'+it.id+'">'
+      return '<div class="tape '+(it.isSteelbook?'steelbook':'')+'" style="cursor:pointer;" data-id="'+escHtml(it.id)+'">'
         +'<div class="poster-wrap">'
         +fmtBannerHtml(it.format)
         +(it.publicNote?'<span class="public-note-icon" title="Ce film a une note publique">💬</span>':'')
-        +(it.posterUrl?'<img src="'+it.posterUrl+'" alt="'+it.title+'">'
-          :'<div class="poster-placeholder">'+it.title+'</div>')+'</div>'
-        +'<div class="tape-info"><p class="tape-title">'+it.title+'</p>'+(it.year?'<span class="tape-year">'+it.year+'</span>':'')+'</div>'
+        +(it.posterUrl?'<img src="'+safeUrl(it.posterUrl)+'" alt="'+escHtml(it.title)+'" loading="lazy">'
+          :'<div class="poster-placeholder">'+escHtml(it.title)+'</div>')+'</div>'
+        +'<div class="tape-info"><p class="tape-title">'+escHtml(it.title)+'</p>'+(it.year?'<span class="tape-year">'+escHtml(it.year)+'</span>':'')+'</div>'
         +(badgesHtml?'<div class="tape-bottom"><div class="tape-format-row">'+badgesHtml+'</div></div>':'')
         +'</div>';
     }).join('');
@@ -9236,7 +9389,7 @@ async function openMemberCollection(userId, username, onClose){
     // Clic sur une fiche → ouvre le détail du film (notes, note publique + commentaires,
     // et le bouton "Contacter" si le titre est en vente/échange, géré directement dans la fiche)
     document.querySelectorAll('#memberGrid .tape').forEach(card=>{
-      const it = items.find(i=>i.id===card.dataset.id);
+      const it = items.find(i=>String(i.id)===card.dataset.id);
       if(!it) return;
       card.addEventListener('click', ()=> openMemberFilm(it, userId, username));
     });
@@ -9251,6 +9404,21 @@ async function openMemberCollection(userId, username, onClose){
     };
   });
 }
+
+// Menu « • • • » de la fiche membre
+function memberFermerMenuPlus(){
+  document.getElementById('memberPlus').classList.remove('ouvert');
+  document.getElementById('memberPlusBtn').setAttribute('aria-expanded', 'false');
+}
+document.getElementById('memberPlusBtn').addEventListener('click', e=>{
+  e.stopPropagation();
+  const p = document.getElementById('memberPlus');
+  const ouvrir = !p.classList.contains('ouvert');
+  p.classList.toggle('ouvert', ouvrir);
+  e.currentTarget.setAttribute('aria-expanded', String(ouvrir));
+});
+document.addEventListener('click', e=>{ if(!e.target.closest('#memberPlus')) memberFermerMenuPlus(); });
+document.getElementById('memberPlusMenu').addEventListener('click', e=>{ if(e.target.closest('button')) setTimeout(memberFermerMenuPlus, 0); });
 
 let pendingAvatarUrl = null;
 let avatarOffsetX = 50; // position en % (0=gauche, 100=droite)
@@ -12766,7 +12934,7 @@ function openCardViewer(c){
 function renderMemberAlbumBtn(userId, username){
   const el = document.getElementById('memberAlbumBtn');
   if(!el) return;
-  el.innerHTML = '<button type="button" id="modalAlbumBtn" style="font-size:11px;padding:8px 12px;"><span class="ico-album"></span>Album</button>';
+  el.innerHTML = '<button type="button" id="modalAlbumBtn"><span class="ico-album"></span>Album</button>';
   document.getElementById('modalAlbumBtn').addEventListener('click', () => {
     document.getElementById('overlayMember').classList.remove('open');
     document.body.classList.remove('modal-open');
