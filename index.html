@@ -1086,6 +1086,104 @@
   }
   /* Pas de bouton par-dessus les fenêtres ouvertes */
   body:has(.overlay.open) .conseillers-btn, body:has(.scan-ecran.ouvert) .conseillers-btn, body:has(.booster-overlay.open) .conseillers-btn{display:none !important;}
+  /* ════════ QUIZ DU JOUR ════════ */
+  /* Bouton flottant en bas à gauche : déplié 8 s, puis réduit à 🎯 + point rose (déplié au survol) */
+  .quiz-jour-btn{display:none;position:fixed;left:16px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:200001;align-items:center;animation:conseillersArrive .35s ease;}
+  body.quiz-a-faire .quiz-jour-btn{display:inline-flex;}
+  .quiz-jour-ouvrir{display:inline-flex;align-items:center;gap:8px;margin:0;padding:10px 16px;border-radius:999px;font-family:'Inter',sans-serif;font-size:14px;font-weight:700;text-transform:none;letter-spacing:0;
+    background:rgba(13,13,20,.9);border:1px solid var(--cyan);color:#fff;box-shadow:0 6px 20px rgba(46,230,255,.25);cursor:pointer;position:relative;}
+  .quiz-jour-ouvrir:hover{background:rgba(46,230,255,.15);border-color:var(--cyan);color:#fff;}
+  .quiz-jour-ico{font-size:17px;line-height:1;}
+  .quiz-jour-serie{color:#ffb36b;font-size:13px;}
+  .quiz-jour-serie:empty{display:none;}
+  .quiz-jour-point{display:none;position:absolute;top:4px;right:4px;width:9px;height:9px;border-radius:50%;background:var(--pink);box-shadow:0 0 6px var(--pink);}
+  .quiz-jour-btn.compact .quiz-jour-ouvrir{padding:10px 12px;}
+  .quiz-jour-btn.compact .quiz-jour-texte, .quiz-jour-btn.compact .quiz-jour-serie{display:none;}
+  .quiz-jour-btn.compact .quiz-jour-point{display:block;}
+  @media(hover:hover){
+    .quiz-jour-btn.compact:hover .quiz-jour-texte{display:inline;}
+    .quiz-jour-btn.compact:hover .quiz-jour-serie:not(:empty){display:inline;}
+    .quiz-jour-btn.compact:hover .quiz-jour-point{display:none;}
+    .quiz-jour-btn.compact:hover .quiz-jour-ouvrir{padding:10px 16px;}
+  }
+  .quiz-jour-fermer{position:absolute;top:-7px;right:-7px;width:20px;height:20px;padding:0;margin:0;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-size:10px;line-height:1;background:#1c1c26;border:1px solid var(--card-border);color:var(--muted);cursor:pointer;}
+  .quiz-jour-fermer:hover{color:#fff;border-color:var(--muted);}
+  .quiz-jour-btn.compact .quiz-jour-fermer{display:none;}
+  @media(hover:hover){ .quiz-jour-btn.compact:hover .quiz-jour-fermer{display:flex;} }
+  @media(max-width:599px){
+    .quiz-jour-btn{left:12px;bottom:calc(76px + env(safe-area-inset-bottom));}
+    .quiz-jour-ouvrir{padding:9px 14px;font-size:13px;}
+    body:has(#installBandeau.visible) .quiz-jour-btn, body:has(#pleinEcranBandeau.visible) .quiz-jour-btn{bottom:calc(138px + env(safe-area-inset-bottom));}
+    body:has(#msgInput:focus) .quiz-jour-btn, body:has(#sectionMessages.active .conversation-view.open) .quiz-jour-btn{display:none !important;}
+  }
+  /* Ni par-dessus une fenêtre, ni sur la page du quiz elle-même */
+  body:has(.overlay.open) .quiz-jour-btn, body:has(.scan-ecran.ouvert) .quiz-jour-btn, body:has(.booster-overlay.open) .quiz-jour-btn,
+  body:has(#listeEcran.ouvert) .quiz-jour-btn, body:has(#hamburgerMenu.open) .quiz-jour-btn,
+  body:has(#sectionExtras.active #extrasQuiz[style*="block"]) .quiz-jour-btn{display:none !important;}
+  .quiz-point{display:none;width:8px;height:8px;border-radius:50%;background:var(--pink);margin-left:6px;vertical-align:middle;box-shadow:0 0 6px var(--pink);}
+  body.quiz-dispo .quiz-point{display:inline-block;}
+  /* Page du quiz */
+  .quiz-attente{color:var(--muted);font-size:14px;font-family:'Inter',sans-serif;}
+  .quiz-cache{color:var(--pink);font-style:normal;letter-spacing:-1px;}
+  .quiz-erreur{font-family:'Inter',sans-serif;font-size:12px;color:#ffb36b;margin-top:8px;}
+  .quiz-erreur:empty{display:none;}
+  .quiz-indice{font-family:'Inter',sans-serif;font-size:13px;color:var(--pink);margin-bottom:10px;min-height:16px;}
+  .quiz-sugg-liste{position:absolute;top:100%;left:0;right:0;background:var(--card);border:1px solid var(--card-border);border-radius:0 0 6px 6px;z-index:10;max-height:240px;overflow-y:auto;display:none;}
+  .quiz-sugg{display:flex;align-items:center;gap:10px;padding:8px 12px;cursor:pointer;}
+  .quiz-sugg:hover{background:#1c1c26;}
+  .quiz-actions{display:flex;gap:8px;flex-wrap:wrap;}
+  .quiz-actions button{margin:0;}
+  .quiz-regle{font-family:'Inter',sans-serif;font-size:12px;color:var(--muted);margin-top:12px;}
+  .quiz-pret{text-align:center;padding:6px 0;}
+  .quiz-pret p{font-family:'Inter',sans-serif;font-size:14px;line-height:1.55;margin:0 0 12px;}
+  .quiz-pret .quiz-regle{font-size:12px;margin:0 0 16px;}
+  .quiz-pret button{margin:0 6px 8px;}
+  .quiz-pret-chrono{font-family:'Bebas Neue',sans-serif;font-size:44px;line-height:1;color:var(--cyan);margin-bottom:10px;}
+  .quiz-chrono{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-family:'Inter',sans-serif;font-size:14px;font-weight:700;color:var(--cyan);}
+  .quiz-chrono-barre{flex:1;height:6px;border-radius:3px;background:#1c1c26;overflow:hidden;}
+  .quiz-chrono-barre > div{height:100%;background:var(--cyan);transition:width .25s linear;}
+  .quiz-chrono span{min-width:38px;text-align:right;}
+  .quiz-chrono.urgent{color:#ff4444;}
+  .quiz-chrono.urgent .quiz-chrono-barre > div{background:#ff4444;}
+  .quiz-protege{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;}
+  .quiz-resultat-affiche{width:70px;height:105px;object-fit:cover;border-radius:4px;flex-shrink:0;}
+  #extrasQuizCard > button{margin:0 8px 8px 0;}
+  .quiz-jour-date{font-family:'Inter',sans-serif;font-size:13px;color:var(--muted);margin-bottom:8px;}
+  .quiz-jour-debut p{font-family:'Inter',sans-serif;font-size:14px;line-height:1.55;margin:0 0 16px;}
+  .quiz-jour-debut button{margin:0 8px 8px 0;}
+  .quiz-libre-btn{font-size:13px;}
+  .quiz-jour-fait{text-align:center;}
+  .quiz-jour-score{font-family:'Bebas Neue',sans-serif;font-size:52px;line-height:1;color:var(--cyan);}
+  .quiz-jour-points{font-family:'Inter',sans-serif;font-size:14px;color:var(--text);margin:6px 0 14px;}
+  .quiz-jour-demain{font-family:'Inter',sans-serif;font-size:13px;color:var(--muted);margin:14px 0 12px;}
+  .quiz-tuiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px;}
+  .quiz-tuile{background:var(--card);border:1px solid var(--card-border);border-radius:8px;padding:10px 8px;text-align:center;font-family:'Inter',sans-serif;}
+  .quiz-tuile-val{font-size:20px;font-weight:800;color:var(--cyan);white-space:nowrap;}
+  .quiz-tuile-lib{font-size:12px;color:var(--text);margin-top:2px;}
+  .quiz-tuile-sous{font-size:11px;color:var(--muted);margin-top:3px;}
+  .quiz-histo-titre{font-family:'Inter',sans-serif;font-size:12px;color:var(--muted);margin-bottom:6px;}
+  .quiz-histo{display:flex;gap:4px;margin-bottom:16px;}
+  .quiz-jour-case{flex:1;height:14px;border-radius:3px;background:#1c1c26;border:1px solid var(--card-border);}
+  .quiz-jour-case.bof{background:rgba(255,68,68,.55);border-color:transparent;}
+  .quiz-jour-case.bien{background:rgba(46,230,255,.45);border-color:transparent;}
+  .quiz-jour-case.top{background:var(--cyan);border-color:transparent;}
+  .quiz-jour-case.auj{outline:1px solid var(--pink);outline-offset:1px;}
+  @media(max-width:599px){ .quiz-tuiles{grid-template-columns:repeat(2,1fr);} }
+  .quiz-classement-bloc{margin-top:20px;}
+  .quiz-onglets{display:flex;gap:6px;margin-bottom:8px;}
+  .quiz-onglet{margin:0;font-size:13px;padding:6px 12px;}
+  .quiz-onglet.actif{border-color:var(--cyan);color:var(--cyan);}
+  .quiz-ligne{display:flex;align-items:center;gap:12px;padding:9px 10px;border-bottom:1px solid var(--card-border);font-family:'Inter',sans-serif;}
+  .quiz-ligne.moi{background:rgba(46,230,255,.06);}
+  .quiz-rang{width:30px;text-align:center;font-size:15px;color:var(--muted);flex-shrink:0;}
+  .quiz-avatar{width:34px;height:34px;border-radius:50%;overflow:hidden;background:#1c1c26;border:2px solid var(--card-border);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:17px;color:var(--cyan);}
+  .quiz-nom{flex:1;min-width:0;font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .quiz-moi{font-size:12px;color:var(--muted);font-weight:400;}
+  .quiz-sous{font-size:12px;color:var(--muted);font-weight:400;}
+  .quiz-val{font-size:15px;color:var(--cyan);flex-shrink:0;font-weight:700;}
+  .quiz-rappel{display:flex;align-items:center;gap:8px;margin-top:16px;font-family:'Inter',sans-serif;font-size:13px;color:var(--muted);cursor:pointer;}
+  .quiz-rappel input{width:auto;margin:0;}
 
   /* ════════ SCAN DES CODES-BARRES ════════ */
   .scan-ecran{display:none;position:fixed;inset:0;z-index:100006;background:var(--bg);flex-direction:column;}
@@ -1829,8 +1927,8 @@
       </div>
       <div class="extras-card" id="extrasCardQuiz" onclick="showExtrasSection('extrasQuiz')">
         <div class="extras-card-icon">🎯</div>
-        <div class="extras-card-title">Quiz Ciné</div>
-        <div class="extras-card-desc">Retrouvez un film à partir de son synopsis mystère</div>
+        <div class="extras-card-title">Quiz du jour<span class="quiz-point" title="Le quiz du jour t'attend"></span></div>
+        <div class="extras-card-desc">Chaque jour, 10 synopsis mystère : série, points et classement des membres</div>
       </div>
       <div class="extras-card" onclick="showExtrasSection('extrasFlashback')">
         <div class="extras-card-icon">⏪</div>
@@ -2011,10 +2109,19 @@
   <!-- SOUS-SECTION QUIZ -->
   <div id="extrasQuiz" style="display:none;padding:20px 24px;max-width:560px;margin:0 auto;">
     <button onclick="showExtrasSection(null)" style="font-family:'Inter',monospace;font-size:13px;margin-bottom:16px;">← Retour aux Extras</button>
-    <h2 style="font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:1px;margin:0 0 4px;">🎯 Le Synopsis Mystère</h2>
-    <p style="font-family:'Inter',monospace;font-size:13px;color:var(--muted);margin:0 0 16px;">Retrouvez le film à partir de son synopsis</p>
+    <h2 style="font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:1px;margin:0 0 4px;">🎯 Le Quiz du jour · Synopsis mystère</h2>
+    <p id="quizSousTitre" style="font-family:'Inter',monospace;font-size:13px;color:var(--muted);margin:0 0 16px;">Retrouvez le film à partir de son synopsis</p>
+    <div id="quizJourBloc" style="display:none;"><div id="quizStats"></div></div>
     <div id="extrasQuizCard" style="background:var(--card);border:1px solid var(--card-border);border-radius:8px;padding:20px;">
       <button onclick="initExtrasQuiz()" class="primary">Lancer le quiz</button>
+    </div>
+    <div id="quizClassementBloc" class="quiz-classement-bloc">
+      <div class="quiz-onglets">
+        <button type="button" class="quiz-onglet actif" data-qc="general">🏆 Classement général</button>
+        <button type="button" class="quiz-onglet" data-qc="jour">📅 Aujourd'hui</button>
+      </div>
+      <div id="quizClassement"></div>
+      <label class="quiz-rappel"><input type="checkbox" id="quizRappelCase"> Me rappeler le quiz chaque jour (petit bouton 🎯 en bas à gauche)</label>
     </div>
   </div>
 </div>
@@ -3299,6 +3406,11 @@
 </div>
 
 <button id="remonterBtn" title="Remonter en haut" aria-label="Remonter en haut">↑</button>
+<!-- Quiz du jour : petit bouton en bas à gauche tant que le quiz du jour n'est pas terminé (quizMajBouton) -->
+<div id="quizJourBtn" class="quiz-jour-btn">
+  <button type="button" id="quizJourOuvrir" class="quiz-jour-ouvrir"><span class="quiz-jour-ico">🎯</span><span class="quiz-jour-point"></span><span id="quizJourTexte" class="quiz-jour-texte">Quiz du jour</span><span id="quizJourSerie" class="quiz-jour-serie"></span></button>
+  <button type="button" id="quizJourFermer" class="quiz-jour-fermer" title="Masquer jusqu'à demain" aria-label="Masquer le quiz jusqu'à demain">✕</button>
+</div>
 <!-- Conseillers du vidéoclub : visible quand au moins un conseiller (autre que moi) est en ligne -->
 <button type="button" id="conseillersBtn" class="conseillers-btn" aria-haspopup="dialog" aria-expanded="false">
   <span class="conseillers-point"></span><span id="conseillersBtnNombre" class="conseillers-nombre">1</span><span id="conseillersBtnTexte" class="conseillers-texte">1 conseiller disponible</span>
@@ -3470,6 +3582,7 @@ async function onLogin(user){
   setTimeout(proposerVille, 2500); // ville vide et jamais refusée
   setTimeout(proposerInstallation, 4000);
   setTimeout(()=>proposerPleinEcran(), 9000); // mobile : proposé une fois, jamais imposé // mobile uniquement, jamais une fois installée
+  setTimeout(()=>quizProposer().catch(e=>console.warn('Quiz du jour :', e)), 5000); // petit bouton 🎯 en bas à gauche, jamais de popup
   await chargerModeration(); // membres bloqués (avant le fil et les messages) + signalements pour les admins
   try{ conseillersDemarrer(); }catch(e){ console.warn('Conseillers non démarrés :', e); } // conseillers du vidéoclub en ligne (et moi, si je le suis)
   await loadCollection();
@@ -3487,6 +3600,8 @@ function onLogout(){
   document.getElementById("pleinEcranBandeau")?.classList.remove("visible");
   if(document.getElementById("scanEcran")?.classList.contains("ouvert")) scanFermer();
   conseillersArreter();
+  document.body.classList.remove('quiz-a-faire', 'quiz-dispo');
+  quizArreterChrono(); quizQuestion=null; quizMoi=null; quizJourVu=null; quizJourOk=null; extrasQuizState=null;
   currentUser=null; currentProfile=null; collection=[]; wantlist=[];
   membresBloques=new Set();
   document.body.classList.remove('modo-a-traiter');
@@ -5494,7 +5609,7 @@ function showExtrasSection(id){
   document.getElementById('extrasFilms').style.display = id==='extrasFilms' ? 'block' : 'none';
   document.getElementById('extrasQuiz').style.display = id==='extrasQuiz' ? 'block' : 'none';
   if(id==='extrasFilms') buildExtrasKonbiniGrid();
-  if(id==='extrasQuiz') document.getElementById('extrasQuizCard').innerHTML = '<button onclick="initExtrasQuiz()" class="primary">Lancer le quiz</button>';
+  if(id==='extrasQuiz') quizAccueil();
 }
 
 document.querySelectorAll('.nav-tab').forEach(tab=>{
@@ -5700,34 +5815,293 @@ async function loadExtrasShelf(item, cardEl, type){
   });
 }
 
-// ── QUIZ ──
-let extrasQuizState = null;
+// ── QUIZ DU JOUR (script supabase/2026-12-03_20_quiz_du_jour.sql) ──
+// Un synopsis par jour, le même pour tous. La base tire le film (TMDB) et corrige : le site ne connaît
+// la réponse qu'après avoir répondu et ne peut pas écrire de score (fonctions quiz_question, quiz_indice,
+// quiz_repondre, quiz_classement, quiz_classement_jour).
+// L'ancien quiz au hasard reste disponible en « entraînement libre » (5 films, rien n'est enregistré).
+let quizJourOk = null;       // null = pas encore vérifié ; false = script SQL non exécuté (quiz libre seulement)
+let quizQuestion = null;     // réponse de quiz_question() : {jour, synopsis, indice, reponse, indisponible}
+let quizMoi = null;          // ma ligne de quiz_classement() (séries, points…)
+let quizJourVu = null;       // jour pour lequel le bouton flottant a été calculé
+let quizOngletClassement = 'general';
+let quizEnvoi = false;       // réponse en cours d'envoi
+const QUIZ_DUREE = 60;       // secondes pour répondre (affichage ; c'est quiz_duree() en base qui fait foi)
+let extrasQuizState = null;  // entraînement libre : {films, idx, score, pips, jokerLettre}
 
+function quizJourCle(){
+  return new Intl.DateTimeFormat('en-CA', {timeZone:'Europe/Paris', year:'numeric', month:'2-digit', day:'2-digit'}).format(new Date());
+}
+function quizNumeroJour(jour){ const [a,m,j] = jour.split('-').map(Number); return Math.floor(Date.UTC(a, m-1, j) / 86400000); }
+function quizDecalerJour(jour, n){ return new Date((quizNumeroJour(jour) + n) * 86400000).toISOString().slice(0,10); }
+function quizDateLisible(jour){
+  const [a,m,j] = jour.split('-').map(Number);
+  return new Date(Date.UTC(a, m-1, j, 12)).toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long', timeZone:'UTC'});
+}
+
+// Titres des films préférés des Extras (entraînement libre) : [{t, an}], sans doublon
 function getAllQuizTitres(){
-  const pool = [];
+  const vus = new Set(), pool = [];
   Object.values(KONBINI_PREVIEWS).forEach(titres=>titres.forEach(titre=>{
-    const t = titre.replace(/\s+\(\d{4}\)$/, ''); // « Stalker (1979) » → « Stalker »
-    if(!pool.includes(t)) pool.push(t);
+    const m = titre.match(/^(.*?)\s+\((\d{4})\)$/); // « Stalker (1979) » → Stalker, 1979
+    const f = m ? {t:m[1], an:m[2]} : {t:titre, an:''};
+    const cle = f.t.toLowerCase() + '|' + f.an;
+    if(!vus.has(cle)){ vus.add(cle); pool.push(f); }
   }));
   return pool;
 }
 
 function shuffleArr(arr){ const a=arr.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
 
+async function quizFicheFilm(f){
+  const base = `https://api.themoviedb.org/3/search/movie?api_key=${TMDB_KEY}&query=${encodeURIComponent(f.t)}&language=fr-FR`;
+  try{
+    let d = await tmdbFileJson(base + (f.an ? '&primary_release_year=' + f.an : ''), true);
+    if(!d.results?.length && f.an) d = await tmdbFileJson(base, true);
+    const m = d.results?.[0];
+    return (m && m.overview && m.overview.length > 40 && m.poster_path)
+      ? {id:m.id, titre:m.title, original:m.original_title, annee:(m.release_date||'').slice(0,4), poster:m.poster_path, overview:m.overview}
+      : null;
+  }catch{ return null; }
+}
+
+// Entraînement : le titre est masqué dans le synopsis (pour le quiz du jour, la base le fait)
+function quizSynopsis(film){
+  let t = escHtml(film.overview || '');
+  [film.titre, film.original].filter(x=>x && x.length >= 3).forEach(x=>{
+    const re = new RegExp(escHtml(x).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+    t = t.replace(re, '▒▒▒▒');
+  });
+  return quizSurligner(t);
+}
+function quizSurligner(html){ return html.replace(/▒+/g, '<span class="quiz-cache">▒▒▒▒</span>'); }
+
+// La question du jour (la base tire le film au premier appel de la journée)
+async function quizChargerQuestion(){
+  if(!currentUser) return null;
+  const {data, error} = await sb.rpc('quiz_question');
+  if(error){ quizJourOk = false; quizQuestion = null; console.warn('Quiz du jour indisponible :', error.message); return null; }
+  quizJourOk = true;
+  quizQuestion = data || null;
+  return quizQuestion;
+}
+async function quizChargerMoi(){
+  if(!currentUser || !quizJourOk) return null;
+  const {data, error} = await sb.rpc('quiz_classement');
+  if(error){ console.warn('Stats du quiz non lues :', error.message); return quizMoi; }
+  quizMoi = (data || []).find(r=>r.user_id === currentUser.id) || null;
+  return quizMoi;
+}
+function quizDejaJoue(){ return !!(quizQuestion && quizQuestion.reponse); }
+
+// ── Bouton flottant « Quiz du jour » (en bas à gauche) ──
+// Affiché tant que le quiz du jour n'est pas fait, jamais par-dessus une fenêtre.
+// Déplié 8 s à son arrivée puis réduit à l'icône. « ✕ » le masque jusqu'à demain ;
+// la case « Me rappeler le quiz chaque jour » de la page du quiz le coupe pour de bon (par appareil).
+let quizMinuteurCompact = null;
+function quizRappelActif(){ return !!currentUser && localStorage.getItem('quizRappel_' + currentUser.id) !== '0'; }
+function quizMajBouton(deplier){
+  const jour = quizJourCle();
+  const aFaire = !!currentUser && quizJourOk === true && !!quizQuestion && !quizQuestion.indisponible && !quizDejaJoue();
+  document.body.classList.toggle('quiz-dispo', aFaire); // point sur la carte du quiz dans les Extras
+  const montrer = aFaire && quizRappelActif() && localStorage.getItem('quizMasque_' + currentUser.id) !== jour;
+  const btn = document.getElementById('quizJourBtn');
+  const serie = quizMoi && quizMoi.serie_actuelle > 0 && quizMoi.derniere !== jour ? quizMoi.serie_actuelle : 0;
+  document.getElementById('quizJourSerie').textContent = serie ? '🔥 ' + serie : '';
+  btn.title = serie ? `Quiz du jour : ta série de ${serie} jour${serie>1?'s':''} continue si tu joues aujourd'hui` : 'Quiz du jour';
+  const avant = document.body.classList.contains('quiz-a-faire');
+  document.body.classList.toggle('quiz-a-faire', montrer);
+  if(montrer && (deplier || !avant)){
+    btn.classList.remove('compact');
+    clearTimeout(quizMinuteurCompact);
+    quizMinuteurCompact = setTimeout(()=>btn.classList.add('compact'), 8000);
+  }
+}
+async function quizProposer(){
+  if(!currentUser) return;
+  quizJourVu = quizJourCle();
+  await quizChargerQuestion();
+  if(quizJourOk) await quizChargerMoi();
+  quizMajBouton(true);
+}
+function quizOuvrir(){
+  showSection('sectionExtras');
+  showExtrasSection('extrasQuiz');
+  document.getElementById('extrasQuiz').scrollIntoView({behavior:'smooth', block:'start'});
+}
+document.getElementById('quizJourOuvrir').addEventListener('click', quizOuvrir);
+document.getElementById('quizJourFermer').addEventListener('click', e=>{
+  e.stopPropagation();
+  if(currentUser) localStorage.setItem('quizMasque_' + currentUser.id, quizJourCle());
+  quizMajBouton();
+});
+// Nouveau jour pendant que la page reste ouverte : le bouton revient
+setInterval(()=>{ if(currentUser && quizJourVu && quizJourCle() !== quizJourVu) quizProposer(); }, 60000);
+document.addEventListener('visibilitychange', ()=>{
+  if(document.visibilityState === 'visible' && currentUser && quizJourVu && quizJourCle() !== quizJourVu) quizProposer();
+});
+
+// ── Page du quiz (Extras) ──
+async function quizAccueil(){
+  const card = document.getElementById('extrasQuizCard');
+  document.getElementById('quizRappelCase').checked = quizRappelActif();
+  card.innerHTML = '<div class="quiz-attente">Chargement du quiz du jour…</div>';
+  await quizChargerQuestion();
+  const avecJour = quizJourOk === true;
+  document.getElementById('quizJourBloc').style.display = avecJour ? '' : 'none';
+  document.getElementById('quizClassementBloc').style.display = avecJour ? '' : 'none';
+  document.getElementById('quizSousTitre').textContent = avecJour
+    ? 'Chaque jour, un synopsis mystère, le même pour tout le monde. Une seule réponse : garde ta série !'
+    : 'Retrouvez le film à partir de son synopsis';
+  if(!avecJour){ card.innerHTML = '<button onclick="initExtrasQuiz()" class="primary">Lancer le quiz</button>'; return; }
+  quizMajBouton();
+  quizAfficherCarteJour();
+  quizAfficherStats();
+  quizAfficherClassement();
+}
+
+function quizAfficherCarteJour(){
+  const card = document.getElementById('extrasQuizCard');
+  const q = quizQuestion;
+  extrasQuizState = null;
+  if(!q || q.indisponible){
+    card.innerHTML = `<div class="quiz-attente">Le quiz du jour n'a pas pu être préparé (TMDB ne répond pas). Réessaie dans un moment.</div>
+      <button onclick="quizAccueil()" style="margin-top:12px;">↻ Réessayer</button> <button onclick="initExtrasQuiz()">🎲 Entraînement libre</button>`;
+    return;
+  }
+  const date = `<div class="quiz-jour-date">Quiz du ${escHtml(quizDateLisible(q.jour))}</div>`;
+  const duree = q.duree || QUIZ_DUREE;
+  quizArreterChrono();
+  if(q.reponse){ card.innerHTML = date + quizResultatHtml(q.reponse); return; }
+  if(q.synopsis == null){
+    // Pas commencé : la base n'a pas encore envoyé le synopsis
+    card.innerHTML = `${date}
+      <div class="quiz-pret">
+        <div class="quiz-pret-chrono">⏱️ ${duree} s</div>
+        <p>Un synopsis, un film à retrouver. Le chrono démarre dès que le synopsis s'affiche et <strong>ne s'arrête pas</strong>, même si tu quittes la page.</p>
+        <p class="quiz-regle">Une seule réponse. 10 points (5 avec l'indice) + 1 point par jour de série (jusqu'à +5).</p>
+        <button onclick="quizCommencer()" class="primary">▶ Afficher le synopsis</button>
+        <button onclick="initExtrasQuiz()" class="quiz-libre-btn">🎲 Entraînement libre</button>
+      </div>
+      <div id="quizErreurEnvoi" class="quiz-erreur"></div>`;
+    return;
+  }
+  card.innerHTML = `${date}
+    <div class="quiz-chrono" id="quizChrono"><div class="quiz-chrono-barre"><div id="quizChronoBarre"></div></div><span id="quizChronoTexte"></span></div>
+    <div class="quiz-synopsis quiz-protege" oncopy="return false" oncut="return false" oncontextmenu="return false">${quizSurligner(escHtml(q.synopsis))}</div>
+    <div id="quizJourIndice" class="quiz-indice">${q.indice ? '💡 ' + escHtml(q.indice) : ''}</div>
+    <div style="position:relative;margin-bottom:12px;">
+      <input id="extrasQuizInput" type="text" placeholder="Nom du film…" autocomplete="off" oninput="extrasQuizSearch(this.value)" style="width:100%;">
+      <div id="extrasQuizSugg" class="quiz-sugg-liste"></div>
+    </div>
+    <div class="quiz-actions">
+      <button id="extrasQuizValider" onclick="quizValiderJour()" class="primary" disabled>Valider</button>
+      <button onclick="quizValiderJour(true)">Je sais pas</button>
+      ${q.indice ? '' : `<button id="quizIndiceBtn" onclick="quizDemanderIndice()" title="Une bonne réponse avec l'indice rapporte 5 points au lieu de 10">💡 Indice</button>`}
+    </div>
+    <div id="quizErreurEnvoi" class="quiz-erreur"></div>`;
+  quizDemarrerChrono(Number(q.restant) || 0, duree);
+  document.getElementById('extrasQuizInput').focus({preventScroll:true});
+}
+
+// Chrono : la base fait foi (heure de départ enregistrée, réponse refusée après le temps) ;
+// ici on affiche le temps restant et on envoie la réponse (ou « temps écoulé ») à zéro.
+let quizChrono = null, quizChronoFin = 0, quizChronoDuree = QUIZ_DUREE;
+function quizArreterChrono(){ if(quizChrono) clearInterval(quizChrono.minuteur); quizChrono = null; }
+function quizDemarrerChrono(restant, duree){
+  quizArreterChrono();
+  const fin = quizChronoFin = Date.now() + restant * 1000;
+  quizChronoDuree = duree;
+  const tic = ()=>{
+    const barre = document.getElementById('quizChronoBarre'), texte = document.getElementById('quizChronoTexte');
+    if(!barre){ quizArreterChrono(); return; } // page quittée : la base clôturera la partie si besoin
+    const s = Math.max(0, (fin - Date.now()) / 1000);
+    barre.style.width = (s / duree * 100) + '%';
+    document.getElementById('quizChrono').classList.toggle('urgent', s <= 10);
+    texte.textContent = Math.ceil(s) + ' s';
+    if(s <= 0){ quizArreterChrono(); quizValiderJour(!_extrasQuizSelected); }
+  };
+  quizChrono = {minuteur: setInterval(tic, 250)};
+  tic();
+}
+
+async function quizCommencer(){
+  const card = document.getElementById('extrasQuizCard');
+  card.querySelectorAll('button').forEach(b=>b.disabled = true);
+  const {data, error} = await sb.rpc('quiz_commencer');
+  if(error){
+    card.querySelectorAll('button').forEach(b=>b.disabled = false);
+    document.getElementById('quizErreurEnvoi').textContent = '⚠️ ' + error.message;
+    return;
+  }
+  quizQuestion = data;
+  quizAfficherCarteJour();
+}
+
+function quizResultatHtml(r){
+  const poster = r.poster ? `<img src="https://image.tmdb.org/t/p/w154${escHtml(r.poster)}" alt="" class="quiz-resultat-affiche">` : '';
+  const bonus = r.ok && r.bonus ? ` (dont +${r.bonus} de série)` : '';
+  return `
+    <div class="${r.ok?'quiz-reveal-ok':'quiz-reveal-ko'}">
+      ${poster}
+      <div>
+        <div style="font-family:'Inter',sans-serif;font-size:13px;font-weight:700;color:${r.ok?'var(--cyan)':'#ff4444'};margin-bottom:4px;">${r.ok?'✅ BONNE RÉPONSE !':r.temps_ecoule?'⏱️ TEMPS ÉCOULÉ':'❌ PERDU POUR AUJOURD\'HUI'}</div>
+        <div style="font-size:17px;font-weight:600;">${escHtml(r.titre)}</div>
+        <div style="font-family:'Inter',sans-serif;font-size:13px;color:var(--muted);">${escHtml(r.annee||'')}</div>
+        <div style="font-family:'Inter',sans-serif;font-size:14px;color:var(--cyan);margin-top:6px;">+${r.points} point${r.points>1?'s':''}${bonus}</div>
+        ${r.serie ? `<div style="font-family:'Inter',sans-serif;font-size:13px;color:#ffb36b;margin-top:2px;">🔥 ${r.serie} jour${r.serie>1?'s':''} d'affilée</div>` : ''}
+      </div>
+    </div>
+    <div class="quiz-jour-demain">Prochain synopsis demain. En attendant, tu peux t'entraîner (ça ne compte pas).</div>
+    <button onclick="ouvrirFicheFilm({tmdbId:${Number(r.tmdb_id)||0}, title:${escHtml(JSON.stringify(r.titre||''))}})">Voir la fiche du film</button>
+    <button onclick="initExtrasQuiz()">🎲 Entraînement libre</button>`;
+}
+
+async function quizDemanderIndice(){
+  const btn = document.getElementById('quizIndiceBtn');
+  if(btn) btn.disabled = true;
+  const {data, error} = await sb.rpc('quiz_indice');
+  if(error){ if(btn) btn.disabled = false; document.getElementById('quizErreurEnvoi').textContent = '⚠️ ' + error.message; return; }
+  quizQuestion.indice = data;
+  document.getElementById('quizJourIndice').textContent = '💡 ' + data;
+  if(btn) btn.remove();
+}
+
+async function quizValiderJour(passer){
+  if(quizEnvoi) return;
+  if(!passer && !_extrasQuizSelected) return;
+  const id = passer ? null : _extrasQuizSelected.id;
+  quizEnvoi = true;
+  quizArreterChrono();
+  document.querySelectorAll('#extrasQuizCard .quiz-actions button').forEach(b=>b.disabled = true);
+  const {data, error} = await sb.rpc('quiz_repondre', {p_tmdb: id});
+  quizEnvoi = false;
+  if(error){
+    document.getElementById('quizErreurEnvoi').textContent = '⚠️ Réponse non enregistrée : ' + error.message;
+    document.querySelectorAll('#extrasQuizCard .quiz-actions button').forEach(b=>b.disabled = false);
+    if(!_extrasQuizSelected) document.getElementById('extrasQuizValider').disabled = true;
+    if(/déjà répondu/i.test(error.message)){ quizAccueil(); return; }
+    if(quizChronoFin > Date.now()) quizDemarrerChrono((quizChronoFin - Date.now()) / 1000, quizChronoDuree); // le chrono repart (la base compte toujours)
+    return;
+  }
+  quizQuestion.reponse = data;
+  _extrasQuizSelected = null;
+  quizAfficherCarteJour();
+  quizMajBouton();
+  await quizChargerMoi();
+  quizAfficherStats();
+  quizAfficherClassement();
+}
+
+// ── Entraînement libre (5 films au hasard, rien n'est enregistré) ──
 async function initExtrasQuiz(){
   const card = document.getElementById('extrasQuizCard');
-  card.innerHTML = '<div style="color:var(--muted);font-size:14px;font-family:Inter,monospace;">Préparation du quiz…</div>';
-  const pool = shuffleArr(getAllQuizTitres()).slice(0,30);
-  const results = await Promise.all(pool.map(async t=>{
-    try{
-      const d = await tmdbFileJson(`https://api.themoviedb.org/3/search/movie?api_key=${TMDB_KEY}&query=${encodeURIComponent(t)}&language=fr-FR`, true);
-      const m = d.results?.[0];
-      return (m&&m.overview&&m.overview.length>40&&m.poster_path) ? {id:m.id,titre:m.title,annee:(m.release_date||'').slice(0,4),poster:m.poster_path,overview:m.overview} : null;
-    }catch{ return null; }
-  }));
-  const films = results.filter(Boolean).slice(0,10);
-  if(!films.length){ card.innerHTML='<div style="color:var(--muted);">Impossible de charger le quiz.</div>'; return; }
-  extrasQuizState = {films,idx:0,score:0,pips:[],jokerLettre:true};
+  card.innerHTML = '<div class="quiz-attente">Préparation de l\'entraînement…</div>';
+  const pool = shuffleArr(getAllQuizTitres()).slice(0,9);
+  const results = await Promise.all(pool.map(quizFicheFilm));
+  const films = results.filter(Boolean).slice(0,5);
+  if(!films.length){ card.innerHTML='<div class="quiz-attente">Impossible de charger le quiz.</div>'; return; }
+  extrasQuizState = {films, idx:0, score:0, pips:[], jokerLettre:true};
   renderExtrasQuiz();
 }
 
@@ -5736,7 +6110,7 @@ let _extrasQuizSelected = null;
 function renderExtrasQuiz(){
   const s = extrasQuizState;
   const card = document.getElementById('extrasQuizCard');
-  if(!card) return;
+  if(!card || !s) return;
   if(s.idx >= s.films.length){ renderExtrasQuizFin(); return; }
   const film = s.films[s.idx];
   const pips = s.films.map((_,i)=>{
@@ -5747,41 +6121,45 @@ function renderExtrasQuiz(){
   }).join('');
   _extrasQuizSelected = null;
   card.innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <div style="font-family:'Inter',monospace;font-size:13px;color:var(--muted);">Score : <strong style="color:var(--cyan);">${s.score}</strong></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;">
+      <div style="font-family:'Inter',monospace;font-size:13px;color:var(--muted);">🎲 Entraînement · Film ${s.idx+1}/${s.films.length} · Score : <strong style="color:var(--cyan);">${s.score}</strong></div>
       <button onclick="extrasQuizJoker()" style="font-size:12px;padding:4px 10px;" ${s.jokerLettre?'':'disabled'}>💡 Indice</button>
     </div>
     <div class="quiz-progress">${pips}</div>
-    <div class="quiz-synopsis">${film.overview}</div>
-    <div id="extrasQuizIndice" style="font-family:'Inter',monospace;font-size:13px;color:var(--pink);margin-bottom:10px;min-height:16px;"></div>
+    <div class="quiz-synopsis">${quizSynopsis(film)}</div>
+    <div id="extrasQuizIndice" class="quiz-indice"></div>
     <div style="position:relative;margin-bottom:12px;">
       <input id="extrasQuizInput" type="text" placeholder="Nom du film…" autocomplete="off" oninput="extrasQuizSearch(this.value)" style="width:100%;">
-      <div id="extrasQuizSugg" style="position:absolute;top:100%;left:0;right:0;background:var(--card);border:1px solid var(--card-border);border-radius:0 0 6px 6px;z-index:10;max-height:200px;overflow-y:auto;display:none;"></div>
+      <div id="extrasQuizSugg" class="quiz-sugg-liste"></div>
     </div>
     <div style="display:flex;gap:8px;">
       <button id="extrasQuizValider" onclick="extrasQuizValider()" class="primary" disabled>Valider</button>
       <button onclick="extrasQuizPasser()" style="font-size:14px;">Je sais pas</button>
     </div>`;
-  document.getElementById('extrasQuizInput').focus();
+  document.getElementById('extrasQuizInput').focus({preventScroll:true});
 }
 
+let quizRechercheJeton = 0;
 async function extrasQuizSearch(val){
   const sugg = document.getElementById('extrasQuizSugg');
   const btn = document.getElementById('extrasQuizValider');
   _extrasQuizSelected = null;
   if(btn) btn.disabled = true;
+  const jeton = ++quizRechercheJeton;
   if(!val||val.length<2){ if(sugg) sugg.style.display='none'; return; }
   try{
     const r = await fetch(`https://api.themoviedb.org/3/search/movie?api_key=${TMDB_KEY}&query=${encodeURIComponent(val)}&language=fr-FR`);
     const d = await r.json();
+    if(jeton !== quizRechercheJeton) return; // une frappe plus récente a déjà répondu
     const res = (d.results||[]).slice(0,6);
     if(!res.length){ sugg.style.display='none'; return; }
     sugg.innerHTML = res.map(m=>{
       const yr = m.release_date ? m.release_date.slice(0,4) : '';
       const img = m.poster_path ? `<img src="https://image.tmdb.org/t/p/w92${m.poster_path}" style="width:28px;height:42px;object-fit:cover;border-radius:2px;flex-shrink:0;">` : '<div style="width:28px;height:42px;background:#1c1c26;border-radius:2px;flex-shrink:0;"></div>';
-      return `<div style="display:flex;align-items:center;gap:10px;padding:8px 12px;cursor:pointer;" onclick="extrasQuizSelect(${m.id},'${m.title.replace(/'/g,"\\'")}')">
-        ${img}<div><div style="font-size:15px;">${m.title}</div><div style="font-size:13px;color:var(--muted);">${yr}</div></div></div>`;
+      return `<div class="quiz-sugg" data-id="${m.id}" data-titre="${escHtml(m.title)}">
+        ${img}<div><div style="font-size:15px;">${escHtml(m.title)}</div><div style="font-size:13px;color:var(--muted);">${yr}</div></div></div>`;
     }).join('');
+    sugg.querySelectorAll('.quiz-sugg').forEach(el=>el.addEventListener('click', ()=>extrasQuizSelect(Number(el.dataset.id), el.dataset.titre)));
     sugg.style.display='block';
   }catch{ sugg.style.display='none'; }
 }
@@ -5801,6 +6179,7 @@ function extrasQuizValider(){
   const s = extrasQuizState;
   const film = s.films[s.idx];
   const ok = _extrasQuizSelected.id === film.id;
+  _extrasQuizSelected = null;
   if(ok) s.score++;
   s.pips[s.idx] = ok?'ok':'ko';
   renderExtrasQuizReveal(ok, film);
@@ -5843,11 +6222,11 @@ function renderExtrasQuizReveal(ok, film){
       ${poster}
       <div>
         <div style="font-family:'Inter',monospace;font-size:13px;font-weight:700;color:${ok?'var(--cyan)':'#ff4444'};margin-bottom:4px;">${ok?'✅ BONNE RÉPONSE !':'❌ MAUVAISE RÉPONSE'}</div>
-        <div style="font-size:16px;font-weight:600;">${film.titre}</div>
-        <div style="font-family:'Inter',monospace;font-size:13px;color:var(--muted);">${film.annee}</div>
+        <div style="font-size:16px;font-weight:600;">${escHtml(film.titre)}</div>
+        <div style="font-family:'Inter',monospace;font-size:13px;color:var(--muted);">${escHtml(film.annee)}</div>
       </div>
     </div>
-    <button onclick="extrasQuizSuivant()" class="primary">Film suivant →</button>`;
+    <button onclick="extrasQuizSuivant()" class="primary">${s.idx + 1 >= s.films.length ? 'Voir le résultat →' : 'Film suivant →'}</button>`;
 }
 
 function extrasQuizSuivant(){
@@ -5863,14 +6242,99 @@ function renderExtrasQuizFin(){
   card.innerHTML = `
     <div style="text-align:center;padding:20px 0;">
       <div style="font-family:'Bebas Neue',sans-serif;font-size:48px;color:var(--cyan);">${s.score}/${s.films.length}</div>
-      <div style="font-family:'Inter',monospace;font-size:14px;color:var(--muted);margin-bottom:4px;">${pct}% de bonnes réponses</div>
+      <div style="font-family:'Inter',monospace;font-size:14px;color:var(--muted);margin-bottom:4px;">${pct}% de bonnes réponses · entraînement</div>
       <div style="font-size:24px;margin:12px 0;">${pct>=80?'🏆':pct>=50?'🎬':'🎥'}</div>
       <div style="font-family:'Inter',monospace;font-size:14px;color:var(--pink);margin-bottom:20px;">
         ${pct>=80?'Expert ciné !':pct>=50?'Bon cinéphile !':'Continue à regarder des films !'}
       </div>
-      <button onclick="initExtrasQuiz()" class="primary">Rejouer</button>
+      <button onclick="initExtrasQuiz()" class="primary">Rejouer</button>${quizJourOk ? ' <button onclick="quizAfficherCarteJour()">🎯 Quiz du jour</button>' : ''}
     </div>`;
 }
+
+// ── Stats : série, points, réussite, 14 derniers jours ──
+async function quizAfficherStats(){
+  const el = document.getElementById('quizStats');
+  if(!currentUser || !quizJourOk){ el.innerHTML = ''; return; }
+  const jour = quizJourCle(), depuis = quizDecalerJour(jour, -13);
+  const [{data:tous}, {data:recents}] = await Promise.all([
+    sb.rpc('quiz_classement'),
+    sb.from('quiz_parties').select('jour,ok,points,repondu_at').eq('user_id', currentUser.id).gte('jour', depuis)
+  ]);
+  quizMoi = (tous||[]).find(r=>r.user_id === currentUser.id) || null;
+  const m = quizMoi || {parties:0, points:0, bonnes:0, erreurs:0, indices:0, serie_actuelle:0, serie_record:0};
+  const reussite = m.parties ? Math.round(m.bonnes / m.parties * 100) : 0;
+  const classes = (tous||[]).filter(r=>!estBloque(r.user_id) || r.user_id===currentUser.id).sort((a,b)=>b.points-a.points || b.bonnes-a.bonnes);
+  const rang = classes.findIndex(r=>r.user_id===currentUser.id);
+  const parJour = new Map((recents||[]).filter(r=>r.repondu_at).map(r=>[r.jour, r]));
+  let histo = '';
+  for(let i=13;i>=0;i--){
+    const j = quizDecalerJour(jour, -i), r = parJour.get(j);
+    const titre = quizDateLisible(j) + (r ? (r.ok ? ` : trouvé (+${r.points})` : ' : raté') : ' : pas joué');
+    histo += `<div class="quiz-jour-case${r ? (r.ok ? ' top' : ' bof') : ''}${j===jour?' auj':''}" title="${escHtml(titre)}"></div>`;
+  }
+  const tuile = (val, lib, sous='') => `<div class="quiz-tuile"><div class="quiz-tuile-val">${val}</div><div class="quiz-tuile-lib">${lib}</div>${sous?`<div class="quiz-tuile-sous">${sous}</div>`:''}</div>`;
+  el.innerHTML = `
+    <div class="quiz-tuiles">
+      ${tuile('🔥 ' + (m.serie_actuelle||0), 'jour' + ((m.serie_actuelle||0)>1?'s':'') + ' d\'affilée', 'record : ' + (m.serie_record||0))}
+      ${tuile(m.points||0, 'points', rang >= 0 ? `${rang===0?'🥇':rang===1?'🥈':rang===2?'🥉':'#'+(rang+1)} sur ${classes.length}` : 'pas encore classé')}
+      ${tuile(m.parties||0, 'quiz joué' + ((m.parties||0)>1?'s':''), (m.indices||0) + ' indice' + ((m.indices||0)>1?'s':''))}
+      ${tuile(reussite + ' %', 'de réussite', `${m.bonnes||0} trouvé${(m.bonnes||0)>1?'s':''} · ${m.erreurs||0} raté${(m.erreurs||0)>1?'s':''}`)}
+    </div>
+    <div class="quiz-histo-titre">Mes 14 derniers jours</div>
+    <div class="quiz-histo">${histo}</div>`;
+  quizMajBouton();
+}
+
+// ── Classement : général (points cumulés) ou du jour ──
+async function quizAfficherClassement(onglet){
+  if(onglet) quizOngletClassement = onglet;
+  document.querySelectorAll('.quiz-onglet').forEach(b=>b.classList.toggle('actif', b.dataset.qc === quizOngletClassement));
+  const list = document.getElementById('quizClassement');
+  if(!quizJourOk){ list.innerHTML = ''; return; }
+  list.innerHTML = '<div class="quiz-attente">Chargement…</div>';
+  let lignes;
+  if(quizOngletClassement === 'jour'){
+    const {data, error} = await sb.rpc('quiz_classement_jour');
+    if(error){ list.innerHTML = '<div class="quiz-attente">Classement indisponible.</div>'; return; }
+    lignes = (data||[]).sort((a,b)=>b.points-a.points || a.repondu_at.localeCompare(b.repondu_at))
+      .map(r=>({uid:r.user_id, val:r.points + ' pts', sous: r.ok ? (r.indice ? '✅ trouvé avec l\'indice' : '✅ trouvé') : r.temps_ecoule ? '⏱️ temps écoulé' : '❌ raté'}));
+  } else {
+    const {data, error} = await sb.rpc('quiz_classement');
+    if(error){ list.innerHTML = '<div class="quiz-attente">Classement indisponible.</div>'; return; }
+    lignes = (data||[]).sort((a,b)=>b.points-a.points || b.bonnes-a.bonnes)
+      .map(r=>({uid:r.user_id, val:r.points + ' pts', sous:`${r.bonnes}/${r.parties} trouvé${r.bonnes>1?'s':''}${r.serie_actuelle>1 ? ' · 🔥 ' + r.serie_actuelle : ''}`}));
+  }
+  lignes = lignes.filter(l=>!estBloque(l.uid) || l.uid===currentUser.id);
+  if(!lignes.length){
+    list.innerHTML = `<div class="quiz-attente">${quizOngletClassement==='jour' ? 'Personne n\'a encore joué aujourd\'hui. À toi d\'ouvrir le bal !' : 'Pas encore de classement : sois le premier !'}</div>`;
+    return;
+  }
+  const moiIdx = lignes.findIndex(l=>l.uid===currentUser.id);
+  const montrer = lignes.slice(0, 50);
+  if(moiIdx >= 50) montrer.push(lignes[moiIdx]);
+  const {data:profils} = await sb.from('profiles').select('id,username,avatar_url,avatar_position').in('id', montrer.map(l=>l.uid));
+  const parId = new Map((profils||[]).map(p=>[p.id, p]));
+  const medailles = ['🥇','🥈','🥉'];
+  list.innerHTML = montrer.map(l=>{
+    const idx = lignes.indexOf(l), p = parId.get(l.uid) || {};
+    const av = p.avatar_url
+      ? `<img src="${safeUrl(p.avatar_url)}" alt="" style="width:100%;height:100%;object-fit:cover;object-position:${escHtml(p.avatar_position || '50% 25%')};">`
+      : `<span>${escHtml((p.username||'?').slice(0,1).toUpperCase())}</span>`;
+    return `<div class="quiz-ligne${l.uid===currentUser.id?' moi':''}">
+      <div class="quiz-rang">${medailles[idx] || '#'+(idx+1)}</div>
+      <div class="quiz-avatar">${av}</div>
+      <div class="quiz-nom">${lienMembre(l.uid, p.username)}${l.uid===currentUser.id?' <span class="quiz-moi">(moi)</span>':''}<div class="quiz-sous">${escHtml(l.sous)}</div></div>
+      <div class="quiz-val">${escHtml(l.val)}</div>
+    </div>`;
+  }).join('');
+}
+document.querySelectorAll('.quiz-onglet').forEach(b=>b.addEventListener('click', ()=>quizAfficherClassement(b.dataset.qc)));
+document.getElementById('quizRappelCase').addEventListener('change', e=>{
+  if(!currentUser) return;
+  localStorage.setItem('quizRappel_' + currentUser.id, e.target.checked ? '1' : '0');
+  if(e.target.checked) localStorage.removeItem('quizMasque_' + currentUser.id);
+  quizMajBouton(e.target.checked);
+});
 
 // ── COUPS DE CŒUR ──
 let cdcData = [{},{},{}];
@@ -5971,7 +6435,7 @@ function showExtrasSection(id){
   document.getElementById('extrasClassement').style.display = id==='extrasClassement' ? 'block' : 'none';
   document.getElementById('extrasSondage').style.display = id==='extrasSondage' ? 'block' : 'none';
   if(id==='extrasFilms') buildExtrasKonbiniGrid();
-  if(id==='extrasQuiz') document.getElementById('extrasQuizCard').innerHTML = '<button onclick="initExtrasQuiz()" class="primary">Lancer le quiz</button>';
+  if(id==='extrasQuiz') quizAccueil();
   if(id==='extrasCDC') loadAllCDC();
   if(id==='extrasFlashback') showFlashbackExtras();
   if(id==='extrasClassement') loadClassement();
