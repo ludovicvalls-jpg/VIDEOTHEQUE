@@ -1705,6 +1705,75 @@
   /* RAYON : choix de la taille des affiches */
   .rayon-barre{display:flex;align-items:center;gap:10px;padding:8px 16px 0;}
   .rayon-barre .stats{flex:1;min-width:0;padding:0;}
+  /* Rayon : Films / Livres ciné */
+  .rayon-mode{display:flex;flex-shrink:0;border:1px solid var(--card-border);border-radius:20px;overflow:hidden;}
+  .rayon-mode button{margin:0;border:0;border-radius:0;font-size:12px;padding:6px 12px;background:transparent;color:var(--muted);white-space:nowrap;}
+  .rayon-mode button.actif{background:rgba(46,230,255,.12);color:var(--cyan);}
+  .rayon-mode button span{font-size:11px;opacity:.8;}
+  #sectionRayon.mode-livres .toolbar, #sectionRayon.mode-livres #stats, #sectionRayon.mode-livres .taille-choix, #sectionRayon.mode-livres #grid{display:none !important;}
+  #sectionRayon.mode-livres .rayon-barre{justify-content:flex-start;}
+  .lv-rayon{padding:16px;}
+
+  /* ════════ BIBLIOTHÈQUE CINÉ ════════ */
+  .lv-tete{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:14px;}
+  .lv-titre{font-family:'Bebas Neue',sans-serif;font-size:30px;letter-spacing:1px;margin:0;}
+  .lv-sous{font-family:'Inter',sans-serif;font-size:13px;color:var(--muted);margin:4px 0 0;max-width:560px;}
+  .lv-themes{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;}
+  .lv-theme{margin:0;font-size:12px;padding:6px 11px;border-radius:16px;white-space:nowrap;}
+  .lv-theme.actif{border-color:var(--pink);color:var(--pink);background:rgba(255,46,151,.08);}
+  .lv-theme small{color:var(--muted);margin-left:3px;}
+  .lv-outils{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px;}
+  .lv-miens{display:flex;align-items:center;gap:7px;font-family:'Inter',sans-serif;font-size:13px;color:var(--text);cursor:pointer;text-transform:none;letter-spacing:normal;}
+  .lv-miens input{width:16px;height:16px;margin:0;}
+  .lv-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:18px 14px;}
+  .lv-carte{cursor:pointer;font-family:'Inter',sans-serif;min-width:0;}
+  .lv-couv{position:relative;aspect-ratio:2/3;border-radius:4px 8px 8px 4px;overflow:hidden;background:linear-gradient(160deg,#23202e,#14121b);
+    box-shadow:inset 4px 0 6px -2px rgba(0,0,0,.6),0 6px 16px rgba(0,0,0,.45);transition:transform .15s;}
+  .lv-carte:hover .lv-couv{transform:translateY(-3px);}
+  .lv-couv img{width:100%;height:100%;object-fit:cover;display:block;}
+  .lv-couv-vide{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;
+    font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:.5px;color:#cfcfe0;line-height:1.1;}
+  .lv-badge-lai{position:absolute;top:6px;right:6px;background:var(--cyan);color:#0d0d14;font-size:10px;font-weight:800;padding:2px 7px;border-radius:10px;}
+  .lv-carte-titre{font-size:13px;font-weight:700;margin-top:7px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+  .lv-carte-auteur{font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .lv-pastille{display:inline-block;font-size:10px;font-weight:600;padding:2px 7px;border-radius:9px;margin-top:5px;border:1px solid var(--card-border);color:var(--muted);}
+  .lv-vide{grid-column:1/-1;font-family:'Inter',sans-serif;font-size:14px;color:var(--muted);text-align:center;padding:30px 10px;}
+  .lv-modal{max-width:620px;}
+  .lv-fiche{display:flex;gap:18px;font-family:'Inter',sans-serif;}
+  .lv-fiche .lv-couv{width:170px;flex-shrink:0;}
+  .lv-fiche-infos{flex:1;min-width:0;}
+  .lv-fiche-titre{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:.5px;line-height:1.05;margin:0 0 6px;}
+  .lv-fiche-ligne{font-size:13px;color:var(--muted);margin-bottom:4px;}
+  .lv-fiche-ligne b{color:var(--text);font-weight:600;}
+  .lv-sujet{display:inline-flex;align-items:center;gap:6px;margin:8px 0 0;font-size:13px;padding:6px 11px;}
+  .lv-jelai{margin:14px 0 0;width:100%;font-size:15px;padding:11px;}
+  .lv-jelai.oui{background:rgba(46,230,255,.12);border-color:var(--cyan);color:var(--cyan);}
+  .lv-resume{font-size:14px;line-height:1.6;color:var(--text);margin:16px 0 0;white-space:pre-line;}
+  .lv-bloc-titre{font-family:'Inter',sans-serif;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin:18px 0 8px;}
+  .lv-boutiques{display:flex;gap:8px;flex-wrap:wrap;}
+  .lv-boutiques a{font-family:'Inter',sans-serif;font-size:13px;padding:7px 12px;border-radius:18px;border:1px solid var(--card-border);color:var(--text);text-decoration:none;background:rgba(255,255,255,.03);}
+  .lv-boutiques a:hover{border-color:var(--pink);color:var(--pink);}
+  .lv-proprios{display:flex;gap:8px;flex-wrap:wrap;font-family:'Inter',sans-serif;font-size:13px;}
+  .lv-fiche-admin{display:flex;gap:8px;margin-top:16px;}
+  .lv-fiche-admin button{margin:0;font-size:12px;}
+  .lv-resultats{display:flex;flex-direction:column;gap:6px;margin-top:8px;max-height:280px;overflow-y:auto;}
+  .lv-res{display:flex;gap:10px;align-items:center;padding:6px;border:1px solid var(--card-border);border-radius:8px;cursor:pointer;font-family:'Inter',sans-serif;}
+  .lv-res:hover,.lv-res.choisi{border-color:var(--cyan);}
+  .lv-res img,.lv-res .ph{width:36px;height:52px;object-fit:cover;border-radius:3px;flex-shrink:0;background:#1c1c26;}
+  .lv-res-t{font-size:13px;font-weight:600;}
+  .lv-res-s{font-size:12px;color:var(--muted);}
+  .lv-deux{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .lv-couv-mini{width:40px;height:58px;border-radius:3px;overflow:hidden;background:#1c1c26;flex-shrink:0;}
+  .lv-couv-mini img{width:100%;height:100%;object-fit:cover;}
+  .lv-sujet-choisi{font-family:'Inter',sans-serif;font-size:13px;color:var(--cyan);margin-top:6px;}
+  .lv-sujet-choisi button{margin:0 0 0 8px;font-size:11px;padding:2px 8px;}
+  @media(max-width:599px){
+    .lv-grille{grid-template-columns:repeat(3,1fr);gap:14px 10px;}
+    .lv-fiche{flex-direction:column;align-items:center;text-align:center;}
+    .lv-fiche .lv-couv{width:150px;}
+    .lv-boutiques,.lv-proprios{justify-content:center;}
+    .rayon-mode button{padding:6px 9px;}
+  }
   .taille-choix{display:flex;margin-left:auto;flex-shrink:0;border:1px solid var(--card-border);border-radius:8px;overflow:hidden;}
   .taille-choix button{display:flex;align-items:center;justify-content:center;width:36px;height:32px;padding:0;border:none;border-radius:0;background:transparent;color:var(--muted);}
   .taille-choix button + button{border-left:1px solid var(--card-border);}
@@ -2093,6 +2162,11 @@
         <div class="extras-card-title">Ciné-Club</div>
         <div class="extras-card-desc">Organisez une séance entre membres : on vote pour le film, on le regarde, puis on en parle</div>
       </div>
+      <div class="extras-card" id="extrasCardLivres" onclick="showExtrasSection('extrasLivres')">
+        <div class="extras-card-icon">📚</div>
+        <div class="extras-card-title">La bibliothèque ciné</div>
+        <div class="extras-card-desc">BD, fanzines, beaux livres, biographies… tous les livres sur le cinéma, et ceux que tu possèdes</div>
+      </div>
       <!-- Lien vers le site du podcast (s'ouvre dans un nouvel onglet) -->
       <a class="extras-card extras-card-lien" href="https://lepodcastsansvisage.fr/" target="_blank" rel="noopener">
         <div class="extras-card-icon">🎙️</div>
@@ -2249,6 +2323,25 @@
     </div>
   </div>
 
+  <!-- SOUS-SECTION BIBLIOTHÈQUE CINÉ (script supabase/2026-12-04_24_bibliotheque_cine.sql) -->
+  <div id="extrasLivres" style="display:none;padding:20px 16px 40px;max-width:1000px;margin:0 auto;">
+    <button onclick="showExtrasSection(null)" style="font-family:'Inter',monospace;font-size:13px;margin-bottom:16px;">← Retour aux Extras</button>
+    <div class="lv-tete">
+      <div>
+        <h2 class="lv-titre">📚 La bibliothèque ciné</h2>
+        <p class="lv-sous">Tous les livres sur le cinéma, ajoutés par les membres. Coche « Je l'ai » : tes livres s'affichent dans ton rayon.</p>
+      </div>
+      <button type="button" class="primary" id="lvAjouterBtn">+ Ajouter un livre</button>
+    </div>
+    <div class="lv-themes" id="lvThemes"></div>
+    <div class="lv-outils">
+      <div class="search-wrap" style="flex:1;min-width:180px;"><input type="text" id="lvRecherche" placeholder="Titre, auteur, film, réalisateur…"></div>
+      <label class="lv-miens"><input type="checkbox" id="lvMiens"> Seulement mes livres</label>
+    </div>
+    <div class="lv-grille" id="lvGrille"></div>
+    <div id="lvDepart"></div>
+  </div>
+
   <!-- SOUS-SECTION QUIZ -->
   <div id="extrasQuiz" style="display:none;padding:20px 24px;max-width:560px;margin:0 auto;">
     <button onclick="showExtrasSection(null)" style="font-family:'Inter',monospace;font-size:13px;margin-bottom:16px;">← Retour aux Extras</button>
@@ -2363,6 +2456,11 @@
     </div>
   </div>
   <div class="rayon-barre">
+    <!-- Films / Livres ciné (bibliothèque ciné des Extras), masqué tant que la table livres n'existe pas -->
+    <div class="rayon-mode" id="rayonMode" style="display:none;" role="group" aria-label="Afficher">
+      <button type="button" data-mode="films" class="actif">🎬 Films</button>
+      <button type="button" data-mode="livres">📚 Livres ciné <span id="rayonLivresNb"></span></button>
+    </div>
     <div class="stats" id="stats"></div>
     <!-- Taille des affiches du rayon (mémorisée sur l'appareil : localStorage tailleRayon) -->
     <div class="taille-choix" role="group" aria-label="Taille des affiches">
@@ -2373,6 +2471,7 @@
     </div>
   </div>
   <div class="grid" id="grid"></div>
+  <div class="lv-grille lv-rayon" id="rayonLivres" style="display:none;"></div>
 </div>
 
 <!-- SECTION WANTLIST -->
@@ -2673,6 +2772,62 @@
     </div>
     <div id="avisListe" class="avis-liste"></div>
     <div class="modal-actions"><button type="button" id="avisFermer">Fermer</button></div>
+  </div>
+</div>
+
+<!-- BIBLIOTHÈQUE CINÉ : fiche d'un livre -->
+<div class="overlay" id="overlayLivre" style="z-index:100001;">
+  <div class="modal lv-modal">
+    <div id="lvFiche"></div>
+    <div class="modal-actions"><button type="button" id="lvFicheFermer">Fermer</button></div>
+  </div>
+</div>
+<!-- BIBLIOTHÈQUE CINÉ : ajouter / modifier un livre -->
+<div class="overlay" id="overlayLivreEdit" style="z-index:100002;">
+  <div class="modal lv-modal">
+    <h2 id="lvEditTitre" style="margin-top:0;">Ajouter un livre</h2>
+    <div class="field">
+      <label>1. Trouver le livre</label>
+      <div style="display:flex;gap:8px;">
+        <input type="text" id="lvChercher" placeholder="Titre, auteur ou ISBN (code-barres)" style="flex:1;">
+        <button type="button" id="lvChercherBtn">Chercher</button>
+      </div>
+      <div id="lvResultats" class="lv-resultats"></div>
+      <div class="hint">Pas trouvé (fanzine, vieille revue…) ? Remplis simplement les champs ci-dessous.</div>
+    </div>
+    <div class="field"><label>Titre *</label><input type="text" id="lvTitre" maxlength="300"></div>
+    <div class="lv-deux">
+      <div class="field"><label>Auteur(s)</label><input type="text" id="lvAuteurs" maxlength="300"></div>
+      <div class="field"><label>Éditeur</label><input type="text" id="lvEditeur" maxlength="150"></div>
+    </div>
+    <div class="lv-deux">
+      <div class="field"><label>Année</label><input type="text" id="lvAnnee" maxlength="4" inputmode="numeric" placeholder="1984"></div>
+      <div class="field"><label>ISBN</label><input type="text" id="lvIsbn" maxlength="17" inputmode="numeric" placeholder="978…"></div>
+    </div>
+    <div class="field"><label>Thème *</label><select id="lvTheme"></select></div>
+    <div class="field">
+      <label>Couverture (adresse de l'image)</label>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <input type="text" id="lvCouverture" maxlength="600" placeholder="https://…" style="flex:1;">
+        <div class="lv-couv-mini" id="lvCouvApercu"></div>
+      </div>
+    </div>
+    <div class="field">
+      <label>Film, série ou personne dont parle le livre (facultatif)</label>
+      <div style="display:flex;gap:8px;">
+        <input type="text" id="lvSujetChercher" placeholder="Alien, Stanley Kubrick…" style="flex:1;">
+        <button type="button" id="lvSujetBtn">Chercher</button>
+      </div>
+      <div id="lvSujetResultats" class="lv-resultats"></div>
+      <div id="lvSujetChoisi" class="lv-sujet-choisi"></div>
+    </div>
+    <div class="field"><label>Résumé</label><textarea id="lvResume" rows="4" maxlength="4000"></textarea></div>
+    <label class="lv-miens" style="margin:4px 0 10px;"><input type="checkbox" id="lvJeLai" checked> Je possède ce livre</label>
+    <div id="lvEditMsg" class="card-admin-msg"></div>
+    <div class="modal-actions">
+      <button type="button" id="lvEditAnnuler">Annuler</button>
+      <button type="button" class="primary" id="lvEditEnregistrer">Enregistrer</button>
+    </div>
   </div>
 </div>
 
@@ -3499,7 +3654,7 @@
     <h2>Qui peut les voir ?</h2>
     <p>Les membres connectés voient ton profil, ta collection (sauf si tu la rends privée), tes publications et tes notes de films. Tes messages privés ne sont lisibles que par toi et ton interlocuteur. Les visiteurs non connectés ne voient rien.</p>
     <p>Le site s'appuie sur des prestataires techniques : <strong>Supabase</strong> (base de données, comptes et fichiers) et <strong>Vercel</strong> (hébergement du site). Ces prestataires peuvent stocker des données hors de l'Union européenne, notamment aux États-Unis, dans le cadre des garanties prévues par le RGPD (clauses contractuelles types).</p>
-    <p>Quand tu utilises certaines fonctions, ton navigateur contacte directement des services tiers, qui reçoivent alors ton adresse IP : TMDB (recherche de films et images), Giphy (GIF), OpenStreetMap Nominatim (localisation de ta ville), Esri (fond de carte), Google Fonts, jsDelivr et unpkg (polices et bibliothèques). L'estimation des prix interroge eBay depuis notre serveur, sans te transmettre.</p>
+    <p>Quand tu utilises certaines fonctions, ton navigateur contacte directement des services tiers, qui reçoivent alors ton adresse IP : TMDB (recherche de films et images), Giphy (GIF), OpenStreetMap Nominatim (localisation de ta ville), Esri (fond de carte), le catalogue de la BnF (recherche de livres et couvertures), Google Fonts, jsDelivr et unpkg (polices et bibliothèques). L'estimation des prix interroge eBay depuis notre serveur, sans te transmettre.</p>
 
     <h2>Cookies et stockage sur ton appareil</h2>
     <p>Aucun cookie publicitaire ni outil de mesure d'audience. Le site garde seulement sur ton appareil ce qui est nécessaire : ta session de connexion et quelques préférences d'affichage (taille des affiches, rappels, etc.).</p>
@@ -3756,6 +3911,7 @@ async function onLogin(user){
   loadActivity();
   loadAccueil();
   checkNewCards(); // cartes à collectionner
+  livresCharger().catch(e=>console.warn('Bibliothèque ciné :', e)); // bouton 📚 Livres ciné du rayon
   // Vérifier les messages non lus
   const {data:unread} = await sb.from('messages').select('id').eq('to_user_id',user.id).eq('seen',false);
   updateMsgBadge((unread||[]).length);
@@ -3768,6 +3924,8 @@ function onLogout(){
   document.body.classList.remove('quiz-a-faire', 'quiz-dispo');
   quizArreterChrono(); quizQuestion=null; quizMoi=null; quizJourVu=null; quizJourOk=null; extrasQuizState=null;
   currentUser=null; currentProfile=null; collection=[]; wantlist=[];
+  livresOk=null; livresTous=[]; livresMiens=new Set(); livresNbProprios=new Map(); rayonChoisirMode('films');
+  document.getElementById('rayonMode').style.display='none';
   membresBloques=new Set();
   document.body.classList.remove('modo-a-traiter');
   document.getElementById('app').style.display='none';
@@ -4274,7 +4432,8 @@ document.getElementById('logoAccueil').addEventListener('click', e=>{
   ['overlaySeance','#seanceFermer'], ['overlaySeanceNew','#ccNewAnnuler'], ['dealOverlay','#cancelDealBtn'], ['overlayMemberFilm','#mfCloseBtn'], ['overlayFicheFilm','#ficheFilmCloseBtn'], ['overlayExtrasListe','#extrasListeCloseBtn'],
   ['overlayCDC','#cdcCancelBtn'], ['overlayStats','#statsCloseBtn'], ['overlay','#cancelBtn'],
   ['overlayWant','#wantCancelBtn'], ['overlayWantBulk','#wantBulkCancelBtn'], ['cguOverlay', null],
-  ['overlayAvis','#avisFermer'], ['overlayConseils','#conseilsFermer'], ['overlayAnnonceAdmin','#annonceAdminAnnuler']
+  ['overlayAvis','#avisFermer'], ['overlayConseils','#conseilsFermer'], ['overlayAnnonceAdmin','#annonceAdminAnnuler'],
+  ['overlayLivre','#lvFicheFermer'], ['overlayLivreEdit','#lvEditAnnuler']
 ].forEach(([overlayId, boutonFermer])=>{
   const modal=document.querySelector('#'+overlayId+' > .modal');
   if(!modal) return;
@@ -6682,6 +6841,554 @@ document.getElementById('quizRappelCase').addEventListener('change', e=>{
   quizMajBouton(e.target.checked);
 });
 
+// ════════════════════════════════════════════════════════════
+// BIBLIOTHÈQUE CINÉ (Extras + rayon) — script supabase/2026-12-04_24_bibliotheque_cine.sql
+// Catalogue commun « livres » (ajouté par les membres, recherche dans le catalogue de la BnF par titre / ISBN),
+// « Je l'ai » dans « livres_membres » : les livres possédés s'affichent dans le rayon (bouton 📚).
+// La fiche d'un livre propose des liens de recherche vers des boutiques (rien n'est vendu sur le site).
+// ════════════════════════════════════════════════════════════
+const LIVRE_THEMES = [
+  {id:'bd',         nom:'BD',                       ico:'💬'},
+  {id:'fanzine',    nom:'Fanzines & revues',        ico:'📰'},
+  {id:'beau-livre', nom:'Beaux livres',             ico:'🖼️'},
+  {id:'roman',      nom:'Romans & novélisations',   ico:'📖'},
+  {id:'biographie', nom:'Biographies & entretiens', ico:'🎭'},
+  {id:'essai',      nom:'Essais & analyses',        ico:'🧠'},
+  {id:'making-of',  nom:'Making-of',                ico:'🎬'},
+  {id:'guide',      nom:'Guides & dictionnaires',   ico:'🗂️'},
+  {id:'scenario',   nom:'Scénarios',                ico:'📝'}
+];
+const livreTheme = id => LIVRE_THEMES.find(t => t.id === id) || {id, nom:id, ico:'📚'};
+let livresOk = null;              // null = pas vérifié ; false = script SQL non exécuté
+let livresTous = [];              // catalogue
+let livresMiens = new Set();      // ids des livres que je possède
+let livresNbProprios = new Map(); // id → nombre de membres qui l'ont
+let livresTheme = '';             // filtre de thème ('' = tous)
+let livresEdition = null;         // livre en cours de modification (null = ajout)
+let livresSujet = null;           // {tmdb_id, tmdb_serie, sujet} choisi dans le formulaire
+
+// Charge le catalogue et les possessions
+async function livresCharger(){
+  if(!currentUser) return false;
+  const [cat, poss] = await Promise.all([
+    lireTout(()=>sb.from('livres').select('*')),
+    lireTout(()=>sb.from('livres_membres').select('user_id,livre_id').order('user_id'), 'livre_id') // ordre unique : user_id puis livre_id
+  ]);
+  if(cat.error){ livresOk = false; livresMajRayonBouton(); return false; }
+  livresOk = true;
+  livresTous = cat.data || [];
+  livresMiens = new Set();
+  livresNbProprios = new Map();
+  (poss.data || []).forEach(p => {
+    if(p.user_id === currentUser.id) livresMiens.add(p.livre_id);
+    livresNbProprios.set(p.livre_id, (livresNbProprios.get(p.livre_id) || 0) + 1);
+  });
+  livresMajRayonBouton();
+  return true;
+}
+
+function livreCouvHtml(l, badge){
+  const img = l.couverture ? safeUrl(l.couverture) : '';
+  const ok = img && img !== '#';
+  return '<div class="lv-couv">'
+    + '<div class="lv-couv-vide">' + escHtml(l.titre) + '</div>'
+    + (ok ? '<img src="' + img + '" alt="" loading="lazy" referrerpolicy="no-referrer" style="position:relative;" onerror="this.remove()">' : '')
+    + (badge && livresMiens.has(l.id) ? '<span class="lv-badge-lai">✓ Je l\'ai</span>' : '')
+    + '</div>';
+}
+function livreCarteHtml(l){
+  const t = livreTheme(l.theme);
+  return '<div class="lv-carte" data-livre="' + l.id + '">' + livreCouvHtml(l, true)
+    + '<div class="lv-carte-titre">' + escHtml(l.titre) + '</div>'
+    + '<div class="lv-carte-auteur">' + escHtml(l.auteurs || l.editeur || '') + '</div>'
+    + '<span class="lv-pastille">' + t.ico + ' ' + escHtml(t.nom) + '</span></div>';
+}
+function livresNormal(s){ return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
+
+// ── Page des Extras ──
+async function livresAccueil(){
+  const grille = document.getElementById('lvGrille');
+  grille.innerHTML = '<div class="lv-vide">Chargement de la bibliothèque…</div>';
+  if(!await livresCharger()){
+    grille.innerHTML = '<div class="lv-vide">La bibliothèque ciné n\'est pas encore installée (script SQL 2026-12-04_24 à exécuter dans Supabase).</div>';
+    document.getElementById('lvThemes').innerHTML = '';
+    document.getElementById('lvAjouterBtn').style.display = 'none';
+    return;
+  }
+  document.getElementById('lvAjouterBtn').style.display = '';
+  livresAfficher();
+}
+function livresAfficher(){
+  const q = livresNormal(document.getElementById('lvRecherche').value.trim());
+  const miens = document.getElementById('lvMiens').checked;
+  const base = livresTous.filter(l => (!miens || livresMiens.has(l.id))
+    && (!q || livresNormal([l.titre, l.auteurs, l.editeur, l.sujet, l.isbn].join(' ')).includes(q)));
+  // Filtres de thème, avec le nombre de livres de chacun
+  const nb = id => base.filter(l => l.theme === id).length;
+  document.getElementById('lvThemes').innerHTML =
+    '<button type="button" class="lv-theme' + (!livresTheme ? ' actif' : '') + '" data-theme="">Tous <small>' + base.length + '</small></button>'
+    + LIVRE_THEMES.filter(t => nb(t.id) || livresTheme === t.id).map(t =>
+      '<button type="button" class="lv-theme' + (livresTheme === t.id ? ' actif' : '') + '" data-theme="' + t.id + '">' + t.ico + ' ' + escHtml(t.nom) + ' <small>' + nb(t.id) + '</small></button>').join('');
+  const liste = base.filter(l => !livresTheme || l.theme === livresTheme)
+    .sort((a, b) => (livresNbProprios.get(b.id) || 0) - (livresNbProprios.get(a.id) || 0) || a.titre.localeCompare(b.titre));
+  document.getElementById('lvGrille').innerHTML = liste.length ? liste.map(livreCarteHtml).join('')
+    : '<div class="lv-vide">' + (livresTous.length ? 'Aucun livre ne correspond.' : 'La bibliothèque est vide pour l\'instant : ajoute le premier livre !') + '</div>';
+  // Admin : remplir le catalogue avec la sélection de départ
+  document.getElementById('lvDepart').innerHTML = currentProfile?.is_admin && livresTous.length < 40
+    ? '<div class="lv-bloc-titre">Admin</div><button type="button" id="lvDepartBtn">📥 Ajouter la sélection de départ (' + LIVRES_DEPART.length + ' livres incontournables)</button> <span id="lvDepartMsg" class="hint"></span>' : '';
+  const dep = document.getElementById('lvDepartBtn');
+  if(dep) dep.addEventListener('click', livresImporterDepart);
+}
+document.getElementById('lvThemes').addEventListener('click', e => {
+  const b = e.target.closest('[data-theme]'); if(!b) return;
+  livresTheme = b.dataset.theme; livresAfficher();
+});
+document.getElementById('lvRecherche').addEventListener('input', () => livresAfficher());
+document.getElementById('lvMiens').addEventListener('change', () => livresAfficher());
+document.getElementById('lvGrille').addEventListener('click', e => { const c = e.target.closest('[data-livre]'); if(c) livreOuvrir(c.dataset.livre); });
+document.getElementById('rayonLivres').addEventListener('click', e => {
+  const c = e.target.closest('[data-livre]'); if(c){ livreOuvrir(c.dataset.livre); return; }
+  if(e.target.closest('#rayonLivresAller')){ showSection('sectionExtras'); showExtrasSection('extrasLivres'); }
+});
+
+// ── Liens « Où le trouver » : recherches par ISBN (ou titre + auteur) ──
+function livreBoutiques(l){
+  const titreAuteur = [l.titre, (l.auteurs || '').split(',')[0]].filter(Boolean).join(' ');
+  const q = encodeURIComponent(l.isbn || titreAuteur), qt = encodeURIComponent(titreAuteur);
+  const neuf = l.theme !== 'fanzine'; // fanzines et vieilles revues : surtout d'occasion
+  return [
+    neuf && ['Place des Libraires', 'https://www.placedeslibraires.fr/listeliv.php?base=allbooks&mots_recherche=' + q],
+    neuf && ['Fnac', 'https://www.fnac.com/SearchResult/ResultList.aspx?Search=' + q],
+    neuf && ['Amazon', 'https://www.amazon.fr/s?i=stripbooks&k=' + q],
+    ['Leboncoin', 'https://www.leboncoin.fr/recherche?text=' + qt],
+    ['eBay', 'https://www.ebay.fr/sch/i.html?_nkw=' + qt]
+  ].filter(Boolean).map(([nom, url]) => '<a href="' + url + '" target="_blank" rel="noopener noreferrer">' + nom + ' ↗</a>').join('');
+}
+
+// ── Fiche d'un livre ──
+async function livreOuvrir(id){
+  const l = livresTous.find(x => x.id === id); if(!l) return;
+  const box = document.getElementById('lvFiche');
+  box.dataset.livre = l.id;
+  const t = livreTheme(l.theme);
+  const peutModifier = l.ajoute_par === currentUser.id || currentProfile?.is_admin;
+  const film = l.tmdb_id && !String(l.tmdb_id).startsWith('personne:');
+  box.innerHTML = '<div class="lv-fiche">' + livreCouvHtml(l, false)
+    + '<div class="lv-fiche-infos">'
+    +   '<span class="lv-pastille" style="margin:0 0 8px;">' + t.ico + ' ' + escHtml(t.nom) + '</span>'
+    +   '<h2 class="lv-fiche-titre">' + escHtml(l.titre) + '</h2>'
+    +   (l.auteurs ? '<div class="lv-fiche-ligne">de <b>' + escHtml(l.auteurs) + '</b></div>' : '')
+    +   ((l.editeur || l.annee) ? '<div class="lv-fiche-ligne">' + escHtml([l.editeur, l.annee].filter(Boolean).join(' · ')) + '</div>' : '')
+    +   (l.isbn ? '<div class="lv-fiche-ligne">ISBN ' + escHtml(l.isbn) + '</div>' : '')
+    +   (l.sujet ? (film ? '<button type="button" class="lv-sujet" id="lvVoirFilm">🎬 ' + escHtml(l.sujet) + ' →</button>'
+                         : '<div class="lv-fiche-ligne" style="margin-top:8px;">Sur : <b>' + escHtml(l.sujet) + '</b></div>') : '')
+    +   '<button type="button" class="lv-jelai' + (livresMiens.has(l.id) ? ' oui' : '') + '" id="lvJeLaiBtn">' + (livresMiens.has(l.id) ? '✓ Je l\'ai dans mon rayon' : '＋ Je l\'ai') + '</button>'
+    + '</div></div>'
+    + (l.resume ? '<div class="lv-resume">' + escHtml(l.resume) + '</div>' : '')
+    + '<div class="lv-bloc-titre">🛒 Où le trouver</div><div class="lv-boutiques">' + livreBoutiques(l) + '</div>'
+    + '<div class="lv-bloc-titre">Ils l\'ont</div><div class="lv-proprios" id="lvProprios"><span class="hint">Chargement…</span></div>'
+    + (peutModifier ? '<div class="lv-fiche-admin"><button type="button" id="lvModifier">✏️ Modifier</button><button type="button" id="lvSupprimer">🗑️ Supprimer</button></div>' : '');
+  document.getElementById('overlayLivre').classList.add('open');
+  document.querySelector('#overlayLivre .modal').scrollTop = 0;
+
+  document.getElementById('lvJeLaiBtn').addEventListener('click', () => livreBasculer(l));
+  const vf = document.getElementById('lvVoirFilm');
+  if(vf) vf.addEventListener('click', () => ouvrirFicheFilm({tmdbId:String(l.tmdb_id), isSeries:!!l.tmdb_serie, title:l.sujet}));
+  const mod = document.getElementById('lvModifier');
+  if(mod) mod.addEventListener('click', () => { document.getElementById('overlayLivre').classList.remove('open'); livreFormulaire(l); });
+  const sup = document.getElementById('lvSupprimer');
+  if(sup) sup.addEventListener('click', async () => {
+    if(!sup.classList.contains('confirm')){ sup.classList.add('confirm'); sup.textContent = 'Sûr ? Retouche pour supprimer'; return; }
+    sup.disabled = true;
+    const {error} = await sb.from('livres').delete().eq('id', l.id);
+    if(error){ sup.disabled = false; alert('Suppression impossible : ' + error.message); return; }
+    document.getElementById('overlayLivre').classList.remove('open');
+    await livresRafraichir();
+  });
+
+  // Les membres qui l'ont
+  // (pas de jointure : livres_membres pointe vers auth.users, pas vers profiles)
+  const {data} = await sb.from('livres_membres').select('user_id').eq('livre_id', l.id);
+  const ids = (data || []).map(p => p.user_id).filter(id => !estBloque(id));
+  const noms = {};
+  if(ids.length){
+    const {data:profs} = await sb.from('profiles').select('id,username').in('id', ids);
+    (profs || []).forEach(p => { noms[p.id] = p.username; });
+  }
+  const el = document.getElementById('lvProprios');
+  if(!el || box.dataset.livre !== l.id) return; // une autre fiche a été ouverte entre-temps
+  const gens = ids.map(id => ({user_id:id, profiles:{username:noms[id]}}));
+  el.innerHTML = gens.length ? gens.map(p => lienMembre(p.user_id, p.profiles?.username || '?')).join(' · ')
+    : '<span class="hint">Personne pour l\'instant.</span>';
+}
+document.getElementById('lvFicheFermer').addEventListener('click', () => document.getElementById('overlayLivre').classList.remove('open'));
+
+async function livreBasculer(l){
+  const btn = document.getElementById('lvJeLaiBtn');
+  btn.disabled = true;
+  const avait = livresMiens.has(l.id);
+  const {error} = avait
+    ? await sb.from('livres_membres').delete().eq('user_id', currentUser.id).eq('livre_id', l.id)
+    : await sb.from('livres_membres').insert({user_id: currentUser.id, livre_id: l.id});
+  btn.disabled = false;
+  if(error){ alert('Impossible : ' + error.message); return; }
+  if(avait){ livresMiens.delete(l.id); livresNbProprios.set(l.id, Math.max(0, (livresNbProprios.get(l.id) || 1) - 1)); }
+  else { livresMiens.add(l.id); livresNbProprios.set(l.id, (livresNbProprios.get(l.id) || 0) + 1); }
+  livreOuvrir(l.id);
+  livresApresChangement();
+}
+// Redessine ce qui est affiché (page des Extras, rayon) après un changement
+function livresApresChangement(){
+  livresMajRayonBouton();
+  if(document.getElementById('extrasLivres').style.display !== 'none') livresAfficher();
+  if(document.getElementById('sectionRayon').classList.contains('mode-livres')) livresAfficherRayon();
+}
+async function livresRafraichir(){ await livresCharger(); livresApresChangement(); }
+
+// ── Recherche dans le catalogue de la BnF (titre, auteur ou ISBN) ──
+// API SRU publique (catalogue.bnf.fr/api/SRU), sans clé ni quota, réponse XML Dublin Core.
+// Pas de résumé ni de couverture pour tous : livreTrouverCouv / livreTrouverResume complètent avec Amazon et Google Books.
+function livreIsbnPropre(s){ const v = String(s || '').replace(/[^0-9Xx]/g, '').toUpperCase(); return /^[0-9]{9}[0-9X]$|^[0-9]{13}$/.test(v) ? v : ''; }
+// « Truffaut, François (1932-1984). Auteur du texte » → « François Truffaut »
+function livreNomBnf(s){
+  const nom = String(s || '').replace(/\s*\(.*$/, '').replace(/\.\s*[^.]*$/, '').trim();
+  const [famille, prenom] = nom.split(/,\s*/);
+  return (prenom ? prenom + ' ' + famille : famille || '').trim();
+}
+function livreDepuisBnf(dc){
+  const tous = n => [...dc.getElementsByTagNameNS('http://purl.org/dc/elements/1.1/', n)].map(e => e.textContent.trim());
+  const ids = tous('identifier');
+  const ark = (ids.find(i => /ark:\//.test(i)) || '').replace(/^.*?(ark:\/.*)$/, '$1');
+  const isbn = livreIsbnPropre((ids.find(i => /^ISBN/i.test(i)) || '').replace(/^ISBN\s*/i, ''));
+  // Le titre BnF contient aussi les responsabilités : « Titre : sous-titre / Auteur ; trad. … »
+  const titre = (tous('title')[0] || '').split(' / ')[0].replace(/\s+:\s+/g, ' : ').trim();
+  const auteurs = [...new Set(tous('creator').map(livreNomBnf).filter(Boolean))].slice(0, 4).join(', ');
+  const editeur = (tous('publisher')[0] || '').replace(/\s*\(.*$/, '').trim();
+  const annee = ((tous('date')[0] || '').match(/[0-9]{4}/) || [''])[0];
+  return {titre: titre.slice(0, 300), auteurs: auteurs.slice(0, 300), editeur: editeur.slice(0, 150), annee, isbn, resume: '',
+    couverture: ark ? 'https://catalogue.bnf.fr/couverture?&appName=NE&idArk=' + ark + '&couverture=1' : '',
+    imprime: tous('type').some(t => /texte imprim/i.test(t)), fr: tous('language').includes('fre')};
+}
+// La BnF n'a pas la couverture de tous les livres : on vérifie que l'image se charge (8 s max).
+// Une image de 1 pixel (réponse « pas d'image » d'Amazon) compte comme absente.
+function livreCouvExiste(url){
+  return new Promise(ok => { const im = new Image(), t = setTimeout(() => ok(false), 8000);
+    im.onload = () => { clearTimeout(t); ok(im.naturalWidth > 1); }; im.onerror = () => { clearTimeout(t); ok(false); }; im.src = url; });
+}
+// ISBN-13 (978…) → ISBN-10, format utilisé par le service d'images d'Amazon
+function livreIsbn10(isbn){
+  if(!isbn) return '';
+  if(isbn.length === 10) return isbn;
+  if(!isbn.startsWith('978')) return '';
+  const c = isbn.slice(3, 12); let s = 0;
+  for(let i = 0; i < 9; i++) s += (10 - i) * +c[i];
+  const k = (11 - s % 11) % 11;
+  return c + (k === 10 ? 'X' : String(k));
+}
+// Google Books en complément (couverture + résumé) : sans clé, son quota mondial est souvent épuisé (429) ;
+// on le tente quand même et on arrête de le solliciter pour la visite dès qu'il refuse.
+// Avec une clé gratuite (console.cloud.google.com → « Books API »), il répond à coup sûr.
+const GOOGLE_BOOKS_KEY = '';
+let livresGoogleSature = false;
+const livresGoogleCache = new Map();
+async function livresGoogle(q, nb = 5){
+  if(livresGoogleSature) return [];
+  if(livresGoogleCache.has(q)) return livresGoogleCache.get(q);
+  try{
+    const r = await fetch('https://www.googleapis.com/books/v1/volumes?maxResults=' + nb + '&printType=books&q=' + encodeURIComponent(q)
+      + (GOOGLE_BOOKS_KEY ? '&key=' + GOOGLE_BOOKS_KEY : ''));
+    if(r.status === 429 || r.status === 403){ livresGoogleSature = true; return []; }
+    if(!r.ok) return [];
+    const res = ((await r.json()).items || []).map(v => {
+      const i = v.volumeInfo || {}, ids = i.industryIdentifiers || [];
+      const isbn = livreIsbnPropre((ids.find(x => x.type === 'ISBN_13') || ids.find(x => x.type === 'ISBN_10') || {}).identifier);
+      const couv = ((i.imageLinks && (i.imageLinks.thumbnail || i.imageLinks.smallThumbnail)) || '').replace(/^http:/, 'https:').replace('&edge=curl', '');
+      return {titre: [i.title, i.subtitle].filter(Boolean).join(' : ').slice(0, 300), auteurs: (i.authors || []).join(', ').slice(0, 300),
+        editeur: (i.publisher || '').slice(0, 150), annee: (i.publishedDate || '').slice(0, 4), isbn, couverture: couv.slice(0, 600),
+        resume: (i.description || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 4000), imprime: true, fr: i.language === 'fr'};
+    }).filter(l => l.titre);
+    livresGoogleCache.set(q, res);
+    return res;
+  }catch(e){ return []; }
+}
+// Couverture d'un livre : BnF, puis Amazon (par ISBN), puis Google Books. '' si aucune.
+async function livreTrouverCouv(x){
+  const essais = [x.couverture];
+  const i10 = livreIsbn10(x.isbn);
+  if(i10) essais.push('https://images-na.ssl-images-amazon.com/images/P/' + i10 + '.01.LZZZZZZZ.jpg');
+  for(const u of essais) if(u && await livreCouvExiste(u)) return u;
+  if(x.isbn){
+    const g = (await livresGoogle('isbn:' + x.isbn, 1))[0];
+    if(g && g.couverture && await livreCouvExiste(g.couverture)) return g.couverture;
+  }
+  return '';
+}
+// Résumé : seul Google Books en donne (la BnF n'en a pas)
+async function livreTrouverResume(x){
+  if(x.resume || !x.isbn) return x.resume || '';
+  const g = (await livresGoogle('isbn:' + x.isbn, 1))[0];
+  return (g && g.resume) || '';
+}
+// Recherche : catalogue de la BnF ; s'il ne trouve rien (livre étranger, titre approximatif…), Google Books
+async function livresRecherche(q, nb = 8){
+  const isbn = livreIsbnPropre(q);
+  const cql = isbn ? 'bib.isbn all "' + isbn + '"' : 'bib.anywhere all "' + q.replace(/"/g, ' ') + '"';
+  let res = [], erreur = null;
+  try{
+    const r = await fetch('https://catalogue.bnf.fr/api/SRU?version=1.2&operation=searchRetrieve&recordSchema=dublincore&maximumRecords='
+      + (nb * 2) + '&query=' + encodeURIComponent(cql));
+    if(!r.ok) throw new Error('catalogue de la BnF indisponible (' + r.status + ')');
+    const xml = new DOMParser().parseFromString(await r.text(), 'application/xml');
+    res = [...xml.getElementsByTagNameNS('http://www.openarchives.org/OAI/2.0/oai_dc/', 'dc')]
+      .map(livreDepuisBnf).filter(l => l.titre && l.imprime).slice(0, nb);
+  }catch(e){ erreur = e; }
+  if(!res.length) res = await livresGoogle(isbn ? 'isbn:' + isbn : q, nb);
+  if(!res.length && erreur) throw erreur;
+  return res;
+}
+
+// ── Formulaire d'ajout / de modification ──
+const lvChamp = id => document.getElementById(id);
+function livreFormulaire(l){
+  livresEdition = l || null;
+  lvChamp('lvEditTitre').textContent = l ? 'Modifier le livre' : 'Ajouter un livre';
+  lvChamp('lvTheme').innerHTML = '<option value="">Choisir…</option>' + LIVRE_THEMES.map(t => '<option value="' + t.id + '">' + t.ico + ' ' + escHtml(t.nom) + '</option>').join('');
+  ['lvChercher','lvTitre','lvAuteurs','lvEditeur','lvAnnee','lvIsbn','lvCouverture','lvResume','lvSujetChercher'].forEach(id => lvChamp(id).value = '');
+  lvChamp('lvResultats').innerHTML = ''; lvChamp('lvSujetResultats').innerHTML = ''; lvChamp('lvEditMsg').textContent = '';
+  livresSujet = null;
+  if(l){
+    lvChamp('lvTitre').value = l.titre || ''; lvChamp('lvAuteurs').value = l.auteurs || ''; lvChamp('lvEditeur').value = l.editeur || '';
+    lvChamp('lvAnnee').value = l.annee || ''; lvChamp('lvIsbn').value = l.isbn || ''; lvChamp('lvCouverture').value = l.couverture || '';
+    lvChamp('lvResume').value = l.resume || ''; lvChamp('lvTheme').value = l.theme || '';
+    if(l.sujet) livresSujet = {tmdb_id:l.tmdb_id || null, tmdb_serie:!!l.tmdb_serie, sujet:l.sujet};
+  }
+  lvChamp('lvJeLai').checked = l ? livresMiens.has(l.id) : true;
+  livreMajSujet(); livreMajApercu();
+  lvChamp('overlayLivreEdit').classList.add('open');
+  document.querySelector('#overlayLivreEdit .modal').scrollTop = 0;
+}
+function livreRemplir(x){
+  ['Titre','Auteurs','Editeur','Annee','Isbn','Couverture','Resume'].forEach(k => {
+    lvChamp('lv' + k).value = x[k.toLowerCase()] || '';
+  });
+  livreMajApercu();
+}
+function livreMajApercu(){
+  const u = safeUrl(lvChamp('lvCouverture').value.trim());
+  lvChamp('lvCouvApercu').innerHTML = u && u !== '#' ? '<img src="' + u + '" alt="" referrerpolicy="no-referrer" onerror="this.remove()">' : '';
+}
+function livreMajSujet(){
+  lvChamp('lvSujetChoisi').innerHTML = livresSujet ? '✓ ' + escHtml(livresSujet.sujet) + '<button type="button" id="lvSujetRetirer">Retirer</button>' : '';
+  const b = document.getElementById('lvSujetRetirer');
+  if(b) b.addEventListener('click', () => { livresSujet = null; livreMajSujet(); });
+}
+lvChamp('lvCouverture').addEventListener('input', livreMajApercu);
+lvChamp('lvAjouterBtn').addEventListener('click', () => livreFormulaire(null));
+lvChamp('lvEditAnnuler').addEventListener('click', () => lvChamp('overlayLivreEdit').classList.remove('open'));
+
+async function livreChercher(){
+  const q = lvChamp('lvChercher').value.trim(), box = lvChamp('lvResultats');
+  if(!q){ box.innerHTML = ''; return; }
+  box.innerHTML = '<div class="hint">Recherche…</div>';
+  let res;
+  try{ res = await livresRecherche(q, 10); }catch(e){ box.innerHTML = '<div class="hint">Recherche impossible (' + escHtml(e.message) + ').</div>'; return; }
+  if(!res.length){ box.innerHTML = '<div class="hint">Aucun livre trouvé : remplis les champs à la main.</div>'; return; }
+  box.innerHTML = res.map((x, i) => '<div class="lv-res" data-i="' + i + '"><div class="ph"></div>'
+    + '<div><div class="lv-res-t">' + escHtml(x.titre) + '</div><div class="lv-res-s">' + escHtml([x.auteurs, x.editeur, x.annee].filter(Boolean).join(' · ')) + '</div></div></div>').join('');
+  // Couvertures cherchées en arrière-plan (BnF → Amazon → Google), affichées dès qu'elles arrivent
+  const couvs = res.map((x, i) => livreTrouverCouv(x).then(u => {
+    const ph = box.querySelector('.lv-res[data-i="' + i + '"] .ph');
+    if(u && ph && safeUrl(u) !== '#'){ const im = document.createElement('img'); im.src = u; im.alt = ''; im.referrerPolicy = 'no-referrer'; ph.replaceWith(im); }
+    return u;
+  }));
+  box.querySelectorAll('.lv-res').forEach(el => el.addEventListener('click', async () => {
+    box.querySelectorAll('.lv-res').forEach(y => y.classList.remove('choisi')); el.classList.add('choisi');
+    const i = +el.dataset.i, x = Object.assign({}, res[i]);
+    x.couverture = ''; livreRemplir(x);
+    lvChamp('lvEditMsg').textContent = 'Recherche de la couverture et du résumé…';
+    const [couv, resume] = await Promise.all([couvs[i], livreTrouverResume(x)]);
+    if(!el.classList.contains('choisi')) return; // un autre résultat a été choisi entre-temps
+    lvChamp('lvEditMsg').textContent = couv ? '' : 'Pas de couverture trouvée : tu peux coller l\'adresse d\'une image.';
+    if(couv && !lvChamp('lvCouverture').value){ lvChamp('lvCouverture').value = couv; livreMajApercu(); }
+    if(resume && !lvChamp('lvResume').value) lvChamp('lvResume').value = resume;
+  }));
+}
+lvChamp('lvChercherBtn').addEventListener('click', livreChercher);
+lvChamp('lvChercher').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); livreChercher(); } });
+
+// Film, série ou personne dont parle le livre (TMDB)
+async function livreChercherSujet(){
+  const q = lvChamp('lvSujetChercher').value.trim(), box = lvChamp('lvSujetResultats');
+  if(!q){ box.innerHTML = ''; return; }
+  box.innerHTML = '<div class="hint">Recherche…</div>';
+  try{
+    const r = await fetch('https://api.themoviedb.org/3/search/multi?api_key=' + TMDB_KEY + '&language=fr-FR&query=' + encodeURIComponent(q));
+    const res = ((await r.json()).results || []).filter(x => ['movie','tv','person'].includes(x.media_type)).slice(0, 6);
+    if(!res.length){ box.innerHTML = '<div class="hint">Rien trouvé.</div>'; return; }
+    box.innerHTML = res.map((x, i) => {
+      const img = x.poster_path || x.profile_path;
+      const an = (x.release_date || x.first_air_date || '').slice(0, 4);
+      const type = x.media_type === 'person' ? 'Personne' : x.media_type === 'tv' ? 'Série' : 'Film';
+      return '<div class="lv-res" data-i="' + i + '">' + (img ? '<img src="https://image.tmdb.org/t/p/w92' + img + '" alt="">' : '<div class="ph"></div>')
+        + '<div><div class="lv-res-t">' + escHtml(x.title || x.name || '') + '</div><div class="lv-res-s">' + type + (an ? ' · ' + an : '') + '</div></div></div>';
+    }).join('');
+    box.querySelectorAll('.lv-res').forEach(el => el.addEventListener('click', () => {
+      const x = res[+el.dataset.i], an = (x.release_date || x.first_air_date || '').slice(0, 4);
+      livresSujet = x.media_type === 'person'
+        ? {tmdb_id:'personne:' + x.id, tmdb_serie:false, sujet:x.name}
+        : {tmdb_id:String(x.id), tmdb_serie:x.media_type === 'tv', sujet:(x.title || x.name) + (an ? ' (' + an + ')' : '')};
+      box.innerHTML = ''; livreMajSujet();
+    }));
+  }catch(e){ box.innerHTML = '<div class="hint">Recherche impossible.</div>'; }
+}
+lvChamp('lvSujetBtn').addEventListener('click', livreChercherSujet);
+lvChamp('lvSujetChercher').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); livreChercherSujet(); } });
+
+lvChamp('lvEditEnregistrer').addEventListener('click', async () => {
+  const msg = lvChamp('lvEditMsg');
+  const dire = (t, c) => { msg.style.color = c || 'var(--muted)'; msg.textContent = t; };
+  const titre = lvChamp('lvTitre').value.trim(), theme = lvChamp('lvTheme').value;
+  const isbnBrut = lvChamp('lvIsbn').value.trim(), isbn = livreIsbnPropre(isbnBrut);
+  const annee = lvChamp('lvAnnee').value.trim();
+  if(!titre){ dire('Le titre est obligatoire.', '#ff8080'); return; }
+  if(!theme){ dire('Choisis un thème.', '#ff8080'); return; }
+  if(isbnBrut && !isbn){ dire('Cet ISBN n\'est pas valide (10 ou 13 chiffres).', '#ff8080'); return; }
+  if(annee && !/^[0-9]{4}$/.test(annee)){ dire('L\'année doit faire 4 chiffres.', '#ff8080'); return; }
+  const couv = lvChamp('lvCouverture').value.trim();
+  if(couv && safeUrl(couv) === '#'){ dire('L\'adresse de la couverture n\'est pas valide.', '#ff8080'); return; }
+  // Déjà au catalogue (même ISBN) : on ouvre sa fiche plutôt que de créer un doublon
+  const doublon = isbn && livresTous.find(x => x.isbn === isbn && (!livresEdition || x.id !== livresEdition.id));
+  if(doublon){ lvChamp('overlayLivreEdit').classList.remove('open'); livreOuvrir(doublon.id); return; }
+  const ligne = {titre, theme, isbn: isbn || null, auteurs: lvChamp('lvAuteurs').value.trim() || null,
+    editeur: lvChamp('lvEditeur').value.trim() || null, annee: annee || null, couverture: couv || null,
+    resume: lvChamp('lvResume').value.trim() || null,
+    tmdb_id: livresSujet ? livresSujet.tmdb_id : null, tmdb_serie: livresSujet ? !!livresSujet.tmdb_serie : false,
+    sujet: livresSujet ? livresSujet.sujet : null};
+  const btn = lvChamp('lvEditEnregistrer'); btn.disabled = true; dire('Enregistrement…');
+  let id, error;
+  if(livresEdition){
+    ligne.updated_at = new Date().toISOString();
+    ({error} = await sb.from('livres').update(ligne).eq('id', livresEdition.id));
+    id = livresEdition.id;
+  } else {
+    const r = await sb.from('livres').insert(ligne).select('id').single();
+    error = r.error; id = r.data && r.data.id;
+  }
+  if(error){ btn.disabled = false; dire('❌ ' + error.message, '#ff8080'); return; }
+  const veut = lvChamp('lvJeLai').checked, avait = livresMiens.has(id);
+  if(veut && !avait) await sb.from('livres_membres').insert({user_id: currentUser.id, livre_id: id});
+  if(!veut && avait) await sb.from('livres_membres').delete().eq('user_id', currentUser.id).eq('livre_id', id);
+  btn.disabled = false;
+  lvChamp('overlayLivreEdit').classList.remove('open');
+  await livresRafraichir();
+  livreOuvrir(id);
+});
+
+// ── Rayon : bouton 🎬 Films / 📚 Livres ciné ──
+function livresMajRayonBouton(){
+  document.getElementById('rayonMode').style.display = livresOk ? '' : 'none';
+  document.getElementById('rayonLivresNb').textContent = livresOk ? '(' + livresMiens.size + ')' : '';
+  if(!livresOk && document.getElementById('sectionRayon').classList.contains('mode-livres')) rayonChoisirMode('films');
+}
+function rayonChoisirMode(mode){
+  const livres = mode === 'livres';
+  document.getElementById('sectionRayon').classList.toggle('mode-livres', livres);
+  document.querySelectorAll('#rayonMode [data-mode]').forEach(b => b.classList.toggle('actif', b.dataset.mode === mode));
+  document.getElementById('rayonLivres').style.display = livres ? '' : 'none';
+  if(livres) livresAfficherRayon();
+}
+function livresAfficherRayon(){
+  const miens = livresTous.filter(l => livresMiens.has(l.id)).sort((a, b) => a.titre.localeCompare(b.titre));
+  document.getElementById('rayonLivres').innerHTML = (miens.length ? miens.map(livreCarteHtml).join('')
+    : '<div class="lv-vide">Tu n\'as pas encore de livre ciné dans ton rayon.</div>')
+    + '<div class="lv-vide" style="padding-top:6px;"><button type="button" class="primary" id="rayonLivresAller">📚 Parcourir la bibliothèque ciné</button></div>';
+}
+document.getElementById('rayonMode').addEventListener('click', e => {
+  const b = e.target.closest('[data-mode]'); if(b) rayonChoisirMode(b.dataset.mode);
+});
+
+// ── Sélection de départ (admin) : des incontournables cherchés dans le catalogue de la BnF ──
+// Un livre introuvable est simplement sauté ; ceux déjà au catalogue (même ISBN ou titre) aussi.
+const LIVRES_DEPART = [
+  {q:'Hitchcock Truffaut', theme:'biographie', film:{personne:'Alfred Hitchcock'}},
+  {q:'Les Films de ma vie François Truffaut', theme:'essai'},
+  {q:'Notes sur le cinématographe Robert Bresson', theme:'essai'},
+  {q:'Le temps scellé Tarkovski', theme:'essai', film:{personne:'Andrei Tarkovsky'}},
+  {q:'Kubrick Michel Ciment', theme:'essai', film:{personne:'Stanley Kubrick'}},
+  {q:'Le Nouvel Hollywood Peter Biskind', theme:'essai'},
+  {q:'Hollywood Babylone Kenneth Anger', theme:'essai'},
+  {q:'L\'espace du rêve David Lynch Kristine McKenna', theme:'biographie', film:{personne:'David Lynch'}},
+  {q:'Les Archives Stanley Kubrick Taschen', theme:'beau-livre', film:{personne:'Stanley Kubrick'}},
+  {q:'Les Archives Star Wars Taschen', theme:'beau-livre', film:{titre:'La Guerre des étoiles'}},
+  {q:'Les Archives Ingmar Bergman Taschen', theme:'beau-livre', film:{personne:'Ingmar Bergman'}},
+  {q:'Les Archives Charlie Chaplin Taschen', theme:'beau-livre', film:{personne:'Charlie Chaplin'}},
+  {q:'Les Archives James Bond Taschen', theme:'beau-livre'},
+  {q:'Le Making of de Star Wars Rinzler', theme:'making-of', film:{titre:'Le Retour du Jedi'}},
+  {q:'The Making of Alien Rinzler', theme:'making-of', film:{titre:'Alien, le huitième passager'}},
+  {q:'Notes Eleanor Coppola Apocalypse Now', theme:'making-of', film:{titre:'Apocalypse Now'}},
+  {q:'Dictionnaire du cinéma Jean Tulard', theme:'guide'},
+  {q:'Nanarland le livre des mauvais films sympathiques', theme:'guide'},
+  {q:'Shining Stephen King J\'ai lu', theme:'roman', film:{titre:'Shining'}},
+  {q:'Psychose Robert Bloch', theme:'roman', film:{titre:'Psychose'}},
+  {q:'L\'Exorciste William Peter Blatty', theme:'roman', film:{titre:'L\'Exorciste'}},
+  {q:'Les Dents de la mer Peter Benchley', theme:'roman', film:{titre:'Les Dents de la mer'}},
+  {q:'Le Parrain Mario Puzo', theme:'roman', film:{titre:'Le Parrain'}},
+  {q:'L\'Orange mécanique Anthony Burgess', theme:'roman', film:{titre:'Orange mécanique'}},
+  {q:'Les androïdes rêvent-ils de moutons électriques Philip K. Dick', theme:'roman', film:{titre:'Blade Runner'}},
+  {q:'Le Silence des agneaux Thomas Harris', theme:'roman', film:{titre:'Le Silence des agneaux'}},
+  {q:'Rosemary\'s Baby Ira Levin', theme:'roman', film:{titre:'Rosemary\'s Baby'}},
+  {q:'Jurassic Park Michael Crichton', theme:'roman', film:{titre:'Jurassic Park'}},
+  {q:'Fight Club Chuck Palahniuk', theme:'roman', film:{titre:'Fight Club'}},
+  {q:'Hitchcock Noël Simsolo Dominique Hé', theme:'bd', film:{personne:'Alfred Hitchcock'}},
+  {q:'Alien Archie Goodwin Walt Simonson', theme:'bd', film:{titre:'Alien, le huitième passager'}},
+  {q:'Midi-minuit fantastique étude analytique', theme:'fanzine'},
+  {q:'Pulp fiction Tarantino scénario', theme:'scenario', film:{titre:'Pulp Fiction'}},
+  {q:'Jackie Brown Tarantino scénario', theme:'scenario', film:{titre:'Jackie Brown'}}
+];
+async function livresImporterDepart(){
+  const btn = document.getElementById('lvDepartBtn'), msg = document.getElementById('lvDepartMsg');
+  if(!btn || !confirm('Chercher ces ' + LIVRES_DEPART.length + ' livres dans le catalogue de la BnF et les ajouter à la bibliothèque ?\n\nTu pourras corriger ou supprimer chacun depuis sa fiche.')) return;
+  btn.disabled = true;
+  const isbns = new Set(livresTous.map(l => l.isbn).filter(Boolean));
+  const titres = new Set(livresTous.map(l => livresNormal(l.titre)));
+  let faits = 0, sautes = 0;
+  for(const [i, d] of LIVRES_DEPART.entries()){
+    msg.textContent = (i + 1) + ' / ' + LIVRES_DEPART.length + '…';
+    try{
+      const res = await livresRecherche(d.q, 5);
+      // de préférence en français et avec ISBN (édition récente, souvent avec couverture)
+      const x = res.find(r => r.isbn && r.fr) || res.find(r => r.fr) || res.find(r => r.isbn) || res[0];
+      if(!x || (x.isbn && isbns.has(x.isbn)) || titres.has(livresNormal(x.titre))){ sautes++; continue; }
+      x.couverture = await livreTrouverCouv(x); x.resume = await livreTrouverResume(x); // BnF → Amazon → Google
+      let sujet = {};
+      if(d.film){
+        const pers = !!d.film.personne;
+        const r = await fetch('https://api.themoviedb.org/3/search/' + (pers ? 'person' : 'movie') + '?api_key=' + TMDB_KEY + '&language=fr-FR&query=' + encodeURIComponent(d.film.personne || d.film.titre));
+        const t = ((await r.json()).results || [])[0];
+        if(t){
+          const an = (t.release_date || '').slice(0, 4);
+          sujet = pers ? {tmdb_id:'personne:' + t.id, tmdb_serie:false, sujet:t.name}
+                       : {tmdb_id:String(t.id), tmdb_serie:false, sujet:t.title + (an ? ' (' + an + ')' : '')};
+        }
+      }
+      const ligne = Object.assign({theme:d.theme, titre:x.titre, isbn:x.isbn || null, annee:/^[0-9]{4}$/.test(x.annee) ? x.annee : null,
+        auteurs:x.auteurs || null, editeur:x.editeur || null, couverture:x.couverture || null, resume:x.resume || null}, sujet);
+      const {error} = await sb.from('livres').insert(ligne);
+      if(error){ sautes++; console.warn('Livre « ' + x.titre + ' » non ajouté :', error.message); continue; }
+      if(x.isbn) isbns.add(x.isbn);
+      titres.add(livresNormal(x.titre));
+      faits++;
+    }catch(e){
+      if(/indisponible/.test(e.message)){ msg.textContent = '⚠️ ' + e.message + ' (' + faits + ' ajoutés).'; btn.disabled = false; await livresRafraichir(); return; }
+      sautes++;
+    }
+    await new Promise(ok => setTimeout(ok, 1500)); // reste léger : la BnF coupe la connexion à qui enchaîne trop de recherches
+  }
+  msg.textContent = '✓ ' + faits + ' livre' + (faits > 1 ? 's' : '') + ' ajouté' + (faits > 1 ? 's' : '') + (sautes ? ', ' + sautes + ' sauté' + (sautes > 1 ? 's' : '') : '');
+  btn.disabled = false;
+  await livresRafraichir();
+}
+
 // ── COUPS DE CŒUR ──
 let cdcData = [{},{},{}];
 let cdcSearchingSlot = null;
@@ -6780,6 +7487,8 @@ function showExtrasSection(id){
   document.getElementById('extrasFlashback').style.display = id==='extrasFlashback' ? 'block' : 'none';
   document.getElementById('extrasClassement').style.display = id==='extrasClassement' ? 'block' : 'none';
   document.getElementById('extrasSondage').style.display = id==='extrasSondage' ? 'block' : 'none';
+  document.getElementById('extrasLivres').style.display = id==='extrasLivres' ? 'block' : 'none';
+  if(id==='extrasLivres') livresAccueil();
   if(id==='extrasFilms') buildExtrasKonbiniGrid();
   if(id==='extrasQuiz') quizAccueil();
   if(id==='extrasCDC') loadAllCDC();
