@@ -1013,11 +1013,6 @@
     background:linear-gradient(125deg,rgba(255,255,255,.14) 0%,rgba(255,255,255,0) 26%,rgba(255,255,255,0) 64%,rgba(255,255,255,.07) 82%,rgba(255,255,255,0) 100%);
     box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);}
   .poche::before{content:'';position:absolute;left:10%;right:10%;top:-2px;height:4px;border-radius:0 0 4px 4px;background:rgba(0,0,0,.4);z-index:3;}
-  .poche-suppr{position:absolute;top:-6px;right:-6px;z-index:5;min-width:24px;height:24px;padding:0 6px;border-radius:12px;
-    border:2px solid #fff;background:#e01e37;color:#fff;font:700 12px/20px Inter,sans-serif;cursor:pointer;
-    box-shadow:0 2px 6px rgba(0,0,0,.6);white-space:nowrap;max-width:90%;overflow:hidden;text-overflow:ellipsis;}
-  .poche-suppr:hover{background:#ff2b47;}
-  .poche-suppr.confirm{font-size:11px;padding:0 8px;}
   .poche.pleine{cursor:pointer;transition:transform .18s;}
   .poche.pleine:hover{transform:translateY(-3px);}
   .poche.pleine:active{transform:scale(.97);}
@@ -1539,6 +1534,12 @@
   .card-admin-item{display:flex;flex-direction:column;gap:6px;}
   .card-admin-item button{font-size:10px;padding:4px 6px;}
   .card-admin-item button.confirm{border-color:#ff8080;color:#ff8080;}
+  .card-admin-thumb{position:relative;}
+  .card-admin-item .card-suppr{position:absolute;top:-6px;right:-6px;z-index:5;min-width:24px;height:24px;padding:0 6px;border-radius:12px;
+    border:2px solid #fff;background:#e01e37;color:#fff;font:700 12px/20px Inter,sans-serif;cursor:pointer;
+    box-shadow:0 2px 6px rgba(0,0,0,.6);white-space:nowrap;}
+  .card-admin-item .card-suppr:hover{background:#ff2b47;}
+  .card-admin-item .card-suppr.confirm{font-size:11px;padding:0 8px;color:#fff;border-color:#fff;}
   .card-admin-edit{flex-direction:column;gap:6px;}
   .card-admin-edit select{font-size:11px;padding:4px;}
   .card-admin-check{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--text);cursor:pointer;line-height:1.2;}
@@ -12824,21 +12825,15 @@ function albumOrdre(){
 }
 function albumNbPages(){ return Math.max(1, Math.ceil(albumOrdre().length / ALBUM_PER_PAGE)); }
 
-// Admin, dans son propre album : croix rouge pour supprimer la carte (2 appuis)
-function albumCroixHtml(c){
-  if(albumViewUser || !currentProfile?.is_admin) return '';
-  return '<button type="button" class="poche-suppr" data-suppr="' + c.id + '" title="Supprimer la carte « ' + cardAttr(c.title) + ' »" aria-label="Supprimer la carte">✕</button>';
-}
 function albumPocheHtml(c){
   if(!c) return '<div class="poche"></div>'; // pochette libre en fin de classeur
-  if(albumOwnedIds.has(c.id)) return '<div class="poche pleine" data-cid="' + c.id + '">' + cardHtml(c) + albumCroixHtml(c) + '</div>';
-  // Carte manquante : le titre reste secret, seule la rareté se voit (sauf pour l'admin, au survol)
+  if(albumOwnedIds.has(c.id)) return '<div class="poche pleine" data-cid="' + c.id + '">' + cardHtml(c) + '</div>';
+  // Carte manquante : le titre reste secret, seule la rareté se voit
   const r = cardRarity(c);
-  const admin = !albumViewUser && currentProfile?.is_admin;
-  return '<div class="poche mystere hint-' + (c.rarity || 'commune') + '" title="' + (albumViewUser ? 'Pas encore trouvée' : admin ? cardAttr(c.title) : CARD_KINDS[cardKind(c)].mystere) + '">'
-    + '<span class="poche-mystere">?</span><span class="poche-etoiles">' + r.stars + '</span>' + albumCroixHtml(c) + '</div>';
+  return '<div class="poche mystere hint-' + (c.rarity || 'commune') + '" title="' + (albumViewUser ? 'Pas encore trouvée' : CARD_KINDS[cardKind(c)].mystere) + '">'
+    + '<span class="poche-mystere">?</span><span class="poche-etoiles">' + r.stars + '</span></div>';
 }
-// Supprime une carte (et son image) : croix de l'album et liste du panneau admin
+// Supprime une carte (et son image) : croix rouge et bouton « Supprimer » du panneau admin
 async function cardSupprimer(id){
   const card = albumAllCards.find(c => c.id === id);
   const {error} = await sb.from('cards').delete().eq('id', id);
@@ -12846,32 +12841,6 @@ async function cardSupprimer(id){
   if(card && card.image_path) await sb.storage.from('cards').remove([card.image_path]);
   return card;
 }
-// Croix rouge : 1er appui = « Supprimer « titre » ? », 2e appui (dans les 3 s) = suppression
-document.getElementById('albumPage').addEventListener('click', async e => {
-  const b = e.target.closest('.poche-suppr');
-  if(!b) return;
-  e.stopPropagation(); // ne pas ouvrir la carte en grand
-  if(albumTourne || b.disabled) return;
-  if(!b.classList.contains('confirm')){
-    const card = albumAllCards.find(c => c.id === b.dataset.suppr);
-    b.classList.add('confirm');
-    b.textContent = 'Supprimer « ' + (card ? card.title : '') + ' » ?';
-    setTimeout(() => { if(b.isConnected && !b.disabled){ b.classList.remove('confirm'); b.textContent = '✕'; } }, 3000);
-    return;
-  }
-  b.disabled = true;
-  b.textContent = '...';
-  try{
-    await cardSupprimer(b.dataset.suppr);
-    albumAllCards = albumAllCards.filter(c => c.id !== b.dataset.suppr);
-    albumOwnedIds.delete(b.dataset.suppr);
-    renderAlbum('');
-    if(document.getElementById('albumAdminPanel').style.display !== 'none') renderCardAdminList();
-  }catch(err){
-    b.disabled = false; b.classList.remove('confirm'); b.textContent = '✕';
-    alert('Suppression impossible : ' + err.message);
-  }
-}, true);
 function albumFeuilleHtml(idx){
   const ordre = albumOrdre();
   if(idx < 0 || idx >= Math.ceil(ordre.length / ALBUM_PER_PAGE)) return '<div class="feuille feuille-vide"></div>';
@@ -13968,7 +13937,8 @@ function renderCardAdminList(){
   if(!albumAllCards.length){ box.innerHTML = '<div class="hint">Aucune carte pour l\'instant.</div>'; return; }
   box.innerHTML = albumAllCards.slice().reverse().map(c =>
     '<div class="card-admin-item" data-cid="' + c.id + '">'
-    + '<div class="card-admin-thumb">' + cardHtml(c) + '</div>'
+    + '<div class="card-admin-thumb">' + cardHtml(c)
+    +   '<button type="button" class="card-suppr" data-suppr="' + c.id + '" title="Supprimer la carte « ' + cardAttr(c.title) + ' »" aria-label="Supprimer la carte">✕</button></div>'
     + '<button type="button" data-edit="' + c.id + '">✏️ Modifier</button>'
     + '<div class="card-admin-edit" style="display:none;">'
     +   '<select data-f="rarity">'
@@ -14045,6 +14015,26 @@ function renderCardAdminList(){
       }
       if(newPath && card.image_path) await sb.storage.from('cards').remove([card.image_path]);
       cardAdminSetMsg('✓ Carte « ' + card.title + ' » modifiée.', 'var(--cyan)');
+      await loadAlbum();
+      renderCardAdminList();
+    });
+  });
+
+  // Croix rouge sur la vignette : 1er appui = « Supprimer ? », 2e appui (dans les 3 s) = suppression
+  box.querySelectorAll('.card-suppr').forEach(b => {
+    b.addEventListener('click', async () => {
+      if(b.disabled) return;
+      if(!b.classList.contains('confirm')){
+        b.classList.add('confirm');
+        b.textContent = 'Supprimer ?';
+        setTimeout(() => { if(b.isConnected && !b.disabled){ b.classList.remove('confirm'); b.textContent = '✕'; } }, 3000);
+        return;
+      }
+      b.disabled = true;
+      b.textContent = '...';
+      try{ await cardSupprimer(b.dataset.suppr); }
+      catch(err){ b.disabled = false; b.classList.remove('confirm'); b.textContent = '✕'; cardAdminSetMsg('❌ Suppression impossible : ' + err.message, '#ff8080'); return; }
+      cardAdminSetMsg('Carte supprimée.', 'var(--muted)');
       await loadAlbum();
       renderCardAdminList();
     });
