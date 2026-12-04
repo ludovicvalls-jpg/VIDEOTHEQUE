@@ -7141,7 +7141,7 @@ async function livresRecherche(q, nb = 8){
     const xml = new DOMParser().parseFromString(await r.text(), 'application/xml');
     res = [...xml.getElementsByTagNameNS('http://www.openarchives.org/OAI/2.0/oai_dc/', 'dc')]
       .map(livreDepuisBnf).filter(l => l.titre && l.imprime).slice(0, nb);
-  }catch(e){ erreur = e; }
+  }catch(e){ erreur = /indisponible/.test(e.message) ? e : new Error('catalogue de la BnF indisponible (connexion refusée, réessaie dans quelques minutes)'); }
   if(!res.length) res = await livresGoogle(isbn ? 'isbn:' + isbn : q, nb);
   if(!res.length && erreur) throw erreur;
   return res;
@@ -7343,7 +7343,23 @@ const LIVRES_DEPART = [
   {q:'Alien Archie Goodwin Walt Simonson', theme:'bd', film:{titre:'Alien, le huitième passager'}},
   {q:'Midi-minuit fantastique étude analytique', theme:'fanzine'},
   {q:'Pulp fiction Tarantino scénario', theme:'scenario', film:{titre:'Pulp Fiction'}},
-  {q:'Jackie Brown Tarantino scénario', theme:'scenario', film:{titre:'Jackie Brown'}}
+  {q:'Jackie Brown Tarantino scénario', theme:'scenario', film:{titre:'Jackie Brown'}},
+  {q:'Orson Welles Noël Simsolo Glénat', theme:'bd', film:{personne:'Orson Welles'}},
+  {q:'Conversations avec Sergio Leone Noël Simsolo', theme:'essai', film:{personne:'Sergio Leone'}},
+  {q:'Le cinéma de Starfix souvenir du futur', theme:'fanzine'},
+  {q:'Les Cahiers du cinéma Antoine de Baecque', theme:'essai'},
+  {q:'The Grand Budapest Hotel Wes Anderson collection Seitz', theme:'beau-livre', film:{titre:'The Grand Budapest Hotel'}},
+  {q:'Les Archives Walt Disney Taschen', theme:'beau-livre'},
+  {q:'Tim Burton Jenny He', theme:'beau-livre', film:{personne:'Tim Burton'}},
+  {q:'Jean Renoir Pascal Mérigeau', theme:'biographie', film:{personne:'Jean Renoir'}},
+  {q:'Histoire de ma vie Charlie Chaplin', theme:'biographie', film:{personne:'Charlie Chaplin'}},
+  {q:'Une vie Elia Kazan', theme:'biographie', film:{personne:'Elia Kazan'}},
+  {q:'Soit dit en passant Woody Allen', theme:'biographie', film:{personne:'Woody Allen'}},
+  {q:'Entretiens avec Chris Rodley David Lynch', theme:'essai', film:{personne:'David Lynch'}},
+  {q:'Faire un film Federico Fellini', theme:'essai', film:{personne:'Federico Fellini'}},
+  {q:'Vol au-dessus d\'un nid de coucou Ken Kesey', theme:'roman', film:{titre:'Vol au-dessus d\'un nid de coucou'}},
+  {q:'Le Prestige Christopher Priest', theme:'roman', film:{titre:'Le Prestige'}},
+  {q:'Taxi driver Richard Elman', theme:'roman', film:{titre:'Taxi Driver'}}
 ];
 async function livresImporterDepart(){
   const btn = document.getElementById('lvDepartBtn'), msg = document.getElementById('lvDepartMsg');
@@ -7352,7 +7368,10 @@ async function livresImporterDepart(){
   const isbns = new Set(livresTous.map(l => l.isbn).filter(Boolean));
   const titres = new Set(livresTous.map(l => livresNormal(l.titre)));
   let faits = 0, sautes = 0;
+  const reprise = +localStorage.getItem('livresDepartReprise') || 0; // reprend là où un import interrompu s'est arrêté
   for(const [i, d] of LIVRES_DEPART.entries()){
+    if(i < reprise && reprise < LIVRES_DEPART.length) continue;
+    localStorage.setItem('livresDepartReprise', String(i)); // les livres d'avant sont faits : en cas d'arrêt, on reprendra ici
     msg.textContent = (i + 1) + ' / ' + LIVRES_DEPART.length + '…';
     try{
       const res = await livresRecherche(d.q, 5);
@@ -7379,14 +7398,15 @@ async function livresImporterDepart(){
       titres.add(livresNormal(x.titre));
       faits++;
     }catch(e){
-      if(/indisponible/.test(e.message)){ msg.textContent = '⚠️ ' + e.message + ' (' + faits + ' ajoutés).'; btn.disabled = false; await livresRafraichir(); return; }
+      if(/indisponible/.test(e.message)){ btn.disabled = false; await livresRafraichir(); const m = document.getElementById('lvDepartMsg'); if(m) m.textContent = '⚠️ ' + e.message + ' : ' + faits + ' ajouté(s) ; relance plus tard, les livres déjà présents sont sautés.'; return; }
       sautes++;
     }
-    await new Promise(ok => setTimeout(ok, 1500)); // reste léger : la BnF coupe la connexion à qui enchaîne trop de recherches
+    await new Promise(ok => setTimeout(ok, 3000)); // reste léger : la BnF coupe la connexion à qui enchaîne trop de recherches
   }
-  msg.textContent = '✓ ' + faits + ' livre' + (faits > 1 ? 's' : '') + ' ajouté' + (faits > 1 ? 's' : '') + (sautes ? ', ' + sautes + ' sauté' + (sautes > 1 ? 's' : '') : '');
   btn.disabled = false;
-  await livresRafraichir();
+  localStorage.removeItem('livresDepartReprise');
+  await livresRafraichir(); // redessine la page (le bloc admin disparaît au-delà de 40 livres)
+  alert('✓ ' + faits + ' livre' + (faits > 1 ? 's' : '') + ' ajouté' + (faits > 1 ? 's' : '') + (sautes ? ', ' + sautes + ' sauté' + (sautes > 1 ? 's' : '') + ' (déjà présents ou introuvables)' : ''));
 }
 
 // ── COUPS DE CŒUR ──
