@@ -1535,6 +1535,8 @@
   .card-admin-item button{font-size:10px;padding:4px 6px;}
   .card-admin-item button.confirm{border-color:#ff8080;color:#ff8080;}
   .card-admin-thumb{position:relative;}
+  .card-admin-groupe{margin:18px 0 10px;font-size:14px;color:var(--cyan);border-bottom:1px solid rgba(255,255,255,.1);padding-bottom:4px;}
+  .card-admin-groupe small{color:var(--muted);font-weight:400;}
   .card-admin-item .card-suppr{position:absolute;top:-6px;right:-6px;z-index:5;min-width:24px;height:24px;padding:0 6px;border-radius:12px;
     border:2px solid #fff;background:#e01e37;color:#fff;font:700 12px/20px Inter,sans-serif;cursor:pointer;
     box-shadow:0 2px 6px rgba(0,0,0,.6);white-space:nowrap;}
@@ -2001,7 +2003,7 @@
         <button type="button" class="primary" id="cardAdminCreateBtn">Créer la carte</button>
 
         <h3>Carte au hasard</h3>
-        <div class="hint" style="margin:0 0 8px;">Crée une carte d'un film connu ou d'un grand réalisateur tiré au hasard (ceux qui ont déjà une carte sont sautés). La croix rouge ✕ sur une carte de l'album la supprime.</div>
+        <div class="hint" style="margin:0 0 8px;">Crée une carte tirée au hasard sur TMDB (ceux qui ont déjà une carte sont sautés). Plus la carte est rare, moins le sujet est connu : commune = très connu, rare = moins connu, légendaire = confidentiel. La croix rouge ✕ d'une carte existante (plus bas) la supprime.</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
           <select id="cardHasardRarete" style="width:auto;">
             <option value="">Rareté au hasard</option>
@@ -2009,13 +2011,15 @@
             <option value="rare">★★ Rare</option>
             <option value="legendaire">★★★ Légendaire</option>
           </select>
-          <button type="button" class="card-hasard-btn" data-hasard="film">🎲 Un film</button>
-          <button type="button" class="card-hasard-btn" data-hasard="realisateur">🎲 Un réalisateur</button>
+          <button type="button" class="card-hasard-btn" data-hasard="film">🎬 Un film</button>
+          <button type="button" class="card-hasard-btn" data-hasard="serie">📺 Une série</button>
+          <button type="button" class="card-hasard-btn" data-hasard="acteur">⭐ Un acteur</button>
+          <button type="button" class="card-hasard-btn" data-hasard="realisateur">🎥 Un réalisateur</button>
         </div>
         <div class="card-admin-msg" id="cardHasardMsg"></div>
 
         <h3>Cartes existantes (<span id="cardAdminCount">0</span>)</h3>
-        <div class="card-admin-list" id="cardAdminList"></div>
+        <div class="card-admin-groupes" id="cardAdminList"></div>
       </div>
     </div>
   </div>
@@ -13691,8 +13695,12 @@ async function cardTplDessinerApercu(){
 }
 
 // ── ADMIN : cartes au hasard ──
-// Un film très connu de TMDB (pages au hasard des mieux notés) ou un réalisateur d'une liste,
-// dessiné avec un modèle TMDB. Rareté choisie dans le panneau, sinon tirée dans HASARD_RARETES.
+// Une carte de film, série, acteur ou réalisateur tirée sur TMDB, dessinée avec un modèle TMDB.
+// La rareté (choisie dans le panneau, sinon tirée dans HASARD_RARETES) décide de la notoriété :
+//   commune    = très connu (les plus votés de TMDB, les personnes les plus populaires) ;
+//   rare       = moins connu (quelques centaines à quelques milliers de votes) ;
+//   légendaire = confidentiel (quelques dizaines de votes, mais bien noté : la pépite).
+// Acteurs et réalisateurs rares / légendaires = ceux d'un film tiré au même niveau.
 const HASARD_REALISATEURS = ['Stanley Kubrick','Alfred Hitchcock','Steven Spielberg','Martin Scorsese','Quentin Tarantino',
   'Christopher Nolan','John Carpenter','David Cronenberg','David Lynch','Akira Kurosawa','Hayao Miyazaki','Sergio Leone',
   'David Fincher','Ridley Scott','James Cameron','Brian De Palma','Francis Ford Coppola','George A. Romero','Dario Argento',
@@ -13701,43 +13709,112 @@ const HASARD_REALISATEURS = ['Stanley Kubrick','Alfred Hitchcock','Steven Spielb
   'Jean-Pierre Melville','Lucio Fulci','John McTiernan','Sofia Coppola','Kathryn Bigelow','Park Chan-wook','Jacques Audiard',
   'Terry Gilliam','Joe Dante','Michael Mann','Billy Wilder','Clint Eastwood','Stanley Donen','Jordan Peele','Ari Aster','Céline Sciamma'];
 const HASARD_RARETES = ['legendaire','rare','rare','rare','commune','commune','commune','commune','commune','commune'];
+// Filtres TMDB « discover » par rareté (votes = notoriété). Séries : sans infos, télé-réalité, talk-shows, soaps.
+const HASARD_NIVEAUX = {
+  movie: {
+    commune:    'sort_by=vote_count.desc&without_genres=99,10770',
+    rare:       'sort_by=popularity.desc&vote_count.gte=400&vote_count.lte=2500&without_genres=99,10770',
+    legendaire: 'sort_by=vote_average.desc&vote_count.gte=25&vote_count.lte=150&vote_average.gte=6.5&without_genres=99,10770'
+  },
+  tv: {
+    commune:    'sort_by=vote_count.desc&without_genres=10763,10764,10766,10767',
+    rare:       'sort_by=popularity.desc&vote_count.gte=150&vote_count.lte=800&without_genres=10763,10764,10766,10767',
+    legendaire: 'sort_by=vote_average.desc&vote_count.gte=15&vote_count.lte=80&vote_average.gte=6.5&without_genres=10763,10764,10766,10767'
+  }
+};
+const HASARD_TYPES = {
+  film:        {nom:'un film',        cle:'Aucun film trouvé'},
+  serie:       {nom:'une série',      cle:'Aucune série trouvée'},
+  acteur:      {nom:'un acteur',      cle:'Aucun acteur trouvé'},
+  realisateur: {nom:'un réalisateur', cle:'Aucun réalisateur trouvé'}
+};
 function hasardMelanger(l){ const a = l.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function hasardEntre(min, max){ return min + Math.floor(Math.random() * (max - min + 1)); }
 async function hasardTmdb(chemin){
   const r = await fetch('https://api.themoviedb.org/3/' + chemin + (chemin.includes('?') ? '&' : '?') + 'api_key=' + TMDB_KEY + '&language=fr-FR');
   if(!r.ok) throw new Error('TMDB ' + r.status);
   return r.json();
 }
-// Choisit 10 films sans carte, avec leurs détails
-async function hasardFilms(cles, nb){
-  const pages = hasardMelanger([...Array(25)].map((_, i) => i + 1)).slice(0, 4);
-  const listes = await Promise.all(pages.map(p => hasardTmdb('movie/top_rated?page=' + p).catch(() => ({results:[]}))));
-  const candidats = hasardMelanger(listes.flatMap(l => l.results || []).filter(f => f.poster_path && !cles.has(cardFilmKey(f.id, false))));
-  const choisis = [];
-  for(const f of candidats){
-    if(choisis.length >= nb) break;
-    try{
-      const d = await hasardTmdb('movie/' + f.id + '?append_to_response=credits,images&include_image_language=fr,en,null');
-      choisis.push({ch:{kind:'film', tmdb_id:String(d.id), is_series:false, title:d.title || f.title, year:(d.release_date || '').slice(0, 4) || null}, d, poids:d.vote_count || 0});
-    }catch(e){ /* film suivant */ }
-  }
-  return choisis;
+// Une page au hasard de films / séries du niveau demandé (les communes : parmi les ~300 plus votés)
+async function hasardPageTitres(type, rarete){
+  const base = 'discover/' + type + '?include_adult=false&' + HASARD_NIVEAUX[type][rarete];
+  if(rarete === 'commune') return (await hasardTmdb(base + '&page=' + hasardEntre(1, 15))).results || [];
+  const p1 = await hasardTmdb(base + '&page=1');
+  const nb = Math.min(p1.total_pages || 1, 500); // TMDB ne sert pas au-delà de la page 500
+  return nb > 1 ? ((await hasardTmdb(base + '&page=' + hasardEntre(1, nb))).results || []) : (p1.results || []);
 }
-// Choisit 10 réalisateurs sans carte, avec leurs détails
-async function hasardRealisateurs(cles, nb){
-  const choisis = [];
-  for(const nom of hasardMelanger(HASARD_REALISATEURS)){
-    if(choisis.length >= nb) break;
-    try{
-      const s = await hasardTmdb('search/person?query=' + encodeURIComponent(nom));
-      const p = (s.results || []).find(r => r.known_for_department === 'Directing') || (s.results || [])[0];
-      if(!p || !p.profile_path || cles.has('realisateur:' + p.id)) continue;
-      const d = await hasardTmdb('person/' + p.id + '?append_to_response=movie_credits');
-      const films = (d.movie_credits?.crew || []).filter(c => c.job === 'Director');
-      const poids = films.reduce((s, f) => s + (f.vote_count || 0), 0);
-      choisis.push({ch:{kind:'realisateur', person_id:p.id, tmdb_id:null, is_series:false, title:d.name || p.name, year:null}, d, poids});
-    }catch(e){ /* réalisateur suivant */ }
+// Un film / une série sans carte, avec ses détails (crédits + images pour les modèles)
+async function hasardTitre(type, rarete, cles){
+  const serie = type === 'tv';
+  for(let essai = 0; essai < 4; essai++){
+    const liste = hasardMelanger((await hasardPageTitres(type, rarete)).filter(f => f.poster_path && !cles.has(cardFilmKey(f.id, serie))));
+    for(const f of liste.slice(0, 3)){
+      try{
+        const d = await hasardTmdb(type + '/' + f.id + '?append_to_response=credits,images&include_image_language=fr,en,null');
+        return {ch:{kind:'film', tmdb_id:String(d.id), is_series:serie, title:(serie ? d.name : d.title) || f.title || f.name,
+          year:((serie ? d.first_air_date : d.release_date) || '').slice(0, 4) || null}, d};
+      }catch(e){ /* suivant */ }
+    }
   }
-  return choisis;
+  return null;
+}
+// Notoriété d'une personne = votes TMDB cumulés de ses 5 films les plus votés, dans son métier.
+// Bornes par rareté (pour les rares / légendaires tirés d'un film : leur film peut être confidentiel
+// alors qu'eux sont très connus).
+const HASARD_NOTORIETE = {
+  acteur:      {rare:[5000, 60000], legendaire:[0, 5000]},
+  realisateur: {rare:[3000, 40000], legendaire:[0, 3000]}
+};
+function hasardNotoriete(kind, d){
+  const films = kind === 'realisateur' ? (d.movie_credits?.crew || []).filter(c => c.job === 'Director') : (d.movie_credits?.cast || []);
+  const vus = new Set();
+  return films.filter(f => !vus.has(f.id) && vus.add(f.id)).map(f => f.vote_count || 0).sort((a, b) => b - a).slice(0, 5).reduce((s, v) => s + v, 0);
+}
+// Une personne (acteur / réalisateur) sans carte, avec ses détails : bon métier, photo, nom en alphabet latin
+async function hasardPersonneDetails(kind, id, cles, rarete){
+  if(cles.has(kind + ':' + id)) return null;
+  const d = await hasardTmdb('person/' + id + '?append_to_response=movie_credits');
+  if(!d.profile_path || !/^[\p{Script=Latin}\s.'’-]+$/u.test(d.name || '')) return null;
+  if(d.known_for_department !== (kind === 'realisateur' ? 'Directing' : 'Acting')) return null;
+  const bornes = HASARD_NOTORIETE[kind][rarete];
+  if(bornes){ const n = hasardNotoriete(kind, d); if(n < bornes[0] || n >= bornes[1]) return null; }
+  return {ch:{kind, person_id:d.id, tmdb_id:null, is_series:false, title:d.name, year:null}, d};
+}
+async function hasardPersonne(kind, rarete, cles){
+  if(rarete === 'commune'){
+    if(kind === 'realisateur'){
+      for(const nom of hasardMelanger(HASARD_REALISATEURS)){
+        try{
+          const s = await hasardTmdb('search/person?query=' + encodeURIComponent(nom));
+          const p = (s.results || []).find(r => r.known_for_department === 'Directing') || (s.results || [])[0];
+          const x = p && await hasardPersonneDetails(kind, p.id, cles, rarete);
+          if(x) return x;
+        }catch(e){ /* suivant */ }
+      }
+      // Toute la liste a déjà sa carte : un réalisateur d'un film très connu
+    } else {
+      for(let essai = 0; essai < 4; essai++){
+        const page = await hasardTmdb('person/popular?page=' + hasardEntre(1, 10));
+        const liste = hasardMelanger((page.results || []).filter(p => p.known_for_department === 'Acting' && !p.adult && p.profile_path && !cles.has('acteur:' + p.id)));
+        for(const p of liste.slice(0, 3)){
+          try{ const x = await hasardPersonneDetails(kind, p.id, cles, rarete); if(x) return x; }catch(e){ /* suivant */ }
+        }
+      }
+      return null;
+    }
+  }
+  // Rare / légendaire (ou réalisateur commun hors liste) : quelqu'un d'un film tiré au même niveau
+  for(let essai = 0; essai < 10; essai++){
+    const t = await hasardTitre('movie', rarete, new Set());
+    if(!t) continue;
+    const gens = kind === 'realisateur'
+      ? (t.d.credits?.crew || []).filter(c => c.job === 'Director')
+      : (t.d.credits?.cast || []).slice(0, 3); // les rôles principaux
+    for(const p of hasardMelanger(gens.filter(p => p.profile_path))){
+      try{ const x = await hasardPersonneDetails(kind, p.id, cles, rarete); if(x) return x; }catch(e){ /* suivant */ }
+    }
+  }
+  return null;
 }
 // Dessine, envoie et enregistre une carte (même chemin que « Créer la carte »)
 async function hasardCreerCarte(x, rarete){
@@ -13751,30 +13828,32 @@ async function hasardCreerCarte(x, rarete){
     acteurs: cast.slice(0, 3).map(p => p.id), star: cast[0] ? cast[0].id : null};
   if(t.template === 'ecran' && !t.backdrop) t.template = 'affiche';
   const blob = await cardTplFabriquer(ch, t, rarete);
-  const path = (film ? 'movie-' + ch.tmdb_id : 'realisateur-' + ch.person_id) + '-' + Date.now() + '.webp';
+  const path = (film ? (ch.is_series ? 'tv-' : 'movie-') + ch.tmdb_id : ch.kind + '-' + ch.person_id) + '-' + Date.now() + '.webp';
   const {error:upErr} = await sb.storage.from('cards').upload(path, blob, {contentType: blob.type, upsert:false});
   if(upErr) throw new Error('envoi de l\'image : ' + upErr.message);
   const {data:pub} = sb.storage.from('cards').getPublicUrl(path);
-  const ligne = {tmdb_id: ch.tmdb_id, is_series: false, title: ch.title, year: ch.year,
+  const ligne = {tmdb_id: ch.tmdb_id, is_series: !!ch.is_series, title: ch.title, year: ch.year,
     image_url: pub.publicUrl, image_path: path, rarity: rarete, full_art: true};
   if(!film){ ligne.kind = ch.kind; ligne.person_id = ch.person_id; }
   const {error} = await sb.from('cards').insert(ligne);
   if(error){ await sb.storage.from('cards').remove([path]); throw new Error(error.message); }
 }
-// Une carte au hasard, film ou réalisateur au choix. Rareté choisie, sinon tirée (6 communes, 3 rares, 1 légendaire sur 10)
+// Une carte au hasard du type choisi. Rareté choisie, sinon tirée (6 communes, 3 rares, 1 légendaire sur 10)
 document.querySelectorAll('.card-hasard-btn').forEach(btn => btn.addEventListener('click', async () => {
   const msg = document.getElementById('cardHasardMsg');
   const dire = (t, c) => { msg.style.color = c || 'var(--muted)'; msg.textContent = t; };
   if(!currentProfile?.is_admin) return;
-  const film = btn.dataset.hasard === 'film';
+  const type = btn.dataset.hasard;
   const boutons = document.querySelectorAll('.card-hasard-btn');
   boutons.forEach(b => b.disabled = true);
   try{
-    dire(film ? 'Tirage d\'un film sur TMDB...' : 'Tirage d\'un réalisateur sur TMDB...');
-    const cles = new Set((await fetchAllCards()).map(cardCle));
-    const [x] = film ? await hasardFilms(cles, 1) : await hasardRealisateurs(cles, 1);
-    if(!x){ dire(film ? '❌ Aucun film trouvé, réessaie.' : '❌ Tous les réalisateurs de la liste ont déjà leur carte.', '#ff8080'); return; }
     const rarete = document.getElementById('cardHasardRarete').value || HASARD_RARETES[Math.floor(Math.random() * HASARD_RARETES.length)];
+    dire('Tirage sur TMDB : ' + HASARD_TYPES[type].nom + ', carte ' + CARD_RARITIES[rarete].label.toLowerCase() + '...');
+    const cles = new Set((await fetchAllCards()).map(cardCle));
+    const x = type === 'film' ? await hasardTitre('movie', rarete, cles)
+            : type === 'serie' ? await hasardTitre('tv', rarete, cles)
+            : await hasardPersonne(type, rarete, cles);
+    if(!x){ dire('❌ ' + HASARD_TYPES[type].cle + ', réessaie.', '#ff8080'); return; }
     dire('Création de la carte « ' + x.ch.title + ' »...');
     await hasardCreerCarte(x, rarete);
     dire('✓ Carte « ' + x.ch.title + ' » créée (' + CARD_RARITIES[rarete].label.toLowerCase() + ') !', 'var(--cyan)');
@@ -13935,8 +14014,22 @@ function renderCardAdminList(){
   const box = document.getElementById('cardAdminList');
   document.getElementById('cardAdminCount').textContent = albumAllCards.length;
   if(!albumAllCards.length){ box.innerHTML = '<div class="hint">Aucune carte pour l\'instant.</div>'; return; }
-  box.innerHTML = albumAllCards.slice().reverse().map(c =>
-    '<div class="card-admin-item" data-cid="' + c.id + '">'
+  // Rangées par type (Films / Séries / Acteurs / Réalisateurs), les plus récentes d'abord dans chaque type
+  const groupes = [
+    {nom:'🎬 Films',         garde: c => cardKind(c) === 'film' && !c.is_series},
+    {nom:'📺 Séries',        garde: c => cardKind(c) === 'film' && !!c.is_series},
+    {nom:'⭐ Acteurs',       garde: c => cardKind(c) === 'acteur'},
+    {nom:'🎥 Réalisateurs',  garde: c => cardKind(c) === 'realisateur'}
+  ];
+  const recentes = albumAllCards.slice().reverse();
+  box.innerHTML = groupes.map(g => {
+    const l = recentes.filter(g.garde);
+    return l.length ? '<h4 class="card-admin-groupe">' + g.nom + ' <small>(' + l.length + ')</small></h4><div class="card-admin-list">' + l.map(cardAdminItemHtml).join('') + '</div>' : '';
+  }).join('');
+  bindCardAdminList(box);
+}
+function cardAdminItemHtml(c){
+  return '<div class="card-admin-item" data-cid="' + c.id + '">'
     + '<div class="card-admin-thumb">' + cardHtml(c)
     +   '<button type="button" class="card-suppr" data-suppr="' + c.id + '" title="Supprimer la carte « ' + cardAttr(c.title) + ' »" aria-label="Supprimer la carte">✕</button></div>'
     + '<button type="button" data-edit="' + c.id + '">✏️ Modifier</button>'
@@ -13952,9 +14045,9 @@ function renderCardAdminList(){
     +   '<button type="button" class="primary" data-save="' + c.id + '">Enregistrer</button>'
     +   '<button type="button" data-del="' + c.id + '">🗑️ Supprimer</button>'
     + '</div>'
-    + '</div>'
-  ).join('');
-
+    + '</div>';
+}
+function bindCardAdminList(box){
   // Ouvrir / fermer la zone de modification
   box.querySelectorAll('[data-edit]').forEach(b => {
     b.addEventListener('click', () => {
@@ -14001,7 +14094,7 @@ function renderCardAdminList(){
       if(item._newBlob){
         const blob = item._newBlob;
         const ext = blob.type === 'image/webp' ? 'webp' : (blob.type === 'image/jpeg' ? 'jpg' : 'png');
-        newPath = (card.is_series ? 'tv-' : 'movie-') + card.tmdb_id + '-' + Date.now() + '.' + ext;
+        newPath = (cardKind(card) === 'film' ? (card.is_series ? 'tv-' : 'movie-') + card.tmdb_id : cardKind(card) + '-' + card.person_id) + '-' + Date.now() + '.' + ext;
         const {error:upErr} = await sb.storage.from('cards').upload(newPath, blob, {contentType: blob.type, upsert:false});
         if(upErr){ b.disabled = false; msg.style.color = '#ff8080'; msg.textContent = '❌ Image non envoyée : ' + upErr.message; return; }
         updates.image_url = sb.storage.from('cards').getPublicUrl(newPath).data.publicUrl;
