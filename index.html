@@ -1572,6 +1572,12 @@
   .card-admin-item button{font-size:10px;padding:4px 6px;}
   .card-admin-item button.confirm{border-color:#ff8080;color:#ff8080;}
   .card-admin-thumb{position:relative;}
+  /* Cartes spéciales (cadeaux de l'admin) */
+  .card-speciale-case{display:flex;align-items:center;gap:8px;flex-wrap:wrap;cursor:pointer;margin:0 0 8px;text-transform:none;letter-spacing:normal;font-family:Inter,sans-serif;font-size:13px;color:var(--text);}
+  .card-speciale-case input[type=checkbox],.card-speciale-case input[type=radio]{width:16px;height:16px;margin:0;flex:none;}
+  .card-offerte{font-family:Inter,sans-serif;font-size:10px;line-height:1.3;color:#ffd23f;text-align:center;}
+  .poche.pleine.speciale{box-shadow:0 0 0 2px #ffd23f,0 0 18px rgba(255,210,63,.45);}
+  .booster-mot{font-family:Inter,sans-serif;font-size:13px;color:#ffd23f;margin-top:6px;max-width:320px;text-align:center;}
   .card-admin-groupe{margin:18px 0 10px;font-size:14px;color:var(--cyan);border-bottom:1px solid rgba(255,255,255,.1);padding-bottom:4px;}
   .card-admin-groupe small{color:var(--muted);font-weight:400;}
   .card-admin-item .card-suppr{position:absolute;top:-6px;right:-6px;z-index:5;min-width:24px;height:24px;padding:0 6px;border-radius:12px;
@@ -2100,6 +2106,19 @@
             <option value="rare">★★ Rare</option>
             <option value="legendaire">★★★ Légendaire</option>
           </select>
+        </div>
+        <div class="field card-speciale-bloc">
+          <label>4. Carte spéciale (facultatif)</label>
+          <label class="card-speciale-case"><input type="checkbox" id="cardSpeciale"> 🎁 Carte spéciale : je l'offre moi-même (elle ne se gagne pas avec le rayon)</label>
+          <div id="cardSpecialeOpts" style="display:none;">
+            <div id="cardOffreChoix">
+              <label class="card-speciale-case"><input type="radio" name="cardOffre" value="tous" checked> À tous les membres (ceux qui s'inscriront plus tard la recevront aussi)</label>
+              <label class="card-speciale-case"><input type="radio" name="cardOffre" value="membre"> À un membre :
+                <input type="text" id="cardOffrePseudo" placeholder="Pseudo" maxlength="40" style="flex:1;min-width:120px;margin:0;"></label>
+            </div>
+            <input type="text" id="cardSpecialeMot" maxlength="200" placeholder="Petit mot affiché à l'ouverture du booster (facultatif)">
+            <div class="hint" style="margin:6px 0 0;">Les membres qui ne l'ont pas ne la voient pas dans leur album (pas de carte mystère).</div>
+          </div>
         </div>
         <div class="card-admin-preview" id="cardAdminPreview"></div>
         <div class="card-admin-msg" id="cardAdminMsg"></div>
@@ -13495,8 +13514,13 @@ document.getElementById('saveDealBtn').addEventListener('click', async()=>{
 const CARD_KINDS = {
   film:        {onglet:'Films',        badge:'',            mystere:'Carte mystère : ajoute des films à ton rayon pour la découvrir'},
   acteur:      {onglet:'Acteurs',      badge:'ACTEUR',      mystere:'Carte mystère : un acteur ou une actrice dont tu as 3 films dans ton rayon'},
-  realisateur: {onglet:'Réalisateurs', badge:'RÉALISATEUR', mystere:'Carte mystère : un réalisateur ou une réalisatrice dont tu as 3 films dans ton rayon'}
+  realisateur: {onglet:'Réalisateurs', badge:'RÉALISATEUR', mystere:'Carte mystère : un réalisateur ou une réalisatrice dont tu as 3 films dans ton rayon'},
+  // Cartes spéciales : offertes par un admin (script supabase/2026-12-05_25_cartes_speciales.sql),
+  // jamais gagnées avec le rayon, et invisibles (pas de carte mystère) pour qui ne les a pas
+  speciale:    {onglet:'🎁 Spéciales', badge:'SPÉCIALE',    mystere:''}
 };
+// Cartes que montre l'album : les spéciales seulement si on les a
+function albumVisibles(){ return albumAllCards.filter(c => cardKind(c) !== 'speciale' || albumOwnedIds.has(c.id)); }
 const CARTE_PERSONNE_FILMS = 3;
 function cardKind(c){ return CARD_KINDS[c && c.kind] ? c.kind : 'film'; }
 const CARD_RARITIES = {
@@ -13524,6 +13548,7 @@ function cardFilmKey(tmdbId, isSeries){ return (isSeries ? 'tv:' : 'movie:') + S
 // Clé unique d'une carte (ou du choix fait dans le panneau admin)
 function cardCle(c){
   const k = cardKind(c);
+  if(k === 'speciale') return 'speciale:' + (c.id || 'nouvelle'); // jamais confondue avec la carte du même film
   return k === 'film' ? cardFilmKey(c.tmdb_id, c.is_series) : k + ':' + c.person_id;
 }
 
@@ -13580,7 +13605,8 @@ async function checkNewCards(){
     const parFilm = new Map();
     collection.filter(i => i.tmdbId).forEach(i => { const k = cardFilmKey(i.tmdbId, i.isSeries); if(!parFilm.has(k)) parFilm.set(k, i); });
     const mesFilms = [...parFilm.values()];
-    const gagnee = c => cardKind(c) === 'film'
+    const gagnee = c => cardKind(c) === 'speciale' ? !!c.offerte_tous // offerte à tous : aussi aux nouveaux inscrits
+      : cardKind(c) === 'film'
       ? parFilm.has(cardFilmKey(c.tmdb_id, c.is_series))
       : cardFilmsDePersonne(c, mesFilms) >= CARTE_PERSONNE_FILMS;
     const {data:owned} = await sb.from('user_cards').select('card_id,seen').eq('user_id', currentUser.id);
@@ -13600,7 +13626,8 @@ async function checkNewCards(){
     cards.forEach(c => { byId[c.id] = c; });
     const list = (unseen || []).map(u => byId[u.card_id]).filter(Boolean);
     if(list.length && !document.getElementById('boosterOverlay').classList.contains('open')){
-      boosterPremiere = premiere ? {restant: Math.max(0, cards.length - ownedIds.size - toAdd.length)} : null;
+      const aGagner = cards.filter(c => cardKind(c) !== 'speciale').length;
+      boosterPremiere = premiere ? {restant: Math.max(0, aGagner - [...ownedIds].filter(id => byId[id] && cardKind(byId[id]) !== 'speciale').length - toAdd.filter(c => cardKind(c) !== 'speciale').length)} : null;
       openBoosters(list);
     }
   }catch(e){
@@ -13652,7 +13679,8 @@ function showBoosterStep(){
     + '</div>'
     + '<div class="booster-hint" id="boosterHint">Touche le booster pour l\'ouvrir</div>'
     + '<div class="booster-info" id="boosterInfo">'
-    +   '<div class="booster-info-new">' + (c.rarity === 'legendaire' ? 'CARTE LÉGENDAIRE !' : 'NOUVELLE CARTE !') + '</div>'
+    +   '<div class="booster-info-new">' + (cardKind(c) === 'speciale' ? '🎁 CARTE SPÉCIALE !' : c.rarity === 'legendaire' ? 'CARTE LÉGENDAIRE !' : 'NOUVELLE CARTE !') + '</div>'
+    +   (cardKind(c) === 'speciale' ? '<div class="booster-mot">Un cadeau de l\'équipe du site' + (c.message ? ' : « ' + escHtml(c.message) + ' »' : '') + '</div>' : '')
     +   '<div class="booster-info-rar ' + r.cls + '">' + (CARD_KINDS[cardKind(c)].badge ? CARD_KINDS[cardKind(c)].badge + ' · ' : '') + r.stars + ' ' + r.label + '</div>'
     +   (boosterIdx === total - 1 ? boosterExplication() : '')
     + '</div>'
@@ -13792,17 +13820,17 @@ async function loadAlbum(){
 }
 
 
-function albumListe(){ return albumAllCards.filter(c => cardKind(c) === albumKind); }
+function albumListe(){ return albumVisibles().filter(c => cardKind(c) === albumKind); }
 
 // Onglets Films / Acteurs / Réalisateurs (seulement les types qui ont des cartes)
 function renderAlbumOnglets(){
   const box = document.getElementById('albumOnglets');
-  const types = Object.keys(CARD_KINDS).filter(k => albumAllCards.some(c => cardKind(c) === k));
+  const types = Object.keys(CARD_KINDS).filter(k => albumVisibles().some(c => cardKind(c) === k));
   if(!types.includes(albumKind)) albumKind = types[0] || 'film';
   if(types.length < 2){ box.innerHTML = ''; box.style.display = 'none'; return; }
   box.style.display = '';
   box.innerHTML = types.map(k => {
-    const du = albumAllCards.filter(c => cardKind(c) === k);
+    const du = albumVisibles().filter(c => cardKind(c) === k);
     const n = du.filter(c => albumOwnedIds.has(c.id)).length;
     return '<button type="button" class="album-onglet' + (k === albumKind ? ' active' : '') + '" data-kind="' + k + '">'
       + CARD_KINDS[k].onglet + ' <small>' + n + '/' + du.length + '</small></button>';
@@ -13818,8 +13846,8 @@ document.getElementById('albumOnglets').addEventListener('click', e => {
 
 function renderAlbum(turn){
   const pageEl = document.getElementById('albumPage');
-  const total = albumAllCards.length;
-  const ownedCount = albumAllCards.filter(c => albumOwnedIds.has(c.id)).length;
+  const total = albumVisibles().length;
+  const ownedCount = albumVisibles().filter(c => albumOwnedIds.has(c.id)).length;
   document.getElementById('albumSub').textContent = total ? ownedCount + ' / ' + total + ' cartes' : '';
   document.getElementById('albumProgressBar').style.width = total ? Math.round(ownedCount / total * 100) + '%' : '0';
   renderAlbumOnglets();
@@ -13854,7 +13882,7 @@ function albumNbPages(){ return Math.max(1, Math.ceil(albumOrdre().length / ALBU
 
 function albumPocheHtml(c){
   if(!c) return '<div class="poche"></div>'; // pochette libre en fin de classeur
-  if(albumOwnedIds.has(c.id)) return '<div class="poche pleine" data-cid="' + c.id + '">' + cardHtml(c) + '</div>';
+  if(albumOwnedIds.has(c.id)) return '<div class="poche pleine' + (cardKind(c) === 'speciale' ? ' speciale' : '') + '" data-cid="' + c.id + '">' + cardHtml(c) + '</div>';
   // Carte manquante : le titre reste secret, seule la rareté se voit
   const r = cardRarity(c);
   return '<div class="poche mystere hint-' + (c.rarity || 'commune') + '" title="' + (albumViewUser ? 'Pas encore trouvée' : CARD_KINDS[cardKind(c)].mystere) + '">'
@@ -14038,7 +14066,9 @@ function cardAdminChoisirType(kind){
   document.getElementById('cardKindAide').textContent = CARD_KIND_AIDE[cardAdminKind];
   document.getElementById('cardAdminSearch').placeholder = cardAdminKind === 'film' ? 'Titre...' : 'Nom...';
   document.getElementById('cardAdminResults').innerHTML = '';
-  document.getElementById('cardAdminCreateBtn').textContent = 'Créer la carte';
+  cardAdminSpecialeEdit = null;
+  cardSpecialeReglages(false);
+  cardAdminMajBouton();
   cardAdminChosen = null;
   cardAdminBlob = null;
   cardAdminSetMsg('');
@@ -14047,17 +14077,54 @@ function cardAdminChoisirType(kind){
   cardAdminUpdatePreview();
 }
 
-// Carte déjà existante pour ce film / cette personne ?
+// ── CARTES SPÉCIALES (cadeaux) ──
+// Case « Carte spéciale » : la carte créée a kind = 'speciale' (jamais la carte « normale » du même film)
+// et est offerte à tous ou à un pseudo par la fonction SQL offrir_carte.
+let cardAdminSpecialeEdit = null; // carte spéciale en cours de modification
+function cardSpecialeCochee(){ return document.getElementById('cardSpeciale').checked; }
+// Coche / décoche la case ; en modification d'une carte spéciale, la case est figée
+// et le choix des destinataires masqué (on l'offre à d'autres depuis la liste)
+function cardSpecialeReglages(coche, carte){
+  const cb = document.getElementById('cardSpeciale');
+  cb.checked = !!coche;
+  cb.disabled = !!carte;
+  document.getElementById('cardSpecialeOpts').style.display = coche ? '' : 'none';
+  document.getElementById('cardOffreChoix').style.display = carte ? 'none' : '';
+  document.getElementById('cardSpecialeMot').value = carte ? (carte.message || '') : '';
+  if(!carte){ document.getElementById('cardOffrePseudo').value = ''; document.querySelector('input[name="cardOffre"][value="tous"]').checked = true; }
+}
+document.getElementById('cardSpeciale').addEventListener('change', () => {
+  document.getElementById('cardSpecialeOpts').style.display = cardSpecialeCochee() ? '' : 'none';
+  if(cardAdminChosen) cardAdminMsgChoix(); else cardAdminMajBouton();
+});
+document.getElementById('cardOffrePseudo').addEventListener('focus', () => {
+  document.querySelector('input[name="cardOffre"][value="membre"]').checked = true;
+});
+function cardAdminMajBouton(){
+  const exists = cardAdminExistante(cardAdminChosen);
+  document.getElementById('cardAdminCreateBtn').textContent = exists ? 'Enregistrer la modification'
+    : cardSpecialeCochee() ? '🎁 Créer et offrir la carte' : 'Créer la carte';
+}
+// Offre une carte spéciale : pseudo vide = à tous les membres. Renvoie le nombre de nouveaux destinataires.
+async function cardOffrir(id, pseudo){
+  const {data, error} = await sb.rpc('offrir_carte', {p_card: id, p_pseudo: pseudo || null});
+  if(error) throw new Error(/offrir_carte|function/i.test(error.message) && !/pseudo|admin|spéciale/i.test(error.message)
+    ? 'exécute d\'abord le script supabase/2026-12-05_25_cartes_speciales.sql' : error.message);
+  return data || 0;
+}
+
+// Carte déjà existante pour ce film / cette personne ? (une nouvelle carte spéciale n'en remplace jamais une)
 function cardAdminExistante(ch){
-  if(!ch) return null;
+  if(cardAdminSpecialeEdit) return cardAdminSpecialeEdit;
+  if(!ch || cardSpecialeCochee()) return null;
   const cle = cardCle(ch);
   return albumAllCards.find(c => cardCle(c) === cle) || null;
 }
 function cardAdminMsgChoix(){
   const exists = cardAdminExistante(cardAdminChosen);
-  cardAdminSetMsg(exists ? '✏️ Modification de la carte « ' + exists.title + ' » : change le modèle, les images ou la rareté, puis « Enregistrer la modification » (les membres qui l\'ont la gardent).'
-                         : '✓ ' + cardAdminChosen.title + ' sélectionné.', exists ? '#ffd23f' : 'var(--cyan)');
-  document.getElementById('cardAdminCreateBtn').textContent = exists ? 'Enregistrer la modification' : 'Créer la carte';
+  cardAdminSetMsg(exists ? '✏️ Modification de la carte ' + (cardAdminSpecialeEdit ? 'spéciale ' : '') + '« ' + exists.title + ' » : change le modèle, les images ou la rareté, puis « Enregistrer la modification » (les membres qui l\'ont la gardent).'
+                         : '✓ ' + cardAdminChosen.title + ' sélectionné' + (cardSpecialeCochee() ? ' pour une carte spéciale.' : '.'), exists ? '#ffd23f' : 'var(--cyan)');
+  cardAdminMajBouton();
 }
 
 async function cardAdminSearchPersonne(q, box){
@@ -14204,6 +14271,11 @@ document.getElementById('cardAdminCreateBtn').addEventListener('click', async ()
   const depuisModele = cardTpl.mode === 'tpl';
   const ch = cardAdminChosen;
   const existante = cardAdminExistante(ch);
+  const speciale = cardSpecialeCochee();
+  const offreMembre = speciale && !existante && document.querySelector('input[name="cardOffre"]:checked').value === 'membre';
+  const pseudo = offreMembre ? document.getElementById('cardOffrePseudo').value.trim() : '';
+  if(offreMembre && !pseudo){ cardAdminSetMsg('Écris le pseudo du membre à qui offrir la carte (étape 4).', '#ff8080'); return; }
+  const mot = speciale ? document.getElementById('cardSpecialeMot').value.trim().slice(0, 200) : '';
   btn.disabled = true;
   cardAdminSetMsg('Envoi de l\'image...');
   const ext = cardAdminBlob.type === 'image/webp' ? 'webp' : (cardAdminBlob.type === 'image/jpeg' ? 'jpg' : 'png');
@@ -14218,12 +14290,20 @@ document.getElementById('cardAdminCreateBtn').addEventListener('click', async ()
     rarity: document.getElementById('cardAdminRarity').value,
     full_art: depuisModele || document.getElementById('cardAdminFullArt').checked
   };
-  let error;
+  let error, nouvelle = null;
+  if(speciale) commun.message = mot || null;
   if(existante){
     // Carte déjà là : on remplace son image (les membres qui l'ont la gardent)
     cardAdminSetMsg('Remplacement de la carte...');
     ({error} = await sb.from('cards').update(commun).eq('id', existante.id));
     if(!error && existante.image_path && existante.image_path !== path) await sb.storage.from('cards').remove([existante.image_path]);
+  } else if(speciale){
+    // Carte spéciale : ni tmdb_id ni person_id (aucune règle du rayon ne peut la donner) ;
+    // le sujet du dessin est gardé dans sujet pour pouvoir la modifier
+    cardAdminSetMsg('Création de la carte spéciale...');
+    const ligne = Object.assign({kind:'speciale', tmdb_id:null, person_id:null, is_series:false, title: ch.title, year: ch.year,
+      sujet: {kind: ch.kind, tmdb_id: ch.tmdb_id || null, is_series: !!ch.is_series, person_id: ch.person_id || null}}, commun);
+    ({data: nouvelle, error} = await sb.from('cards').insert(ligne).select('id').single());
   } else {
     cardAdminSetMsg('Création de la carte...');
     const ligne = Object.assign({tmdb_id: ch.tmdb_id, is_series: !!ch.is_series, title: ch.title, year: ch.year}, commun);
@@ -14234,14 +14314,29 @@ document.getElementById('cardAdminCreateBtn').addEventListener('click', async ()
     btn.disabled = false;
     await sb.storage.from('cards').remove([path]);
     const manqueScript = ch.kind !== 'film' && /kind|person_id|tmdb_id/i.test(error.message);
-    cardAdminSetMsg(manqueScript
+    cardAdminSetMsg(speciale && /sujet|message|offerte|kind/i.test(error.message)
+      ? '❌ Les cartes spéciales demandent d\'exécuter d\'abord le script supabase/2026-12-05_25_cartes_speciales.sql.'
+      : manqueScript
       ? '❌ Les cartes acteurs et réalisateurs demandent d\'exécuter d\'abord le script supabase/2026-12-01_13_cartes_acteurs_realisateurs.sql.'
       : '❌ Carte non ' + (existante ? 'remplacée' : 'créée') + ' : ' + error.message, '#ff8080');
     return;
   }
+  let fin = '✓ Carte « ' + ch.title + ' » ' + (existante ? 'modifiée' : 'créée') + ' !', couleur = 'var(--cyan)';
+  if(nouvelle){
+    cardAdminSetMsg('Envoi du cadeau...');
+    try{
+      const nb = await cardOffrir(nouvelle.id, pseudo);
+      fin = '🎁 Carte spéciale « ' + ch.title + ' » offerte ' + (pseudo ? 'à ' + pseudo : 'à tous les membres (' + nb + ')') + ' !';
+    }catch(e){
+      fin = '⚠️ Carte spéciale créée mais pas offerte : ' + e.message + '. Utilise « 🎁 Offrir » dans la liste plus bas.';
+      couleur = '#ffd23f';
+    }
+  }
   btn.disabled = false;
-  btn.textContent = 'Créer la carte';
-  cardAdminSetMsg('✓ Carte « ' + ch.title + ' » ' + (existante ? 'modifiée' : 'créée') + ' !', 'var(--cyan)');
+  cardAdminSpecialeEdit = null;
+  cardSpecialeReglages(false);
+  cardAdminMajBouton();
+  cardAdminSetMsg(fin, couleur);
   cardAdminChosen = null;
   cardAdminBlob = null;
   document.getElementById('cardAdminFile').value = '';
@@ -15042,6 +15137,7 @@ function renderCardAdminList(){
   if(!albumAllCards.length){ box.innerHTML = '<div class="hint">Aucune carte pour l\'instant.</div>'; return; }
   // Rangées par type (Films / Séries / Acteurs / Réalisateurs), les plus récentes d'abord dans chaque type
   const groupes = [
+    {nom:'🎁 Cartes spéciales (offertes)', garde: c => cardKind(c) === 'speciale'},
     {nom:'🎬 Films',         garde: c => cardKind(c) === 'film' && !c.is_series},
     {nom:'📺 Séries',        garde: c => cardKind(c) === 'film' && !!c.is_series},
     {nom:'⭐ Acteurs',       garde: c => cardKind(c) === 'acteur'},
@@ -15053,15 +15149,58 @@ function renderCardAdminList(){
     return l.length ? '<h4 class="card-admin-groupe">' + g.nom + ' <small>(' + l.length + ')</small></h4><div class="card-admin-list">' + l.map(cardAdminItemHtml).join('') + '</div>' : '';
   }).join('');
   bindCardAdminList(box);
+  cardAdminDestinataires();
 }
 function cardAdminItemHtml(c){
-  return '<div class="card-admin-item" data-cid="' + c.id + '">'
+  const spe = cardKind(c) === 'speciale';
+  return '<div class="card-admin-item' + (spe ? ' speciale' : '') + '" data-cid="' + c.id + '">'
     + '<div class="card-admin-thumb">' + cardHtml(c)
     +   '<button type="button" class="card-suppr" data-suppr="' + c.id + '" title="Supprimer la carte « ' + cardAttr(c.title) + ' »" aria-label="Supprimer la carte">✕</button></div>'
+    + (spe ? '<div class="card-offerte" data-offerte="' + c.id + '">' + (c.offerte_tous ? 'Offerte à tous' : '…') + '</div>'
+           + '<button type="button" data-offrir="' + c.id + '">🎁 Offrir</button>' : '')
     + '<button type="button" data-edit="' + c.id + '">✏️ Modifier</button>'
     + '</div>';
 }
+// Sous chaque carte spéciale : à qui elle a été offerte (« Offerte à tous », sinon les pseudos)
+async function cardAdminDestinataires(){
+  const spe = albumAllCards.filter(c => cardKind(c) === 'speciale' && !c.offerte_tous);
+  if(!spe.length) return;
+  const {data:uc} = await sb.from('user_cards').select('card_id,user_id').in('card_id', spe.map(c => c.id));
+  const ids = [...new Set((uc || []).map(u => u.user_id))];
+  const noms = {};
+  if(ids.length){
+    const {data:pr} = await sb.from('profiles').select('id,username').in('id', ids);
+    (pr || []).forEach(p => { noms[p.id] = p.username; });
+  }
+  spe.forEach(c => {
+    const el = document.querySelector('#cardAdminList [data-offerte="' + c.id + '"]');
+    if(!el) return;
+    const l = (uc || []).filter(u => u.card_id === c.id).map(u => noms[u.user_id] || '?');
+    el.textContent = l.length ? 'Offerte à ' + l.slice(0, 4).join(', ') + (l.length > 4 ? ' +' + (l.length - 4) : '') : 'Pas encore offerte';
+    el.title = l.join(', ');
+  });
+}
 function bindCardAdminList(box){
+  // Offrir une carte spéciale à un membre de plus, ou à tous
+  box.querySelectorAll('[data-offrir]').forEach(b => {
+    b.addEventListener('click', async () => {
+      const card = albumAllCards.find(c => c.id === b.dataset.offrir);
+      if(!card) return;
+      const pseudo = prompt('Offrir « ' + card.title + ' » à quel membre ?\nÉcris son pseudo, ou laisse vide pour l\'offrir à tous les membres.', '');
+      if(pseudo === null) return;
+      if(!pseudo.trim() && !confirm('Offrir « ' + card.title + ' » à tous les membres (et aux futurs inscrits) ?')) return;
+      b.disabled = true;
+      try{
+        const nb = await cardOffrir(card.id, pseudo.trim());
+        cardAdminSetMsg(pseudo.trim()
+          ? (nb ? '🎁 Carte offerte à ' + pseudo.trim() + ' !' : pseudo.trim() + ' avait déjà cette carte.')
+          : '🎁 Carte offerte à tous les membres (' + nb + ' nouveaux).', 'var(--cyan)');
+        await loadAlbum();
+        renderCardAdminList();
+      }catch(e){ b.disabled = false; cardAdminSetMsg('❌ ' + e.message, '#ff8080'); }
+    });
+  });
+
   // Modifier = recharger la carte dans le panneau de création, avec tous ses réglages
   box.querySelectorAll('[data-edit]').forEach(b => {
     b.addEventListener('click', () => {
@@ -15095,11 +15234,15 @@ function bindCardAdminList(box){
 // on change le modèle, les images ou la rareté, et « Enregistrer la modification » remplace la carte
 // (même ligne en base : les membres qui l'ont la gardent).
 function cardAdminModifier(card){
-  const kind = cardKind(card);
+  // Carte spéciale : le film / la personne du dessin est dans sujet
+  const spe = cardKind(card) === 'speciale';
+  const s = spe ? (card.sujet || {}) : card;
+  const kind = spe ? (CARD_KINDS[s.kind] && s.kind !== 'speciale' ? s.kind : 'film') : cardKind(card);
   cardAdminChoisirType(kind);
+  if(spe){ cardAdminSpecialeEdit = card; cardSpecialeReglages(true, card); }
   cardAdminChosen = kind === 'film'
-    ? {kind:'film', tmdb_id:String(card.tmdb_id), is_series:!!card.is_series, title:card.title || '', year:card.year || null}
-    : {kind, person_id:card.person_id, tmdb_id:null, is_series:false, title:card.title || '', year:null};
+    ? {kind:'film', tmdb_id: s.tmdb_id ? String(s.tmdb_id) : null, is_series:!!s.is_series, title:card.title || '', year:card.year || null}
+    : {kind, person_id:s.person_id, tmdb_id:null, is_series:false, title:card.title || '', year:null};
   document.getElementById('cardAdminRarity').value = CARD_RARITIES[card.rarity] ? card.rarity : 'commune';
   document.getElementById('cardAdminSearch').value = card.title || '';
   document.getElementById('cardAdminResults').innerHTML = '';
