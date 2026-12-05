@@ -461,6 +461,20 @@
   .feed-poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
   .feed-poster em{position:absolute;left:0;right:0;bottom:0;background:#2fae5e;color:#fff;font-style:normal;font-family:'Inter',monospace;font-size:10px;font-weight:700;padding:1px 0;}
   .feed-more{font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--cyan);}
+  .feed-ajouts-lien{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px;}
+  .feed-ajouts-lien:hover{color:var(--cyan);}
+  /* Fenêtre « tous les films d'un ajout » */
+  .modal.ajouts-modal{max-width:760px;width:min(760px,100%);}
+  .ajouts-titre{font-size:17px;padding-right:40px;}
+  .ajouts-date{font-size:12px;color:var(--muted);margin:2px 0 12px;}
+  .ajouts-date::first-letter{text-transform:uppercase;}
+  #ajoutsRecherche{width:100%;box-sizing:border-box;margin-bottom:12px;}
+  .ajouts-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px 10px;}
+  .ajouts-film{cursor:pointer;min-width:0;}
+  .ajouts-film .feed-poster{width:100%;height:auto;aspect-ratio:2/3;}
+  .ajouts-film:hover .feed-poster{outline:2px solid var(--cyan);}
+  .ajouts-film-titre{font-size:12px;margin-top:4px;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
+  .ajouts-pied{display:flex;justify-content:space-between;gap:8px;margin-top:16px;flex-wrap:wrap;}
   .feed-film-title{font-size:14px;font-weight:600;margin-top:6px;}
   .feed-sub{font-family:'Inter',monospace;font-size:12px;color:var(--muted);margin-top:4px;}
   .feed-note{display:flex;gap:10px;cursor:pointer;}
@@ -528,6 +542,9 @@
   .user-link{cursor:pointer;}
   .user-link:hover{text-decoration:underline;color:var(--cyan);}
   .series-badge{display:inline-block;font-family:'Inter',monospace;font-size:11px;font-weight:700;padding:3px 6px;border-radius:2px;background:#9b5cff;color:#fff;}
+  .note-tmdb-badge{display:inline-block;font-family:'Inter',monospace;font-size:11px;font-weight:700;padding:3px 6px;border-radius:2px;background:#ffc93c;color:#1a1300;}
+  .note-tmdb-badge.peu{background:transparent;color:#ffc93c;border:1px dashed #ffc93c;padding:2px 5px;} /* moins de 10 votes */
+  .notes-tmdb-progres{grid-column:1/-1;font-size:12px;color:var(--muted);padding:2px 2px 8px;}
   .empty{grid-column:1/-1;text-align:center;padding:60px 20px;color:var(--muted);}
   .empty .logo{font-size:28px;margin-bottom:10px;opacity:.6;}
 
@@ -2445,6 +2462,8 @@
         <option value="year">Date de sortie</option>
         <option value="price_asc">Prix croissant</option>
         <option value="price_desc">Prix décroissant</option>
+        <option value="note_desc">★ Mieux notés (TMDB)</option>
+        <option value="note_asc">★ Moins bien notés (TMDB)</option>
         <option value="trade">À l'échange</option>
         <option value="sale">À la vente</option>
         <option value="loaned">Prêtés</option>
@@ -2832,6 +2851,19 @@
 </div>
 
 <!-- CONSEILS POUR ACHETER / VENDRE / ÉCHANGER SANS SE FAIRE ARNAQUER -->
+<!-- ═══ TOUS LES FILMS D'UN AJOUT (fil d'accueil) ═══ -->
+<div class="overlay" id="overlayAjouts">
+  <div class="modal ajouts-modal">
+    <div class="ajouts-entete" id="ajoutsEntete"></div>
+    <input type="search" id="ajoutsRecherche" placeholder="Chercher dans ces films…" autocomplete="off">
+    <div class="ajouts-grille" id="ajoutsGrille"></div>
+    <div class="ajouts-pied">
+      <button type="button" id="ajoutsCollection">Voir toute sa collection</button>
+      <button type="button" class="primary" id="ajoutsFermer">Fermer</button>
+    </div>
+  </div>
+</div>
+
 <div class="overlay" id="overlayConseils" style="z-index:100002;">
   <div class="modal conseils-modal">
     <h2>🛡️ Acheter, vendre et échanger sans risque</h2>
@@ -4433,7 +4465,7 @@ document.getElementById('logoAccueil').addEventListener('click', e=>{
   ['overlayCDC','#cdcCancelBtn'], ['overlayStats','#statsCloseBtn'], ['overlay','#cancelBtn'],
   ['overlayWant','#wantCancelBtn'], ['overlayWantBulk','#wantBulkCancelBtn'], ['cguOverlay', null],
   ['overlayAvis','#avisFermer'], ['overlayConseils','#conseilsFermer'], ['overlayAnnonceAdmin','#annonceAdminAnnuler'],
-  ['overlayLivre','#lvFicheFermer'], ['overlayLivreEdit','#lvEditAnnuler']
+  ['overlayLivre','#lvFicheFermer'], ['overlayLivreEdit','#lvEditAnnuler'], ['overlayAjouts','#ajoutsFermer']
 ].forEach(([overlayId, boutonFermer])=>{
   const modal=document.querySelector('#'+overlayId+' > .modal');
   if(!modal) return;
@@ -7123,6 +7155,25 @@ async function livreTrouverCouv(x){
   }
   return '';
 }
+// Pas de couverture pour cette édition (souvent une vieille édition) : on cherche une autre édition
+// du même livre (même titre, même auteur) qui en a une. Renvoie {couverture, isbn, editeur, annee} ou null.
+async function livreCouvAutreEdition(x){
+  const auteur = (x.auteurs || '').split(',')[0].trim();
+  const titre = livresNormal(x.titre).split(/ : | ; |\(|\[/)[0].replace(/["«»]/g, '').replace(/[.,;:!?\s]+$/, '').trim();
+  if(!titre || !auteur) return null; // sans auteur, trop de risques de tomber sur un autre livre du même titre
+  let res = [];
+  try{ res = await livresRecherche(titre + (auteur ? ' ' + auteur : ''), 10); }catch(e){ return null; }
+  const motsTitre = titre.split(/\s+/).filter(m => m.length > 2);
+  const memeLivre = r => r.isbn && r.isbn !== x.isbn
+    && motsTitre.every(m => livresNormal(r.titre).includes(m))
+    && (!auteur || livresNormal(r.auteurs).includes(livresNormal(auteur).split(' ').pop()));
+  // éditions récentes d'abord : ce sont elles qui ont une couverture
+  for(const r of res.filter(memeLivre).sort((a, b) => (+b.annee || 0) - (+a.annee || 0))){
+    const u = await livreTrouverCouv(r);
+    if(u) return {couverture: u, isbn: r.isbn, editeur: r.editeur, annee: r.annee};
+  }
+  return null;
+}
 // Résumé : seul Google Books en donne (la BnF n'en a pas)
 async function livreTrouverResume(x){
   if(x.resume || !x.isbn) return x.resume || '';
@@ -7206,9 +7257,19 @@ async function livreChercher(){
     const i = +el.dataset.i, x = Object.assign({}, res[i]);
     x.couverture = ''; livreRemplir(x);
     lvChamp('lvEditMsg').textContent = 'Recherche de la couverture et du résumé…';
-    const [couv, resume] = await Promise.all([couvs[i], livreTrouverResume(x)]);
+    let [couv, resume] = await Promise.all([couvs[i], livreTrouverResume(x)]);
+    let autre = null;
+    if(!couv && el.classList.contains('choisi')){
+      lvChamp('lvEditMsg').textContent = 'Pas de couverture pour cette édition : recherche d\'une autre édition…';
+      autre = await livreCouvAutreEdition(x);
+    }
     if(!el.classList.contains('choisi')) return; // un autre résultat a été choisi entre-temps
-    lvChamp('lvEditMsg').textContent = couv ? '' : 'Pas de couverture trouvée : tu peux coller l\'adresse d\'une image.';
+    if(autre){
+      couv = autre.couverture;
+      lvChamp('lvIsbn').value = autre.isbn; lvChamp('lvEditeur').value = autre.editeur || ''; lvChamp('lvAnnee').value = autre.annee || '';
+    }
+    lvChamp('lvEditMsg').textContent = autre ? 'Couverture trouvée sur une autre édition (' + [autre.editeur, autre.annee].filter(Boolean).join(', ') + ') : éditeur, année et ISBN mis à jour.'
+      : couv ? '' : 'Pas de couverture trouvée : tu peux coller l\'adresse d\'une image.';
     if(couv && !lvChamp('lvCouverture').value){ lvChamp('lvCouverture').value = couv; livreMajApercu(); }
     if(resume && !lvChamp('lvResume').value) lvChamp('lvResume').value = resume;
   }));
@@ -7378,7 +7439,12 @@ async function livresImporterDepart(){
       // de préférence en français et avec ISBN (édition récente, souvent avec couverture)
       const x = res.find(r => r.isbn && r.fr) || res.find(r => r.fr) || res.find(r => r.isbn) || res[0];
       if(!x || (x.isbn && isbns.has(x.isbn)) || titres.has(livresNormal(x.titre))){ sautes++; continue; }
-      x.couverture = await livreTrouverCouv(x); x.resume = await livreTrouverResume(x); // BnF → Amazon → Google
+      x.couverture = await livreTrouverCouv(x); // BnF → Amazon → Google
+      if(!x.couverture){ // sinon une autre édition du même livre qui a une couverture
+        const autre = await livreCouvAutreEdition(x);
+        if(autre && !isbns.has(autre.isbn)) Object.assign(x, autre);
+      }
+      x.resume = await livreTrouverResume(x);
       let sujet = {};
       if(d.film){
         const pers = !!d.film.personne;
@@ -8956,6 +9022,53 @@ document.querySelectorAll('.nav-tab').forEach(tab=>{
   tab.addEventListener('click',()=>{ showSection(tab.dataset.section); });
 });
 
+// ── Note des spectateurs TMDB (tri « Mieux notés / Moins bien notés ») ──
+// Pas de colonne en base : la note de chaque film est demandée à TMDB la première fois qu'on trie par note,
+// puis gardée sur l'appareil 30 jours (localStorage notesTmdb : « movie:603 » → [note, votes, date]).
+const NOTES_TMDB_DUREE = 30 * 864e5;
+const NOTES_TMDB_VOTES_MIN = 10; // en dessous, la note n'est pas fiable : le film passe après les autres
+let notesTmdb = (()=>{ try{ return JSON.parse(localStorage.getItem('notesTmdb') || '{}'); }catch(e){ return {}; } })();
+let notesTmdbEnCours = null, notesTmdbProgres = null;
+const cleNoteTmdb = it => it.tmdbId && /^[0-9]+$/.test(String(it.tmdbId)) ? (it.isSeries ? 'tv:' : 'movie:') + it.tmdbId : null;
+function noteTmdbDe(it){ const k = cleNoteTmdb(it), n = k && notesTmdb[k]; return n && n[1] > 0 ? {note:n[0], votes:n[1]} : null; }
+function chargerNotesTmdb(){
+  if(notesTmdbEnCours) return notesTmdbEnCours;
+  const maintenant = Date.now();
+  const cles = [...new Set(collection.map(cleNoteTmdb).filter(k => k && !(notesTmdb[k] && maintenant - notesTmdb[k][2] < NOTES_TMDB_DUREE)))];
+  if(!cles.length) return Promise.resolve();
+  notesTmdbProgres = {fait:0, total:cles.length};
+  let redessin = null;
+  const redessiner = () => { if(!redessin) redessin = setTimeout(() => { redessin = null; if(/^note_/.test(document.getElementById('filterSort').value)) render(); }, 1500); };
+  notesTmdbEnCours = Promise.all(cles.map(async k => {
+    const [type, id] = k.split(':');
+    try{
+      const d = await tmdbFileJson('https://api.themoviedb.org/3/' + type + '/' + id + '?api_key=' + TMDB_KEY + '&language=fr-FR');
+      notesTmdb[k] = [Math.round((d.vote_average || 0) * 10) / 10, d.vote_count || 0, maintenant];
+    }catch(e){
+      if(/TMDB 404/.test(e.message)) notesTmdb[k] = [0, 0, maintenant]; // film absent de TMDB : ne pas le redemander
+    }
+    notesTmdbProgres.fait++;
+    redessiner();
+  })).then(() => {
+    try{ localStorage.setItem('notesTmdb', JSON.stringify(notesTmdb)); }catch(e){}
+    notesTmdbEnCours = null; notesTmdbProgres = null;
+    clearTimeout(redessin); redessin = null;
+    if(/^note_/.test(document.getElementById('filterSort').value)) render();
+  });
+  return notesTmdbEnCours;
+}
+// Films notés (assez de votes) d'abord, du meilleur au moins bon ou l'inverse ; puis peu de votes ; puis sans note
+function trierParNoteTmdb(groups, sens){
+  const rang = g => { const n = noteTmdbDe(g.primary); return !n ? 2 : n.votes < NOTES_TMDB_VOTES_MIN ? 1 : 0; };
+  groups.sort((a, b) => {
+    const ra = rang(a), rb = rang(b);
+    if(ra !== rb) return ra - rb;
+    if(ra === 2) return a.primary.title.localeCompare(b.primary.title);
+    const na = noteTmdbDe(a.primary), nb = noteTmdbDe(b.primary);
+    return (na.note - nb.note) * sens || nb.votes - na.votes;
+  });
+}
+
 function render(){
   const search=document.getElementById('searchBox').value.toLowerCase();
   const filterFormat=document.getElementById('filterFormat').value;
@@ -8993,7 +9106,11 @@ function render(){
     groups.sort((a,b)=>(a.primary.estimatedValue||0)-(b.primary.estimatedValue||0));
   } else if(filterSort==='price_desc'){
     groups.sort((a,b)=>(b.primary.estimatedValue||0)-(a.primary.estimatedValue||0));
+  } else if(filterSort==='note_desc'||filterSort==='note_asc'){
+    chargerNotesTmdb(); // notes manquantes demandées à TMDB en arrière-plan, le rayon se redessine au fur et à mesure
+    trierParNoteTmdb(groups, filterSort==='note_desc' ? -1 : 1);
   }
+  const triNote=/^note_/.test(filterSort);
   lastRenderedGroups=groups;
   const filmsEnRetard=collection.filter(i=>i.loanedTo&&joursDePret(i)>=PRET_RAPPEL_JOURS);
   const pretsEnRetard=filmsEnRetard.length;
@@ -9024,7 +9141,9 @@ function render(){
       +'<label class="rappel-reporter" onclick="event.stopPropagation()">Me le rappeler dans '
       +'<select onchange="reporterRappelPrets(this.value)"><option value="">…</option><option value="5">5 jours</option><option value="10">10 jours</option><option value="20">20 jours</option><option value="30">30 jours</option></select></label></div>'
     :'';
-  grid.innerHTML=rappelPrets+groups.map(g=>{
+  const notesProgres=(triNote&&notesTmdbProgres)
+    ?'<div class="notes-tmdb-progres">★ Récupération des notes TMDB… '+notesTmdbProgres.fait+' / '+notesTmdbProgres.total+'</div>':'';
+  grid.innerHTML=rappelPrets+notesProgres+groups.map(g=>{
     const it=g.primary, allWatched=g.items.every(i=>i.watched), isSelected=selectedKeys.has(g.key);
     const hasTrade=g.items.some(i=>i.forTrade), hasSale=g.items.some(i=>i.forSale);
     const isSteelbook=g.items.some(i=>i.isSteelbook);
@@ -9035,7 +9154,9 @@ function render(){
       loanLate=d!==null&&d>=PRET_RAPPEL_JOURS;
       loanTitle='Prêté à '+loanedItem.loanedTo+(d!==null?' depuis '+(d===0?"aujourd'hui":d+' jour'+(d>1?'s':'')):'');
     }
+    const noteT=triNote?noteTmdbDe(it):null;
     const badgesHtml=[
+      noteT?'<span class="note-tmdb-badge'+(noteT.votes<NOTES_TMDB_VOTES_MIN?' peu':'')+'" title="Note des spectateurs TMDB · '+noteT.votes.toLocaleString('fr-FR')+' vote'+(noteT.votes>1?'s':'')+'">★ '+noteT.note.toFixed(1).replace('.',',')+'</span>':'',
       isSteelbook?'<span style="font-family:Inter,monospace;font-size:11px;font-weight:700;padding:2px 6px;border-radius:2px;background:linear-gradient(90deg,#ff2e88,#2ee6ff);color:#0d0d14;">STEELBOOK®</span>':'',
       hasSale?'<span class="sale-badge">VENTE</span>':(hasTrade?'<span class="trade-badge">ÉCHANGE</span>':''),
       loanedItem?'<span class="loan-badge'+(loanLate?' late':'')+'" title="'+escHtml(loanTitle)+'">PRÊTÉ'+(loanLate?' · '+d+' J':'')+'</span>':'',
@@ -9741,12 +9862,12 @@ function renderAccueil(){
     let action='', corps='';
     if(item.type==='ajouts'){
       const n = d.films.length, ventes = d.films.filter(f=>f.for_sale||f.for_trade).length;
-      action = n===1 ? 'a ajouté un film à sa collection' : 'a ajouté '+n+' films à sa collection';
+      action = n===1 ? 'a ajouté un film à sa collection' : '<span class="feed-ajouts-lien" data-ajouts="'+escHtml(item.cible)+'">a ajouté '+n+' films à sa collection</span>';
       const visibles = d.films.slice(0,8);
       corps = '<div class="feed-posters">'+visibles.map(f=>'<div class="feed-poster" data-film="'+escHtml(f.id)+'" title="'+escHtml(f.title)+'">'
           + (f.poster_url ? '<img src="'+escHtml(f.poster_url)+'" loading="lazy">' : '<span>'+escHtml(f.title)+'</span>')
           + ((f.for_sale||f.for_trade)?'<em>'+(f.for_sale?'VENTE':'ÉCHANGE')+'</em>':'')+'</div>').join('')
-        + (n>8?'<div class="feed-poster feed-more user-link" data-link-uid="'+escHtml(item.uid)+'" data-link-uname="'+escHtml(item.username||'Membre')+'">+'+(n-8)+'</div>':'')
+        + (n>8?'<div class="feed-poster feed-more" data-ajouts="'+escHtml(item.cible)+'" title="Voir les '+n+' films">+'+(n-8)+'</div>':'')
         + '</div>'
         + (n===1?'<div class="feed-film-title">'+escHtml(d.films[0].title)+'</div>':'')
         + (ventes?'<div class="feed-sub">dont '+ventes+' à vendre ou à échanger</div>':'');
@@ -9868,11 +9989,53 @@ document.addEventListener('click', async e=>{
   if(e.target.closest('[data-sondage]')){ showSection('sectionExtras'); showExtrasSection('extrasSondage'); window.scrollTo(0,0); return; }
   const seanceFil = e.target.closest('[data-seance-ouvrir]');
   if(seanceFil){ ouvrirSeance(seanceFil.dataset.seanceOuvrir); return; }
+  const ajouts = e.target.closest('[data-ajouts]');
+  if(ajouts){ ouvrirAjouts(ajouts.dataset.ajouts); return; }
   const film = e.target.closest('[data-film]');
-  if(film){
-    const {data:r} = await sb.from('collection').select('*').eq('id', film.dataset.film).maybeSingle();
-    if(r) openMemberFilm(fromRow(r), r.user_id, accueilEtat.profils.get(r.user_id)?.username||'Membre', null);
-  }
+  if(film) ouvrirFilmDuFil(film.dataset.film);
+});
+async function ouvrirFilmDuFil(id){
+  const {data:r} = await sb.from('collection').select('*').eq('id', id).maybeSingle();
+  if(r) openMemberFilm(fromRow(r), r.user_id, accueilEtat.profils.get(r.user_id)?.username||'Membre', null);
+}
+
+// ── Tous les films d'un ajout groupé (« a ajouté 23 films »), dans une fenêtre, sans quitter le fil ──
+let ajoutsOuvert = null;
+function ouvrirAjouts(cle){
+  const item = accueilEtat.items.find(i=>i.type==='ajouts' && i.cible===cle);
+  if(!item) return;
+  ajoutsOuvert = item;
+  const n = item.data.films.length;
+  const quand = new Date(item.date).toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long'});
+  document.getElementById('ajoutsEntete').innerHTML = '<div class="ajouts-titre">'+lienMembre(item.uid, item.username||'Membre')+' a ajouté <b>'+n+' films</b></div>'
+    + '<div class="ajouts-date">'+escHtml(quand)+'</div>';
+  const rech = document.getElementById('ajoutsRecherche');
+  rech.value = ''; rech.style.display = n > 12 ? '' : 'none';
+  afficherAjouts();
+  document.getElementById('overlayAjouts').classList.add('open');
+  document.body.classList.add('modal-open');
+  document.querySelector('#overlayAjouts .modal').scrollTop = 0;
+}
+function afficherAjouts(){
+  if(!ajoutsOuvert) return;
+  const q = livresNormal(document.getElementById('ajoutsRecherche').value.trim());
+  const films = ajoutsOuvert.data.films.filter(f=>!q || livresNormal(f.title).includes(q));
+  document.getElementById('ajoutsGrille').innerHTML = films.length ? films.map(f=>'<div class="ajouts-film" data-film="'+escHtml(f.id)+'">'
+      + '<div class="feed-poster">'+(f.poster_url && safeUrl(f.poster_url)!=='#' ? '<img src="'+escHtml(safeUrl(f.poster_url))+'" alt="" loading="lazy">' : '<span>'+escHtml(f.title)+'</span>')
+      + ((f.for_sale||f.for_trade)?'<em>'+(f.for_sale?'VENTE':'ÉCHANGE')+'</em>':'')+'</div>'
+      + '<div class="ajouts-film-titre">'+escHtml(f.title)+'</div></div>').join('')
+    : '<div class="hint" style="grid-column:1/-1;">Aucun film ne correspond.</div>';
+}
+document.getElementById('ajoutsRecherche').addEventListener('input', afficherAjouts);
+document.getElementById('ajoutsGrille').addEventListener('click', e=>{
+  const f = e.target.closest('[data-film]');
+  if(f) ouvrirFilmDuFil(f.dataset.film); // la fiche du film s'ouvre par-dessus ; la fermer ramène ici
+});
+document.getElementById('ajoutsFermer').addEventListener('click', ()=>document.getElementById('overlayAjouts').classList.remove('open'));
+document.getElementById('ajoutsCollection').addEventListener('click', ()=>{
+  if(!ajoutsOuvert) return;
+  document.getElementById('overlayAjouts').classList.remove('open');
+  openMemberCollection(ajoutsOuvert.uid, ajoutsOuvert.username||'Membre');
 });
 
 // ── Commentaires sous les cartes du fil ──
