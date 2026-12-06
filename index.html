@@ -1572,6 +1572,22 @@
   .card-admin-item button{font-size:10px;padding:4px 6px;}
   .card-admin-item button.confirm{border-color:#ff8080;color:#ff8080;}
   .card-admin-thumb{position:relative;}
+  /* Admin : avatar par défaut (Mon profil) */
+  .ad-actuel{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-family:Inter,sans-serif;font-size:13px;color:var(--muted);}
+  .ad-actuel button{font-size:11px;padding:4px 10px;}
+  .ad-manque{color:#ffd23f;}
+  .ad-resultats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;}
+  .ad-film{display:flex;align-items:center;gap:6px;padding:4px 8px 4px 4px;font-size:12px;text-align:left;max-width:240px;}
+  .ad-film img{width:28px;height:42px;object-fit:cover;border-radius:3px;flex:none;}
+  .ad-film.active,.ad-image.active{border-color:var(--pink);box-shadow:0 0 0 2px var(--pink);}
+  .ad-images{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px;}
+  .ad-image{flex:none;padding:0;border-radius:6px;overflow:hidden;width:70px;height:105px;}
+  .ad-image.large{width:150px;}
+  .ad-image img{width:100%;height:100%;object-fit:cover;display:block;}
+  .ad-choix{gap:16px;align-items:center;flex-wrap:wrap;}
+  .ad-apercu{width:96px;height:96px;border-radius:50%;overflow:hidden;flex:none;box-shadow:0 0 0 2px var(--pink);}
+  .ad-apercu img{width:100%;height:100%;object-fit:cover;}
+  .ad-label{font-family:Inter,sans-serif;font-size:12px;color:var(--muted);}
   /* Cartes spéciales (cadeaux de l'admin) */
   .card-speciale-case{display:flex;align-items:center;gap:8px;flex-wrap:wrap;cursor:pointer;margin:0 0 8px;text-transform:none;letter-spacing:normal;font-family:Inter,sans-serif;font-size:13px;color:var(--text);}
   .card-speciale-case input[type=checkbox],.card-speciale-case input[type=radio]{width:16px;height:16px;margin:0;flex:none;}
@@ -1652,6 +1668,17 @@
   .nouveautes{display:grid;grid-auto-flow:column;grid-auto-columns:118px;gap:12px;scroll-snap-type:x mandatory;scrollbar-width:none;padding:4px 0 10px;}
   .nouveautes::-webkit-scrollbar{display:none;}
   @media(min-width:900px){.nouveautes{grid-auto-columns:calc((100% - 6*14px)/7);gap:14px;}}
+  /* Rangée qui défile : au doigt sur téléphone, flèches ‹ › à la souris */
+  .nouveautes{overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;}
+  .nouveautes > .nouveaute{scroll-snap-align:start;}
+  .nouveautes-cadre{position:relative;}
+  .nouveautes-fleche{display:none;position:absolute;top:calc(50% - 34px);z-index:3;width:40px;height:40px;padding:0;border-radius:50%;
+    border:1px solid rgba(255,255,255,.25);background:rgba(10,10,16,.82);color:#fff;font-size:26px;line-height:36px;cursor:pointer;
+    box-shadow:0 4px 14px rgba(0,0,0,.6);backdrop-filter:blur(4px);}
+  .nouveautes-fleche:hover{background:var(--pink);border-color:var(--pink);}
+  .nouveautes-fleche.gauche{left:-14px;}
+  .nouveautes-fleche.droite{right:-14px;}
+  @media (hover:hover) and (pointer:fine){.nouveautes-fleche.visible{display:block;}}
   .nouveaute,.nouveaute-affiche{width:auto;}
   .nouveaute-affiche{height:auto;aspect-ratio:2/3;border-radius:6px;box-shadow:none;}
   .nouveaute:hover .nouveaute-affiche{transform:none;box-shadow:none;}
@@ -1695,6 +1722,35 @@
   #accueilFlashback .feed-flashback img{width:190px;height:250px;transform:rotate(-2deg);border:none;box-shadow:0 10px 30px rgba(0,0,0,.65);}
   #accueilFlashback .feed-flashback > div > div:first-child{font-family:'Bebas Neue',sans-serif;font-size:clamp(28px,3.4vw,42px);font-weight:400;letter-spacing:1px;line-height:1;margin-bottom:14px;}
   #accueilFlashback .feed-flashback .feed-sub{display:inline-block;background:#ffd23f;color:#141008 !important;font-family:'Inter',sans-serif;font-weight:700;font-size:14px;padding:10px 18px;border-radius:6px;}
+  /* Rendez-vous du jour (jours sans Flashback) : films préférés d'une personnalité, top 3 d'un membre */
+  .feed-card.t-vedette{--accent:#ff4fa3;}
+  #accueilFlashback .vedette-jour{border-color:rgba(255,79,163,.35);background:linear-gradient(135deg,#16101a,#0c0c10 60%);}
+  .vj-tete{display:flex;align-items:center;gap:16px;margin:0 0 16px;padding-right:110px;}
+  .vj-photo,.vj-avatar{flex:none;width:72px;height:72px;border-radius:50%;overflow:hidden;background:#22222c;display:flex;align-items:center;justify-content:center;
+    font:700 22px Inter,sans-serif;color:var(--muted);box-shadow:0 0 0 2px #ff4fa3,0 6px 18px rgba(0,0,0,.5);}
+  .vj-photo img{width:100%;height:100%;object-fit:cover;}
+  .vj-avatar > *{width:100% !important;height:100% !important;}
+  .vj-sur{font-family:Inter,sans-serif;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#ff4fa3;font-weight:700;}
+  .vj-titre{font-family:'Bebas Neue',sans-serif;font-size:clamp(26px,3.2vw,38px);letter-spacing:1px;line-height:1.05;margin:4px 0 2px;}
+  .vj-titre .user-link{color:inherit;}
+  .vj-sous{font-family:Inter,sans-serif;font-size:13px;color:var(--muted);}
+  .vj-affiches{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(96px,1fr);gap:12px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px;}
+  .vj-affiches::-webkit-scrollbar{display:none;}
+  .vj-top3{grid-auto-columns:minmax(120px,190px);justify-content:start;}
+  .vj-film{cursor:pointer;min-width:0;}
+  .vj-film img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:6px;display:block;transition:transform .25s;box-shadow:0 6px 16px rgba(0,0,0,.5);}
+  .vj-film:hover img{transform:translateY(-3px);}
+  .vj-affiche{position:relative;}
+  .vj-num{position:absolute;left:-6px;top:-8px;width:30px;height:30px;border-radius:50%;background:#ff4fa3;color:#fff;font:700 15px/30px Inter,sans-serif;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.6);}
+  .vj-film-titre{font-family:Inter,sans-serif;font-size:12px;color:#c9c9d1;margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .vj-mot{font-family:Inter,sans-serif;font-size:12px;font-style:italic;color:var(--muted);margin-top:3px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+  .vj-bouton{margin-top:16px;background:#ff4fa3;border-color:#ff4fa3;color:#fff;font-weight:700;font-size:14px;padding:10px 18px;border-radius:6px;}
+  @media(max-width:600px){
+    .vj-tete{padding-right:0;padding-top:18px;gap:12px;}
+    .vj-photo,.vj-avatar{width:56px;height:56px;}
+    .vj-affiches{grid-auto-columns:96px;}
+    .vj-top3{grid-auto-columns:110px;}
+  }
 
   /* Barre d'onglets du bas : mobile uniquement */
   .barre-bas{display:none;}
@@ -2018,7 +2074,7 @@
         <div class="hamburger-item nav-mobile-item" data-section="sectionMessages">Messages <span id="msgBadgeMenu" style="background:var(--cyan);color:#0d0d14;font-size:12px;padding:1px 6px;border-radius:10px;margin-left:4px;font-weight:700;display:none;"></span></div>
         <div class="hamburger-item nav-mobile-item" data-section="sectionActivity">Derniers Ajouts</div>
         <div class="hamburger-item nav-mobile-item" data-section="sectionForum">Le Mur</div>
-        <div class="hamburger-item nav-mobile-item" data-section="sectionExtras">Les Extras<span class="flashback-point" title="Nouveau Flashback de la semaine"></span></div>
+        <div class="hamburger-item nav-mobile-item" data-section="sectionExtras">Les Extras<span class="flashback-point" title="Nouveau Flashback"></span></div>
         <div class="hamburger-item nav-mobile-item" data-section="sectionDeals">Bons Plans</div>
         <div class="hamburger-item nav-mobile-item" data-section="sectionAlbum">Album</div>
         <div class="hamburger-item" id="menuProfil">Mon Profil</div>
@@ -2041,7 +2097,7 @@
   <button class="nav-tab" data-section="sectionMessages">Messages <span id="msgBadge" style="display:none;background:#0d0d14;color:var(--cyan);font-size:12px;padding:1px 6px;border-radius:10px;margin-left:4px;font-weight:700;"></span></button>
   <button class="nav-tab" data-section="sectionActivity">Derniers Ajouts</button>
   <button class="nav-tab" data-section="sectionForum">Le Mur <span id="notifBadge" style="display:none;background:#0d0d14;color:var(--pink);font-size:12px;padding:1px 6px;border-radius:10px;margin-left:4px;"></span></button>
-  <button class="nav-tab" data-section="sectionExtras">Les Extras<span class="flashback-point" title="Nouveau Flashback de la semaine"></span></button>
+  <button class="nav-tab" data-section="sectionExtras">Les Extras<span class="flashback-point" title="Nouveau Flashback"></span></button>
   <button class="nav-tab" data-section="sectionDeals">Bons Plans</button>
   <button class="nav-tab" data-section="sectionAlbum">Album</button>
 </div>
@@ -2193,7 +2249,7 @@
       </div>
       <div class="extras-card" onclick="showExtrasSection('extrasFlashback')">
         <div class="extras-card-icon">⏪</div>
-        <div class="extras-card-title">Flashback de la semaine<span class="flashback-point"></span></div>
+        <div class="extras-card-title">Le Flashback<span class="flashback-point"></span></div>
         <div class="extras-card-desc">Chaque semaine, un article ou une pub ciné d'époque à (re)découvrir</div>
       </div>
       <div class="extras-card" onclick="showExtrasSection('extrasCDC')">
@@ -2240,7 +2296,7 @@
   <!-- SOUS-SECTION FLASHBACK CINÉ -->
   <div id="extrasFlashback" style="display:none;padding:20px 24px;max-width:680px;margin:0 auto;">
     <button onclick="showExtrasSection(null)" style="font-family:'Inter',monospace;font-size:13px;margin-bottom:16px;">← Retour aux Extras</button>
-    <h2 style="font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:1px;margin:0 0 4px;">⏪ Flashback de la semaine</h2>
+    <h2 style="font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:1px;margin:0 0 4px;">⏪ Le Flashback</h2>
     <p id="flashbackDate" style="font-family:'Inter',monospace;font-size:13px;color:var(--muted);margin:0 0 6px;"></p>
     <p id="flashbackTitre" style="font-size:16px;font-weight:600;margin:0 0 10px;"></p>
     <div style="margin-bottom:10px;">
@@ -2430,7 +2486,11 @@
     <div class="feed-section-title">En ce moment</div>
     <div class="online-strip" id="accueilEnLigne"></div>
     <div class="feed-section-title titre-nouveautes">Les nouveautés des membres</div>
-    <div class="nouveautes" id="accueilNouveautes"></div>
+    <div class="nouveautes-cadre">
+      <button type="button" class="nouveautes-fleche gauche" data-defile="-1" aria-label="Films précédents">‹</button>
+      <div class="nouveautes" id="accueilNouveautes"></div>
+      <button type="button" class="nouveautes-fleche droite" data-defile="1" aria-label="Films suivants">›</button>
+    </div>
     <div id="accueilActus" class="accueil-actus" style="display:none;"></div>
     <div id="accueilFlashback"></div>
     <div class="feed-actions">
@@ -3107,7 +3167,7 @@
   <div class="modal" style="max-width:560px;padding:0;overflow:hidden;">
     <div style="background:linear-gradient(135deg,#1a0a1a,#0a1a2a);padding:16px 20px;display:flex;align-items:center;justify-content:space-between;">
       <div>
-        <div style="font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:2px;color:var(--pink);">⏪ Flashback de la semaine</div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:2px;color:var(--pink);">⏪ Le Flashback</div>
         <div id="flashbackPopupDate" style="font-family:'Inter',monospace;font-size:12px;color:var(--muted);"></div>
       </div>
       <button id="flashbackCloseBtn" style="font-size:19px;color:var(--muted);background:none;border:none;cursor:pointer;">✕</button>
@@ -3301,6 +3361,28 @@
         <button type="button" class="deals-filter-btn" data-modo="tous">Historique</button>
       </div>
       <div id="modoListe"></div>
+    </div>
+
+    <!-- Admin : avatar par défaut des membres sans photo (script supabase/2026-12-06_27_avatar_par_defaut.sql) -->
+    <div id="avatarDefautWrap" style="display:none;border-top:1px solid var(--card-border);margin-top:24px;padding-top:20px;">
+      <h3 style="font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:1px;color:var(--pink);margin:0 0 6px;">🖼️ Avatar par défaut (admin)</h3>
+      <div class="hint" style="margin:0 0 10px;">L'image mise aux membres qui n'ont pas de photo (et aux nouveaux inscrits). Un membre qui a choisi sa propre photo la garde.</div>
+      <div class="ad-actuel" id="adActuel"></div>
+      <div style="display:flex;gap:8px;margin:10px 0;">
+        <input type="text" id="adRecherche" placeholder="Un film (ex. Les Yeux sans visage)" style="flex:1;margin:0;">
+        <button type="button" id="adChercherBtn">Chercher</button>
+      </div>
+      <div class="ad-resultats" id="adResultats"></div>
+      <div class="ad-images" id="adImages"></div>
+      <div class="ad-choix" id="adChoix" style="display:none;">
+        <div class="ad-apercu"><img id="adApercuImg" alt=""></div>
+        <div style="flex:1;min-width:180px;">
+          <label class="ad-label">Cadrage vertical</label>
+          <input type="range" id="adCadrage" min="0" max="100" value="25" style="width:100%;">
+          <button type="button" class="primary" id="adAppliquerBtn" style="margin-top:10px;">Mettre cet avatar aux membres sans photo</button>
+        </div>
+      </div>
+      <div class="card-admin-msg" id="adMsg"></div>
     </div>
 
     <!-- Membres bloqués + suppression du compte -->
@@ -4941,6 +5023,7 @@ document.getElementById('menuProfil').addEventListener('click', ()=>{
   document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
   document.getElementById('sectionProfile').classList.add('active');
   if(currentProfile?.is_admin) chargerSignalements(); // liste à jour à chaque ouverture
+  avatarDefautAfficher();
 });
 
 document.getElementById('menuStats').addEventListener('click', ()=>{
@@ -6185,6 +6268,26 @@ async function loadExtrasShelf(item, cardEl, type){
       <div class="extras-film-titre">${escHtml(f.t)}</div><div class="extras-film-an">${escHtml(f.an)}</div>
     </div>`).join('');
   lus.forEach(async (f,i)=>{
+    const m = await extrasChercherFilm(f);
+    if(jeton !== extrasListeJeton || !m) return; // fenêtre fermée ou autre liste ouverte entre-temps
+    const caseFilm = shelf.querySelector(`.extras-film[data-i="${i}"]`);
+    if(!caseFilm) return;
+    const titre = m.title || f.t;
+    caseFilm.dataset.tmdb = m.id; caseFilm.dataset.titre = titre; caseFilm.title = 'Voir la fiche';
+    caseFilm.querySelector('.extras-film-titre').textContent = titre;
+    caseFilm.querySelector('.extras-film-an').textContent = (m.release_date||'').slice(0,4) || f.an;
+    if(m.poster_path){
+      const img = new Image();
+      img.alt = titre;
+      img.onload = ()=>{ const a = caseFilm.querySelector('.extras-film-affiche'); a.innerHTML=''; a.appendChild(img); };
+      img.src = 'https://image.tmdb.org/t/p/w342' + m.poster_path;
+    }
+  });
+}
+// « Titre (1954) » d'une liste des Extras → {t, an}
+function extrasLireTitre(titre){ const m = titre.match(/^(.*\S)\s+\((\d{4})\)$/); return {t:m?m[1]:titre, an:m?m[2]:''}; }
+// Le film TMDB d'un titre des listes des Extras ({t, an}), ou null
+async function extrasChercherFilm(f){
     let m = null;
     try{
       // prioritaire : passe devant les photos des personnalités encore en attente
@@ -6204,20 +6307,7 @@ async function loadExtrasShelf(item, cardEl, type){
       // sans année, le premier résultat de TMDB
       m = (parVotes(avecAffiche.filter(exact)) || (f.an ? parVotes(avecAffiche) : avecAffiche[0])) || res[0] || null;
     }catch(e){}
-    if(jeton !== extrasListeJeton || !m) return; // fenêtre fermée ou autre liste ouverte entre-temps
-    const caseFilm = shelf.querySelector(`.extras-film[data-i="${i}"]`);
-    if(!caseFilm) return;
-    const titre = m.title || f.t;
-    caseFilm.dataset.tmdb = m.id; caseFilm.dataset.titre = titre; caseFilm.title = 'Voir la fiche';
-    caseFilm.querySelector('.extras-film-titre').textContent = titre;
-    caseFilm.querySelector('.extras-film-an').textContent = (m.release_date||'').slice(0,4) || f.an;
-    if(m.poster_path){
-      const img = new Image();
-      img.alt = titre;
-      img.onload = ()=>{ const a = caseFilm.querySelector('.extras-film-affiche'); a.innerHTML=''; a.appendChild(img); };
-      img.src = 'https://image.tmdb.org/t/p/w342' + m.poster_path;
-    }
-  });
+    return m;
 }
 
 // ── QUIZ DU JOUR (script supabase/2026-12-03_20_quiz_du_jour.sql) ──
@@ -8491,19 +8581,116 @@ const FLASHBACKS = [
 const FLASHBACK_IMAGES = FLASHBACKS.map(f=>f.img);
 let flashbackIndex = 0;
 
-// Lundi de la semaine en cours, à minuit
-function flashbackDebutSemaine(){
-  const d = new Date(); d.setHours(0,0,0,0);
-  d.setDate(d.getDate() - ((d.getDay()+6)%7));
-  return d;
+// ── RENDEZ-VOUS DU JOUR (accueil, sous les nouveautés) : une rubrique différente chaque jour, en boucle ──
+// jour % 3 : 0 = le Flashback (une nouvelle image à chaque passage), 1 = les films préférés d'une personnalité
+// des Extras, 2 = le top 3 d'un membre. Le même pour tous (jour de Paris), voir afficherVedetteJour().
+const VEDETTES_JOUR = ['flashback', 'personnalite', 'top3'];
+function vedetteNumeroJour(){ return quizNumeroJour(quizJourCle()); }
+function vedetteDuJour(){ return VEDETTES_JOUR[vedetteNumeroJour() % VEDETTES_JOUR.length]; }
+// Choix « au hasard » mais le même pour tous ce jour-là : le n-ième passage de la rubrique, mélangé
+function vedetteIndex(nb){
+  const passage = Math.floor(vedetteNumeroJour() / VEDETTES_JOUR.length);
+  return nb ? (passage * 7919) % nb : 0; // 7919 (nombre premier) : on ne suit pas l'ordre des listes
 }
+
+// Jour du dernier Flashback (aujourd'hui, ou le dernier jour « flashback » passé), à minuit
+function flashbackDebutSemaine(){
+  const j = vedetteNumeroJour();
+  const dernier = j - (((j % VEDETTES_JOUR.length) - VEDETTES_JOUR.indexOf('flashback') + VEDETTES_JOUR.length) % VEDETTES_JOUR.length);
+  const d = new Date(dernier * 86400000);
+  return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+}
+// Image du Flashback : change à chaque jour « flashback » (toutes les images défilent avant de revenir)
 function getFlashbackIndexSemaine(){
   const n = FLASHBACKS.length;
-  const semaines = Math.round((flashbackDebutSemaine() - new Date(2026,0,5)) / 604800000); // le 5 janvier 2026 est un lundi
-  return ((semaines % n) + n) % n;
+  const passage = Math.floor(vedetteNumeroJour() / VEDETTES_JOUR.length);
+  return ((passage % n) + n) % n;
 }
+// Carte du rendez-vous du jour (jours sans Flashback), gardée pour les redessins du fil (renderAccueil)
+let vedetteJourHtml = '';
+let vedetteJourCache = {jour: null, html: ''};
+function vedettePoser(html){
+  vedetteJourHtml = html;
+  const box = document.getElementById('accueilFlashback');
+  if(box && !box.querySelector('.t-flashback')) box.innerHTML = html;
+}
+const vedetteJourLisible = () => new Date().toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long'});
+async function afficherVedetteJour(){
+  const type = vedetteDuJour(), jour = vedetteNumeroJour();
+  if(type === 'flashback') return;
+  if(vedetteJourCache.jour === jour && vedetteJourCache.html){ vedettePoser(vedetteJourCache.html); return; }
+  try{
+    const html = type === 'personnalite' ? await vedettePersonnalite() : await vedetteTop3();
+    if(vedetteNumeroJour() !== jour) return;
+    vedetteJourCache = {jour, html};
+    vedettePoser(html);
+  }catch(e){ console.warn('Rendez-vous du jour indisponible :', e); vedettePoser(''); }
+}
+// Les films préférés d'une personnalité des listes des Extras (Konbini, Criterion), avec aperçu
+async function vedettePersonnalite(){
+  const toutes = [...KONBINI_LISTS.map(l => ({...l, type:'konbini'})), ...CRITERION_LISTS.map(l => ({...l, type:'criterion'}))]
+    .filter(l => ((l.type === 'criterion' ? CRITERION_PREVIEWS : KONBINI_PREVIEWS)[l.slug] || []).length >= 4);
+  if(!toutes.length) return '';
+  const item = toutes[vedetteIndex(toutes.length)];
+  const titres = ((item.type === 'criterion' ? CRITERION_PREVIEWS : KONBINI_PREVIEWS)[item.slug] || []).slice(0, 8).map(extrasLireTitre);
+  const [photo, films] = await Promise.all([getExtrasTmdbPhoto(item.nom), Promise.all(titres.map(extrasChercherFilm))]);
+  const affiches = films.map((m, i) => ({m, f: titres[i]})).filter(x => x.m && x.m.poster_path);
+  if(affiches.length < 3) return '';
+  const source = item.type === 'criterion' ? 'Criterion Closet Picks' : 'Vidéo Club Konbini';
+  return '<div class="feed-card vedette-jour t-vedette">'
+    + '<span class="feed-type">🎬 Ses films préférés</span>'
+    + '<div class="vj-tete">'
+    +   '<div class="vj-photo">' + (photo ? '<img src="' + escHtml(photo) + '" alt="">' : '<span>' + escHtml(initialesNom(item.nom)) + '</span>') + '</div>'
+    +   '<div><div class="vj-sur">Le rendez-vous du jour · ' + escHtml(vedetteJourLisible()) + '</div>'
+    +   '<div class="vj-titre">Les films préférés de ' + escHtml(item.nom) + '</div>'
+    +   '<div class="vj-sous">' + source + '</div></div>'
+    + '</div>'
+    + '<div class="vj-affiches">' + affiches.map(x => '<div class="vj-film" data-vj-tmdb="' + x.m.id + '" data-vj-titre="' + escHtml(x.m.title || x.f.t) + '" title="' + escHtml(x.m.title || x.f.t) + '">'
+        + '<img src="https://image.tmdb.org/t/p/w342' + escHtml(x.m.poster_path) + '" alt="" loading="lazy"><div class="vj-film-titre">' + escHtml(x.m.title || x.f.t) + '</div></div>').join('') + '</div>'
+    + '<button type="button" class="vj-bouton" data-vj-liste="' + escHtml(item.slug) + '" data-vj-type="' + item.type + '">Voir toute sa liste →</button>'
+    + '</div>';
+}
+// Le top 3 (coups de cœur du profil) d'un membre tiré au hasard parmi ceux qui en ont un
+async function vedetteTop3(){
+  const {data, error} = await sb.from('profiles').select('id,username,avatar_url,avatar_position,coups_de_coeur').not('coups_de_coeur', 'is', null);
+  if(error) throw error;
+  const membres = (data || [])
+    .filter(p => p.id !== currentUser?.id || (data || []).length === 1)
+    .filter(p => !(typeof estBloque === 'function' && estBloque(p.id)))
+    .map(p => ({...p, top: (Array.isArray(p.coups_de_coeur) ? p.coups_de_coeur : []).filter(f => f && f.poster_url && (f.tmdb_id || f.title)).slice(0, 3)}))
+    .filter(p => p.top.length >= 2)
+    .sort((a, b) => a.id.localeCompare(b.id));
+  if(!membres.length) return '';
+  const p = membres[vedetteIndex(membres.length)];
+  const nom = p.username || 'Membre';
+  return '<div class="feed-card vedette-jour t-vedette">'
+    + '<span class="feed-type">❤️ Top 3</span>'
+    + '<div class="vj-tete">'
+    +   '<span class="user-link vj-avatar" data-link-uid="' + escHtml(p.id) + '" data-link-uname="' + escHtml(nom) + '">' + avatarMembre(p.avatar_url, p.avatar_position, nom, 64) + '</span>'
+    +   '<div><div class="vj-sur">Le rendez-vous du jour · ' + escHtml(vedetteJourLisible()) + '</div>'
+    +   '<div class="vj-titre">Le top 3 de ' + lienMembre(p.id, nom) + '</div>'
+    +   '<div class="vj-sous">Ses coups de cœur, choisis dans son profil</div></div>'
+    + '</div>'
+    + '<div class="vj-affiches vj-top3">' + p.top.map((f, i) => '<div class="vj-film"' + (f.tmdb_id ? ' data-vj-tmdb="' + escHtml(String(f.tmdb_id)) + '"' : '') + ' data-vj-titre="' + escHtml(f.title || '') + '" title="' + escHtml(f.title || '') + '">'
+        + '<div class="vj-affiche"><img src="' + escHtml(safeUrl(f.poster_url)) + '" alt="" loading="lazy"><span class="vj-num">' + (i + 1) + '</span></div>'
+        + '<div class="vj-film-titre">' + escHtml(f.title || '') + '</div>'
+        + (f.text ? '<div class="vj-mot">« ' + escHtml(f.text) + ' »</div>' : '') + '</div>').join('') + '</div>'
+    + '<button type="button" class="vj-bouton user-link" data-link-uid="' + escHtml(p.id) + '" data-link-uname="' + escHtml(nom) + '">Voir sa collection →</button>'
+    + '</div>';
+}
+// Clics sur la carte du rendez-vous du jour : affiche → fiche du film, « Voir toute sa liste » → liste des Extras
+document.getElementById('accueilFlashback').addEventListener('click', e => {
+  const film = e.target.closest('[data-vj-tmdb]');
+  if(film){ ouvrirFicheFilm({tmdbId: Number(film.dataset.vjTmdb), isSeries: false, title: film.dataset.vjTitre || ''}); return; }
+  const liste = e.target.closest('[data-vj-liste]');
+  if(liste){
+    const l = (liste.dataset.vjType === 'criterion' ? CRITERION_LISTS : KONBINI_LISTS).find(x => x.slug === liste.dataset.vjListe);
+    if(l) loadExtrasShelf(l, null, liste.dataset.vjType);
+  }
+});
+
 function getFlashbackDateStr(){
-  return 'Semaine du '+flashbackDebutSemaine().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+  return 'Flashback du '+flashbackDebutSemaine().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
 }
 // Identifiant du Flashback pour les réactions (ex. « flashback-jour1 »)
 function flashbackCible(fb){ return 'flashback-'+fb.img.replace(/%20|\s/g,'').replace(/\.\w+$/,''); }
@@ -9777,11 +9964,12 @@ async function loadAccueil(){
   items.sort((a,b)=> (b.date||'').localeCompare(a.date||''));
   accueilEtat.items = items.slice(0,59);
 
-  // 6. Flashback de la semaine : une seule carte, affichée à part sous les nouveautés
-  // (#accueilFlashback, voir renderAccueil) ; elle reste dans items pour ses réactions et commentaires.
+  // 6. Rendez-vous du jour (#accueilFlashback, sous les nouveautés) : le Flashback un jour sur trois ;
+  // sa carte reste dans items pour ses réactions et commentaires. Les autres jours : afficherVedetteJour().
   const fb = FLASHBACKS[getFlashbackIndexSemaine()];
   const fbItem = {type:'flashback', cible:flashbackCible(fb), date:flashbackDebutSemaine().toISOString(), data:Object.assign({proprios:[]}, fb)};
-  accueilEtat.items.push(fbItem);
+  if(vedetteDuJour() === 'flashback') accueilEtat.items.push(fbItem);
+  else afficherVedetteJour();
 
   // Réactions et likes des éléments affichés
   const cibles = accueilEtat.items.filter(i=>i.type!=='post').map(i=>String(i.cible));
@@ -9789,7 +9977,7 @@ async function loadAccueil(){
   const [reacs, likes, fbFilms, coms] = await Promise.all([
     cibles.length ? sb.from('reactions').select('cible_type,cible_id,emoji,user_id').in('cible_id', cibles) : {data:[]},
     postIds.length ? sb.from('post_likes').select('post_id,user_id').in('post_id', postIds) : {data:[]},
-    fb.tmdb ? sb.from('collection').select('user_id').eq('tmdb_id', fb.tmdb) : {data:[]},
+    (fb.tmdb && vedetteDuJour() === 'flashback') ? sb.from('collection').select('user_id').eq('tmdb_id', fb.tmdb) : {data:[]},
     sb.from('commentaires').select('id,cible_type,cible_id,user_id,content,created_at')
       .in('cible_id', accueilEtat.items.filter(i=>COMMENTABLES.includes(i.type)).map(i=>String(i.cible))).order('created_at')
   ]);
@@ -9819,22 +10007,37 @@ async function loadAccueil(){
 
 // Vitrine en haut de l'Accueil : derniers films ajoutés, toutes collections confondues.
 // Au plus 3 films par membre pour que chacun ait sa place, affiches en priorité.
+const NOUVEAUTES_NB = 30;
+// Flèches ‹ › de la rangée des nouveautés (souris) : masquées au début / à la fin de la rangée
+function nouveautesFleches(){
+  const el = document.getElementById('accueilNouveautes');
+  const cadre = el && el.closest('.nouveautes-cadre');
+  if(!cadre) return;
+  const max = el.scrollWidth - el.clientWidth;
+  cadre.querySelector('.gauche').classList.toggle('visible', el.scrollLeft > 4);
+  cadre.querySelector('.droite').classList.toggle('visible', el.scrollLeft < max - 4);
+}
+document.getElementById('accueilNouveautes').addEventListener('scroll', nouveautesFleches, {passive:true});
+window.addEventListener('resize', nouveautesFleches);
+document.querySelectorAll('.nouveautes-fleche').forEach(b => b.addEventListener('click', () => {
+  const el = document.getElementById('accueilNouveautes');
+  el.scrollBy({left: Number(b.dataset.defile) * el.clientWidth * 0.85, behavior: 'smooth'});
+}));
+
 function renderNouveautes(ajouts){
   const el = document.getElementById('accueilNouveautes');
   if(!el) return;
-  const parMembre = new Map(), choix = [];
-  const tries = [...ajouts].sort((a,b)=> (b.poster_url?1:0)-(a.poster_url?1:0) || (b.created_at||'').localeCompare(a.created_at||''));
-  for(const f of tries){
-    const n = parMembre.get(f.user_id)||0;
-    if(n >= 3) continue;
-    parMembre.set(f.user_id, n+1);
-    choix.push(f);
-    if(choix.length >= 24) break;
-  }
+  // Les NOUVEAUTES_NB derniers films ajoutés (ceux qui ont une affiche d'abord), en rangée qui défile
+  const recents = [...ajouts].sort((a,b)=>(b.created_at||'').localeCompare(a.created_at||''));
+  const choix = recents.filter(f=>f.poster_url).slice(0, NOUVEAUTES_NB);
+  if(choix.length < NOUVEAUTES_NB) choix.push(...recents.filter(f=>!f.poster_url).slice(0, NOUVEAUTES_NB - choix.length));
   choix.sort((a,b)=>(b.created_at||'').localeCompare(a.created_at||''));
-  const titre = el.previousElementSibling;
-  if(!choix.length){ el.style.display='none'; if(titre) titre.style.display='none'; return; }
-  el.style.display=''; if(titre) titre.style.display='';
+  const cadre = el.closest('.nouveautes-cadre') || el;
+  const titre = cadre.previousElementSibling;
+  if(!choix.length){ cadre.style.display='none'; if(titre) titre.style.display='none'; return; }
+  cadre.style.display=''; if(titre) titre.style.display='';
+  el.scrollLeft = 0;
+  requestAnimationFrame(nouveautesFleches);
   el.innerHTML = choix.map(f=>{
     const p = accueilEtat.profils.get(f.user_id)||{};
     const nom = f.username||p.username||'Membre';
@@ -9983,7 +10186,7 @@ function renderAccueil(){
     const etiquette = {ajouts:'🎞️ Ajout', note:(d.fil?'💬 Discussion':'💬 Avis'), post:'📝 Le Mur', deal:'🔥 Bon plan', sondage:'📊 Sondage', seance:'🍿 Ciné-Club', flashback:'⏪ Flashback'}[item.type]||'';
     const tete = item.type==='flashback'
       ? '<div class="feed-head"><div class="feed-avatar" style="width:36px;height:36px;"><span>⏪</span></div>'
-        + '<div style="min-width:0;"><div class="feed-action"><b>Le Flashback de la semaine</b></div><div class="feed-when">'+escHtml(getFlashbackDateStr())+'</div></div></div>'
+        + '<div style="min-width:0;"><div class="feed-action"><b>Le Flashback du jour</b></div><div class="feed-when">'+escHtml(getFlashbackDateStr())+'</div></div></div>'
       : '<div class="feed-head"><span class="user-link" data-link-uid="'+escHtml(qui.uid||'')+'" data-link-uname="'+escHtml(qui.username||'Membre')+'">'+avatarMembre(qui.avatar_url,qui.avatar_position,qui.username)+'</span>'
         + '<div style="min-width:0;"><div class="feed-action">'+lienMembre(qui.uid,qui.username)+' '+action+'</div><div class="feed-when">'+ilYa(item.date)+'</div></div></div>';
     return '<div class="feed-card t-'+item.type+(bandeau?' a-bandeau':'')+'" data-idx="'+idx+'" data-cle="'+escHtml(cleItem(item))+'"><span class="feed-type">'+etiquette+'</span>'
@@ -9991,7 +10194,7 @@ function renderAccueil(){
   });
   // Le Flashback a sa propre place, en grand sous les nouveautés des membres
   const iFb = accueilEtat.items.findIndex(i=>i.type==='flashback');
-  document.getElementById('accueilFlashback').innerHTML = iFb>=0 ? cartes[iFb] : '';
+  document.getElementById('accueilFlashback').innerHTML = iFb>=0 ? cartes[iFb] : vedetteJourHtml; // autres jours : rendez-vous du jour
   const reste = cartes.filter((c,i)=>i!==iFb);
   feed.innerHTML = reste.length ? reste.join('') : '<div class="activity-empty">Rien de neuf ces 30 derniers jours.<br>Ajoute un film, donne ton avis ou publie sur Le Mur pour lancer la discussion !</div>';
   // Carte à montrer après un clic sur une notification de commentaire
@@ -11736,6 +11939,7 @@ async function chargerModeration(){
   afficherBloques();
   if(currentProfile?.is_admin && moderationOk) chargerSignalements();
   else document.getElementById('modoWrap').style.display = 'none';
+  avatarDefautAfficher();
 }
 
 // ── Bloquer / débloquer ──
@@ -13112,6 +13316,95 @@ document.getElementById('signalerEnvoyer').addEventListener('click', async () =>
   msg.style.color = 'var(--cyan)'; msg.textContent = '✓ Merci, un administrateur va regarder.';
   setTimeout(fermerSignaler, 1400);
 });
+
+// ── Admin : avatar par défaut des membres sans photo (Mon profil ; script 2026-12-06_27) ──
+// Une image TMDB (affiche ou image du film) ; la fonction SQL admin_avatar_defaut la met aux membres
+// sans photo et à ceux qui avaient l'ancien avatar par défaut ; le déclencheur la donne aux nouveaux inscrits.
+let adChoixUrl = null;
+async function avatarDefautAfficher(){
+  const wrap = document.getElementById('avatarDefautWrap');
+  if(!currentProfile?.is_admin){ wrap.style.display = 'none'; return; }
+  wrap.style.display = 'block';
+  const actuel = document.getElementById('adActuel');
+  const {data, error} = await sb.from('reglages').select('cle,valeur').in('cle', ['avatar_defaut', 'avatar_defaut_position']);
+  if(error){
+    actuel.innerHTML = '<span class="ad-manque">Exécute d\'abord le script supabase/2026-12-06_27_avatar_par_defaut.sql dans Supabase.</span>';
+    return;
+  }
+  const r = Object.fromEntries((data || []).map(x => [x.cle, x.valeur]));
+  const {count} = await sb.from('profiles').select('id', {count:'exact', head:true}).or('avatar_url.is.null,avatar_url.eq.' + (r.avatar_defaut ? '"' + r.avatar_defaut + '"' : '""'));
+  actuel.innerHTML = r.avatar_defaut
+    ? avatarMembre(r.avatar_defaut, r.avatar_defaut_position, '', 48) + '<span>Avatar par défaut actuel' + (count != null ? ' · ' + count + ' membre' + (count > 1 ? 's' : '') + ' l\'ont' : '') + '</span>'
+      + '<button type="button" id="adRetirerBtn">Retirer</button>'
+    : '<span>Aucun avatar par défaut' + (count != null ? ' · ' + count + ' membre' + (count > 1 ? 's' : '') + ' sans photo' : '') + '.</span>';
+  const retirer = document.getElementById('adRetirerBtn');
+  if(retirer) retirer.addEventListener('click', () => {
+    if(confirm('Retirer l\'avatar par défaut ? Les membres qui l\'ont repasseront à leur initiale.')) avatarDefautEnregistrer('');
+  });
+}
+async function avatarDefautEnregistrer(url){
+  const msg = document.getElementById('adMsg');
+  msg.style.color = 'var(--muted)'; msg.textContent = 'Enregistrement...';
+  const pos = '50% ' + document.getElementById('adCadrage').value + '%';
+  const {data, error} = await sb.rpc('admin_avatar_defaut', {p_url: url, p_position: pos});
+  if(error){ msg.style.color = '#ff8080'; msg.textContent = '❌ ' + (/admin_avatar_defaut|function/i.test(error.message) ? 'exécute d\'abord le script supabase/2026-12-06_27_avatar_par_defaut.sql' : error.message); return; }
+  msg.style.color = 'var(--cyan)';
+  msg.textContent = url ? '✓ Avatar mis à ' + data + ' membre' + (data > 1 ? 's' : '') + '.' : '✓ Avatar par défaut retiré (' + data + ' membre' + (data > 1 ? 's' : '') + ').';
+  document.getElementById('adChoix').style.display = 'none';
+  document.getElementById('adImages').innerHTML = '';
+  adChoixUrl = null;
+  avatarDefautAfficher();
+}
+async function avatarDefautChercher(){
+  const q = document.getElementById('adRecherche').value.trim();
+  const box = document.getElementById('adResultats');
+  document.getElementById('adImages').innerHTML = '';
+  if(!q){ box.innerHTML = ''; return; }
+  box.innerHTML = '<div class="hint">Recherche...</div>';
+  try{
+    const d = await tmdbFileJson(`https://api.themoviedb.org/3/search/movie?api_key=${TMDB_KEY}&query=${encodeURIComponent(q)}&language=fr-FR`);
+    const res = (d.results || []).filter(m => m.poster_path).slice(0, 8);
+    box.innerHTML = res.length ? res.map(m => '<button type="button" class="ad-film" data-ad-film="' + m.id + '" title="' + escHtml(m.title) + '">'
+        + '<img src="https://image.tmdb.org/t/p/w92' + escHtml(m.poster_path) + '" alt=""><span>' + escHtml(m.title) + (m.release_date ? ' (' + m.release_date.slice(0, 4) + ')' : '') + '</span></button>').join('')
+      : '<div class="hint">Aucun film trouvé.</div>';
+  }catch(e){ box.innerHTML = '<div class="hint">TMDB ne répond pas.</div>'; }
+}
+// Affiches et images du film choisi : un clic en fait l'avatar (aperçu rond + cadrage)
+async function avatarDefautImages(id){
+  const box = document.getElementById('adImages');
+  box.innerHTML = '<div class="hint">Chargement des images...</div>';
+  try{
+    const d = await tmdbFileJson(`https://api.themoviedb.org/3/movie/${id}/images?api_key=${TMDB_KEY}&include_image_language=fr,en,null`);
+    const imgs = [...(d.posters || []).slice(0, 12), ...(d.backdrops || []).slice(0, 12)];
+    box.innerHTML = imgs.length ? imgs.map(i => '<button type="button" class="ad-image' + (i.aspect_ratio > 1 ? ' large' : '') + '" data-ad-img="https://image.tmdb.org/t/p/w500' + escHtml(i.file_path) + '">'
+        + '<img src="https://image.tmdb.org/t/p/w185' + escHtml(i.file_path) + '" alt="" loading="lazy"></button>').join('')
+      : '<div class="hint">Pas d\'image pour ce film.</div>';
+  }catch(e){ box.innerHTML = '<div class="hint">TMDB ne répond pas.</div>'; }
+}
+function avatarDefautApercu(){
+  const img = document.getElementById('adApercuImg');
+  img.style.objectPosition = '50% ' + document.getElementById('adCadrage').value + '%';
+}
+document.getElementById('adChercherBtn').addEventListener('click', avatarDefautChercher);
+document.getElementById('adRecherche').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); avatarDefautChercher(); } });
+document.getElementById('adResultats').addEventListener('click', e => {
+  const b = e.target.closest('[data-ad-film]');
+  if(!b) return;
+  document.querySelectorAll('#adResultats .ad-film').forEach(x => x.classList.toggle('active', x === b));
+  avatarDefautImages(b.dataset.adFilm);
+});
+document.getElementById('adImages').addEventListener('click', e => {
+  const b = e.target.closest('[data-ad-img]');
+  if(!b) return;
+  document.querySelectorAll('#adImages .ad-image').forEach(x => x.classList.toggle('active', x === b));
+  adChoixUrl = b.dataset.adImg;
+  document.getElementById('adApercuImg').src = adChoixUrl;
+  document.getElementById('adCadrage').value = b.classList.contains('large') ? 50 : 25;
+  avatarDefautApercu();
+  document.getElementById('adChoix').style.display = 'flex';
+});
+document.getElementById('adCadrage').addEventListener('input', avatarDefautApercu);
+document.getElementById('adAppliquerBtn').addEventListener('click', () => { if(adChoixUrl) avatarDefautEnregistrer(adChoixUrl); });
 
 // ── Admin : liste des signalements (section Mon profil) ──
 async function chargerSignalements(){
