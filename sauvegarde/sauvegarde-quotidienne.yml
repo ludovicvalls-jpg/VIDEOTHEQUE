@@ -1,0 +1,80 @@
+# Sauvegarde quotidienne de la base Supabase de Ma Vidéothèque.
+# À placer dans un dépôt GitHub PRIVÉ, dans .github/workflows/ (jamais dans le dépôt public du site :
+# la sauvegarde contient les messages privés et les comptes des membres).
+# Secret à créer dans ce dépôt privé : SUPABASE_DB_URL = chaîne « Session pooler » du projet Supabase.
+# Chaque sauvegarde est gardée 14 jours dans l'onglet Actions (« Artifacts »).
+name: Sauvegarde quotidienne
+
+on:
+  schedule:
+    - cron: '30 2 * * *'     # chaque nuit vers 3 h 30 (heure de Paris)
+  workflow_dispatch:          # bouton « Run workflow » pour lancer une sauvegarde à la main
+
+permissions:
+  contents: read
+
+env:
+  # Adresse et clé publiques du site (déjà visibles dans index.html) : servent seulement à lire les images des cartes
+  SUPABASE_URL: https://enykcstuektwkflccyae.supabase.co
+  SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVueWtjc3R1ZWt0d2tmbGNjeWFlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODMwMTUyNDMsImV4cCI6MjA5ODU5MTI0M30.dVNdkZpj96cobRQgQCbNW4PjGbTWSbUtGHtogaJeGMo
+
+jobs:
+  sauvegarde:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Date du jour
+        run: echo "JOUR=$(TZ=Europe/Paris date +%F)" >> "$GITHUB_ENV"
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Export de la base (rôles, structure, données)
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          set -euo pipefail
+          if [ -z "$SUPABASE_DB_URL" ]; then echo "::error::Secret SUPABASE_DB_URL manquant"; exit 1; fi
+          # Le mot de passe peut contenir @ # / ? % : qui cassent l'adresse : on l'encode ici
+          # (et on retire les crochets s'ils sont restés de « [YOUR-PASSWORD] »).
+          reste="${SUPABASE_DB_URL#*://}"
+          utilisateur_mdp="${reste%@*}"; hote="${reste##*@}"
+          utilisateur="${utilisateur_mdp%%:*}"; mdp="${utilisateur_mdp#*:}"
+          case "$mdp" in \[*\]) mdp="${mdp#[}"; mdp="${mdp%]}";; esac
+          mdp_encode=$(printf '%s' "$mdp" | jq -sRr @uri)
+          echo "::add-mask::$mdp_encode"
+          SUPABASE_DB_URL="postgresql://$utilisateur:$mdp_encode@$hote"
+          echo "Connexion : $utilisateur @ $hote"
+          mkdir -p sauvegarde
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f sauvegarde/roles.sql --role-only
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f sauvegarde/schema.sql
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f sauvegarde/donnees.sql --use-copy --data-only
+          # Contrôle : une sauvegarde sans la table des collections n'est pas une sauvegarde
+          if ! grep -Eq 'COPY "?public"?\."?collection"? ' sauvegarde/donnees.sql; then
+            echo "::error::La table collection est absente de la sauvegarde"; exit 1
+          fi
+          ls -la sauvegarde
+
+      - name: Images des cartes de l'album (stockage « cards »)
+        run: |
+          set -euo pipefail
+          mkdir -p sauvegarde/cartes
+          offset=0
+          while :; do
+            page=$(curl -sf -X POST "$SUPABASE_URL/storage/v1/object/list/cards"               -H "apikey: $SUPABASE_ANON_KEY" -H "Authorization: Bearer $SUPABASE_ANON_KEY"               -H "Content-Type: application/json"               -d "{\"prefix\":\"\",\"limit\":1000,\"offset\":$offset,\"sortBy\":{\"column\":\"name\",\"order\":\"asc\"}}")
+            n=$(echo "$page" | jq 'length')
+            [ "$n" -eq 0 ] && break
+            echo "$page" | jq -r '.[] | select(.id != null) | .name' | while read -r nom; do
+              curl -sf -o "sauvegarde/cartes/$nom" "$SUPABASE_URL/storage/v1/object/public/cards/$nom" || echo "::warning::Image non lue : $nom"
+            done
+            offset=$((offset + n))
+          done
+          echo "$(ls sauvegarde/cartes | wc -l) images de cartes"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sauvegarde-${{ env.JOUR }}
+          path: sauvegarde/
+          retention-days: 14
+          compression-level: 9

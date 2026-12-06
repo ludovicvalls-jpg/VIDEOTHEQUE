@@ -80,6 +80,10 @@ Clés en clair dans le script (`SUPABASE_URL`/`SUPABASE_KEY` anon, `TMDB_KEY`, `
 
 **`vercel.json`** définit les en-têtes de sécurité, dont une **Content-Security-Policy** stricte : tout nouveau domaine appelé par `fetch` doit être ajouté à `connect-src` (le temps réel Supabase passe par `wss://*.supabase.co`, à garder explicitement : Firefox ne le déduit pas de `https://*.supabase.co`), tout nouveau script CDN à `script-src` (seuls `cdn.jsdelivr.net` et `unpkg.com` sont autorisés), sinon il sera bloqué en production alors qu'il fonctionne en local.
 
+## Sauvegarde
+
+Dossier `sauvegarde/` : `sauvegarde-quotidienne.yml` (GitHub Actions, chaque nuit : `supabase db dump` rôles / structure / données via le secret `SUPABASE_DB_URL` en « Session pooler », + images du seau `cards` lues avec la clé publique ; copies gardées 14 jours en « Artifacts ») et `README.md` (mise en place, restauration). Ce fichier tourne dans le dépôt **privé** `ludovicvalls-jpg/VIDEOTHEQUE-sauvegardes`, jamais dans ce dépôt public (la copie contient messages et comptes) : le modifier ici puis le recopier là-bas.
+
 ## Application installable (PWA)
 
 `manifest.webmanifest` + `icons/` + `sw.js` permettent d'installer le site sur l'écran d'accueil (plein écran, sans barre du navigateur). `sw.js` ne met volontairement rien en cache : ne pas y ajouter de cache sans prévoir la mise à jour des versions. Les icônes sont générées par script (texte « MV » néon) ; les régénérer plutôt que les retoucher à la main.
