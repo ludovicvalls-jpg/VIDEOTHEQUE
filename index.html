@@ -1781,6 +1781,7 @@
     .barre-bas svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
     .barre-bas button.active{color:var(--cyan);background:transparent;font-weight:600;}
     .barre-bas button.active svg{filter:drop-shadow(0 0 6px rgba(46,230,255,.6));}
+    .barre-bas .barre-bas-point{position:absolute;top:3px;left:calc(50% + 8px);margin:0;}
     .barre-bas-badge{position:absolute;top:0;left:calc(50% + 6px);background:var(--pink);color:#fff;font-size:10px;font-weight:700;border-radius:999px;padding:1px 5px;}
     body{padding-bottom:calc(66px + env(safe-area-inset-bottom));}
     #remonterBtn{bottom:calc(82px + env(safe-area-inset-bottom));}
@@ -2040,8 +2041,8 @@
 
 <header>
   <div>
-    <div class="neon-title" id="logoAccueil" title="Retour à mon rayon" style="cursor:pointer;">MA VIDÉOTHÈQUE</div>
-    <div class="neon-sub">VHS · DVD · BLU-RAY · 4K UHD · LASER DISC</div>
+    <div class="neon-title" id="logoAccueil" title="Retour à l'accueil" style="cursor:pointer;">MA VIDÉOTHÈQUE</div>
+    <div class="neon-sub">Le cinéma au creux de la main</div>
   </div>
   <div class="header-right">
     <div class="notif-wrap">
@@ -2108,8 +2109,9 @@
 <nav class="barre-bas" aria-label="Navigation principale">
   <button class="nav-tab active" data-section="sectionAccueil"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Accueil</button>
   <button class="nav-tab" data-section="sectionRayon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="4" height="16" rx="1"/><rect x="10" y="4" width="4" height="16" rx="1"/><path d="M17.5 5.2l3.3.9-3.6 14.2-3.3-.9z"/></svg>Rayon</button>
-  <button class="nav-tab" data-section="sectionWantlist"><svg viewBox="0 0 24 24"><path d="M4 8h14l-3-3M20 16H6l3 3"/></svg>Market</button>
   <button class="nav-tab" data-section="sectionActus"><svg viewBox="0 0 24 24"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2h-1"/><path d="M7 9h7M7 12h7M7 15h4"/></svg>Actus</button>
+  <!-- Market est passé dans « Plus » (menu ☰) -->
+  <button class="nav-tab" data-section="sectionExtras"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg>Extras<span class="flashback-point barre-bas-point" title="Nouveau Flashback"></span></button>
   <!-- Messages est passé dans « Plus » (et l'enveloppe en haut) : le nombre de messages non lus s'affiche sur « Plus » -->
   <button type="button" id="barreBasPlus"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Plus<span id="msgBadgeBas" class="barre-bas-badge" style="display:none;"></span></button>
 </nav>
@@ -4583,7 +4585,7 @@ document.getElementById('barreBasPlus').addEventListener('click', e=>{
   document.getElementById('hamburgerMenu').classList.toggle('open');
 });
 
-// Logo : retour à « Mon Rayon », en haut de la page, fenêtres fermées
+// Logo : retour à l'accueil, en haut de la page, fenêtres fermées
 document.getElementById('logoAccueil').addEventListener('click', e=>{
   e.stopPropagation();
   if(!currentUser) return;
@@ -4591,7 +4593,7 @@ document.getElementById('logoAccueil').addEventListener('click', e=>{
   document.getElementById('notifDropdown').classList.remove('open');
   document.querySelectorAll('.overlay.open').forEach(o=>o.classList.remove('open'));
   document.body.classList.remove('modal-open');
-  showSection('sectionRayon');
+  showSection('sectionAccueil');
   window.scrollTo({top:0, behavior:'smooth'});
 });
 
