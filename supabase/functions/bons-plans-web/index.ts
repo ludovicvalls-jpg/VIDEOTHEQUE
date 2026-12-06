@@ -14,6 +14,20 @@ const CORS = {
   'Access-Control-Allow-Methods': 'POST, GET, OPTIONS',
 };
 
+// « Verify JWT » ne suffit pas : la clé publique (anon) du site est elle aussi un JWT valide,
+// donc n'importe qui pourrait appeler la fonction. On vérifie que le jeton est celui d'un membre connecté.
+async function membreConnecte(req: Request): Promise<boolean> {
+  const auth = req.headers.get('Authorization') || '';
+  const url = Deno.env.get('SUPABASE_URL'), anon = Deno.env.get('SUPABASE_ANON_KEY');
+  if (!auth.startsWith('Bearer ') || !url || !anon) return false;
+  try {
+    const rep = await fetch(url + '/auth/v1/user', { headers: { Authorization: auth, apikey: anon } });
+    if (!rep.ok) return false;
+    const u = await rep.json();
+    return !!(u && u.id);
+  } catch { return false; }
+}
+
 const FLUX = [
   { url: 'https://www.dealabs.com/rss/groupe/blu-ray', groupe: 'Blu-ray' },
   { url: 'https://www.dealabs.com/rss/groupe/blu-ray-4k', groupe: '4K' },
@@ -69,6 +83,9 @@ async function bonsPlans(): Promise<BonPlan[]> {
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
+  if (!(await membreConnecte(req))) {
+    return new Response(JSON.stringify({ erreur: 'non_connecte' }), { status: 401, headers: { ...CORS, 'Content-Type': 'application/json' } });
+  }
   try {
     const plans = await bonsPlans();
     return new Response(JSON.stringify({ plans, source: 'Dealabs' }), {

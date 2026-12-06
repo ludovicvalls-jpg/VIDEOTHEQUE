@@ -16,6 +16,20 @@ const CORS = {
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
 
+// « Verify JWT » ne suffit pas : la clé publique (anon) du site est elle aussi un JWT valide,
+// donc n'importe qui pourrait appeler la fonction. On vérifie que le jeton est celui d'un membre connecté.
+async function membreConnecte(req: Request): Promise<boolean> {
+  const auth = req.headers.get('Authorization') || '';
+  const url = Deno.env.get('SUPABASE_URL'), anon = Deno.env.get('SUPABASE_ANON_KEY');
+  if (!auth.startsWith('Bearer ') || !url || !anon) return false;
+  try {
+    const rep = await fetch(url + '/auth/v1/user', { headers: { Authorization: auth, apikey: anon } });
+    if (!rep.ok) return false;
+    const u = await rep.json();
+    return !!(u && u.id);
+  } catch { return false; }
+}
+
 // Mots pour la recherche, et mots qui doivent apparaître dans le titre de l'annonce
 const FORMATS: Record<string, { recherche: string; motif: RegExp }> = {
   VHS:       { recherche: 'VHS',        motif: /\bvhs\b|k7|cassette/i },
@@ -116,6 +130,9 @@ function trier(annonces: Annonce[], titre: string, format: string): Annonce[] {
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
+  if (!(await membreConnecte(req))) {
+    return new Response(JSON.stringify({ erreur: 'non_connecte' }), { status: 401, headers: { ...CORS, 'Content-Type': 'application/json' } });
+  }
   const repondre = (corps: unknown, statut = 200) =>
     new Response(JSON.stringify(corps), { status: statut, headers: { ...CORS, 'Content-Type': 'application/json' } });
 

@@ -1235,6 +1235,8 @@
   .quiz-pret{text-align:center;padding:6px 0;}
   .quiz-pret p{font-family:'Inter',sans-serif;font-size:14px;line-height:1.55;margin:0 0 12px;}
   .quiz-pret .quiz-regle{font-size:12px;margin:0 0 16px;}
+  .quiz-avert-quitter{font-family:'Inter',sans-serif;font-size:14px;line-height:1.5;color:#ffb3b3;background:rgba(255,68,68,.1);border:1px solid rgba(255,68,68,.45);border-radius:10px;padding:10px 12px;margin:0 0 14px;}
+  .quiz-avert-quitter.petit{font-size:12px;padding:6px 10px;margin:0 0 10px;text-align:center;}
   .quiz-pret button{margin:0 6px 8px;}
   .quiz-pret-chrono{font-family:'Bebas Neue',sans-serif;font-size:44px;line-height:1;color:var(--cyan);margin-bottom:10px;}
   .quiz-chrono{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-family:'Inter',sans-serif;font-size:14px;font-weight:700;color:var(--cyan);}
@@ -1999,7 +2001,7 @@
     <form id="signupForm" autocomplete="on" onsubmit="return false;" style="display:none;">
       <div class="login-field">
         <label>Pseudo <span style="font-size:12px;color:var(--muted);">(lettres, chiffres, _ uniquement)</span></label>
-        <input type="text" id="signupUsername" name="username" placeholder="Ex: VideoManiac69" autocomplete="username">
+        <input type="text" id="signupUsername" name="username" placeholder="Ex: VideoManiac69" autocomplete="username" maxlength="30">
         <div id="usernameHint" style="font-size:12px;margin-top:4px;min-height:14px;"></div>
       </div>
       <div class="login-field"><label>Email</label><input type="email" id="signupEmail" name="email" placeholder="ton@email.com" autocomplete="email"></div>
@@ -3266,7 +3268,7 @@
       </div>
     </div>
 
-    <div class="field"><label>Pseudo</label><input type="text" id="profileUsername"></div>
+    <div class="field"><label>Pseudo</label><input type="text" id="profileUsername" maxlength="30"></div>
     <div class="field">
       <label>Pseudo Letterboxd <span style="font-size:12px;color:var(--muted);">(optionnel)</span></label>
       <input type="text" id="profileLetterboxd" placeholder="Ex: MonPseudo">
@@ -4020,7 +4022,11 @@ async function onLogin(user){
     const metaUsername = user.user_metadata?.username;
     const savedUsername = localStorage.getItem('pendingUsername');
     const username = metaUsername || savedUsername || ('Membre_' + Math.random().toString(36).slice(2,7).toUpperCase());
-    await sb.from('profiles').insert({id:user.id, username, collection_public:true});
+    // Pseudo déjà pris (pseudos uniques en base) : on ajoute un numéro, le membre pourra le changer dans son profil
+    let {error:errProfil} = await sb.from('profiles').insert({id:user.id, username, collection_public:true});
+    for(let essai=0; errProfil && /duplicate|unique|23505/i.test(errProfil.message + ' ' + (errProfil.code||'')) && essai<5; essai++){
+      ({error:errProfil} = await sb.from('profiles').insert({id:user.id, username: username.slice(0,25) + '_' + Math.floor(100 + Math.random()*900), collection_public:true}));
+    }
     localStorage.removeItem('pendingUsername');
     const {data:newProfile}=await sb.from('profiles').select('*').eq('id',user.id).single();
     profile=newProfile;
@@ -4202,7 +4208,7 @@ document.getElementById('signupBtn').addEventListener('click',async()=>{
 
   if(!username){ showLoginError("❌ Choisis un pseudo."); return; }
   if(!/^[a-zA-Z0-9_]+$/.test(username)){ showLoginError("❌ Le pseudo ne peut contenir que des lettres, chiffres et underscores (_)."); return; }
-  if(username.length < 3){ showLoginError("❌ Le pseudo doit faire au moins 3 caractères."); return; }
+  if(username.length < 3 || username.length > 30){ showLoginError("❌ Le pseudo doit faire entre 3 et 30 caractères."); return; }
   if(!email||!email.includes('@')){ showLoginError("❌ Entre une adresse email valide."); return; }
   const verifMdp=verifierMotDePasse(password, {pseudo:username, email});
   if(!verifMdp.ok){ showLoginError("❌ " + verifMdp.message); return; }
@@ -5187,14 +5193,14 @@ function renderStats(){
 
     ${mostExpensive?`<div class="stats-section-title">Le plus précieux</div>
     <div style="background:#1c1c26;border:1px solid var(--card-border);border-radius:6px;padding:12px;display:flex;gap:12px;align-items:center;">
-      ${mostExpensive.posterUrl?`<img src="${mostExpensive.posterUrl}" style="height:60px;width:auto;border-radius:4px;">`:''}
-      <div><div style="font-weight:600;">${mostExpensive.title}</div><div style="font-family:'Inter',monospace;font-size:14px;color:var(--cyan);">${mostExpensive.estimatedValue}€</div></div>
+      ${mostExpensive.posterUrl?`<img src="${escHtml(mostExpensive.posterUrl)}" style="height:60px;width:auto;border-radius:4px;">`:''}
+      <div><div style="font-weight:600;">${escHtml(mostExpensive.title)}</div><div style="font-family:'Inter',monospace;font-size:14px;color:var(--cyan);">${mostExpensive.estimatedValue}€</div></div>
     </div>`:''}
 
     ${newest?`<div class="stats-section-title">Dernier ajout</div>
     <div style="background:#1c1c26;border:1px solid var(--card-border);border-radius:6px;padding:12px;display:flex;gap:12px;align-items:center;">
-      ${newest.posterUrl?`<img src="${newest.posterUrl}" style="height:60px;width:auto;border-radius:4px;">`:''}
-      <div><div style="font-weight:600;">${newest.title}</div><div style="font-family:'Inter',monospace;font-size:13px;color:var(--muted);">${fmtLabel(newest.format)}${newest.year?' · '+newest.year:''}</div></div>
+      ${newest.posterUrl?`<img src="${escHtml(newest.posterUrl)}" style="height:60px;width:auto;border-radius:4px;">`:''}
+      <div><div style="font-weight:600;">${escHtml(newest.title)}</div><div style="font-family:'Inter',monospace;font-size:13px;color:var(--muted);">${fmtLabel(newest.format)}${newest.year?' · '+newest.year:''}</div></div>
     </div>`:''}
   `;
 }
@@ -5604,9 +5610,10 @@ async function loadCommunityInfo(tmdbId, currentItemId){
   const makeChip = (list, label, emoji, color) => {
     if(!list.length) return '';
     const names = list.map(r=>{
+      // Pseudo passé en JSON puis encodé pour l'attribut : jamais interprété comme du code
       const uname = escHtml(r.profiles?.username||'Membre');
       const uid   = r.user_id;
-      return `<span onclick="event.stopPropagation();document.getElementById('overlay').classList.remove('open');document.body.classList.remove('modal-open');openMemberCollection('${uid}','${uname.replace(/'/g,"\\'")}');" style="font-family:'Inter',monospace;font-size:12px;color:${color};cursor:pointer;text-decoration:underline;white-space:nowrap;" title="Voir la collection de ${uname}">${uname}</span>`;
+      return `<span onclick="event.stopPropagation();document.getElementById('overlay').classList.remove('open');document.body.classList.remove('modal-open');openMemberCollection(${escHtml(JSON.stringify(String(uid||'')))},${escHtml(JSON.stringify(r.profiles?.username||'Membre'))});" style="font-family:'Inter',monospace;font-size:12px;color:${color};cursor:pointer;text-decoration:underline;white-space:nowrap;" title="Voir la collection de ${uname}">${uname}</span>`;
     }).join('<span style="color:var(--muted);"> · </span>');
     return `<div style="background:var(--card);border:1px solid var(--card-border);border-radius:6px;padding:8px 12px;min-width:90px;">
       <div style="display:flex;align-items:baseline;gap:6px;margin-bottom:4px;">
@@ -5674,19 +5681,19 @@ async function loadLetterboxd(lbUsername, container){
       const imgMatch = descRaw.match(/<img[^>]+src="([^"]+)"/);
       const img = imgMatch ? imgMatch[1] : '';
       const date = pubDate ? new Date(pubDate).toLocaleDateString('fr-FR',{day:'2-digit',month:'short',year:'numeric'}) : '';
-      const tempDiv = document.createElement('div');
-      tempDiv.innerHTML = descRaw;
+      // DOMParser : le HTML du flux n'est jamais exécuté (pas d'images chargées, pas d'onerror)
+      const tempDiv = new DOMParser().parseFromString(descRaw, 'text/html').body;
       const paras = tempDiv.querySelectorAll('p');
       let critique = '';
       paras.forEach(p=>{ if(p.textContent.trim()&&!p.querySelector('img')) critique=critique||p.textContent.trim(); });
 
       return `<div style="display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--card-border);">
-        ${img?`<img src="${img}" style="width:44px;height:64px;object-fit:cover;border-radius:3px;flex-shrink:0;">`:`<div style="width:44px;height:64px;background:#1c1c26;border-radius:3px;flex-shrink:0;"></div>`}
+        ${img?`<img src="${escHtml(safeUrl(img))}" style="width:44px;height:64px;object-fit:cover;border-radius:3px;flex-shrink:0;">`:`<div style="width:44px;height:64px;background:#1c1c26;border-radius:3px;flex-shrink:0;"></div>`}
         <div style="flex:1;min-width:0;">
-          <div style="font-size:15px;font-weight:600;margin-bottom:4px;">${filmTitle}</div>
+          <div style="font-size:15px;font-weight:600;margin-bottom:4px;">${escHtml(filmTitle)}</div>
           <div style="margin-bottom:6px;">${starsHtml}</div>
-          ${critique?`<div style="font-size:14px;color:var(--muted);line-height:1.5;margin-bottom:6px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;">${critique}</div>`:''}
-          <div style="font-family:Inter,monospace;font-size:12px;color:var(--muted);">${date} · <a href="${link}" target="_blank" style="color:var(--cyan);">Voir sur Letterboxd →</a></div>
+          ${critique?`<div style="font-size:14px;color:var(--muted);line-height:1.5;margin-bottom:6px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;">${escHtml(critique)}</div>`:''}
+          <div style="font-family:Inter,monospace;font-size:12px;color:var(--muted);">${escHtml(date)} · <a href="${escHtml(safeUrl(link))}" target="_blank" rel="noopener noreferrer" style="color:var(--cyan);">Voir sur Letterboxd →</a></div>
         </div>
       </div>`;
     }).join('');
@@ -5726,7 +5733,7 @@ function openMemberFilm(it, memberUserId, memberUsername, onClose){
   const tagsEl = document.getElementById('mfTags');
   tagsEl.innerHTML = '';
   if(it.isSteelbook) tagsEl.innerHTML += `<span style="font-family:Inter,monospace;font-size:11px;padding:2px 6px;border-radius:2px;background:linear-gradient(90deg,#ff2e88,#2ee6ff);color:#0d0d14;font-weight:700;">STEELBOOK®</span>`;
-  if(it.forSale) tagsEl.innerHTML += `<span class="sale-badge">VENTE${it.salePrice?' '+it.salePrice+'€':''}</span>`;
+  if(it.forSale) tagsEl.innerHTML += `<span class="sale-badge">VENTE${it.salePrice?' '+escHtml(it.salePrice)+'€':''}</span>`;
   if(it.forTrade) tagsEl.innerHTML += `<span class="trade-badge">ÉCHANGE</span>`;
   if(it.watched) tagsEl.innerHTML += `<span style="font-family:Inter,monospace;font-size:11px;padding:2px 8px;border-radius:2px;background:#2fae5e;color:#fff;">VU ✓</span>`;
 
@@ -5736,7 +5743,7 @@ function openMemberFilm(it, memberUserId, memberUsername, onClose){
   document.getElementById('mfInfos').innerHTML = infos.map(i=>
     `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--card-border);">
       <span style="font-family:'Inter',monospace;font-size:13px;color:var(--muted);">${i.label}</span>
-      <span style="font-size:15px;font-weight:600;">${i.val}</span>
+      <span style="font-size:15px;font-weight:600;">${escHtml(i.val)}</span>
     </div>`
   ).join('');
   // Film en vente / à l'échange chez un autre membre : sa note de confiance + rappel des précautions
@@ -6322,7 +6329,7 @@ let quizJourVu = null;       // jour pour lequel le bouton flottant a été calc
 let quizOngletClassement = 'mois';
 let quizMoisOk = null;       // saisons mensuelles (script 2026-12-04_23) : null = pas vérifié, false = script absent
 let quizEnvoi = false;       // réponse en cours d'envoi
-const QUIZ_DUREE = 90;       // secondes pour répondre (affichage ; c'est quiz_duree() en base qui fait foi)
+const QUIZ_DUREE = 70;       // secondes pour répondre (affichage ; c'est quiz_duree() en base qui fait foi)
 let extrasQuizState = null;  // entraînement libre : {films, idx, score, pips, jokerLettre}
 
 function quizJourCle(){
@@ -6489,7 +6496,8 @@ function quizAfficherCarteJour(){
           <li>Tape le titre et <strong>touche le bon film dans la liste</strong>.</li>
           <li>Valide. <strong>Une seule réponse</strong> : si elle est fausse, c'est fini pour aujourd'hui.</li>
         </ol>
-        <p>Le chrono démarre dès que le synopsis s'affiche et <strong>ne s'arrête pas</strong>, même si tu quittes la page.</p>
+        <p>Le chrono démarre dès que le synopsis s'affiche et <strong>ne s'arrête pas</strong>.</p>
+        <p class="quiz-avert-quitter">🚫 <strong>Ne quitte pas la page pendant le chrono</strong> : changer d'onglet ou d'appli, recharger, fermer ou verrouiller l'écran = <strong>réponse comptée fausse</strong>. Pas de recherche sur Internet !</p>
         <p class="quiz-regle">10 points (5 avec l'indice) + 1 point par jour de série (jusqu'à +5).</p>
         <button onclick="quizCommencer()" class="primary">▶ Afficher le synopsis</button>
         <button onclick="initExtrasQuiz()" class="quiz-libre-btn">🎲 Entraînement libre</button>
@@ -6499,6 +6507,7 @@ function quizAfficherCarteJour(){
   }
   card.innerHTML = `${date}
     <div class="quiz-chrono" id="quizChrono"><div class="quiz-chrono-barre"><div id="quizChronoBarre"></div></div><span id="quizChronoTexte"></span></div>
+    <div class="quiz-avert-quitter petit">🚫 Reste sur la page : la quitter = réponse fausse</div>
     <div class="quiz-synopsis quiz-protege" oncopy="return false" oncut="return false" oncontextmenu="return false">${quizSurligner(escHtml(q.synopsis))}</div>
     <div id="quizJourIndice" class="quiz-indice">${q.indice ? '💡 ' + escHtml(q.indice) : ''}</div>
     <div id="quizChamp" class="quiz-champ">
@@ -6518,6 +6527,8 @@ function quizAfficherCarteJour(){
       <button type="button" class="quiz-abandon-lien" onclick="quizAbandonDemander(true)">🏳️ Je ne trouve pas : abandonner</button>
     </div>
     <div id="quizErreurEnvoi" class="quiz-erreur"></div>`;
+  // Page quittée pendant le chrono (onglet fermé ou rechargé avant l'envoi) : réponse fausse tout de suite
+  if(currentUser && localStorage.getItem('quizQuitte_' + currentUser.id) === String(q.jour)){ quizPageQuittee(); return; }
   quizDemarrerChrono(Number(q.restant) || 0, duree);
   // Pas de focus automatique : sur téléphone, le clavier cacherait le synopsis avant même de l'avoir lu
 }
@@ -6574,7 +6585,7 @@ function quizResultatHtml(r){
     <div class="${r.ok?'quiz-reveal-ok':'quiz-reveal-ko'}">
       ${poster}
       <div>
-        <div style="font-family:'Inter',sans-serif;font-size:13px;font-weight:700;color:${r.ok?'var(--cyan)':'#ff4444'};margin-bottom:4px;">${r.ok?'✅ BONNE RÉPONSE !':r.temps_ecoule?'⏱️ TEMPS ÉCOULÉ':r.abandon?'🏳️ ABANDON':'❌ MAUVAISE RÉPONSE'}</div>
+        <div style="font-family:'Inter',sans-serif;font-size:13px;font-weight:700;color:${r.ok?'var(--cyan)':'#ff4444'};margin-bottom:4px;">${r.ok?'✅ BONNE RÉPONSE !':r._quittee?'🚫 PAGE QUITTÉE : RÉPONSE FAUSSE':r.temps_ecoule?'⏱️ TEMPS ÉCOULÉ':r.abandon?'🏳️ ABANDON':'❌ MAUVAISE RÉPONSE'}</div>
         <div style="font-size:17px;font-weight:600;">${escHtml(r.titre)}</div>
         <div style="font-family:'Inter',sans-serif;font-size:13px;color:var(--muted);">${escHtml(r.annee||'')}</div>
         <div style="font-family:'Inter',sans-serif;font-size:14px;color:var(--cyan);margin-top:6px;">+${r.points} point${r.points>1?'s':''}${bonus}</div>
@@ -6598,10 +6609,29 @@ async function quizDemanderIndice(){
   if(btn) btn.remove();
 }
 
-async function quizValiderJour(passer){
+// Règle anti-triche : quitter la page pendant le chrono (autre onglet ou appli, rechargement,
+// fermeture, écran verrouillé) = réponse fausse. Le film 0 n'existe pas : la base enregistre une
+// mauvaise réponse (pas un abandon). Le jour est noté sur l'appareil avant l'envoi, au cas où la page
+// se fermerait avant la fin de la requête : l'envoi est refait au prochain affichage du quiz.
+let quizQuitteeMsg = false;
+function quizPageQuittee(){
+  if(!currentUser || !quizQuestion || quizQuestion.reponse || quizQuestion.synopsis == null) return;
+  localStorage.setItem('quizQuitte_' + currentUser.id, String(quizQuestion.jour));
+  quizQuitteeMsg = true;
+  _extrasQuizSelected = null;
+  quizValiderJour(false, 0);
+}
+function quizSurveillerSortie(){
+  if(quizChrono && !quizEnvoi && document.getElementById('quizChronoBarre')) quizPageQuittee();
+}
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState === 'hidden') quizSurveillerSortie(); });
+window.addEventListener('pagehide', quizSurveillerSortie);
+
+async function quizValiderJour(passer, forcerFilm){
   if(quizEnvoi) return;
-  if(!passer && !_extrasQuizSelected) return;
-  const id = passer ? null : _extrasQuizSelected.id;
+  const force = forcerFilm !== undefined;
+  if(!force && !passer && !_extrasQuizSelected) return;
+  const id = force ? forcerFilm : passer ? null : _extrasQuizSelected.id;
   quizEnvoi = true;
   quizArreterChrono();
   document.querySelectorAll('#extrasQuizCard .quiz-actions button').forEach(b=>b.disabled = true);
@@ -6615,6 +6645,8 @@ async function quizValiderJour(passer){
     if(quizChronoFin > Date.now()) quizDemarrerChrono((quizChronoFin - Date.now()) / 1000, quizChronoDuree); // le chrono repart (la base compte toujours)
     return;
   }
+  if(currentUser) localStorage.removeItem('quizQuitte_' + currentUser.id);
+  if(quizQuitteeMsg){ data._quittee = true; quizQuitteeMsg = false; }
   quizQuestion.reponse = data;
   _extrasQuizSelected = null;
   quizAfficherCarteJour();
@@ -7633,8 +7665,8 @@ function buildCDCSlots(){
           ? `<img src="${safeUrl(slot.poster_url)}" style="width:100%;height:100%;object-fit:cover;">`
           : `<div style="text-align:center;color:var(--muted);font-size:13px;padding:8px;">+ Choisir<br>un film</div>`}
       </div>
-      <textarea id="cdcText${i}" placeholder="Pourquoi ce film ? (facultatif)" rows="2" style="width:100%;margin-top:6px;font-size:13px;resize:none;background:#1c1c26;border:1px solid var(--card-border);color:var(--text);padding:4px 6px;border-radius:4px;">${slot.text||''}</textarea>
-      ${slot.title?`<div style="font-size:11px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${slot.title}</div>`:''}
+      <textarea id="cdcText${i}" placeholder="Pourquoi ce film ? (facultatif)" rows="2" style="width:100%;margin-top:6px;font-size:13px;resize:none;background:#1c1c26;border:1px solid var(--card-border);color:var(--text);padding:4px 6px;border-radius:4px;">${escHtml(slot.text||'')}</textarea>
+      ${slot.title?`<div style="font-size:11px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(slot.title)}</div>`:''}
       ${slot.poster_url?`<button onclick="clearCDCSlot(${i})" style="font-size:11px;color:#ff8080;padding:2px 6px;margin-top:2px;width:100%;border-color:#ff8080;">✕ Retirer</button>`:''}
     </div>
   `).join('');
@@ -7681,7 +7713,7 @@ async function searchCDCFilm(){
     if(!films.length){document.getElementById('cdcSearchHint').textContent='Aucun résultat.';return;}
     document.getElementById('cdcSearchHint').textContent='Clique sur une affiche pour la choisir.';
     document.getElementById('cdcSearchResults').innerHTML=films.map(f=>
-      `<img src="https://image.tmdb.org/t/p/w92${f.poster_path}" data-id="${f.id}" data-title="${f.title.replace(/"/g,"&quot;")}" data-poster="https://image.tmdb.org/t/p/w500${f.poster_path}" title="${f.title}" style="cursor:pointer;">`
+      `<img src="https://image.tmdb.org/t/p/w92${f.poster_path}" data-id="${f.id}" data-title="${escHtml(f.title)}" data-poster="https://image.tmdb.org/t/p/w500${f.poster_path}" title="${escHtml(f.title)}" style="cursor:pointer;">`
     ).join('');
     document.querySelectorAll('#cdcSearchResults img').forEach(img=>{
       img.addEventListener('click',()=>{
@@ -7738,11 +7770,11 @@ async function loadAllCDC(){
   grid.innerHTML = all.map(f=>`
     <div>
       <div style="aspect-ratio:2/3;background:#1c1c26;border-radius:6px;overflow:hidden;border:1px solid var(--card-border);margin-bottom:6px;">
-        ${f.poster_url?`<img src="${safeUrl(f.poster_url)}" style="width:100%;height:100%;object-fit:cover;">`:`<div style="display:flex;align-items:center;justify-content:center;height:100%;font-size:11px;color:var(--muted);padding:4px;text-align:center;">${f.title||''}</div>`}
+        ${f.poster_url?`<img src="${safeUrl(f.poster_url)}" style="width:100%;height:100%;object-fit:cover;">`:`<div style="display:flex;align-items:center;justify-content:center;height:100%;font-size:11px;color:var(--muted);padding:4px;text-align:center;">${escHtml(f.title||'')}</div>`}
       </div>
-      <div style="font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${f.title||''}</div>
+      <div style="font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(f.title||'')}</div>
       <div style="font-family:'Inter',monospace;font-size:11px;color:var(--cyan);">❤️ ${lienMembre(f.uid, f.username)}</div>
-      ${f.text?`<div style="font-size:11px;color:var(--muted);margin-top:3px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-style:italic;">"${f.text}"</div>`:''}
+      ${f.text?`<div style="font-size:11px;color:var(--muted);margin-top:3px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-style:italic;">"${escHtml(f.text)}"</div>`:''}
     </div>
   `).join('');
 }
@@ -7767,11 +7799,11 @@ async function loadClassement(){
     const avatarPos = p.avatar_position || '50% 25%';
     const av = p.avatar_url
       ? `<img src="${safeUrl(p.avatar_url)}" style="width:100%;height:100%;object-fit:cover;object-position:${escHtml(avatarPos)};position:absolute;top:0;left:0;">`
-      : `<span style="font-family:'Bebas Neue',sans-serif;font-size:17px;color:var(--cyan);">${(p.username||'?').slice(0,1).toUpperCase()}</span>`;
-    return `<div class="classement-row" data-uid="${p.id}" data-uname="${(p.username||'').replace(/"/g,'&quot;')}" style="display:flex;align-items:center;gap:12px;padding:10px 12px;border-bottom:1px solid var(--card-border);cursor:pointer;">
+      : `<span style="font-family:'Bebas Neue',sans-serif;font-size:17px;color:var(--cyan);">${escHtml((p.username||'?').slice(0,1).toUpperCase())}</span>`;
+    return `<div class="classement-row" data-uid="${escHtml(p.id)}" data-uname="${escHtml(p.username||'')}" style="display:flex;align-items:center;gap:12px;padding:10px 12px;border-bottom:1px solid var(--card-border);cursor:pointer;">
       <div style="width:28px;text-align:center;font-family:'Inter',monospace;font-size:15px;color:var(--muted);flex-shrink:0;">${rankLabel}</div>
       <div style="width:36px;height:36px;border-radius:50%;overflow:hidden;background:#1c1c26;border:2px solid var(--card-border);flex-shrink:0;position:relative;display:flex;align-items:center;justify-content:center;">${av}</div>
-      <div style="flex:1;min-width:0;font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${p.username}${isMe?' <span style="font-size:13px;color:var(--muted);font-weight:400;">(moi)</span>':''}</div>
+      <div style="flex:1;min-width:0;font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(p.username)}${isMe?' <span style="font-size:13px;color:var(--muted);font-weight:400;">(moi)</span>':''}</div>
       <div style="font-family:'Inter',monospace;font-size:15px;color:var(--cyan);flex-shrink:0;">${p.collection_public!==false?total+' titre'+(total>1?'s':''):'Privée'}</div>
     </div>`;
   }).join('');
@@ -8834,30 +8866,30 @@ async function loadActivity(){
         const avatarPos = item.avatar_position || '50% 25%';
         const avatarHtml = item.avatar_url
           ? `<img src="${safeUrl(item.avatar_url)}" style="object-position:${escHtml(avatarPos)};">`
-          : `<span>${(item.username||'?').slice(0,1).toUpperCase()}</span>`;
+          : `<span>${escHtml((item.username||'?').slice(0,1).toUpperCase())}</span>`;
         const forTrade = item.for_trade;
         const forSale = item.for_sale;
         return `<div class="activity-card" style="cursor:pointer;"
-          data-title="${item.title.replace(/"/g,'&quot;')}"
-          data-format="${item.format}"
-          data-year="${item.year||''}"
-          data-poster="${item.poster_url||''}"
-          data-sale="${item.for_sale||false}"
-          data-trade="${item.for_trade||false}"
-          data-uid="${item.user_id}"
-          data-uname="${item.username||'Membre'}">
+          data-title="${escHtml(item.title)}"
+          data-format="${escHtml(item.format)}"
+          data-year="${escHtml(item.year||'')}"
+          data-poster="${escHtml(item.poster_url||'')}"
+          data-sale="${item.for_sale?'true':'false'}"
+          data-trade="${item.for_trade?'true':'false'}"
+          data-uid="${escHtml(item.user_id)}"
+          data-uname="${escHtml(item.username||'Membre')}">
           <div class="activity-poster">
             ${fmtBannerHtml(item.format)}
             ${item.poster_url
               ? `<img src="${safeUrl(item.poster_url)}" alt="${escHtml(item.title)}">`
-              : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;color:var(--muted);font-size:14px;padding:8px;text-align:center;">${item.title}</div>`}
+              : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;color:var(--muted);font-size:14px;padding:8px;text-align:center;">${escHtml(item.title)}</div>`}
           </div>
           <div class="activity-info">
-            <div class="activity-title" title="${item.title}">${item.title}</div>
+            <div class="activity-title" title="${escHtml(item.title)}">${escHtml(item.title)}</div>
             ${forSale||forTrade ? `<div class="activity-badges">${forSale?'<span class="sale-badge">VENTE</span>':''}${forTrade?'<span class="trade-badge">ÉCHANGE</span>':''}</div>` : ''}
             <div class="activity-member">
               <div class="activity-avatar">${avatarHtml}</div>
-              <span class="activity-username" data-uid="${item.user_id}" data-uname="${item.username||'Membre'}" style="cursor:pointer;text-decoration:underline;">${item.username||'Membre'}</span>
+              <span class="activity-username" data-uid="${escHtml(item.user_id)}" data-uname="${escHtml(item.username||'Membre')}" style="cursor:pointer;text-decoration:underline;">${escHtml(item.username||'Membre')}</span>
             </div>
           </div>
         </div>`;
@@ -8977,7 +9009,7 @@ function renderNotifDropdown(notifs){
     } else {
       text = '<b>'+lienMembre(n.from_user_id, from)+'</b> t\'a mentionné dans Le Mur';
     }
-    return '<div class="notif-item '+(n.seen?'':'unseen')+'" data-id="'+n.id+'" data-type="'+(n.type||'mention')+'" data-cid="'+(n.collection_id||'')+'">'
+    return '<div class="notif-item '+(n.seen?'':'unseen')+'" data-id="'+n.id+'" data-type="'+escHtml(n.type||'mention')+'" data-cid="'+escHtml(n.collection_id||'')+'">'
       +text
       +'<span class="notif-item-date">'+date+'</span>'
       +'</div>';
@@ -9161,7 +9193,7 @@ document.getElementById('forumInput').addEventListener('input', function(){
     if(matches.length > 0){
       mentionList.style.display = 'block';
       mentionList.innerHTML = matches.map(p =>
-        `<div class="mention-item" data-username="${p.username}">@${p.username}</div>`
+        `<div class="mention-item" data-username="${escHtml(p.username)}">@${escHtml(p.username)}</div>`
       ).join('');
       mentionList.querySelectorAll('.mention-item').forEach(item => {
         item.addEventListener('click', () => {
@@ -9240,7 +9272,7 @@ async function searchGiphy(){
   const data = await res.json();
   const results = document.getElementById('giphyResults');
   results.innerHTML = (data.data||[]).map(gif=>
-    `<img src="${gif.images.fixed_height_small.url}" data-url="https://media.giphy.com/media/${gif.id}/giphy.gif" style="height:80px;border-radius:4px;cursor:pointer;border:2px solid transparent;" title="${gif.title}">`
+    `<img src="${escHtml(safeUrl(gif.images.fixed_height_small.url))}" data-url="https://media.giphy.com/media/${encodeURIComponent(gif.id)}/giphy.gif" style="height:80px;border-radius:4px;cursor:pointer;border:2px solid transparent;" title="${escHtml(gif.title)}">`
   ).join('');
   results.querySelectorAll('img').forEach(img=>{
     img.addEventListener('click', ()=>{
@@ -9404,13 +9436,13 @@ function render(){
       +fmtBannerHtml(it.format)
       +(selectionMode?'<div class="select-mark">&#x2713;</div>':'')
       // pas de badge doublon (chaque fiche est unique)
-      +(it.posterUrl?'<img src="'+it.posterUrl+'" alt="'+it.title+'">'
-        :'<div class="poster-placeholder">'+it.title+'</div>')
+      +(it.posterUrl?'<img src="'+escHtml(it.posterUrl)+'" alt="'+escHtml(it.title)+'">'
+        :'<div class="poster-placeholder">'+escHtml(it.title)+'</div>')
       +(it.customPhoto?'<span class="photo-badge">PHOTO</span>':'')
       +'</div>'
-      +'<div class="tape-info"><p class="tape-title">'+it.title+'</p>'
-      +(it.year?'<span class="tape-year">'+it.year+'</span>':'')
-      +((it.shelf||it.notes)?'<div class="tape-note-flag">'+(it.shelf||'Note')+'</div>':'')
+      +'<div class="tape-info"><p class="tape-title">'+escHtml(it.title)+'</p>'
+      +(it.year?'<span class="tape-year">'+escHtml(it.year)+'</span>':'')
+      +((it.shelf||it.notes)?'<div class="tape-note-flag">'+escHtml(it.shelf||'Note')+'</div>':'')
       +'</div>'
       +((badgesHtml||seasonsHtml)?'<div class="tape-bottom">'+(badgesHtml?'<div class="tape-format-row">'+badgesHtml+'</div>':'')+seasonsHtml+'</div>':'')
       +'</div>';
@@ -9459,9 +9491,9 @@ async function renderWantlist(){
   grid.innerHTML=sorted.map(w=>{
     const owners=w.tmdbId?(ownersMap[String(w.tmdbId)]||[]):[];
     return '<div class="want-card" data-wid="'+w.id+'">'
-      +'<div class="poster-wrap">'+(w.format?fmtBannerHtml(w.format):'')+(w.posterUrl?'<img src="'+w.posterUrl+'">'
-        :'<div class="poster-placeholder">'+w.title+'</div>')+'</div>'
-      +'<div class="tape-info"><p class="tape-title">'+w.title+'</p>'+(w.year?'<span class="tape-year">'+w.year+'</span>':'')+'</div>'
+      +'<div class="poster-wrap">'+(w.format?fmtBannerHtml(w.format):'')+(w.posterUrl?'<img src="'+escHtml(w.posterUrl)+'">'
+        :'<div class="poster-placeholder">'+escHtml(w.title)+'</div>')+'</div>'
+      +'<div class="tape-info"><p class="tape-title">'+escHtml(w.title)+'</p>'+(w.year?'<span class="tape-year">'+escHtml(w.year)+'</span>':'')+'</div>'
       +(owners.length>0?'<div class="want-owners">Possédé par : '+owners.join(', ')+'</div>':'')
       +'</div>';
   }).join('');
@@ -9551,7 +9583,7 @@ function openWantEdit(id){
   document.getElementById('wantModalTitle').textContent='Modifier';
   document.getElementById('wantTitle').value=w.title;
   document.getElementById('wantFormat').value=w.format||'';
-  document.getElementById('wantPosterPreview').innerHTML=w.posterUrl?'<img src="'+w.posterUrl+'">':"<span>Pas d'affiche</span>";
+  document.getElementById('wantPosterPreview').innerHTML=w.posterUrl?'<img src="'+escHtml(w.posterUrl)+'">':"<span>Pas d'affiche</span>";
   document.getElementById('wantResults').innerHTML='';
   document.getElementById('wantHint').textContent='';
   document.getElementById('wantDirectorWrap').style.display='none';
@@ -9690,13 +9722,13 @@ async function loadMembers(){
       if(sales>0) parts.push('À vendre : <span style="color:#2fae5e;">'+sales+'</span>');
       substats='<div class="member-substats">'+parts.join(' · ')+'</div>';
     }
-    return '<div class="member-card" data-uid="'+p.id+'" data-public="'+p.collection_public+'" data-name="'+p.username+'">'
+    return '<div class="member-card" data-uid="'+escHtml(p.id)+'" data-public="'+(p.collection_public===false?'false':'true')+'" data-name="'+escHtml(p.username)+'">'
       // Bouton message (icone seule, coin haut-droit)
-      +(p.id!==currentUser.id?'<button class="msg-icon-btn msg-btn" data-uid="'+p.id+'" data-uname="'+p.username+'" title="Envoyer un message">✉️</button>':'')
+      +(p.id!==currentUser.id?'<button class="msg-icon-btn msg-btn" data-uid="'+escHtml(p.id)+'" data-uname="'+escHtml(p.username)+'" title="Envoyer un message">✉️</button>':'')
       // Avatar en valeur, avec liseré dégradé
       +'<div class="member-avatar-ring"><div class="member-avatar-inner">'+av+'</div></div>'
       // Nom + badge collectionneur
-      +'<div class="member-name">'+p.username+(isMe?' <span style="font-size:13px;color:var(--muted);">(moi)</span>':'')+'</div>'
+      +'<div class="member-name">'+escHtml(p.username)+(isMe?' <span style="font-size:13px;color:var(--muted);">(moi)</span>':'')+'</div>'
       +(p.last_seen_at?'<div class="member-seen">'+formatDerniereConnexion(p.last_seen_at,true)+'</div>':'')
       +(badge&&badge.name?'<div class="member-badge-label">'+badge.name+'</div>':'')
       // Nombre de titres (ou "Privée")
@@ -9748,7 +9780,7 @@ async function searchBanner(){
     if(films.length===0){ document.getElementById('bannerHint').textContent='Aucun film trouvé.'; return; }
     document.getElementById('bannerHint').textContent='Clique sur un film pour voir ses fonds d\'écran.';
     document.getElementById('bannerResults').innerHTML = films.map(f=>
-      `<button class="director-name-btn" data-fid="${f.id}" data-ftitle="${f.title}">${f.title} ${f.release_date?'('+f.release_date.slice(0,4)+')':''}</button>`
+      `<button class="director-name-btn" data-fid="${f.id}" data-ftitle="${escHtml(f.title)}">${escHtml(f.title)} ${f.release_date?'('+f.release_date.slice(0,4)+')':''}</button>`
     ).join('');
     document.querySelectorAll('#bannerResults .director-name-btn').forEach(btn=>{
       btn.addEventListener('click', ()=> loadBackdrops(btn.dataset.fid, btn.dataset.ftitle));
@@ -9807,7 +9839,7 @@ async function loadMemberAnnotations(memberId, memberUsername){
     const owner = film.profiles ? film.profiles.username : 'Membre';
     const date = new Date(c.created_at).toLocaleDateString('fr-FR', {day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
     return '<div class="annotation-item" data-cid="'+film.id+'" data-uid="'+film.user_id+'" data-uname="'+escHtml(owner)+'" style="display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid var(--card-border);border-radius:6px;margin-bottom:8px;cursor:pointer;">'
-      +'<div style="width:44px;flex-shrink:0;">'+(film.poster_url?'<img src="'+film.poster_url+'" style="width:100%;border-radius:4px;display:block;">':'<div class="poster-placeholder" style="aspect-ratio:2/3;font-size:10px;padding:2px;">'+escHtml(film.title)+'</div>')+'</div>'
+      +'<div style="width:44px;flex-shrink:0;">'+(film.poster_url?'<img src="'+escHtml(film.poster_url)+'" style="width:100%;border-radius:4px;display:block;">':'<div class="poster-placeholder" style="aspect-ratio:2/3;font-size:10px;padding:2px;">'+escHtml(film.title)+'</div>')+'</div>'
       +'<div style="flex:1;min-width:0;">'
       +'<div style="font-size:14px;font-weight:600;">'+escHtml(film.title)+(film.year?' ('+film.year+')':'')+'</div>'
       +'<div style="font-family:\'Inter\',monospace;font-size:11px;color:var(--muted);margin:2px 0 4px;">chez '+escHtml(owner)+' · '+date+'</div>'
@@ -10746,7 +10778,7 @@ async function searchAvatar(){
     if(results.length===0){ document.getElementById('avatarHint').textContent = 'Aucun résultat.'; return; }
     document.getElementById('avatarHint').textContent = "Clique sur l'affiche que tu veux.";
     document.getElementById('avatarResults').innerHTML = results.map(r=>
-      `<img src="https://image.tmdb.org/t/p/w200${r.poster_path}" data-url="https://image.tmdb.org/t/p/w500${r.poster_path}" title="${r.title}">`
+      `<img src="https://image.tmdb.org/t/p/w200${r.poster_path}" data-url="https://image.tmdb.org/t/p/w500${r.poster_path}" title="${escHtml(r.title)}">`
     ).join('');
     document.querySelectorAll('#avatarResults img').forEach(img=>{
       img.addEventListener('click', ()=>{
@@ -10826,6 +10858,12 @@ document.getElementById('saveProfileBtn').addEventListener('click',async()=>{
   const username=document.getElementById('profileUsername').value.trim();
   const isPublic=document.getElementById('profilePublic').checked;
   if(!username){ alert('Le pseudo ne peut pas être vide.'); return; }
+  // Nouveau pseudo : mêmes règles qu'à l'inscription, et pas celui d'un autre membre (usurpation)
+  if(username !== (currentProfile?.username || '')){
+    if(!/^[a-zA-Z0-9_]{3,30}$/.test(username)){ alert('Le pseudo doit faire entre 3 et 30 caractères : lettres, chiffres et _ seulement.'); return; }
+    const {data:pris} = await sb.from('profiles').select('id').ilike('username', username.replace(/_/g, '\\_')).neq('id', currentUser.id).limit(1);
+    if(pris && pris.length){ alert('Ce pseudo est déjà pris par un autre membre.'); return; }
+  }
   const position = `${Math.round(avatarOffsetX)}% ${Math.round(avatarOffsetY)}%`;
   const letterboxd = document.getElementById('profileLetterboxd').value.trim();
   const senscritique = document.getElementById('profileSensCritique').value.trim();
@@ -10954,9 +10992,9 @@ function fillFormFromItem(it){
   const loanHint=document.getElementById('loanHint');
   if(it.loanedTo&&it.loanedAt){
     const days=Math.max(0,Math.floor((Date.now()-new Date(it.loanedAt).getTime())/86400000));
-    loanHint.innerHTML='<span style="color:#ff8c42;font-weight:600;">Prêté à '+it.loanedTo+' depuis '+(days===0?"aujourd'hui":days+' jour'+(days>1?'s':''))+'.</span> Efface le nom quand on te le rend.';
+    loanHint.innerHTML='<span style="color:#ff8c42;font-weight:600;">Prêté à '+escHtml(it.loanedTo)+' depuis '+(days===0?"aujourd'hui":days+' jour'+(days>1?'s':''))+'.</span> Efface le nom quand on te le rend.';
   } else if(it.loanedTo){
-    loanHint.innerHTML='<span style="color:#ff8c42;font-weight:600;">Prêté à '+it.loanedTo+'.</span> Efface le nom quand on te le rend.';
+    loanHint.innerHTML='<span style="color:#ff8c42;font-weight:600;">Prêté à '+escHtml(it.loanedTo)+'.</span> Efface le nom quand on te le rend.';
   } else {
     loanHint.textContent="Laisse vide si le film n'est pas prêté. Efface le nom quand on te le rend.";
   }
@@ -10966,7 +11004,7 @@ function fillFormFromItem(it){
   document.getElementById('inputPublicNote').value=it.publicNote||'';
   document.getElementById('deleteBtn').style.display='inline-block';
   pendingPoster=it.posterUrl?{url:it.posterUrl,isPhoto:!!it.customPhoto}:null;
-  document.getElementById('posterPreview').innerHTML=it.posterUrl?'<img src="'+it.posterUrl+'">':"<span>Pas d'affiche</span>";
+  document.getElementById('posterPreview').innerHTML=it.posterUrl?'<img src="'+escHtml(it.posterUrl)+'">':"<span>Pas d'affiche</span>";
   pendingTmdbId=it.tmdbId||null;
   if(it.tmdbId) loadTmdbInfo(it.tmdbId);
   else document.getElementById('tmdbInfoBlock').style.display='none';
@@ -11118,7 +11156,7 @@ async function searchByDirector(){
     if(directors.length===1){ await loadDirectorFilms(directors[0].id,directors[0].name); }
     else{
       hint.textContent='Plusieurs realisateurs - clique sur le bon :';
-      resultsDiv.innerHTML=directors.map(p=>'<button class="director-name-btn" data-pid="'+p.id+'" data-pname="'+p.name+'">'+p.name+(p.known_for&&p.known_for[0]?' - '+p.known_for[0].title:'')+'</button>').join('');
+      resultsDiv.innerHTML=directors.map(p=>'<button class="director-name-btn" data-pid="'+p.id+'" data-pname="'+escHtml(p.name)+'">'+escHtml(p.name)+(p.known_for&&p.known_for[0]?' - '+escHtml(p.known_for[0].title||p.known_for[0].name):'')+'</button>').join('');
       resultsDiv.querySelectorAll('.director-name-btn').forEach(btn=>btn.addEventListener('click',()=>loadDirectorFilms(btn.dataset.pid,btn.dataset.pname)));
     }
   }catch(e){ document.getElementById('modalHint').textContent='Erreur.'; }
@@ -11583,11 +11621,10 @@ document.getElementById('allTitlesBtn').addEventListener('click', async function
       const k=r.tmdb_id||r.title;
       const owners=ownerMap[k]||[];
       const ownerChips=owners.map(o=>{
-        const safeName=o.u.replace(/['"]/g,'');
-        return '<span onclick="openAllTitlesMember(\''+o.uid+'\',\''+safeName+'\')" style="font-family:Inter,monospace;font-size:9px;color:var(--cyan);cursor:pointer;text-decoration:underline;white-space:nowrap;">'+escHtml(o.u)+'</span>';
+        return '<span onclick="openAllTitlesMember('+escHtml(JSON.stringify(String(o.uid||'')))+','+escHtml(JSON.stringify(String(o.u||'')))+')" style="font-family:Inter,monospace;font-size:9px;color:var(--cyan);cursor:pointer;text-decoration:underline;white-space:nowrap;">'+escHtml(o.u)+'</span>';
       }).join('<span style="color:var(--muted);"> · </span>');
       return '<div style="background:var(--card);border:1px solid var(--card-border);border-radius:6px;overflow:hidden;cursor:pointer;" onclick="void(0)">'
-        +(r.poster_url?'<img src="'+r.poster_url+'" style="width:100%;aspect-ratio:2/3;object-fit:cover;display:block;">':'<div style="aspect-ratio:2/3;background:#1c1c26;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--muted);text-align:center;padding:4px;">'+escHtml(r.title)+'</div>')
+        +(r.poster_url?'<img src="'+escHtml(r.poster_url)+'" style="width:100%;aspect-ratio:2/3;object-fit:cover;display:block;">':'<div style="aspect-ratio:2/3;background:#1c1c26;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--muted);text-align:center;padding:4px;">'+escHtml(r.title)+'</div>')
         +'<div style="padding:4px 5px;"><div style="font-family:Inter,monospace;font-size:10px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+escHtml(r.title)+'</div>'
         +'<span style="font-family:Inter,monospace;font-size:9px;color:var(--muted);">'+fmt+(r.year?' · '+r.year:'')+'</span>'
         +(ownerChips?'<div style="margin-top:2px;display:flex;flex-wrap:wrap;gap:2px;">'+ownerChips+'</div>':'')
@@ -11674,17 +11711,17 @@ document.getElementById('allWantlistsBtn').addEventListener('click', async ()=>{
     const username = w.profiles?.username || 'Membre';
     const memberId = w.profiles?.id || '';
     return `<div class="all-want-card" style="cursor:pointer;"
-      data-title="${(w.title||'').replace(/"/g,'&quot;')}"
-      data-poster="${w.poster_url||''}"
-      data-uid="${memberId}"
-      data-uname="${username}">
+      data-title="${escHtml(w.title||'')}"
+      data-poster="${escHtml(w.poster_url||'')}"
+      data-uid="${escHtml(memberId)}"
+      data-uname="${escHtml(username)}">
       <div style="aspect-ratio:2/3;background:#1c1c26;border-radius:4px;overflow:hidden;border:1px solid var(--card-border);transition:border-color .15s;">
         ${w.poster_url
           ? `<img src="${safeUrl(w.poster_url)}" style="width:100%;height:100%;object-fit:cover;">`
-          : `<div style="display:flex;align-items:center;justify-content:center;height:100%;font-size:11px;color:var(--muted);padding:4px;text-align:center;line-height:1.3;">${w.title||''}</div>`}
+          : `<div style="display:flex;align-items:center;justify-content:center;height:100%;font-size:11px;color:var(--muted);padding:4px;text-align:center;line-height:1.3;">${escHtml(w.title||'')}</div>`}
       </div>
-      <div style="font-size:12px;font-weight:600;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${w.title||''}</div>
-      <div style="font-family:'Inter',monospace;font-size:11px;color:var(--cyan);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">🔍 ${username}</div>
+      <div style="font-size:12px;font-weight:600;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(w.title||'')}</div>
+      <div style="font-family:'Inter',monospace;font-size:11px;color:var(--cyan);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">🔍 ${escHtml(username)}</div>
     </div>`;
   }).join('');
 
@@ -11730,7 +11767,7 @@ async function searchWantByDirector(){
     if(!directors.length){ document.getElementById('wantHint').textContent='Aucun réalisateur trouvé.'; return; }
     document.getElementById('wantHint').textContent='Clique sur un réalisateur pour voir ses films.';
     document.getElementById('wantDirectorResults').innerHTML = directors.map(p=>
-      `<button class="director-name-btn" data-did="${p.id}" data-dname="${p.name}">${p.name}</button>`
+      `<button class="director-name-btn" data-did="${p.id}" data-dname="${escHtml(p.name)}">${escHtml(p.name)}</button>`
     ).join('');
     document.querySelectorAll('#wantDirectorResults .director-name-btn').forEach(btn=>{
       btn.addEventListener('click', async ()=>{
@@ -11740,7 +11777,7 @@ async function searchWantByDirector(){
         const d2 = await r2.json();
         const films = (d2.crew||[]).filter(f=>f.job==='Director'&&f.poster_path).sort((a,b)=>(b.popularity||0)-(a.popularity||0)).slice(0,12);
         document.getElementById('wantResults').innerHTML = films.map(f=>
-          `<img src="https://image.tmdb.org/t/p/w92${f.poster_path}" data-id="${f.id}" data-title="${f.title}" data-year="${(f.release_date||'').slice(0,4)}" data-poster="https://image.tmdb.org/t/p/w500${f.poster_path}" title="${f.title}">`
+          `<img src="https://image.tmdb.org/t/p/w92${f.poster_path}" data-id="${f.id}" data-title="${escHtml(f.title)}" data-year="${(f.release_date||'').slice(0,4)}" data-poster="https://image.tmdb.org/t/p/w500${f.poster_path}" title="${escHtml(f.title)}">`
         ).join('');
         document.getElementById('wantHint').textContent='Clique sur une affiche pour la sélectionner.';
         document.getElementById('wantDirectorWrap').style.display='none';
@@ -11770,7 +11807,7 @@ async function loadWantOwners(tmdbId){
   if(!others.length){ block.style.display='none'; return; }
   block.style.display='block';
   list.innerHTML = others.map(o=>
-    `<span class="want-owner-link" data-uid="${o.user_id}" data-uname="${(o.profiles.username||'').replace(/"/g,'&quot;')}" style="font-family:'Inter',monospace;font-size:13px;color:var(--cyan);margin-right:8px;cursor:pointer;text-decoration:underline;">📀 ${o.profiles.username}</span>`
+    `<span class="want-owner-link" data-uid="${escHtml(o.user_id)}" data-uname="${escHtml(o.profiles.username||'')}" style="font-family:'Inter',monospace;font-size:13px;color:var(--cyan);margin-right:8px;cursor:pointer;text-decoration:underline;">📀 ${escHtml(o.profiles.username)}</span>`
   ).join('');
   list.querySelectorAll('.want-owner-link').forEach(el=>{
     el.addEventListener('click', ()=>{
@@ -11805,7 +11842,7 @@ async function loadLoginCarousel(){
     const track = document.getElementById('loginCarouselTrack');
     if(!track || films.length===0) return;
     const makeImgs = ()=> films.map(f=>
-      `<img src="https://image.tmdb.org/t/p/w92${f.poster_path}" style="height:100px;width:auto;display:block;flex-shrink:0;" title="${f.title}">`
+      `<img src="https://image.tmdb.org/t/p/w92${f.poster_path}" style="height:100px;width:auto;display:block;flex-shrink:0;" title="${escHtml(f.title)}">`
     ).join('');
     track.innerHTML = makeImgs() + makeImgs();
     const totalWidth = films.length * 68;
@@ -13604,11 +13641,11 @@ async function loadDeals(){
         </div>
         <div style="flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between;">
           <div>
-            <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:1px;color:var(--text);line-height:1.1;margin-bottom:6px;">${d.title}</div>
+            <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:1px;color:var(--text);line-height:1.1;margin-bottom:6px;">${escHtml(d.title)}</div>
             <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
-              ${d.format?`<span style="font-family:Inter,monospace;font-size:11px;background:#1c1c26;border:1px solid var(--card-border);padding:2px 7px;border-radius:2px;">${fmtDeal[d.format]||d.format}</span>`:''}
+              ${d.format?`<span style="font-family:Inter,monospace;font-size:11px;background:#1c1c26;border:1px solid var(--card-border);padding:2px 7px;border-radius:2px;">${escHtml(fmtDeal[d.format]||d.format)}</span>`:''}
               ${steelStr}
-              <span style="font-family:Inter,monospace;font-size:11px;color:var(--muted);">${d.merchant||''}</span>
+              <span style="font-family:Inter,monospace;font-size:11px;color:var(--muted);">${escHtml(d.merchant||'')}</span>
             </div>
           </div>
           <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;">
@@ -13691,7 +13728,7 @@ function openEditDeal(id){
   document.getElementById('dealInputSteelbook').checked=!!d.is_steelbook;
   document.getElementById('dealSearchResults').innerHTML='';
   document.getElementById('dealPosterPreview').innerHTML=d.poster_url
-    ?`<img src="${safeUrl(d.poster_url)}" style="height:110px;border-radius:6px;flex-shrink:0;">${d.tmdb_id?`<div style="display:flex;flex-direction:column;gap:6px;justify-content:flex-end;"><button type="button" onclick="loadDealAltPosters('${d.tmdb_id}')" style="font-size:12px;padding:4px 10px;">🎨 Affiches alternatives</button></div>`:''}`:'' ;
+    ?`<img src="${safeUrl(d.poster_url)}" style="height:110px;border-radius:6px;flex-shrink:0;">${d.tmdb_id?`<div style="display:flex;flex-direction:column;gap:6px;justify-content:flex-end;"><button type="button" onclick="loadDealAltPosters('${Number(d.tmdb_id)||0}')" style="font-size:12px;padding:4px 10px;">🎨 Affiches alternatives</button></div>`:''}`:'' ;
   document.getElementById('dealModalTitle').textContent='✏️ Modifier le bon plan';
   document.getElementById('saveDealBtn').textContent='Enregistrer';
   document.getElementById('dealOverlay').style.display='flex';
@@ -13739,7 +13776,7 @@ async function searchDealPoster(){
     const d=await r.json();
     const results=(d.results||[]).filter(x=>x.poster_path).slice(0,12);
     if(!results.length){ res.innerHTML='<span style="font-family:Inter,monospace;font-size:12px;color:var(--muted);">Aucun résultat.</span>'; return; }
-    res.innerHTML=results.map(m=>`<img src="https://image.tmdb.org/t/p/w92${m.poster_path}" data-url="https://image.tmdb.org/t/p/w500${m.poster_path}" data-id="${m.id}" data-title="${m.title.replace(/"/g,'&quot;')}" title="${m.title} (${(m.release_date||'').slice(0,4)})" style="height:90px;width:auto;border-radius:4px;cursor:pointer;border:2px solid transparent;flex-shrink:0;transition:border-color .1s;">`).join('');
+    res.innerHTML=results.map(m=>`<img src="https://image.tmdb.org/t/p/w92${m.poster_path}" data-url="https://image.tmdb.org/t/p/w500${m.poster_path}" data-id="${m.id}" data-title="${escHtml(m.title)}" title="${escHtml(m.title)} (${(m.release_date||'').slice(0,4)})" style="height:90px;width:auto;border-radius:4px;cursor:pointer;border:2px solid transparent;flex-shrink:0;transition:border-color .1s;">`).join('');
     res.querySelectorAll('img').forEach(img=>img.addEventListener('click',()=>{
       res.querySelectorAll('img').forEach(i=>i.style.borderColor='transparent');
       img.style.borderColor='var(--cyan)';

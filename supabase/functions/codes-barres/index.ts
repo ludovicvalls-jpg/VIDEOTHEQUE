@@ -30,6 +30,34 @@ const CORS = {
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
 
+// « Verify JWT » ne suffit pas : la clé publique (anon) du site est elle aussi un JWT valide,
+// donc n'importe qui pourrait appeler la fonction. On vérifie que le jeton est celui d'un membre connecté.
+// Limite par membre (EAN-DB est payant, Brave et UPCitemdb ont des quotas) : LIMITE_HEURE recherches
+// non mises en cache par heure et par membre, comptées en mémoire de la fonction.
+const LIMITE_HEURE = 120;
+const compteurs = new Map<string, { debut: number; n: number }>();
+const membreDe = new WeakMap<Request, string>(); // membre de chaque requête
+function tropDeRecherches(id: string): boolean {
+  const maintenant = Date.now();
+  const c = compteurs.get(id);
+  if (!c || maintenant - c.debut > 3600_000) { compteurs.set(id, { debut: maintenant, n: 1 }); return false; }
+  c.n++;
+  if (compteurs.size > 5000) compteurs.clear();
+  return c.n > LIMITE_HEURE;
+}
+async function membreConnecte(req: Request): Promise<boolean> {
+  const auth = req.headers.get('Authorization') || '';
+  const url = Deno.env.get('SUPABASE_URL'), anon = Deno.env.get('SUPABASE_ANON_KEY');
+  if (!auth.startsWith('Bearer ') || !url || !anon) return false;
+  try {
+    const rep = await fetch(url + '/auth/v1/user', { headers: { Authorization: auth, apikey: anon } });
+    if (!rep.ok) return false;
+    const u = await rep.json();
+    if (u && u.id) membreDe.set(req, String(u.id));
+    return membreDe.has(req);
+  } catch { return false; }
+}
+
 type Fiche = { titre: string | null; annee: string | null; realisateur: string | null; format: string | null };
 type Resultat = {
   code: string;
@@ -295,12 +323,16 @@ async function chercherUpcitemdb(code: string): Promise<Resultat> {
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
+  if (!(await membreConnecte(req))) {
+    return new Response(JSON.stringify({ erreur: 'non_connecte' }), { status: 401, headers: { ...CORS, 'Content-Type': 'application/json' } });
+  }
   try {
     const { code } = await req.json().catch(() => ({ code: '' }));
     const propre = String(code || '').replace(/\D/g, '');
     if (propre.length < 8 || propre.length > 14) return reponse({ erreur: 'code_invalide' }, 400);
     const deja = cache.get(propre);
     if (deja) return reponse({ ...deja, cache: true });
+    if (tropDeRecherches(membreDe.get(req) || '')) return reponse({ erreur: 'trop_de_recherches' }, 429);
     const ebay = await chercherEbay(propre).catch(() => null);
     // eBay sûr : on s'arrête là. Sinon EAN-DB (payant, mais seulement si trouvé), puis l'eBay
     // « incertain » s'il existe, puis UPCitemdb en dernier recours.
