@@ -1770,6 +1770,19 @@
   .vj-num{position:absolute;left:-6px;top:-8px;width:30px;height:30px;border-radius:50%;background:#ff4fa3;color:#fff;font:700 15px/30px Inter,sans-serif;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.6);}
   .vj-film-titre{font-family:Inter,sans-serif;font-size:12px;color:#c9c9d1;margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .vj-mot{font-family:Inter,sans-serif;font-size:12px;font-style:italic;color:var(--muted);margin-top:3px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+  /* Deux encarts du jour (top 3 d'un membre, top 4 d'un réalisateur) : côte à côte en grand écran */
+  .vj-duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:22px;}
+  .vj-duo.seul{grid-template-columns:minmax(0,1fr);}
+  #accueilFlashback .vj-duo .feed-card{margin:0;display:flex;flex-direction:column;}
+  .vj-duo .vj-tete{padding-right:84px;}
+  .vj-duo .vj-titre{font-size:clamp(24px,2.4vw,32px);}
+  .vj-duo .vj-affiches{grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible;}
+  .vj-duo .vj-bouton{align-self:flex-start;margin-top:auto;}
+  .vj-duo .vj-affiches + .vj-bouton{margin-top:16px;}
+  .vj-real .vj-sur{color:#ffd23f;}
+  .vj-real .vj-num{background:#ffd23f;color:#141008;}
+  @media (max-width:899px){ .vj-duo{grid-template-columns:minmax(0,1fr);} }
+  @media (max-width:600px){ .vj-duo .vj-tete{padding-right:0;} .vj-duo .vj-affiches{gap:8px;} }
   .vj-bouton{margin-top:16px;background:#ff4fa3;border-color:#ff4fa3;color:#fff;font-weight:700;font-size:14px;padding:10px 18px;border-radius:6px;}
   @media(max-width:600px){
     .vj-tete{padding-right:0;padding-top:18px;gap:12px;}
@@ -8670,6 +8683,9 @@ let flashbackIndex = 0;
 // ── RENDEZ-VOUS DU JOUR (accueil, sous les nouveautés) : une rubrique différente chaque jour, en boucle ──
 // jour % 3 : 0 = le Flashback (une nouvelle image à chaque passage), 1 = les films préférés d'une personnalité
 // des Extras, 2 = le top 3 d'un membre. Le même pour tous (jour de Paris), voir afficherVedetteJour().
+// Le Flashback n'est plus affiché (ni accueil, ni Extras, ni point rose) : code gardé, remettre true pour le revoir.
+// Depuis, le rendez-vous du jour = deux encarts chaque jour (afficherVedetteJour) : top 3 d'un membre + top 4 d'un réalisateur.
+const FLASHBACK_VISIBLE = false;
 const VEDETTES_JOUR = ['flashback', 'personnalite', 'top3'];
 function vedetteNumeroJour(){ return quizNumeroJour(quizJourCle()); }
 function vedetteDuJour(){ return VEDETTES_JOUR[vedetteNumeroJour() % VEDETTES_JOUR.length]; }
@@ -8701,38 +8717,71 @@ function vedettePoser(html){
   if(box && !box.querySelector('.t-flashback')) box.innerHTML = html;
 }
 const vedetteJourLisible = () => new Date().toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long'});
+// Deux encarts chaque jour : le top 3 d'un membre et le top 4 d'un réalisateur des Extras.
+// Si l'un échoue ou n'a personne à montrer, l'autre s'affiche seul.
 async function afficherVedetteJour(){
-  const type = vedetteDuJour(), jour = vedetteNumeroJour();
-  if(type === 'flashback') return;
+  const jour = vedetteNumeroJour();
   if(vedetteJourCache.jour === jour && vedetteJourCache.html){ vedettePoser(vedetteJourCache.html); return; }
-  try{
-    const html = type === 'personnalite' ? await vedettePersonnalite() : await vedetteTop3();
-    if(vedetteNumeroJour() !== jour) return;
-    vedetteJourCache = {jour, html};
-    vedettePoser(html);
-  }catch(e){ console.warn('Rendez-vous du jour indisponible :', e); vedettePoser(''); }
+  const [membre, real] = await Promise.allSettled([vedetteTop3(), vedetteRealisateur()]);
+  [membre, real].forEach(r => { if(r.status === 'rejected') console.warn('Rendez-vous du jour :', r.reason); });
+  const cartes = [membre, real].map(r => r.status === 'fulfilled' ? r.value : '').filter(Boolean);
+  if(vedetteNumeroJour() !== jour) return;
+  const html = cartes.length ? '<div class="vj-duo' + (cartes.length === 1 ? ' seul' : '') + '">' + cartes.join('') + '</div>' : '';
+  vedetteJourCache = {jour, html};
+  vedettePoser(html);
 }
-// Les films préférés d'une personnalité des listes des Extras (Konbini, Criterion), avec aperçu
-async function vedettePersonnalite(){
+// Tirage du jour : un numéro « au hasard », le même pour tous ce jour-là, différent pour chaque encart (sel)
+function vedetteTirage(nb, sel){ return nb ? ((vedetteNumeroJour() * 7919 + sel) % nb + nb) % nb : 0; }
+// Le métier d'une personnalité (TMDB, known_for_department), gardé sur l'appareil
+let extrasMetiers = {};
+try{ extrasMetiers = JSON.parse(localStorage.getItem('extrasMetiers') || '{}'); }catch(e){}
+async function extrasEstRealisateur(nom){
+  if(nom in extrasMetiers) return extrasMetiers[nom] === 'Directing';
+  const d = await tmdbFileJson(`https://api.themoviedb.org/3/search/person?api_key=${TMDB_KEY}&query=${encodeURIComponent(nomsPhotoExtras(nom).pop())}&language=fr-FR`);
+  extrasMetiers[nom] = ((d.results || [])[0] || {}).known_for_department || '';
+  try{ localStorage.setItem('extrasMetiers', JSON.stringify(extrasMetiers)); }catch(e){}
+  return extrasMetiers[nom] === 'Directing';
+}
+// Le top 4 d'un réalisateur (ou d'une réalisatrice) des listes des Extras : on part du tirage du jour
+// et on avance dans la liste jusqu'au premier réalisateur (même suite pour tous, donc même choix).
+async function vedetteRealisateur(){
   const toutes = [...KONBINI_LISTS.map(l => ({...l, type:'konbini'})), ...CRITERION_LISTS.map(l => ({...l, type:'criterion'}))]
     .filter(l => ((l.type === 'criterion' ? CRITERION_PREVIEWS : KONBINI_PREVIEWS)[l.slug] || []).length >= 4);
   if(!toutes.length) return '';
-  const item = toutes[vedetteIndex(toutes.length)];
+  const depart = vedetteTirage(toutes.length, 1013);
+  for(let k = 0; k < 25; k++){
+    const item = toutes[(depart + k * 37) % toutes.length]; // pas de 37 : on saute d'une liste à l'autre
+    if(!(await extrasEstRealisateur(item.nom))) continue;
+    const html = await vedettePersonnalite(item, 4);
+    if(html) return html;
+  }
+  return '';
+}
+// Les films préférés d'une personnalité des listes des Extras (Konbini, Criterion), avec aperçu
+// (item, nb) : une personnalité donnée, ses nb premiers films (top 4 du réalisateur du jour)
+async function vedettePersonnalite(choisi, nb){
+  const toutes = [...KONBINI_LISTS.map(l => ({...l, type:'konbini'})), ...CRITERION_LISTS.map(l => ({...l, type:'criterion'}))]
+    .filter(l => ((l.type === 'criterion' ? CRITERION_PREVIEWS : KONBINI_PREVIEWS)[l.slug] || []).length >= 4);
+  if(!toutes.length) return '';
+  const item = choisi || toutes[vedetteIndex(toutes.length)];
+  const top = nb || 0;
   const titres = ((item.type === 'criterion' ? CRITERION_PREVIEWS : KONBINI_PREVIEWS)[item.slug] || []).slice(0, 8).map(extrasLireTitre);
   const [photo, films] = await Promise.all([getExtrasTmdbPhoto(item.nom), Promise.all(titres.map(extrasChercherFilm))]);
-  const affiches = films.map((m, i) => ({m, f: titres[i]})).filter(x => x.m && x.m.poster_path);
-  if(affiches.length < 3) return '';
+  const affiches = films.map((m, i) => ({m, f: titres[i]})).filter(x => x.m && x.m.poster_path).slice(0, top || 8);
+  if(affiches.length < (top || 3)) return '';
   const source = item.type === 'criterion' ? 'Criterion Closet Picks' : 'Vidéo Club Konbini';
-  return '<div class="feed-card vedette-jour t-vedette">'
-    + '<span class="feed-type">🎬 Ses films préférés</span>'
+  return '<div class="feed-card vedette-jour t-vedette' + (top ? ' vj-real' : '') + '">'
+    + '<span class="feed-type">' + (top ? '🎬 Top ' + top : '🎬 Ses films préférés') + '</span>'
     + '<div class="vj-tete">'
     +   '<div class="vj-photo">' + (photo ? '<img src="' + escHtml(photo) + '" alt="">' : '<span>' + escHtml(initialesNom(item.nom)) + '</span>') + '</div>'
-    +   '<div><div class="vj-sur">Le rendez-vous du jour · ' + escHtml(vedetteJourLisible()) + '</div>'
-    +   '<div class="vj-titre">Les films préférés de ' + escHtml(item.nom) + '</div>'
+    +   '<div><div class="vj-sur">' + (top ? 'Le cinéaste du jour' : 'Le rendez-vous du jour · ' + escHtml(vedetteJourLisible())) + '</div>'
+    +   '<div class="vj-titre">' + (top ? 'Le top ' + top + ' de ' : 'Les films préférés de ') + escHtml(item.nom) + '</div>'
     +   '<div class="vj-sous">' + source + '</div></div>'
     + '</div>'
-    + '<div class="vj-affiches">' + affiches.map(x => '<div class="vj-film" data-vj-tmdb="' + x.m.id + '" data-vj-titre="' + escHtml(x.m.title || x.f.t) + '" title="' + escHtml(x.m.title || x.f.t) + '">'
-        + '<img src="https://image.tmdb.org/t/p/w342' + escHtml(x.m.poster_path) + '" alt="" loading="lazy"><div class="vj-film-titre">' + escHtml(x.m.title || x.f.t) + '</div></div>').join('') + '</div>'
+    + '<div class="vj-affiches' + (top ? ' vj-top3' : '') + '">' + affiches.map((x, i) => '<div class="vj-film" data-vj-tmdb="' + x.m.id + '" data-vj-titre="' + escHtml(x.m.title || x.f.t) + '" title="' + escHtml(x.m.title || x.f.t) + '">'
+        + (top ? '<div class="vj-affiche">' : '') + '<img src="https://image.tmdb.org/t/p/w342' + escHtml(x.m.poster_path) + '" alt="" loading="lazy">'
+        + (top ? '<span class="vj-num">' + (i + 1) + '</span></div>' : '')
+        + '<div class="vj-film-titre">' + escHtml(x.m.title || x.f.t) + '</div></div>').join('') + '</div>'
     + '<button type="button" class="vj-bouton" data-vj-liste="' + escHtml(item.slug) + '" data-vj-type="' + item.type + '">Voir toute sa liste →</button>'
     + '</div>';
 }
@@ -8744,16 +8793,16 @@ async function vedetteTop3(){
     .filter(p => p.id !== currentUser?.id || (data || []).length === 1)
     .filter(p => !(typeof estBloque === 'function' && estBloque(p.id)))
     .map(p => ({...p, top: (Array.isArray(p.coups_de_coeur) ? p.coups_de_coeur : []).filter(f => f && f.poster_url && (f.tmdb_id || f.title)).slice(0, 3)}))
-    .filter(p => p.top.length >= 2)
+    .filter(p => p.top.length >= 3) // seulement les membres qui ont rempli leur top 3
     .sort((a, b) => a.id.localeCompare(b.id));
   if(!membres.length) return '';
-  const p = membres[vedetteIndex(membres.length)];
+  const p = membres[vedetteTirage(membres.length, 271)]; // un membre différent chaque jour
   const nom = p.username || 'Membre';
   return '<div class="feed-card vedette-jour t-vedette">'
     + '<span class="feed-type">❤️ Top 3</span>'
     + '<div class="vj-tete">'
     +   '<span class="user-link vj-avatar" data-link-uid="' + escHtml(p.id) + '" data-link-uname="' + escHtml(nom) + '">' + avatarMembre(p.avatar_url, p.avatar_position, nom, 64) + '</span>'
-    +   '<div><div class="vj-sur">Le rendez-vous du jour · ' + escHtml(vedetteJourLisible()) + '</div>'
+    +   '<div><div class="vj-sur">Le membre du jour</div>'
     +   '<div class="vj-titre">Le top 3 de ' + lienMembre(p.id, nom) + '</div>'
     +   '<div class="vj-sous">Ses coups de cœur, choisis dans son profil</div></div>'
     + '</div>'
@@ -8786,7 +8835,8 @@ function flashbackCible(fb){ return fb.ina ? 'flashback-ina-'+fb.ina : 'flashbac
 function flashbackVu(){
   try{ return localStorage.getItem('flashbackVu') === String(flashbackDebutSemaine().getTime()); }catch(e){ return true; }
 }
-function majPointFlashback(){ document.body.classList.toggle('flashback-nouveau', !flashbackVu()); }
+function majPointFlashback(){ document.body.classList.toggle('flashback-nouveau', FLASHBACK_VISIBLE && !flashbackVu()); }
+if(!FLASHBACK_VISIBLE){ const c = document.querySelector('.extras-card[onclick*="extrasFlashback"]'); if(c) c.style.display = 'none'; }
 function marquerFlashbackVu(){
   try{ localStorage.setItem('flashbackVu', String(flashbackDebutSemaine().getTime())); }catch(e){}
   majPointFlashback();
@@ -10137,7 +10187,7 @@ async function loadAccueil(){
   // sa carte reste dans items pour ses réactions et commentaires. Les autres jours : afficherVedetteJour().
   const fb = FLASHBACKS[getFlashbackIndexSemaine()];
   const fbItem = {type:'flashback', cible:flashbackCible(fb), date:flashbackDebutSemaine().toISOString(), data:Object.assign({proprios:[]}, fb)};
-  if(vedetteDuJour() === 'flashback') accueilEtat.items.push(fbItem);
+  if(FLASHBACK_VISIBLE && vedetteDuJour() === 'flashback') accueilEtat.items.push(fbItem);
   else afficherVedetteJour();
 
   // Réactions et likes des éléments affichés
@@ -10146,7 +10196,7 @@ async function loadAccueil(){
   const [reacs, likes, fbFilms, coms] = await Promise.all([
     cibles.length ? sb.from('reactions').select('cible_type,cible_id,emoji,user_id').in('cible_id', cibles) : {data:[]},
     postIds.length ? sb.from('post_likes').select('post_id,user_id').in('post_id', postIds) : {data:[]},
-    (fb.tmdb && vedetteDuJour() === 'flashback') ? sb.from('collection').select('user_id').eq('tmdb_id', fb.tmdb) : {data:[]},
+    (FLASHBACK_VISIBLE && fb.tmdb && vedetteDuJour() === 'flashback') ? sb.from('collection').select('user_id').eq('tmdb_id', fb.tmdb) : {data:[]},
     sb.from('commentaires').select('id,cible_type,cible_id,user_id,content,created_at')
       .in('cible_id', accueilEtat.items.filter(i=>COMMENTABLES.includes(i.type)).map(i=>String(i.cible))).order('created_at')
   ]);
