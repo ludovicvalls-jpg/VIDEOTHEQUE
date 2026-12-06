@@ -396,6 +396,29 @@
   .feed-card.t-flashback{--accent:#ffd23f;}
   .feed-flashback{display:flex;gap:12px;align-items:center;cursor:pointer;}
   .feed-flashback img{width:84px;height:112px;object-fit:cover;object-position:top;border-radius:6px;flex-shrink:0;border:1px solid var(--card-border);box-shadow:0 2px 8px rgba(0,0,0,.5);}
+  /* Flashback vidéo (archive INA) : vignette en paysage + bouton ▶, lecteur chargé au clic dans la visionneuse */
+  .fb-vignette{position:relative;display:block;flex-shrink:0;line-height:0;}
+  .feed-flashback.fb-est-video img{width:150px;height:112px;max-width:42vw;object-position:center;}
+  .fb-play{position:absolute;inset:0;margin:auto;width:52px;height:52px;border-radius:50%;background:rgba(0,0,0,.6);border:2px solid #fff;color:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:20px;line-height:1;padding-left:4px;box-sizing:border-box;box-shadow:0 0 18px rgba(0,0,0,.6);pointer-events:none;}
+  .fb-video-vignette{position:relative;line-height:0;}
+  .fb-video-vignette img{width:100%;display:block;}
+  .fb-video-vignette .fb-play{width:72px;height:72px;font-size:28px;}
+  .fb-source{font-size:12px;color:var(--muted);text-decoration:none;}
+  .fb-source:hover{color:var(--cyan);}
+  .fb-lb-video{display:none;}
+  #flashbackLightbox.fb-video #flashbackLightboxInner, #flashbackLightbox.fb-video .fb-zoom, #flashbackLightbox.fb-video #flashbackZoomHint{display:none !important;}
+  #flashbackLightbox.fb-seule #flashbackLbPrevBtn, #flashbackLightbox.fb-seule #flashbackLbNextBtn, #flashbackLightbox.fb-seule #flashbackLbCounter{display:none !important;}
+  #flashbackLightbox.fb-video .fb-lb-video{display:flex;flex-direction:column;align-items:center;gap:10px;position:relative;width:min(92vw, calc(76vh * 4 / 3));}
+  .fb-lecteur{width:100%;aspect-ratio:4/3;background:#000;border-radius:6px;overflow:hidden;}
+  .fb-lecteur iframe{width:100%;height:100%;border:0;display:block;}
+  .fb-lb-titre{color:#fff;font-weight:600;font-size:15px;text-align:center;}
+  .fb-lb-video .fb-source{color:rgba(255,255,255,.65);}
+  .fb-lb-infos{color:rgba(255,255,255,.6);font-size:13px;text-align:center;margin-top:-4px;}
+  .feed-card.t-ina{--accent:#4fc3ff;}
+  #accueilIna .feed-card.t-ina{border-color:rgba(79,195,255,.35);}
+  #accueilIna .feed-card .feed-flashback .feed-sub{background:#4fc3ff;}
+  .ina-infos{font-size:13px;color:var(--muted);margin:-4px 0 14px;}
   .flashback-point{display:none;width:8px;height:8px;border-radius:50%;background:var(--pink);margin-left:6px;vertical-align:middle;box-shadow:0 0 6px var(--pink);}
   body.flashback-nouveau .flashback-point{display:inline-block;}
   .feed-type{position:absolute;top:10px;right:10px;font-family:'Inter',monospace;font-size:11px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;color:var(--accent);border:1px solid color-mix(in srgb, var(--accent) 50%, transparent);background:color-mix(in srgb, var(--accent) 10%, transparent);border-radius:10px;padding:2px 8px;}
@@ -1716,14 +1739,15 @@
   .ico-entete{flex-shrink:0;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
 
   /* Flashback de la semaine, en grand sous les nouveautés */
-  #accueilFlashback .feed-card{overflow:hidden;margin:22px 0 0;padding:20px 22px;border-color:rgba(255,210,63,.3);background:#0c0c10;}
-  #accueilFlashback .fb-flou{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(30px) brightness(.32) saturate(1.2);z-index:0;pointer-events:none;}
-  #accueilFlashback .feed-card > *:not(.fb-flou):not(.feed-type){position:relative;z-index:1;}
-  #accueilFlashback .feed-type{z-index:2;}
-  #accueilFlashback .feed-flashback{gap:26px;}
-  #accueilFlashback .feed-flashback img{width:190px;height:250px;transform:rotate(-2deg);border:none;box-shadow:0 10px 30px rgba(0,0,0,.65);}
-  #accueilFlashback .feed-flashback > div > div:first-child{font-family:'Bebas Neue',sans-serif;font-size:clamp(28px,3.4vw,42px);font-weight:400;letter-spacing:1px;line-height:1;margin-bottom:14px;}
-  #accueilFlashback .feed-flashback .feed-sub{display:inline-block;background:#ffd23f;color:#141008 !important;font-family:'Inter',sans-serif;font-weight:700;font-size:14px;padding:10px 18px;border-radius:6px;}
+  :is(#accueilFlashback,#accueilIna) .feed-card{overflow:hidden;margin:22px 0 0;padding:20px 22px;border-color:rgba(255,210,63,.3);background:#0c0c10;}
+  :is(#accueilFlashback,#accueilIna) .fb-flou{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(30px) brightness(.32) saturate(1.2);z-index:0;pointer-events:none;}
+  :is(#accueilFlashback,#accueilIna) .feed-card > *:not(.fb-flou):not(.feed-type){position:relative;z-index:1;}
+  :is(#accueilFlashback,#accueilIna) .feed-type{z-index:2;}
+  :is(#accueilFlashback,#accueilIna) .feed-flashback{gap:26px;}
+  :is(#accueilFlashback,#accueilIna) .feed-flashback img{width:190px;height:250px;transform:rotate(-2deg);border:none;box-shadow:0 10px 30px rgba(0,0,0,.65);}
+  :is(#accueilFlashback,#accueilIna) .feed-flashback.fb-est-video img{width:300px;height:225px;max-width:none;}
+  :is(#accueilFlashback,#accueilIna) .feed-flashback > div > div:first-child{font-family:'Bebas Neue',sans-serif;font-size:clamp(28px,3.4vw,42px);font-weight:400;letter-spacing:1px;line-height:1;margin-bottom:14px;}
+  :is(#accueilFlashback,#accueilIna) .feed-flashback .feed-sub{display:inline-block;background:#ffd23f;color:#141008 !important;font-family:'Inter',sans-serif;font-weight:700;font-size:14px;padding:10px 18px;border-radius:6px;}
   /* Rendez-vous du jour (jours sans Flashback) : films préférés d'une personnalité, top 3 d'un membre */
   .feed-card.t-vedette{--accent:#ff4fa3;}
   #accueilFlashback .vedette-jour{border-color:rgba(255,79,163,.35);background:linear-gradient(135deg,#16101a,#0c0c10 60%);}
@@ -1791,10 +1815,12 @@
     .feed{padding:4px 12px 30px;}
     .nouveaute,.nouveaute-affiche{width:118px;}
     .nouveaute-affiche{height:177px;}
-    #accueilFlashback .feed-card{padding:14px;}
-    #accueilFlashback .feed-flashback{gap:16px;}
-    #accueilFlashback .feed-flashback img{width:104px;height:140px;}
-    #accueilFlashback .feed-flashback .feed-sub{font-size:13px;padding:8px 12px;}
+    :is(#accueilFlashback,#accueilIna) .feed-card{padding:14px;}
+    :is(#accueilFlashback,#accueilIna) .feed-flashback{gap:16px;}
+    :is(#accueilFlashback,#accueilIna) .feed-flashback img{width:104px;height:140px;}
+    :is(#accueilFlashback,#accueilIna) .feed-flashback.fb-est-video img{width:150px;height:112px;}
+    :is(#accueilFlashback,#accueilIna) .fb-est-video .fb-play{width:40px;height:40px;font-size:16px;}
+    :is(#accueilFlashback,#accueilIna) .feed-flashback .feed-sub{font-size:13px;padding:8px 12px;}
   }
 
   /* RAYON : choix de la taille des affiches */
@@ -2304,15 +2330,16 @@
     <p id="flashbackDate" style="font-family:'Inter',monospace;font-size:13px;color:var(--muted);margin:0 0 6px;"></p>
     <p id="flashbackTitre" style="font-size:16px;font-weight:600;margin:0 0 10px;"></p>
     <div style="margin-bottom:10px;">
-      <button id="flashbackZoomBtn" onclick="document.getElementById('flashbackLightbox').style.display='flex'" style="font-size:14px;">🔍 Agrandir pour lire</button>
+      <button id="flashbackZoomBtn" onclick="ouvrirLightboxFlashback()" style="font-size:14px;">🔍 Agrandir pour lire</button>
     </div>
-    <div id="flashbackImg" style="width:100%;border-radius:8px;overflow:hidden;border:1px solid var(--card-border);cursor:zoom-in;" onclick="document.getElementById('flashbackLightbox').style.display='flex'"></div>
+    <div id="flashbackImg" style="width:100%;border-radius:8px;overflow:hidden;border:1px solid var(--card-border);cursor:zoom-in;" onclick="ouvrirLightboxFlashback()"></div>
+    <div id="flashbackSource" style="text-align:right;margin-top:6px;"></div>
     <div style="display:flex;align-items:center;justify-content:center;gap:16px;margin-top:12px;">
       <button id="flashbackPrevBtn" style="font-size:17px;padding:6px 16px;">‹ Précédent</button>
       <span id="flashbackCounter" style="font-family:'Inter',monospace;font-size:13px;color:var(--muted);white-space:nowrap;"></span>
       <button id="flashbackNextBtn" style="font-size:17px;padding:6px 16px;">Suivant ›</button>
     </div>
-    <div style="font-family:'Inter',monospace;font-size:12px;color:var(--muted);margin-top:8px;text-align:center;">Clique sur l'image pour l'agrandir · navigue avec les flèches</div>
+    <div id="flashbackAide" style="font-family:'Inter',monospace;font-size:12px;color:var(--muted);margin-top:8px;text-align:center;">Clique sur l'image pour l'agrandir · navigue avec les flèches</div>
   </div>
 
   <!-- Visionneuse plein écran -->
@@ -2320,7 +2347,7 @@
     <!-- Bouton fermer -->
     <button onclick="closeFlashbackLightbox()" style="position:fixed;top:16px;right:16px;font-size:22px;background:rgba(0,0,0,0.7);border:1px solid #444;color:#fff;width:44px;height:44px;border-radius:50%;cursor:pointer;z-index:200001;line-height:1;">✕</button>
     <!-- Boutons zoom -->
-    <div style="position:fixed;bottom:24px;left:50%;transform:translateX(-50%);display:flex;gap:10px;z-index:200001;">
+    <div class="fb-zoom" style="position:fixed;bottom:24px;left:50%;transform:translateX(-50%);display:flex;gap:10px;z-index:200001;">
       <button onclick="flashbackZoom(0.3)" style="font-size:20px;background:rgba(0,0,0,0.7);border:1px solid #555;color:#fff;width:44px;height:44px;border-radius:50%;cursor:pointer;">+</button>
       <button onclick="flashbackZoom(-0.3)" style="font-size:20px;background:rgba(0,0,0,0.7);border:1px solid #555;color:#fff;width:44px;height:44px;border-radius:50%;cursor:pointer;">−</button>
       <button onclick="flashbackResetZoom()" style="font-size:13px;font-family:Inter,monospace;background:rgba(0,0,0,0.7);border:1px solid #555;color:#fff;padding:0 12px;height:44px;border-radius:22px;cursor:pointer;">Reset</button>
@@ -2335,6 +2362,8 @@
     <div id="flashbackLightboxInner" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:grab;">
       <img id="flashbackLightboxImg" src="" style="max-width:90vw;max-height:90vh;display:block;border-radius:4px;transform-origin:center center;user-select:none;-webkit-user-drag:none;">
     </div>
+    <!-- Vidéo INA (lecteur chargé seulement à l'ouverture, retiré à la fermeture) -->
+    <div id="flashbackLbVideo" class="fb-lb-video"></div>
   </div>
 
   <!-- SOUS-SECTION COUPS DE CŒUR -->
@@ -2497,6 +2526,7 @@
     </div>
     <div id="accueilActus" class="accueil-actus" style="display:none;"></div>
     <div id="accueilFlashback"></div>
+    <div id="accueilIna"></div>
     <div class="feed-actions">
       <button onclick="showSection('sectionForum')">✏️ Publier sur Le Mur</button>
       <button onclick="showSection('sectionDeals')">🔥 Bons plans</button>
@@ -8601,6 +8631,11 @@ document.getElementById('mapBtn').addEventListener('click', async ()=>{
 //   img   : le nom du fichier, l'espace écrit %20
 //   titre : la phrase affichée sur la carte
 //   tmdb  : (facultatif) l'identifiant TMDB du film concerné, pour afficher les membres qui le possèdent
+// Vidéo d'archive de l'INA à la place d'une image (lecteur officiel de l'INA, jamais de copie de la vidéo) :
+//   ina      : l'identifiant de la vidéo, en majuscules (fin de l'adresse ina.fr/…/video/cab95060145/… → CAB95060145)
+//   vignette : l'image de la vidéo (balise og:image de la page ina.fr, https://cdn-hub.ina.fr/notice/690x517/…)
+//   page     : l'adresse de la page ina.fr (lien « Voir sur ina.fr »)
+// Le lecteur ne se charge qu'au clic (il dépose des cookies et passe une publicité) : jamais à l'affichage.
 const FLASHBACK_BASE = 'https://raw.githubusercontent.com/ludovicvalls-jpg/VIDEOTHEQUE/main/images/';
 const FLASHBACKS = [
   {img:'jour%201.jpg', titre:'« Invasion Los Angeles » de John Carpenter, la critique de 1989', tmdb:8337},
@@ -8611,8 +8646,25 @@ const FLASHBACKS = [
   {img:'jour%206.jpg', titre:'Béatrice Dalle, de « 37°2 le matin » à « La Belle Histoire »', tmdb:11986},
   {img:'jour%207.jpg', titre:'Highland Superstores : les VHS à vendre ou à louer cet été-là'},
   {img:'jour%208.jpg', titre:'« Timebomb » avec Michael Biehn et Patsy Kensit, Prix du public à Avoriaz 92', tmdb:44192},
+  {ina:'CAB8201680001', titre:'« E.T. l\'extra-terrestre » arrive en France : le reportage du 20 h d\'Antenne 2 (1982)', tmdb:601,
+   vignette:'https://cdn-hub.ina.fr/notice/690x517/227/CAB8201680001.jpeg', page:'https://www.ina.fr/ina-eclaire-actu/video/cab8201680001/film-et'},
+  {ina:'CAB95060145', titre:'« Waterworld » sort en France : le reportage du 20 h de France 2 (1995)', tmdb:9804,
+   vignette:'https://cdn-hub.ina.fr/notice/690x517/18a/CAB95060145.jpeg', page:'https://www.ina.fr/ina-eclaire-actu/video/cab95060145/film-waterworld'},
+  {ina:'4061355001033', titre:'« Le Vilain » d\'Albert Dupontel présenté au 20 h de France 2 (2009)', tmdb:35436,
+   vignette:'https://cdn-hub.ina.fr/notice/690x517/375/4061355001033.jpeg', page:'https://www.ina.fr/ina-eclaire-actu/video/4061355001033/film-le-vilain'},
 ];
-const FLASHBACK_IMAGES = FLASHBACKS.map(f=>f.img);
+// Image d'un Flashback : la vignette de la vidéo INA, sinon l'image du dossier « images »
+function flashbackImgUrl(fb){ return fb.vignette || FLASHBACK_BASE + fb.img; }
+const FLASHBACK_IMAGES = FLASHBACKS.map(flashbackImgUrl);
+// Lecteur de l'INA (adresse fixe, identifiant nettoyé : seulement lettres et chiffres)
+function flashbackLecteurHtml(fb){
+  return '<iframe src="https://player.ina.fr/embed/'+encodeURIComponent(String(fb.ina).replace(/[^A-Za-z0-9]/g,''))+'?autoplay=1"'
+    + ' title="Archive INA" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen'
+    + ' referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+}
+function flashbackSourceHtml(fb){
+  return fb.ina ? '<a class="fb-source" href="'+escHtml(safeUrl(fb.page||'https://www.ina.fr'))+'" target="_blank" rel="noopener noreferrer">Archive INA · voir sur ina.fr ↗</a>' : '';
+}
 let flashbackIndex = 0;
 
 // ── RENDEZ-VOUS DU JOUR (accueil, sous les nouveautés) : une rubrique différente chaque jour, en boucle ──
@@ -8727,7 +8779,7 @@ function getFlashbackDateStr(){
   return 'Flashback du '+flashbackDebutSemaine().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
 }
 // Identifiant du Flashback pour les réactions (ex. « flashback-jour1 »)
-function flashbackCible(fb){ return 'flashback-'+fb.img.replace(/%20|\s/g,'').replace(/\.\w+$/,''); }
+function flashbackCible(fb){ return fb.ina ? 'flashback-ina-'+fb.ina : 'flashback-'+fb.img.replace(/%20|\s/g,'').replace(/\.\w+$/,''); }
 
 // « Vu » = ouvert cette semaine sur cet appareil ; sinon un point rose signale la nouveauté sur Les Extras.
 // (try/catch : le stockage local peut être refusé, en navigation privée par exemple)
@@ -8745,9 +8797,84 @@ majPointFlashback();
 function ouvrirFlashback(){
   flashbackIndex = getFlashbackIndexSemaine();
   renderFlashbackCurrent();
-  document.getElementById('flashbackLightbox').style.display = 'flex';
+  ouvrirLightboxFlashback();
   marquerFlashbackVu();
 }
+// Visionneuse : l'image (zoom) ou, pour une vidéo INA, le lecteur de l'INA
+function ouvrirLightboxFlashback(){
+  document.getElementById('flashbackLightbox').style.display = 'flex';
+  flashbackLbMaj();
+}
+// Vidéo seule (l'archive INA du jour) : la visionneuse sans les flèches des Flashbacks
+let flashbackLbSeule = null;
+function ouvrirVideoInaSeule(v){
+  flashbackLbSeule = v;
+  document.getElementById('flashbackLightbox').style.display = 'flex';
+  flashbackLbMaj();
+}
+function flashbackLbMaj(){
+  const lb = document.getElementById('flashbackLightbox'), box = document.getElementById('flashbackLbVideo');
+  if(lb.style.display !== 'flex') flashbackLbSeule = null;
+  const fb = flashbackLbSeule || FLASHBACKS[flashbackIndex];
+  const video = lb.style.display === 'flex' && fb && fb.ina;
+  lb.classList.toggle('fb-video', !!video);
+  lb.classList.toggle('fb-seule', !!(video && flashbackLbSeule));
+  if(!video){ box.innerHTML = ''; box.dataset.ina = ''; return; }
+  if(box.dataset.ina === fb.ina) return; // déjà en lecture
+  box.dataset.ina = fb.ina;
+  box.innerHTML = '<div class="fb-lecteur">'+flashbackLecteurHtml(fb)+'</div>'
+    + '<div class="fb-lb-titre">'+escHtml(fb.titre)+'</div>'
+    + (fb.infos ? '<div class="fb-lb-infos">'+escHtml(fb.infos)+'</div>' : '') + flashbackSourceHtml(fb);
+}
+
+// ── ARCHIVE INA DU JOUR (accueil, sous le rendez-vous du jour) ──
+// Les vidéos de la recherche « cinéma » de l'INA (ina.fr/recherche?q=cinema, vidéos) ont été récoltées une fois
+// et rangées dans ina/cinema-NNN.json, INA_PAR_FICHIER par fichier : [id, slug, titre, infos, dossier de la vignette].
+// Chaque jour (heure de Paris), une vidéo « au hasard », la même pour tous ; on ne lit que le fichier du jour.
+// Lecteur officiel de l'INA, chargé seulement au clic (ouvrirVideoInaSeule), comme les Flashbacks vidéo.
+const INA_CINEMA_TOTAL = 2891; // nombre de vidéos dans ina/ (récolte du 6 décembre 2026)
+const INA_PAR_FICHIER = 100;
+let inaJourCache = {jour: null, v: null};
+function inaVideoDepuisLigne(l){
+  const [id, slug, titre, infos, dossier] = l;
+  const ID = String(id).toUpperCase();
+  return {ina: ID, titre: titre || 'Archive INA', infos: infos || '',
+    vignette: 'https://cdn-hub.ina.fr/notice/690x517/'+encodeURIComponent(dossier)+'/'+encodeURIComponent(ID)+'.jpeg',
+    page: 'https://www.ina.fr/ina-eclaire-actu/video/'+encodeURIComponent(id)+'/'+encodeURIComponent(slug || 'video')};
+}
+async function inaVideoDuJour(){
+  const jour = vedetteNumeroJour();
+  if(inaJourCache.jour === jour) return inaJourCache.v;
+  const total = INA_CINEMA_TOTAL;
+  const n = ((jour * 7919 + 4111) % total + total) % total; // 7919 (premier) : on ne suit pas l'ordre de la liste
+  const r = await fetch('ina/cinema-'+String(Math.floor(n / INA_PAR_FICHIER)).padStart(3, '0')+'.json');
+  if(!r.ok) throw new Error('liste INA : '+r.status);
+  const liste = await r.json();
+  const v = inaVideoDepuisLigne(liste[n % INA_PAR_FICHIER] || liste[0]);
+  inaJourCache = {jour, v};
+  return v;
+}
+async function afficherInaDuJour(){
+  const box = document.getElementById('accueilIna');
+  if(!box || !INA_CINEMA_TOTAL) return;
+  try{
+    const v = await inaVideoDuJour();
+    const img = escHtml(v.vignette);
+    box.innerHTML = '<div class="feed-card t-ina"><span class="feed-type">📺 Archive INA</span>'
+      + '<div class="fb-flou" style="background-image:url(&quot;'+img+'&quot;)"></div>'
+      + '<div class="feed-head"><div class="feed-avatar" style="width:36px;height:36px;"><span>📺</span></div>'
+      + '<div style="min-width:0;"><div class="feed-action"><b>L\'archive INA du jour</b></div><div class="feed-when">'+escHtml(vedetteJourLisible())+'</div></div></div>'
+      + '<div class="feed-flashback fb-est-video" data-ina-jour="1">'
+      + '<span class="fb-vignette"><img src="'+img+'" loading="lazy" alt="" onerror="this.closest(\'.fb-vignette\').style.display=\'none\'"><span class="fb-play">▶</span></span>'
+      + '<div style="min-width:0;"><div style="font-weight:600;">'+escHtml(v.titre)+'</div>'
+      + (v.infos ? '<div class="ina-infos">'+escHtml(v.infos)+'</div>' : '')
+      + '<div class="feed-sub" style="color:var(--cyan);">▶ Regarder l\'archive</div></div></div>'
+      + '<div style="text-align:right;margin-top:10px;">'+flashbackSourceHtml(v)+'</div></div>';
+  }catch(e){ console.warn('Archive INA du jour :', e); box.innerHTML = ''; }
+}
+document.getElementById('accueilIna').addEventListener('click', e=>{
+  if(e.target.closest('[data-ina-jour]') && inaJourCache.v) ouvrirVideoInaSeule(inaJourCache.v);
+});
 
 // Affiche l'image à flashbackIndex. Si le fichier n'existe pas sur GitHub (nom mal orthographié,
 // image pas encore ajoutée...), on passe automatiquement à la suivante au lieu d'afficher une image cassée.
@@ -8759,17 +8886,24 @@ function renderFlashbackCurrent(attempt){
     document.getElementById('flashbackLbCounter').textContent = '';
     return;
   }
-  const name = FLASHBACK_IMAGES[flashbackIndex];
-  const url = FLASHBACK_BASE + name;
+  const url = FLASHBACK_IMAGES[flashbackIndex];
+  const fb = FLASHBACKS[flashbackIndex];
   const test = new Image();
   test.onload = ()=>{
-    document.getElementById('flashbackImg').innerHTML = `<img src="${url}" style="width:100%;display:block;">`;
+    // Vidéo INA : la vignette avec un bouton ▶ (le lecteur ne se charge qu'au clic, dans la visionneuse)
+    document.getElementById('flashbackImg').innerHTML = fb.ina
+      ? '<div class="fb-video-vignette"><img src="'+escHtml(url)+'" alt=""><span class="fb-play">▶</span></div>'
+      : '<img src="'+escHtml(url)+'" style="width:100%;display:block;">';
     document.getElementById('flashbackLightboxImg').src = url;
-    document.getElementById('flashbackTitre').textContent = FLASHBACKS[flashbackIndex].titre
+    document.getElementById('flashbackTitre').textContent = fb.titre
       + (flashbackIndex===getFlashbackIndexSemaine() ? '' : ' (archive)');
-    const counterTxt = 'Image '+(flashbackIndex+1)+' / '+FLASHBACK_IMAGES.length;
+    document.getElementById('flashbackSource').innerHTML = flashbackSourceHtml(fb);
+    document.getElementById('flashbackZoomBtn').textContent = fb.ina ? '▶ Regarder la vidéo' : '🔍 Agrandir pour lire';
+    document.getElementById('flashbackAide').textContent = fb.ina ? 'Clique sur la vidéo pour la lancer · navigue avec les flèches' : 'Clique sur l\'image pour l\'agrandir · navigue avec les flèches';
+    const counterTxt = (fb.ina ? 'Vidéo ' : 'Image ')+(flashbackIndex+1)+' / '+FLASHBACK_IMAGES.length;
     document.getElementById('flashbackCounter').textContent = counterTxt;
     document.getElementById('flashbackLbCounter').textContent = counterTxt;
+    flashbackLbMaj();
   };
   test.onerror = ()=>{
     flashbackIndex = (flashbackIndex + 1) % FLASHBACK_IMAGES.length;
@@ -8788,7 +8922,7 @@ document.getElementById('flashbackNextBtn').addEventListener('click', ()=>flashb
 document.getElementById('flashbackLbPrevBtn').addEventListener('click', ()=>flashbackNavigate(-1));
 document.getElementById('flashbackLbNextBtn').addEventListener('click', ()=>flashbackNavigate(1));
 document.addEventListener('keydown', e=>{
-  if(document.getElementById('flashbackLightbox').style.display!=='flex') return;
+  if(document.getElementById('flashbackLightbox').style.display!=='flex' || flashbackLbSeule) return;
   if(e.key==='ArrowLeft') flashbackNavigate(-1);
   else if(e.key==='ArrowRight') flashbackNavigate(1);
 });
@@ -8810,7 +8944,7 @@ function showFlashbackPopup(){
   const today = new Date().toDateString();
   if(lastSeen === today) return; // Déjà vu aujourd'hui
   document.getElementById('flashbackPopupDate').textContent = dateStr;
-  document.getElementById('flashbackPopupImg').innerHTML = `<img src="${FLASHBACK_BASE}${img}" style="width:100%;display:block;">`;
+  document.getElementById('flashbackPopupImg').innerHTML = `<img src="${img}" style="width:100%;display:block;">`;
   document.getElementById('overlayFlashback').classList.add('open');
   document.body.classList.add('modal-open');
 }
@@ -9943,6 +10077,7 @@ async function loadAccueil(){
   groupes.forEach(g=>items.push({type:'ajouts', cible:g.cle, date:g.date, uid:g.uid, username:g.username, avatar_url:g.avatar_url, avatar_position:g.avatar_position, data:g}));
   renderNouveautes(act.data||[]);
   afficherActusAccueil(); // « À la une » : indépendant du fil, ne bloque jamais l'accueil
+  afficherInaDuJour();   // « L'archive INA du jour » : idem
 
   // 2. Avis publics
   (notes.data||[]).forEach(n=>{
@@ -10203,11 +10338,12 @@ function renderAccueil(){
         + (autres.length>3 ? ' et '+(autres.length-3)+' autre'+(autres.length>4?'s':'') : '');
       const rayons = moi ? 'Ce film est dans ton rayon'+(autres.length?', et dans celui de '+noms:'')
         : autres.length ? 'Ce film est dans le rayon de '+noms : '';
-      corps = '<div class="fb-flou" style="background-image:url(&quot;'+FLASHBACK_BASE+escHtml(d.img)+'&quot;)"></div>'
-        + '<div class="feed-flashback" data-flashback="1">'
-        + '<img src="'+FLASHBACK_BASE+escHtml(d.img)+'" loading="lazy" alt="" onerror="this.closest(\'.feed-card\').style.display=\'none\'">'
+      const fbUrl = escHtml(flashbackImgUrl(d));
+      corps = '<div class="fb-flou" style="background-image:url(&quot;'+fbUrl+'&quot;)"></div>'
+        + '<div class="feed-flashback'+(d.ina?' fb-est-video':'')+'" data-flashback="1">'
+        + '<span class="fb-vignette"><img src="'+fbUrl+'" loading="lazy" alt="" onerror="this.closest(\'.feed-card\').style.display=\'none\'">'+(d.ina?'<span class="fb-play">▶</span>':'')+'</span>'
         + '<div style="min-width:0;"><div style="font-weight:600;">'+escHtml(d.titre)+'</div>'
-        + '<div class="feed-sub" style="color:var(--cyan);">🔍 Ouvrir pour lire</div></div></div>'
+        + '<div class="feed-sub" style="color:var(--cyan);">'+(d.ina?'▶ Regarder l\'archive INA':'🔍 Ouvrir pour lire')+'</div></div></div>'
         + (rayons?'<div class="feed-sub" style="margin-top:8px;">🎬 '+rayons+'</div>':'');
     }
     // Bandeau illustré en haut de la carte : l'affiche du film, recadrée (aucune requête en plus)
@@ -11880,6 +12016,7 @@ loadLoginCarousel();
   window.closeFlashbackLightbox=function(){
     document.getElementById('flashbackLightbox').style.display='none';
     flashbackResetZoom();
+    flashbackLbMaj(); // arrête la vidéo INA (le lecteur est retiré)
   };
 
   document.addEventListener('DOMContentLoaded',()=>{
