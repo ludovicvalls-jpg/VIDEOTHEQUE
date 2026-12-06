@@ -1577,6 +1577,19 @@
   .card-speciale-case input[type=checkbox],.card-speciale-case input[type=radio]{width:16px;height:16px;margin:0;flex:none;}
   .card-offerte{font-family:Inter,sans-serif;font-size:10px;line-height:1.3;color:#ffd23f;text-align:center;}
   .poche.pleine.speciale{box-shadow:0 0 0 2px #ffd23f,0 0 18px rgba(255,210,63,.45);}
+  .offrir-modal{max-width:440px;}
+  .offrir-modal textarea{width:100%;box-sizing:border-box;margin:4px 0 0;}
+  .offrir-carte{width:120px;margin:0 auto 14px;}
+  /* Écran « cadeau » avant le booster d'une carte spéciale */
+  .cadeau-ecran{display:flex;flex-direction:column;align-items:center;text-align:center;padding:24px 20px;max-width:560px;animation:cadeauArrivee .6s cubic-bezier(.2,1.4,.4,1);}
+  .cadeau-paquet{position:relative;font-size:120px;line-height:1;filter:drop-shadow(0 0 30px rgba(255,210,63,.55));animation:cadeauSecousse 2.4s ease-in-out .6s infinite;}
+  .cadeau-titre{font-family:'Bebas Neue',sans-serif;font-size:clamp(38px,9vw,60px);letter-spacing:2px;color:#ffd23f;margin-top:18px;text-shadow:0 0 18px rgba(255,210,63,.6);}
+  .cadeau-mot{font-family:Inter,sans-serif;font-size:clamp(19px,4.6vw,26px);line-height:1.4;color:#fff;margin-top:14px;white-space:pre-line;overflow-wrap:anywhere;}
+  .cadeau-signe{font-family:Inter,sans-serif;font-size:13px;color:var(--muted);margin-top:12px;}
+  .cadeau-ouvrir{margin-top:26px;font-size:16px;padding:12px 26px;}
+  @keyframes cadeauArrivee{from{opacity:0;transform:scale(.6);}to{opacity:1;transform:none;}}
+  @keyframes cadeauSecousse{0%,70%,100%{transform:rotate(0);}75%{transform:rotate(-8deg);}80%{transform:rotate(8deg);}85%{transform:rotate(-5deg);}90%{transform:rotate(4deg);}}
+  @media (prefers-reduced-motion:reduce){.cadeau-ecran,.cadeau-paquet{animation:none;}}
   .booster-mot{font-family:Inter,sans-serif;font-size:13px;color:#ffd23f;margin-top:6px;max-width:320px;text-align:center;}
   .card-admin-groupe{margin:18px 0 10px;font-size:14px;color:var(--cyan);border-bottom:1px solid rgba(255,255,255,.1);padding-bottom:4px;}
   .card-admin-groupe small{color:var(--muted);font-weight:400;}
@@ -2116,7 +2129,7 @@
               <label class="card-speciale-case"><input type="radio" name="cardOffre" value="membre"> À un membre :
                 <input type="text" id="cardOffrePseudo" placeholder="Pseudo" maxlength="40" style="flex:1;min-width:120px;margin:0;"></label>
             </div>
-            <input type="text" id="cardSpecialeMot" maxlength="200" placeholder="Petit mot affiché à l'ouverture du booster (facultatif)">
+            <textarea id="cardSpecialeMot" maxlength="200" rows="2" placeholder="Mot du cadeau, affiché en grand quand le membre le reçoit (facultatif)"></textarea>
             <div class="hint" style="margin:6px 0 0;">Les membres qui ne l'ont pas ne la voient pas dans leur album (pas de carte mystère).</div>
           </div>
         </div>
@@ -2879,6 +2892,23 @@
     <div class="ajouts-pied">
       <button type="button" id="ajoutsCollection">Voir toute sa collection</button>
       <button type="button" class="primary" id="ajoutsFermer">Fermer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Offrir une carte spéciale (admin) : à un pseudo ou à tous, avec un mot vu en grand par le membre -->
+<div class="overlay" id="overlayOffrir" style="z-index:100002;">
+  <div class="modal offrir-modal">
+    <h2>🎁 Offrir <span id="offrirTitre"></span></h2>
+    <div class="offrir-carte" id="offrirCarte"></div>
+    <label class="card-speciale-case"><input type="radio" name="offrirA" value="membre" checked> À un membre :
+      <input type="text" id="offrirPseudo" placeholder="Pseudo" maxlength="40" style="flex:1;min-width:120px;margin:0;"></label>
+    <label class="card-speciale-case"><input type="radio" name="offrirA" value="tous"> À tous les membres (et aux futurs inscrits)</label>
+    <textarea id="offrirMot" maxlength="200" rows="3" placeholder="Ton mot, affiché en grand comme un cadeau quand le membre ouvre son booster (facultatif)"></textarea>
+    <div class="card-admin-msg" id="offrirMsg"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+      <button type="button" id="offrirAnnuler">Annuler</button>
+      <button type="button" class="primary" id="offrirEnvoyer">🎁 Offrir</button>
     </div>
   </div>
 </div>
@@ -4484,7 +4514,7 @@ document.getElementById('logoAccueil').addEventListener('click', e=>{
   ['overlayCDC','#cdcCancelBtn'], ['overlayStats','#statsCloseBtn'], ['overlay','#cancelBtn'],
   ['overlayWant','#wantCancelBtn'], ['overlayWantBulk','#wantBulkCancelBtn'], ['cguOverlay', null],
   ['overlayAvis','#avisFermer'], ['overlayConseils','#conseilsFermer'], ['overlayAnnonceAdmin','#annonceAdminAnnuler'],
-  ['overlayLivre','#lvFicheFermer'], ['overlayLivreEdit','#lvEditAnnuler'], ['overlayAjouts','#ajoutsFermer']
+  ['overlayLivre','#lvFicheFermer'], ['overlayLivreEdit','#lvEditAnnuler'], ['overlayAjouts','#ajoutsFermer'], ['overlayOffrir','#offrirAnnuler']
 ].forEach(([overlayId, boutonFermer])=>{
   const modal=document.querySelector('#'+overlayId+' > .modal');
   if(!modal) return;
@@ -13537,6 +13567,7 @@ let boosterPremiere = null;   // {restant} si ce sont les toutes premières cart
 let albumViewUser = null;     // null = mon album ; sinon {id, username}
 let albumPendingUser = null;  // album à ouvrir au prochain affichage de la section
 let cardsCheckRunning = false;
+let userCardsMotOk = true;    // colonne user_cards.message (script 26) présente ?
 let boosterList = [];
 let boosterIdx = 0;
 let cardAdminChosen = null;   // film choisi dans le panneau admin
@@ -13621,10 +13652,18 @@ async function checkNewCards(){
       );
       if(error) console.warn('Cartes non attribuées :', error.message);
     }
-    const {data:unseen} = await sb.from('user_cards').select('card_id').eq('user_id', currentUser.id).eq('seen', false);
+    // Le mot du cadeau (user_cards.message, script 26) ; sans la colonne, on relit sans elle
+    let {data:unseen, error:errMot} = await sb.from('user_cards').select(userCardsMotOk ? 'card_id,message' : 'card_id').eq('user_id', currentUser.id).eq('seen', false);
+    if(errMot && userCardsMotOk){
+      userCardsMotOk = false; // colonne absente : on ne la redemande plus pendant la visite
+      ({data:unseen} = await sb.from('user_cards').select('card_id').eq('user_id', currentUser.id).eq('seen', false));
+    }
     const byId = {};
     cards.forEach(c => { byId[c.id] = c; });
-    const list = (unseen || []).map(u => byId[u.card_id]).filter(Boolean);
+    const list = (unseen || []).filter(u => byId[u.card_id])
+      .map(u => cardKind(byId[u.card_id]) === 'speciale'
+        ? Object.assign({}, byId[u.card_id], {_mot: u.message || byId[u.card_id].message || ''})
+        : byId[u.card_id]);
     if(list.length && !document.getElementById('boosterOverlay').classList.contains('open')){
       const aGagner = cards.filter(c => cardKind(c) !== 'speciale').length;
       boosterPremiere = premiere ? {restant: Math.max(0, aGagner - [...ownedIds].filter(id => byId[id] && cardKind(byId[id]) !== 'speciale').length - toAdd.filter(c => cardKind(c) !== 'speciale').length)} : null;
@@ -13639,16 +13678,33 @@ async function checkNewCards(){
 
 // ── BOOSTERS ──
 function openBoosters(list){
-  boosterList = list.slice().sort((a, b) => (a.num || 0) - (b.num || 0));
+  // Les cadeaux (cartes spéciales) d'abord, puis l'ordre des cartes
+  boosterList = list.slice().sort((a, b) => (cardKind(b) === 'speciale') - (cardKind(a) === 'speciale') || (a.num || 0) - (b.num || 0));
   boosterIdx = 0;
   boosterList.forEach(c => { const im = new Image(); im.src = c.image_url; }); // préchargement
   document.getElementById('boosterOverlay').classList.add('open');
   showBoosterStep();
 }
 
+// Carte spéciale : d'abord un grand paquet cadeau avec le mot de l'admin, puis le booster
+function boosterCadeau(c){
+  const ov = document.getElementById('boosterOverlay');
+  const mot = c._mot || '';
+  ov.innerHTML =
+    '<div class="cadeau-ecran">'
+    + '<div class="cadeau-paquet" aria-hidden="true">🎁</div>'
+    + '<div class="cadeau-titre">Un cadeau pour toi !</div>'
+    + (mot ? '<div class="cadeau-mot">« ' + escHtml(mot) + ' »</div>' : '')
+    + '<div class="cadeau-signe">— L\'équipe de Ma Vidéothèque</div>'
+    + '<button type="button" class="primary cadeau-ouvrir" id="cadeauOuvrirBtn">Ouvrir mon cadeau</button>'
+    + '</div>';
+  document.getElementById('cadeauOuvrirBtn').addEventListener('click', () => { c._cadeauVu = true; showBoosterStep(); }, {once:true});
+}
+
 function showBoosterStep(){
   const ov = document.getElementById('boosterOverlay');
   const c = boosterList[boosterIdx];
+  if(cardKind(c) === 'speciale' && !c._cadeauVu){ boosterCadeau(c); return; }
   const r = cardRarity(c);
   const total = boosterList.length;
   const remaining = total - boosterIdx;
@@ -13680,7 +13736,7 @@ function showBoosterStep(){
     + '<div class="booster-hint" id="boosterHint">Touche le booster pour l\'ouvrir</div>'
     + '<div class="booster-info" id="boosterInfo">'
     +   '<div class="booster-info-new">' + (cardKind(c) === 'speciale' ? '🎁 CARTE SPÉCIALE !' : c.rarity === 'legendaire' ? 'CARTE LÉGENDAIRE !' : 'NOUVELLE CARTE !') + '</div>'
-    +   (cardKind(c) === 'speciale' ? '<div class="booster-mot">Un cadeau de l\'équipe du site' + (c.message ? ' : « ' + escHtml(c.message) + ' »' : '') + '</div>' : '')
+    +   (cardKind(c) === 'speciale' ? '<div class="booster-mot">Un cadeau de l\'équipe du site</div>' : '')
     +   '<div class="booster-info-rar ' + r.cls + '">' + (CARD_KINDS[cardKind(c)].badge ? CARD_KINDS[cardKind(c)].badge + ' · ' : '') + r.stars + ' ' + r.label + '</div>'
     +   (boosterIdx === total - 1 ? boosterExplication() : '')
     + '</div>'
@@ -14106,12 +14162,58 @@ function cardAdminMajBouton(){
     : cardSpecialeCochee() ? '🎁 Créer et offrir la carte' : 'Créer la carte';
 }
 // Offre une carte spéciale : pseudo vide = à tous les membres. Renvoie le nombre de nouveaux destinataires.
-async function cardOffrir(id, pseudo){
-  const {data, error} = await sb.rpc('offrir_carte', {p_card: id, p_pseudo: pseudo || null});
+// mot = message du cadeau, vu en grand par le membre (script 26 : user_cards.message)
+async function cardOffrir(id, pseudo, mot){
+  const args = {p_card: id, p_pseudo: pseudo || null};
+  if(mot) args.p_message = mot; // sans mot, l'appel marche aussi avec la version du script 25
+  const {data, error} = await sb.rpc('offrir_carte', args);
   if(error) throw new Error(/offrir_carte|function/i.test(error.message) && !/pseudo|admin|spéciale/i.test(error.message)
-    ? 'exécute d\'abord le script supabase/2026-12-05_25_cartes_speciales.sql' : error.message);
+    ? (mot ? 'pour offrir avec un mot, exécute d\'abord le script supabase/2026-12-06_26_cartes_cadeau_message.sql'
+           : 'exécute d\'abord le script supabase/2026-12-05_25_cartes_speciales.sql') : error.message);
   return data || 0;
 }
+
+// Fenêtre « 🎁 Offrir » (bouton de la liste admin) : pseudo ou tous, + le mot du cadeau
+let offrirCarte = null;
+function offrirOuvrir(card){
+  offrirCarte = card;
+  document.getElementById('offrirTitre').textContent = '« ' + card.title + ' »';
+  document.getElementById('offrirCarte').innerHTML = cardHtml(card);
+  document.getElementById('offrirPseudo').value = '';
+  document.getElementById('offrirMot').value = '';
+  document.querySelector('input[name="offrirA"][value="membre"]').checked = true;
+  document.getElementById('offrirMsg').textContent = '';
+  document.getElementById('offrirEnvoyer').disabled = false;
+  document.getElementById('overlayOffrir').classList.add('open');
+  document.body.classList.add('modal-open');
+}
+function offrirFermer(){
+  document.getElementById('overlayOffrir').classList.remove('open');
+  if(!document.querySelector('.overlay.open')) document.body.classList.remove('modal-open');
+}
+document.getElementById('offrirAnnuler').addEventListener('click', offrirFermer);
+document.getElementById('offrirPseudo').addEventListener('focus', () => {
+  document.querySelector('input[name="offrirA"][value="membre"]').checked = true;
+});
+document.getElementById('offrirEnvoyer').addEventListener('click', async () => {
+  const card = offrirCarte, msg = document.getElementById('offrirMsg'), btn = document.getElementById('offrirEnvoyer');
+  if(!card) return;
+  const tous = document.querySelector('input[name="offrirA"]:checked').value === 'tous';
+  const pseudo = tous ? '' : document.getElementById('offrirPseudo').value.trim();
+  const mot = document.getElementById('offrirMot').value.trim().slice(0, 200);
+  if(!tous && !pseudo){ msg.style.color = '#ff8080'; msg.textContent = 'Écris le pseudo du membre.'; return; }
+  btn.disabled = true;
+  msg.style.color = 'var(--muted)'; msg.textContent = 'Envoi du cadeau...';
+  try{
+    const nb = await cardOffrir(card.id, pseudo, mot);
+    offrirFermer();
+    cardAdminSetMsg(pseudo
+      ? (nb ? '🎁 Carte offerte à ' + pseudo + ' !' : pseudo + ' avait déjà cette carte (le mot n\'a pas été envoyé).')
+      : '🎁 Carte offerte à tous les membres (' + nb + ' nouveaux).', 'var(--cyan)');
+    await loadAlbum();
+    renderCardAdminList();
+  }catch(e){ btn.disabled = false; msg.style.color = '#ff8080'; msg.textContent = '❌ ' + e.message; }
+});
 
 // Carte déjà existante pour ce film / cette personne ? (une nouvelle carte spéciale n'en remplace jamais une)
 function cardAdminExistante(ch){
@@ -14325,7 +14427,7 @@ document.getElementById('cardAdminCreateBtn').addEventListener('click', async ()
   if(nouvelle){
     cardAdminSetMsg('Envoi du cadeau...');
     try{
-      const nb = await cardOffrir(nouvelle.id, pseudo);
+      const nb = await cardOffrir(nouvelle.id, pseudo, mot);
       fin = '🎁 Carte spéciale « ' + ch.title + ' » offerte ' + (pseudo ? 'à ' + pseudo : 'à tous les membres (' + nb + ')') + ' !';
     }catch(e){
       fin = '⚠️ Carte spéciale créée mais pas offerte : ' + e.message + '. Utilise « 🎁 Offrir » dans la liste plus bas.';
@@ -15183,21 +15285,9 @@ async function cardAdminDestinataires(){
 function bindCardAdminList(box){
   // Offrir une carte spéciale à un membre de plus, ou à tous
   box.querySelectorAll('[data-offrir]').forEach(b => {
-    b.addEventListener('click', async () => {
+    b.addEventListener('click', () => {
       const card = albumAllCards.find(c => c.id === b.dataset.offrir);
-      if(!card) return;
-      const pseudo = prompt('Offrir « ' + card.title + ' » à quel membre ?\nÉcris son pseudo, ou laisse vide pour l\'offrir à tous les membres.', '');
-      if(pseudo === null) return;
-      if(!pseudo.trim() && !confirm('Offrir « ' + card.title + ' » à tous les membres (et aux futurs inscrits) ?')) return;
-      b.disabled = true;
-      try{
-        const nb = await cardOffrir(card.id, pseudo.trim());
-        cardAdminSetMsg(pseudo.trim()
-          ? (nb ? '🎁 Carte offerte à ' + pseudo.trim() + ' !' : pseudo.trim() + ' avait déjà cette carte.')
-          : '🎁 Carte offerte à tous les membres (' + nb + ' nouveaux).', 'var(--cyan)');
-        await loadAlbum();
-        renderCardAdminList();
-      }catch(e){ b.disabled = false; cardAdminSetMsg('❌ ' + e.message, '#ff8080'); }
+      if(card) offrirOuvrir(card);
     });
   });
 
