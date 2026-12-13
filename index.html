@@ -768,6 +768,10 @@
   .notif-bell-badge{position:absolute;top:-4px;right:-4px;background:#ff2e2e;color:#fff;font-family:'Inter',monospace;font-size:12px;font-weight:700;min-width:16px;height:16px;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:0 4px;}
   .notif-dropdown{display:none;position:fixed;top:70px;right:8px;background:var(--card);border:1px solid var(--card-border);border-radius:8px;width:300px;max-width:calc(100vw - 16px);max-height:70vh;overflow-y:auto;z-index:999999;box-shadow:0 8px 30px rgba(0,0,0,0.4);}
   .notif-dropdown.open{display:block;}
+  .push-proposition{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--card-border);font-size:13px;color:var(--muted);line-height:1.4;}
+  .push-proposition:empty{display:none;}
+  .push-proposition span{flex:1;min-width:0;}
+  .push-proposition button{flex-shrink:0;margin:0;font-size:12px;padding:6px 12px;}
   .notif-dropdown-header{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--card-border);font-family:'Inter',monospace;font-size:14px;color:var(--text);position:sticky;top:0;background:var(--card);}
   .notif-dropdown-header a{font-size:12px;color:var(--cyan);text-decoration:none;cursor:pointer;}
   .notif-item{display:block;width:100%;text-align:left;padding:10px 14px;border-bottom:1px solid var(--card-border);cursor:pointer;background:transparent;border-left:3px solid transparent;font-family:'Inter',sans-serif;font-size:14px;color:var(--text);line-height:1.4;}
@@ -2222,6 +2226,7 @@
           <span>Notifications</span>
           <a href="#" id="notifMarkAllBtn">Tout marquer comme lu</a>
         </div>
+        <div id="pushProposition" class="push-proposition"></div>
         <div id="notifList"></div>
       </div>
     </div>
@@ -2676,6 +2681,7 @@
       <button type="button" class="nouveautes-fleche droite" data-defile="1" aria-label="Films suivants">›</button>
     </div>
     <div id="accueilActus" class="accueil-actus" style="display:none;"></div>
+    <div id="accueilPush"></div>
     <div id="accueilInsta"></div>
     <div id="accueilFlashback"></div>
     <div id="accueilIna"></div>
@@ -4283,6 +4289,7 @@ async function onLogin(user){
   chargerVedette(); // grande image du haut, sans attendre
   setTimeout(proposerVille, 2500); // ville vide et jamais refusée
   setTimeout(proposerInstallation, 4000);
+  pushResynchroniser(); pushOuvrirDepuisAdresse();
   setTimeout(()=>proposerPleinEcran(), 9000); // mobile : proposé une fois, jamais imposé // mobile uniquement, jamais une fois installée
   setTimeout(()=>quizProposer().catch(e=>console.warn('Quiz du jour :', e)), 5000); // petit bouton 🎯 en bas à gauche, jamais de popup
   await chargerModeration(); // membres bloqués (avant le fil et les messages) + signalements pour les admins
@@ -4306,6 +4313,7 @@ function onLogout(){
   document.body.classList.remove('quiz-a-faire', 'quiz-dispo');
   quizArreterChrono(); quizQuestion=null; quizMoi=null; quizJourVu=null; quizJourOk=null; extrasQuizState=null;
   currentUser=null; currentProfile=null; collection=[]; wantlist=[];
+  pastilleNb.notifs = 0; pastilleNb.msgs = 0; majPastilleAppli(); pushAfficherPropositions();
   livresOk=null; livresTous=[]; livresMiens=new Set(); livresNbProprios=new Map(); rayonChoisirMode('films');
   document.getElementById('rayonMode').style.display='none';
   membresBloques=new Set();
@@ -5250,7 +5258,7 @@ document.getElementById('menuStats').addEventListener('click', ()=>{
   openStats();
 });
 
-document.getElementById('menuLogout').addEventListener('click', ()=> sb.auth.signOut());
+document.getElementById('menuLogout').addEventListener('click', async ()=>{ await pushOublierAppareil(); sb.auth.signOut(); });
 document.getElementById('statsCloseBtn').addEventListener('click', ()=>{ document.getElementById('overlayStats').classList.remove('open'); document.body.classList.remove('modal-open'); document.body.style.overflow=''; });
 document.getElementById('overlayStats').addEventListener('click', e=>{ if(e.target===document.getElementById('overlayStats')){ document.getElementById('overlayStats').classList.remove('open'); document.body.classList.remove('modal-open'); }});
 
@@ -5585,6 +5593,7 @@ async function updateMsgIconBadge(){
   const {count:msgCount} = await sb.from('messages').select('id',{count:'exact',head:true}).eq('to_user_id',currentUser.id).eq('seen',false);
   const {count:commentCount} = await sb.from('notifications').select('id',{count:'exact',head:true}).eq('user_id',currentUser.id).eq('type','note_comment').eq('seen',false);
   const total = (msgCount||0) + (commentCount||0);
+  pastilleNb.msgs = total; majPastilleAppli();
   const badge = document.getElementById('msgIconBadge');
   if(badge){
     if(total > 0){ badge.style.display='flex'; badge.textContent=total; }
@@ -9294,6 +9303,137 @@ async function loadForum(){
   loadNotifications();
 }
 
+// ── PASTILLE DE L'ICÔNE ET NOTIFICATIONS PUSH ──
+// Pastille : nombre de messages + notifications non lus, sur l'icône de l'appli installée
+// (navigator.setAppBadge, là où le système le permet) et dans le titre de l'onglet « (3) Ma Vidéothèque ».
+// Push : script supabase/2026-12-14_34_notifications_push.sql + Edge Function notifications-push
+// (notice supabase/2026-12-14_35_notifications_push_installation.md). Clé publique VAPID ci-dessous
+// (la clé privée n'est que dans les secrets Supabase).
+const PUSH_CLE_PUBLIQUE = 'BAR59fIWDO3WptNP_oTOUZ8XVt5LD62NusDBB9-h4Q8JpTAfGaYDQNX5aFdPcKq3aMKP3LzWpLFiD65z8zaV1oM';
+const TITRE_SITE = document.title.replace(/^\(\d+\+?\)\s*/, '');
+const pastilleNb = {notifs:0, msgs:0};
+function majPastilleAppli(){
+  const n = currentUser ? pastilleNb.notifs + pastilleNb.msgs : 0;
+  document.title = (n ? '(' + (n > 99 ? '99+' : n) + ') ' : '') + TITRE_SITE;
+  try{
+    if('setAppBadge' in navigator){ n ? navigator.setAppBadge(n).catch(()=>{}) : navigator.clearAppBadge().catch(()=>{}); }
+  }catch(e){}
+}
+
+// Ce navigateur peut-il recevoir des notifications push ? (iPhone : seulement l'appli installée)
+function pushPossible(){
+  return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && location.protocol === 'https:';
+}
+const pushIphoneNonInstalle = () => /iPhone|iPad|iPod/.test(navigator.userAgent) && !estAppInstallee();
+async function pushAbonnement(){
+  if(!pushPossible()) return null;
+  try{ const reg = await navigator.serviceWorker.ready; return await reg.pushManager.getSubscription(); }catch(e){ return null; }
+}
+function pushCleOctets(b64){
+  const s = (b64 + '='.repeat((4 - b64.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/');
+  return Uint8Array.from(atob(s), c => c.charCodeAt(0));
+}
+async function pushEnregistrer(sub){
+  const j = sub.toJSON();
+  const {error} = await sb.rpc('push_abonner', {p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth});
+  if(error) throw new Error(/push_abonner|function/i.test(error.message) ? 'les notifications ne sont pas encore installées sur le site' : error.message);
+}
+// À appeler sur un clic (les navigateurs refusent de demander la permission sans geste du membre)
+async function pushActiver(){
+  if(!pushPossible()) return;
+  try{
+    const permis = await Notification.requestPermission();
+    if(permis !== 'granted'){ pushAfficherPropositions(); return; }
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if(!sub) sub = await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey: pushCleOctets(PUSH_CLE_PUBLIQUE)});
+    await pushEnregistrer(sub);
+    try{ localStorage.setItem('pushPropose', 'fait'); }catch(e){}
+    pushAfficherPropositions('✓ Notifications activées sur cet appareil');
+  }catch(e){
+    console.warn('Notifications non activées :', e);
+    pushAfficherPropositions('❌ Activation impossible : ' + (e.message || e));
+  }
+}
+async function pushDesactiver(){
+  const sub = await pushAbonnement();
+  if(sub){
+    try{ await sb.from('push_abonnements').delete().eq('endpoint', sub.endpoint); }catch(e){}
+    try{ await sub.unsubscribe(); }catch(e){}
+  }
+  pushAfficherPropositions('Notifications coupées sur cet appareil');
+}
+// À la connexion : l'appareil déjà abonné est rattaché au membre connecté
+async function pushResynchroniser(){
+  if(!pushPossible() || Notification.permission !== 'granted') return;
+  const sub = await pushAbonnement();
+  if(sub) pushEnregistrer(sub).catch(e=>console.warn('Abonnement push non mis à jour :', e.message));
+}
+// Avant la déconnexion : l'appareil ne doit plus recevoir les notifications de ce membre
+async function pushOublierAppareil(){
+  try{
+    const sub = await pushAbonnement();
+    if(sub && currentUser) await sb.from('push_abonnements').delete().eq('endpoint', sub.endpoint);
+  }catch(e){}
+}
+
+// Propositions : une ligne dans la cloche (toujours) et une petite ligne discrète dans l'accueil
+// (jusqu'à ce qu'on accepte ou qu'on la ferme : localStorage pushPropose = 'fait')
+async function pushAfficherPropositions(message){
+  const cloche = document.getElementById('pushProposition');
+  const accueil = document.getElementById('accueilPush');
+  if(!currentUser){ if(cloche) cloche.innerHTML = ''; if(accueil) accueil.innerHTML = ''; return; }
+  let html = '', ligneAccueil = '';
+  if(pushPossible()){
+    const sub = Notification.permission === 'granted' ? await pushAbonnement() : null;
+    if(sub){
+      html = '<span>' + escHtml(message || '🔔 Notifications activées sur cet appareil') + '</span><button type="button" data-push="couper">Couper</button>';
+    } else if(Notification.permission === 'denied'){
+      html = message ? '<span>' + escHtml(message) + '</span>' : '<span>🔕 Notifications bloquées dans les réglages du navigateur pour ce site.</span>';
+    } else {
+      html = (message ? '<span>' + escHtml(message) + '</span>' : '<span>🔔 Sois prévenu quand on te répond, même site fermé.</span>') + '<button type="button" class="primary" data-push="activer">Activer</button>';
+      let propose = null; try{ propose = localStorage.getItem('pushPropose'); }catch(e){}
+      if(propose !== 'fait') ligneAccueil = '<div class="insta-suivre push-suivre"><span>🔔 Active les notifications : tu sauras quand on te répond ou qu\'un film de ta wantlist est dispo.</span>'
+        + '<a href="#" data-push="activer">Activer</a><button type="button" title="Ne plus proposer" aria-label="Ne plus proposer" data-push="plus-tard">✕</button></div>';
+    }
+  } else if(pushIphoneNonInstalle()){
+    html = '<span>🔔 Sur iPhone, installe l\'appli (Partager → « Sur l\'écran d\'accueil ») pour recevoir les notifications.</span>';
+  }
+  if(cloche) cloche.innerHTML = html;
+  if(accueil) accueil.innerHTML = ligneAccueil;
+  // La ligne Instagram de l'accueil laisse la place à celle-ci
+  if(ligneAccueil){ const insta = document.getElementById('accueilInsta'); if(insta) insta.innerHTML = ''; }
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-push]');
+  if(!b) return;
+  e.preventDefault(); e.stopPropagation();
+  if(b.dataset.push === 'activer') pushActiver();
+  else if(b.dataset.push === 'couper') pushDesactiver();
+  else if(b.dataset.push === 'plus-tard'){ try{ localStorage.setItem('pushPropose', 'fait'); }catch(err){} pushAfficherPropositions(); }
+}, true);
+
+// Ouvrir la bonne page depuis une notification (clic sur la notification système)
+function ouvrirDepuisNotification(ouvrir){
+  const sections = {messages:'sectionMessages', mur:'sectionForum', deals:'sectionDeals', market:'sectionWantlist', accueil:'sectionAccueil'};
+  if(!currentUser || !sections[ouvrir]) return;
+  showSection(sections[ouvrir]);
+  window.scrollTo(0, 0);
+}
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.addEventListener('message', e => {
+    if(e.data && e.data.type === 'notification-ouvrir') ouvrirDepuisNotification(e.data.ouvrir);
+  });
+}
+// Site ouvert par une notification (?ouvrir=messages) : on y va après la connexion
+function pushOuvrirDepuisAdresse(){
+  const p = new URLSearchParams(location.search), ouvrir = p.get('ouvrir');
+  if(!ouvrir) return;
+  p.delete('ouvrir');
+  history.replaceState(history.state, '', location.pathname + (p.toString() ? '?' + p : '') + location.hash);
+  setTimeout(() => ouvrirDepuisNotification(ouvrir), 600);
+}
+
 async function loadNotifications(){
   const {data:raw} = await sb.from('notifications')
     .select('*,from_user:from_user_id(username),post:post_id(content),film:collection_id(title,for_sale,for_trade)')
@@ -9319,6 +9459,7 @@ async function loadNotifications(){
 
   // Cloche globale dans l'en-tête : toutes les notifs (mentions + commentaires + bons plans)
   const totalUnread = notifs.filter(n=>!n.seen).length;
+  pastilleNb.notifs = totalUnread; majPastilleAppli();
   const bellBadge = document.getElementById('notifBellBadge');
   if(totalUnread > 0){ bellBadge.style.display = 'flex'; bellBadge.textContent = totalUnread; }
   else { bellBadge.style.display = 'none'; }
@@ -10940,6 +11081,7 @@ async function loadAccueil(){
   if(!feed || !currentUser) return;
   try{ afficherAccesWrapped(); }catch(e){ console.warn('Accès au bilan de l\'année :', e); }
   try{ afficherInstaAccueil(); }catch(e){}
+  try{ pushAfficherPropositions(); }catch(e){}
   if(!accueilEtat.items.length) feed.innerHTML = '<div class="activity-empty">Chargement...</div>';
   const depuis = new Date(Date.now()-30*86400000).toISOString();
 
