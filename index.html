@@ -3506,8 +3506,8 @@
 
     <div style="border-top:1px solid var(--card-border);margin-top:24px;padding-top:20px;">
       <h3 style="font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:1px;color:var(--pink);margin:0 0 14px;">Changer mon mot de passe</h3>
-      <div class="field"><label>Nouveau mot de passe</label><input type="password" id="newPassword" placeholder="8 caractères minimum"></div>
-      <div class="field"><label>Confirmer le mot de passe</label><input type="password" id="confirmPassword" placeholder="Répète le mot de passe"></div>
+      <div class="field"><label>Nouveau mot de passe</label><input type="password" id="newPassword" autocomplete="new-password" placeholder="8 caractères minimum"></div>
+      <div class="field"><label>Confirmer le mot de passe</label><input type="password" id="confirmPassword" autocomplete="new-password" placeholder="Répète le mot de passe"></div>
       <button id="changePasswordBtn" class="primary">Mettre à jour le mot de passe</button>
       <div id="passwordMsg" style="font-family:'Inter',monospace;font-size:13px;margin-top:10px;min-height:18px;"></div>
     </div>
@@ -4137,6 +4137,19 @@ function validatePrice(val){
 const SUPABASE_URL = "https://enykcstuektwkflccyae.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVueWtjc3R1ZWt0d2tmbGNjeWFlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODMwMTUyNDMsImV4cCI6MjA5ODU5MTI0M30.dVNdkZpj96cobRQgQCbNW4PjGbTWSbUtGHtogaJeGMo";
 const TMDB_KEY = "3f13274151b3f137a6559b399bbf80aa";
+// Firefox propose d'« enregistrer les identifiants » dès que l'adresse change (history.pushState, fait à chaque
+// ouverture de fenêtre pour le bouton retour) si un champ mot de passe contient du texte, même caché : il remplit
+// souvent tout seul celui de l'écran de connexion ou du profil. On vide donc les champs mot de passe masqués
+// (jamais celui où l'on est en train d'écrire) avant chaque changement d'adresse.
+function viderMotsDePasseCaches(){
+  document.querySelectorAll('input[type="password"]').forEach(i => {
+    if(i.value && i !== document.activeElement && !i.offsetParent) i.value = '';
+  });
+}
+{
+  const pushStateOrigine = history.pushState.bind(history);
+  history.pushState = function(...args){ try{ viderMotsDePasseCaches(); }catch(e){} return pushStateOrigine(...args); };
+}
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let collection=[], wantlist=[], currentUser=null, currentProfile=null;
