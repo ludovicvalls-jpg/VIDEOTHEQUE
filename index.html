@@ -2653,6 +2653,7 @@
       </div>
       <div id="quizClassement"></div>
       <label class="quiz-rappel"><input type="checkbox" id="quizRappelCase"> Me rappeler le quiz chaque jour (petit bouton 🎯 en bas à gauche)</label>
+      <label class="quiz-rappel" id="quizRappelPushLigne" style="display:none;"><input type="checkbox" id="quizRappelPushCase"> Me prévenir par notification vers 18 h si je n'ai pas joué</label>
     </div>
   </div>
 </div>
@@ -6680,6 +6681,10 @@ document.addEventListener('visibilitychange', ()=>{
 async function quizAccueil(){
   const card = document.getElementById('extrasQuizCard');
   document.getElementById('quizRappelCase').checked = quizRappelActif();
+  // Rappel par notification (script 36, colonne profiles.rappel_quiz) : réglage du compte, pas de l'appareil
+  const lignePush = document.getElementById('quizRappelPushLigne');
+  lignePush.style.display = currentProfile && 'rappel_quiz' in currentProfile ? '' : 'none';
+  document.getElementById('quizRappelPushCase').checked = !currentProfile || currentProfile.rappel_quiz !== false;
   card.innerHTML = '<div class="quiz-attente">Chargement du quiz du jour…</div>';
   await quizChargerQuestion();
   const avecJour = quizJourOk === true;
@@ -7259,6 +7264,14 @@ async function quizAfficherClassement(onglet){
 }
 
 document.querySelectorAll('.quiz-onglet').forEach(b=>b.addEventListener('click', ()=>quizAfficherClassement(b.dataset.qc)));
+document.getElementById('quizRappelPushCase').addEventListener('change', async e=>{
+  if(!currentUser) return;
+  const {error} = await sb.from('profiles').update({rappel_quiz: e.target.checked}).eq('id', currentUser.id);
+  if(error){ e.target.checked = !e.target.checked; alert('Réglage non enregistré : ' + error.message); return; }
+  if(currentProfile) currentProfile.rappel_quiz = e.target.checked;
+  // Cocher sans notifications activées sur cet appareil : on les propose tout de suite
+  if(e.target.checked && pushPossible() && Notification.permission !== 'granted') pushActiver();
+});
 document.getElementById('quizRappelCase').addEventListener('change', e=>{
   if(!currentUser) return;
   localStorage.setItem('quizRappel_' + currentUser.id, e.target.checked ? '1' : '0');
@@ -9415,6 +9428,7 @@ document.addEventListener('click', e => {
 
 // Ouvrir la bonne page depuis une notification (clic sur la notification système)
 function ouvrirDepuisNotification(ouvrir){
+  if(currentUser && ouvrir === 'quiz'){ quizOuvrir(); return; }
   const sections = {messages:'sectionMessages', mur:'sectionForum', deals:'sectionDeals', market:'sectionWantlist', accueil:'sectionAccueil'};
   if(!currentUser || !sections[ouvrir]) return;
   showSection(sections[ouvrir]);

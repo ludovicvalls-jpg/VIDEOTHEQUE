@@ -57,3 +57,18 @@ Se connecter sur le site **en ligne** (https, les notifications ne marchent pas 
 cloche → « Activer », accepter. Depuis un autre compte, envoyer un message à ce compte, site fermé
 ou dans un autre onglet : la notification doit arriver. En cas de souci : Edge Functions →
 `notifications-push` → Logs.
+
+## 6. Rappel quotidien du quiz (facultatif)
+
+Chaque jour vers 18 h (heure de Paris l'hiver, 19 h l'été), les membres abonnés qui n'ont pas encore
+joué le quiz du jour reçoivent « 🎯 Le quiz du jour t'attend », ou « 🔥 Ta série de N jours est en jeu ! ».
+Chacun peut le couper dans le quiz des Extras (case « Me prévenir par notification… », colonne
+`profiles.rappel_quiz`).
+
+1. Redéployer la fonction `notifications-push` avec la nouvelle version de `index.ts`
+   (Edge Functions → notifications-push → Code → coller → Deploy).
+2. Ouvrir `supabase/2026-12-14_36_rappel_quiz_push.sql`, le copier dans le SQL Editor,
+   **remplacer `COLLE_ICI_TON_SECRET` par la valeur de `PUSH_WEBHOOK_SECRET`** (dans l'éditeur seulement,
+   pas dans le fichier du dépôt), exécuter.
+3. Vérifier : Integrations → Cron → la tâche `rappel-quiz-du-jour` apparaît ; après 18 h, son historique
+   doit montrer un succès, et les Logs de la fonction le nombre de rappels envoyés.
