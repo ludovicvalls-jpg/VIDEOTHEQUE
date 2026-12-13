@@ -686,6 +686,11 @@
   .member-badge-label{font-family:'Inter',monospace;font-size:11px;color:var(--pink);letter-spacing:0.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
   .member-count{font-family:'Inter',monospace;font-size:13px;color:var(--muted);margin-top:8px;}
   .member-count span{color:var(--text);}
+  .members-compteur{padding:2px 20px 0;margin-bottom:-12px;font-size:13px;color:var(--muted);}
+  .members-compteur:empty{display:none;}
+  .members-compteur b{color:var(--text);font-weight:700;}
+  .members-en-ligne{color:#2fae5e;}
+  .members-en-ligne::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:#2fae5e;margin-right:5px;vertical-align:1px;}
   .member-substats{font-family:'Inter',monospace;font-size:12px;color:var(--muted);margin-top:3px;}
   .msg-icon-btn{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:50%;background:var(--bg);border:1px solid var(--card-border);color:var(--text);font-size:16px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:border-color .15s,transform .15s;padding:0;}
   .msg-icon-btn:hover{border-color:var(--cyan);transform:scale(1.08);}
@@ -2012,6 +2017,74 @@
   .install-pastille{width:42px;height:42px;border-radius:10px;flex-shrink:0;display:grid;place-items:center;background:rgba(46,230,255,.1);border:1px solid rgba(46,230,255,.35);color:var(--cyan);}
   .install-pastille svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
   .install-pastille svg circle{fill:currentColor;stroke:none;}
+  /* TA VIDÉOTHÈQUE DE L'ANNÉE (bilan façon story) */
+  .wrapped-acces{display:flex;align-items:center;gap:12px;width:100%;margin:4px 0 14px;padding:12px 14px;text-align:left;border-radius:14px;border:1px solid rgba(255,46,136,.6);
+    background:linear-gradient(110deg,rgba(255,46,136,.22),rgba(255,210,63,.12) 50%,rgba(46,230,255,.2));box-shadow:0 0 18px rgba(255,46,136,.25);color:var(--text);text-transform:none;letter-spacing:0;font-family:'Inter',sans-serif;cursor:pointer;}
+  .wrapped-acces:hover{border-color:var(--cyan);box-shadow:0 0 22px rgba(46,230,255,.35);background:linear-gradient(110deg,rgba(255,46,136,.28),rgba(255,210,63,.16) 50%,rgba(46,230,255,.26));color:var(--text);}
+  .wrapped-acces.vu{padding:9px 14px;box-shadow:none;border-color:rgba(255,46,136,.35);}
+  .wrapped-acces-icone{font-size:28px;flex-shrink:0;}
+  .wrapped-acces.vu .wrapped-acces-icone{font-size:22px;}
+  .wrapped-acces-texte{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
+  .wrapped-acces-texte b{font-family:'Bebas Neue',sans-serif;font-size:24px;font-weight:400;letter-spacing:1px;line-height:1;}
+  .wrapped-acces.vu .wrapped-acces-texte b{font-size:20px;}
+  .wrapped-acces-texte span{font-size:13px;color:var(--muted);}
+  .wrapped-acces-go{flex-shrink:0;font-weight:700;font-size:14px;color:var(--pink);}
+  .overlay.wrapped-overlay{background:#030307;padding:0;align-items:center;justify-content:center;overflow:hidden;z-index:100005;}
+  .wrapped{position:relative;width:min(100vw,calc(100dvh*0.5625));height:100dvh;overflow:hidden;background:#0d0d14;color:#fff;user-select:none;-webkit-user-select:none;}
+  @media(min-width:600px){.wrapped{height:min(100dvh - 32px,900px);width:min(100vw,calc(min(100dvh - 32px,900px)*0.5625));border-radius:16px;box-shadow:0 0 60px rgba(255,46,136,.25);}}
+  .wrapped-barres{position:absolute;top:12px;left:12px;right:60px;display:flex;gap:4px;z-index:4;}
+  .wrapped-barre{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.25);overflow:hidden;}
+  .wrapped-barre i{display:block;height:100%;width:0;background:#fff;}
+  .wrapped-barre.fait i{width:100%;}
+  .wrapped-barre.encours i{animation:wBarre var(--duree,7s) linear forwards;}
+  @keyframes wBarre{to{width:100%;}}
+  .wrapped .modal-close-x{z-index:5;top:22px;right:12px;}
+  .wrapped-zone{position:absolute;top:0;bottom:0;z-index:1;background:none !important;border:none;padding:0;margin:0;cursor:pointer;border-radius:0;}
+  .wrapped-zone.prec{left:0;width:30%;}
+  .wrapped-zone.suiv{right:0;width:70%;}
+  .wrapped-ecran{position:absolute;inset:0;z-index:2;pointer-events:none;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:60px 24px 40px;background:linear-gradient(160deg,var(--w1,#1a0420),var(--w2,#04151c));}
+  .wrapped-ecran button,.wrapped-ecran a{pointer-events:auto;}
+  .wrapped-fond{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(28px) saturate(1.3);opacity:.32;z-index:-1;}
+  .w-anim{animation:wIn .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0s);}
+  @keyframes wIn{from{opacity:0;transform:translateY(24px) scale(.97);}to{opacity:1;transform:none;}}
+  .w-sur{font-size:13px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:#bff8ff;margin-bottom:8px;}
+  .w-grand{font-family:'Bebas Neue',sans-serif;font-size:clamp(84px,26vw,140px);line-height:.95;background:linear-gradient(90deg,#ff2e88,#ffd23f,#2ee6ff);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .w-grand-an{font-size:clamp(110px,34vw,180px);}
+  .w-titre{font-family:'Bebas Neue',sans-serif;font-size:clamp(32px,9vw,46px);line-height:1.02;letter-spacing:1px;margin:4px 0 10px;overflow-wrap:anywhere;}
+  .w-titre-xl{font-size:clamp(48px,14vw,72px);}
+  .w-texte{font-size:16px;line-height:1.5;color:rgba(255,255,255,.88);max-width:340px;}
+  .w-petit{font-size:14px;color:rgba(255,255,255,.65);margin-top:12px;}
+  .w-or{color:#ffd23f;}
+  .w-neon{font-family:'Tilt Neon',sans-serif;letter-spacing:4px;text-transform:uppercase;color:#fff5fa;text-shadow:0 0 6px #fff,0 0 18px #ff2e88,0 0 40px #ff2e88;font-size:clamp(20px,6vw,28px);}
+  .w-astuce{position:absolute;bottom:24px;left:0;right:0;font-size:13px;color:rgba(255,255,255,.5);}
+  .w-affiches{display:flex;gap:10px;justify-content:center;margin:14px 0 6px;}
+  .w-affiches img,.w-affiche-vide{width:min(90px,24vw);aspect-ratio:2/3;object-fit:cover;border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.6);}
+  .w-affiches img.grande,.w-affiche-vide.grande{width:min(160px,40vw);}
+  .w-affiche-vide{display:flex;align-items:center;justify-content:center;background:#1c1c26;font-size:11px;padding:4px;color:var(--muted);}
+  .w-mois{display:flex;align-items:flex-end;gap:4px;height:90px;margin:16px 0 10px;width:100%;max-width:320px;}
+  .w-mois div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:10px;color:rgba(255,255,255,.55);gap:4px;}
+  .w-mois b{display:block;width:100%;background:rgba(255,255,255,.28);border-radius:3px 3px 0 0;transform-origin:bottom;animation:wPousse .9s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d);}
+  .w-mois div.top b{background:linear-gradient(#ff2e88,#ffd23f);box-shadow:0 0 12px rgba(255,46,136,.6);}
+  .w-mois div.top{color:#fff;font-weight:700;}
+  @keyframes wPousse{from{transform:scaleY(0);}}
+  .w-formats{width:100%;max-width:330px;display:flex;flex-direction:column;gap:10px;margin:14px 0;}
+  .w-format{display:flex;align-items:center;gap:10px;font-size:14px;}
+  .w-format span{width:86px;text-align:right;flex-shrink:0;}
+  .w-format i{display:block;height:22px;border-radius:4px;background:linear-gradient(90deg,#2ee6ff,#ff2e88);transform-origin:left;animation:wPousseX 1s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d);}
+  .w-format em{font-style:normal;font-weight:700;font-size:13px;white-space:nowrap;}
+  @keyframes wPousseX{from{transform:scaleX(0);}}
+  .w-photo{width:124px;height:124px;border-radius:50%;object-fit:cover;border:3px solid #ffd23f;box-shadow:0 0 30px rgba(255,210,63,.45);margin-bottom:6px;}
+  .w-jumeau-photo{border-color:#2ee6ff;box-shadow:0 0 30px rgba(46,230,255,.5);}
+  .w-jumeau-initiale{display:flex;align-items:center;justify-content:center;background:#1c1c26;font-family:'Bebas Neue',sans-serif;font-size:60px;}
+  .w-tuiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:340px;margin-top:16px;}
+  .w-tuile{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:12px 8px;height:100%;}
+  .w-tuile b{display:block;font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:36px;line-height:1;}
+  .w-tuile span{font-size:12px;color:rgba(255,255,255,.7);}
+  .w-profil{font-family:'Bebas Neue',sans-serif;font-size:clamp(46px,13vw,66px);line-height:.95;margin:12px 0 16px;color:#fff;text-shadow:0 0 18px rgba(255,46,136,.85),0 0 42px rgba(46,230,255,.5);}
+  .w-carte{width:min(230px,56vw,calc((100dvh - 260px)*0.5625));aspect-ratio:9/16;border-radius:12px;box-shadow:0 10px 40px rgba(0,0,0,.7);background:#1c1c26 center/cover no-repeat;margin:4px auto 16px;display:flex;align-items:center;justify-content:center;font-size:13px;color:rgba(255,255,255,.6);padding:12px;}
+  .w-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;}
+  .w-actions button{font-size:14px;padding:10px 16px;}
+
 </style>
 </head>
 <body>
@@ -2285,6 +2358,11 @@
         <div class="extras-card-title">Films préférés</div>
         <div class="extras-card-desc">Découvrez les films favoris des grands réalisateurs et personnalités du cinéma</div>
       </div>
+      <div class="extras-card" id="extrasCardWrapped" onclick="ouvrirWrapped()" style="display:none;">
+        <div class="extras-card-icon">🎞️</div>
+        <div class="extras-card-title">Ta Vidéothèque <span class="wrapped-an"></span></div>
+        <div class="extras-card-desc">Ton bilan de l'année : formats, réalisateurs, trésors du rayon, et ta carte à partager</div>
+      </div>
       <div class="extras-card" id="extrasCardQuiz" onclick="showExtrasSection('extrasQuiz')">
         <div class="extras-card-icon">🎯</div>
         <div class="extras-card-title">Quiz du jour<span class="quiz-point" title="Le quiz du jour t'attend"></span></div>
@@ -2529,6 +2607,7 @@
     <button type="button" class="vedette-btn" id="vedetteFicheBtn">Voir la fiche</button>
   </div>
   <div class="feed">
+    <div id="accueilWrapped"></div>
     <div class="feed-section-title">En ce moment</div>
     <div class="online-strip" id="accueilEnLigne"></div>
     <div class="feed-section-title titre-nouveautes">Les nouveautés des membres</div>
@@ -2804,6 +2883,7 @@
     </div>
     <button id="mapBtn">🗺️ Carte des membres</button>
   </div>
+  <div id="membersCompteur" class="members-compteur"></div>
   <div id="membersMapPanel" style="display:none;margin:0 16px 16px;border-radius:8px;overflow:hidden;border:1px solid var(--card-border);">
     <div id="membersMap" style="height:360px;"></div>
   </div>
@@ -2845,6 +2925,16 @@
   <div id="forumPosts" class="forum-posts"></div>
 </div>
 <!-- MODAL FICHE DÉTAILLÉE D'UN FILM (infos TMDB + membres qui le possèdent) -->
+<!-- TA VIDÉOTHÈQUE DE L'ANNÉE : bilan plein écran, façon story -->
+<div class="overlay wrapped-overlay" id="overlayWrapped">
+  <div class="wrapped">
+    <div class="wrapped-barres" id="wrappedBarres"></div>
+    <button type="button" class="modal-close-x" id="wrappedFermer" title="Fermer" aria-label="Fermer">✕</button>
+    <button type="button" class="wrapped-zone prec" id="wrappedPrec" aria-label="Écran précédent"></button>
+    <button type="button" class="wrapped-zone suiv" id="wrappedSuiv" aria-label="Écran suivant"></button>
+    <div class="wrapped-ecran" id="wrappedEcran"></div>
+  </div>
+</div>
 <div class="overlay" id="overlayFicheFilm" style="z-index:100002;">
   <div class="modal" style="max-width:640px;">
     <div id="ficheFilmContenu"></div>
@@ -9864,11 +9954,32 @@ async function searchWantPoster(){
   }catch(e){ document.getElementById('wantHint').textContent='Erreur.'; }
 }
 
+// Petite ligne en haut de la section Membres : « 128 inscrits · 34 actifs cette semaine · 3 en ligne »
+// (pendant une recherche : « 3 membres trouvés sur 128 inscrits »)
+function afficherCompteurMembres(profiles){
+  const el=document.getElementById('membersCompteur');
+  if(!el) return;
+  const fr=n=>n.toLocaleString('fr-FR');
+  const total=profiles.length;
+  const recherche=(document.getElementById('memberSearch').value||'').trim().toLowerCase();
+  if(recherche){
+    const n=profiles.filter(p=>p.username&&p.username.toLowerCase().includes(recherche)).length;
+    el.innerHTML='<b>'+fr(n)+'</b> membre'+(n>1?'s':'')+' trouvé'+(n>1?'s':'')+' sur '+fr(total)+' inscrit'+(total>1?'s':'');
+    return;
+  }
+  const depuis=ms=>profiles.filter(p=>p.last_seen_at&&Date.now()-new Date(p.last_seen_at).getTime()<ms).length;
+  const semaine=depuis(7*86400000), enLigne=depuis(10*60000);
+  el.innerHTML='<b>'+fr(total)+'</b> inscrit'+(total>1?'s':'')
+    +(semaine?' · '+fr(semaine)+' actif'+(semaine>1?'s':'')+' cette semaine':'')
+    +(enLigne?' · <span class="members-en-ligne">'+fr(enLigne)+' en ligne</span>':'');
+}
 async function loadMembers(){
   const grid=document.getElementById('membersGrid');
   grid.innerHTML='<div style="padding:20px;color:var(--muted);font-family:Inter,monospace;font-size:13px;">Chargement...</div>';
-  const {data:profiles}=await sb.from('profiles').select('id,username,collection_public,avatar_url,avatar_position,last_seen_at');
+  // lireTout : au-delà de 1000 inscrits, une requête simple s'arrêterait à 1000
+  const {data:profiles}=await lireTout(()=>sb.from('profiles').select('id,username,collection_public,avatar_url,avatar_position,last_seen_at'));
   if(!profiles||profiles.length===0){ grid.innerHTML='<div class="empty">Aucun membre.</div>'; return; }
+  afficherCompteurMembres(profiles);
   // Compter les films par membre — requêtes séparées pour contourner la RLS
   // On utilise count:'exact' + head:true : Supabase renvoie juste le nombre total de lignes
   // (sans les récupérer), donc le chiffre est toujours exact même si la collection dépasse
@@ -9943,6 +10054,602 @@ async function loadMembers(){
     });
   });
 }
+// ── TA VIDÉOTHÈQUE DE L'ANNÉE (bilan façon « story ») ──
+// Proposé en décembre et en janvier : bilan de l'année qui se termine (en janvier, celle qui vient de finir).
+// Tout est calculé à l'ouverture : le rayon (déjà chargé dans `collection`) + quelques comptages en base.
+// Rien n'est enregistré, sauf « déjà vu » sur cet appareil (localStorage wrappedVu_<année>).
+const WRAPPED_DUREE = 7000; // durée d'un écran (ms) avant de passer au suivant
+const WRAPPED_MOIS = ['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+const WRAPPED_MOIS_LONG = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+let wrappedEtat = null; // {an, ecrans, i, minuteur, S, image}
+
+function wrappedAnnee(){ const d = new Date(); return d.getMonth()===0 ? d.getFullYear()-1 : d.getFullYear(); }
+function wrappedDisponible(){ const m = new Date().getMonth(); return m===11 || m===0; }
+function wrappedVu(){ try{ return localStorage.getItem('wrappedVu_'+wrappedAnnee())==='1'; }catch(e){ return false; } }
+
+// Bandeau en haut de l'accueil + carte des Extras (seulement en décembre et janvier)
+function afficherAccesWrapped(){
+  const dispo = !!currentUser && wrappedDisponible();
+  const an = wrappedAnnee();
+  const carte = document.getElementById('extrasCardWrapped');
+  if(carte){
+    carte.style.display = dispo ? '' : 'none';
+    carte.querySelectorAll('.wrapped-an').forEach(s=>s.textContent = an);
+  }
+  const el = document.getElementById('accueilWrapped');
+  if(!el) return;
+  if(!dispo){ el.innerHTML = ''; return; }
+  const vu = wrappedVu();
+  el.innerHTML = '<button type="button" class="wrapped-acces'+(vu?' vu':'')+'" onclick="ouvrirWrapped()">'
+    + '<span class="wrapped-acces-icone">🎞️</span>'
+    + '<span class="wrapped-acces-texte"><b>Ta Vidéothèque '+an+'</b>'
+    + '<span>'+(vu ? 'Revois ton année ciné et partage ta carte' : 'Ton année de collectionneur est prête : formats, réalisateurs, trésors…')+'</span></span>'
+    + '<span class="wrapped-acces-go">'+(vu ? 'Revoir' : 'Découvrir')+' ›</span></button>';
+}
+
+// Compte les valeurs d'une liste, du plus fréquent au moins fréquent : [[valeur, nombre], …]
+function wrappedCompter(liste, valeurs){
+  const m = new Map();
+  liste.forEach(x=>(valeurs(x)||[]).forEach(v=>{ if(v!=='' && v!=null) m.set(v, (m.get(v)||0)+1); }));
+  return [...m].sort((a,b)=>b[1]-a[1]);
+}
+const wrappedListe = s => String(s||'').split(',').map(x=>x.trim()).filter(x=>x && x!=='·');
+const wrappedAnFilm = it => { const y = parseInt(it.year, 10); return y>1880 && y<2100 ? y : null; };
+const wrappedPluriel = (n, mot, motPl) => n+' '+(n>1 ? (motPl||mot+'s') : mot);
+const wrappedFr = n => Number(n).toLocaleString('fr-FR');
+
+async function wrappedCalculer(an){
+  const me = currentUser.id;
+  const debut = new Date(an,0,1), fin = new Date(an+1,0,1);
+  const debutIso = debut.toISOString(), finIso = fin.toISOString();
+  const tous = collection.slice();
+  const annee = tous.filter(it=>it.createdAt && new Date(it.createdAt)>=debut && new Date(it.createdAt)<fin);
+  const S = {an, pseudo:(currentProfile && currentProfile.username) || 'toi', total:tous.length, n:annee.length, surAnnee:annee.length>0};
+  // Rien d'ajouté cette année : on parle de tout le rayon
+  const base = S.surAnnee ? annee : tous;
+  S.base = base;
+  S.mois = Array(12).fill(0);
+  annee.forEach(it=>S.mois[new Date(it.createdAt).getMonth()]++);
+  S.moisTop = S.mois.indexOf(Math.max(...S.mois));
+  S.formats = wrappedCompter(base, it=>[it.format]);
+  S.reals = wrappedCompter(base, it=>wrappedListe(it.directors));
+  S.genres = wrappedCompter(base, it=>wrappedListe(it.genres));
+  S.decennies = wrappedCompter(base, it=>{ const y = wrappedAnFilm(it); return y ? [Math.floor(y/10)*10] : []; });
+  S.steel = base.filter(it=>it.isSteelbook).length;
+  S.series = base.filter(it=>it.isSeries).length;
+  const avecValeur = tous.filter(it=>Number(it.estimatedValue)>0);
+  S.valeurTotale = avecValeur.reduce((s,it)=>s+Number(it.estimatedValue), 0);
+  S.tresor = avecValeur.sort((a,b)=>Number(b.estimatedValue)-Number(a.estimatedValue))[0] || null;
+  S.doyen = tous.filter(wrappedAnFilm).sort((a,b)=>wrappedAnFilm(a)-wrappedAnFilm(b))[0] || null;
+
+  // Comptages en base, chacun facultatif (une table absente ne doit rien casser)
+  const ok = r => (r && !r.error) ? r : null;
+  const compte = (table, col='user_id') => sb.from(table).select('id', {count:'exact', head:true})
+    .eq(col, me).gte('created_at', debutIso).lt('created_at', finIso)
+    .then(r=>ok(r) ? (r.count||0) : null, ()=>null);
+  const realTop = S.reals[0] && S.reals[0][1]>=2 ? S.reals[0][0] : null;
+  const [quiz, quizG, commu, nbMembres, coms, notes, msgs, reacs, posts, cartes, photo, jumeau] = await Promise.all([
+    sb.from('quiz_parties').select('jour,ok,points,repondu_at').eq('user_id', me).gte('jour', an+'-01-01').lt('jour', (an+1)+'-01-01')
+      .then(r=>ok(r) ? r.data||[] : null, ()=>null),
+    sb.rpc('quiz_classement').then(r=>ok(r) ? (r.data||[]).find(x=>x.user_id===me)||null : null, ()=>null),
+    lireTout(()=>sb.from('collection').select('id,user_id,tmdb_id,title,poster_url').gte('created_at', debutIso).lt('created_at', finIso))
+      .then(r=>ok(r) ? r.data||[] : null, ()=>null),
+    sb.from('profiles').select('id', {count:'exact', head:true}).then(r=>ok(r) ? r.count : null, ()=>null),
+    compte('commentaires'), compte('film_note_comments'), compte('messages', 'from_user_id'), compte('reactions'), compte('posts'),
+    sb.from('user_cards').select('card_id', {count:'exact', head:true}).eq('user_id', me).then(r=>ok(r) ? (r.count||0) : null, ()=>null),
+    realTop ? tmdbFileJson('https://api.themoviedb.org/3/search/person?api_key='+TMDB_KEY+'&language=fr-FR&query='+encodeURIComponent(realTop))
+      .then(d=>{ const p = (d.results||[]).find(x=>x.profile_path); return p ? 'https://image.tmdb.org/t/p/w342'+p.profile_path : null; }, ()=>null) : null,
+    wrappedJumeau().catch(e=>{ console.warn('Jumeau ciné non calculé :', e); return null; })
+  ]);
+  S.jumeau = jumeau;
+  S.realPhoto = photo;
+
+  if(quiz){
+    const joues = quiz.filter(q=>q.repondu_at);
+    S.quiz = {parties:joues.length, bonnes:joues.filter(q=>q.ok).length, points:joues.reduce((s,q)=>s+(q.points||0), 0),
+              record:quizG ? (quizG.serie_record||0) : 0};
+  }
+  S.social = {coms:(coms||0)+(notes||0), msgs:msgs||0, reacs:reacs||0, posts:posts||0, cartes:cartes||0};
+
+  if(commu){
+    const parMembre = new Map();
+    commu.forEach(r=>parMembre.set(r.user_id, (parMembre.get(r.user_id)||0)+1));
+    const mien = parMembre.get(me) || 0;
+    S.commuTotal = commu.length;
+    S.commuMembres = parMembre.size;
+    if(mien){
+      S.rang = 1 + [...parMembre.values()].filter(n=>n>mien).length;
+      if(nbMembres && nbMembres>1){
+        const autantOuPlus = [...parMembre.values()].filter(n=>n>=mien).length; // moi compris
+        S.depasse = Math.round((nbMembres - autantOuPlus) / (nbMembres - 1) * 100);
+      }
+    }
+    // Le film rangé par le plus de membres différents
+    const parFilm = new Map();
+    commu.filter(r=>r.tmdb_id).forEach(r=>{
+      if(!parFilm.has(r.tmdb_id)) parFilm.set(r.tmdb_id, {title:r.title, poster:r.poster_url, membres:new Set()});
+      const f = parFilm.get(r.tmdb_id);
+      f.membres.add(r.user_id);
+      if(!f.poster && r.poster_url) f.poster = r.poster_url;
+    });
+    const top = [...parFilm.values()].sort((a,b)=>b.membres.size-a.membres.size)[0];
+    if(top && top.membres.size>=2) S.filmCommu = {title:top.title, poster:top.poster, n:top.membres.size};
+  }
+  S.profil = wrappedProfil(S);
+  return S;
+}
+
+// « Ton jumeau ciné » : le membre dont le rayon ressemble le plus au tien (sur tout le rayon, pas seulement l'année).
+// Score = films en commun / √(taille de son rayon × taille du tien) : un très gros rayon ne gagne pas d'office.
+// On ne retient ni les rayons privés, ni les membres bloqués, ni moins de 3 films en commun.
+async function wrappedJumeau(){
+  const me = currentUser.id;
+  const cle = it => (it.isSeries ? 'tv:' : 'movie:') + it.tmdbId;
+  const mesFilms = new Map();
+  collection.forEach(it=>{ if(it.tmdbId) mesFilms.set(cle(it), it); });
+  if(mesFilms.size < 3) return null;
+  const ids = [...new Set(collection.filter(it=>it.tmdbId).map(it=>it.tmdbId))];
+  const paquets = [];
+  for(let i=0; i<ids.length && i<3000; i+=150) paquets.push(ids.slice(i, i+150));
+  const lignes = [];
+  for(let i=0; i<paquets.length; i+=4){ // 4 requêtes à la fois
+    const res = await Promise.all(paquets.slice(i, i+4).map(p=>lireTout(()=>sb.from('collection').select('id,user_id,tmdb_id,is_series').in('tmdb_id', p).neq('user_id', me))));
+    res.forEach(r=>{ if(r.error) throw r.error; lignes.push(...(r.data||[])); });
+  }
+  const communs = new Map(), proprios = new Map(); // membre → Set(films) ; film → nombre de membres
+  lignes.forEach(r=>{
+    const k = (r.is_series ? 'tv:' : 'movie:') + r.tmdb_id;
+    if(!mesFilms.has(k) || estBloque(r.user_id)) return;
+    if(!communs.has(r.user_id)) communs.set(r.user_id, new Set());
+    const s = communs.get(r.user_id);
+    if(!s.has(k)){ s.add(k); proprios.set(k, (proprios.get(k)||0)+1); }
+  });
+  const candidats = [...communs].filter(c=>c[1].size>=3).sort((a,b)=>b[1].size-a[1].size).slice(0,12);
+  if(!candidats.length) return null;
+  const [{data:profils}, tailles] = await Promise.all([
+    sb.from('profiles').select('id,username,avatar_url,avatar_position,collection_public').in('id', candidats.map(c=>c[0])),
+    Promise.all(candidats.map(c=>sb.from('collection').select('id', {count:'exact', head:true}).eq('user_id', c[0]).then(r=>r.count||c[1].size, ()=>c[1].size)))
+  ]);
+  const parId = new Map((profils||[]).map(p=>[p.id, p]));
+  let meilleur = null;
+  candidats.forEach(([uid, films], i)=>{
+    const p = parId.get(uid);
+    if(!p || p.collection_public===false) return;
+    const score = films.size / Math.sqrt(Math.max(tailles[i], films.size) * mesFilms.size);
+    if(!meilleur || score>meilleur.score) meilleur = {uid, pseudo:p.username, avatar:p.avatar_url, position:p.avatar_position, films, score, taille:tailles[i]};
+  });
+  if(!meilleur) return null;
+  // Les films en commun les plus « rares » d'abord (ceux que peu de membres ont) : ce sont eux qui vous rapprochent
+  meilleur.exemples = [...meilleur.films].map(k=>mesFilms.get(k))
+    .sort((a,b)=>(proprios.get(cle(a))-proprios.get(cle(b))) || ((b.posterUrl?1:0)-(a.posterUrl?1:0))).slice(0,3);
+  meilleur.nb = meilleur.films.size;
+  return meilleur;
+}
+function wrappedVoirJumeau(){
+  const j = wrappedEtat && wrappedEtat.S && wrappedEtat.S.jumeau;
+  if(!j) return;
+  fermerWrapped();
+  openMemberCollection(j.uid, j.pseudo);
+}
+
+// « Profil de collectionneur » : un titre amusant tiré du rayon
+function wrappedProfil(S){
+  const n = S.base.length || 1;
+  const f = S.formats[0] && S.formats[0][0];
+  const g = ((S.genres[0] && S.genres[0][0]) || '').toLowerCase();
+  const dec = S.decennies[0] && S.decennies[0][0];
+  if(!S.total) return {titre:'Collectionneur en devenir', texte:'Ton rayon n\'attend plus que toi. L\'an prochain sera le tien.'};
+  if(f==='VHS') return {titre:'Gardien des VHS', texte:'Rembobiner avant de rendre : pour toi, c\'est une philosophie.'};
+  if(f==='LASERDISC') return {titre:'Seigneur du Laser Disc', texte:'Un format rare pour un collectionneur rare.'};
+  if(S.steel/n >= 0.2) return {titre:'Chasseur de SteelBook', texte:'Le métal brillant n\'a aucun secret pour toi.'};
+  if(f==='BLURAY4K') return {titre:'Puriste de la 4K', texte:'Rien en dessous de l\'Ultra HD : tes yeux te disent merci.'};
+  if(g.includes('horreur')) return {titre:'Âme damnée de l\'horreur', texte:'Les lumières éteintes, le cœur qui bat : ton terrain de jeu.'};
+  if(g.includes('science')) return {titre:'Explorateur de mondes', texte:'Vaisseaux, robots et futurs possibles remplissent ton rayon.'};
+  if(g.includes('animation')) return {titre:'Rêveur animé', texte:'L\'animation, ce n\'est pas que pour les enfants, et tu le prouves.'};
+  if(g.includes('comédie')) return {titre:'Roi du rire', texte:'Ton rayon est la meilleure thérapie qui soit.'};
+  if(g.includes('thriller') || g.includes('crime')) return {titre:'Détective de salon', texte:'Suspense, enquêtes, rebondissements : tu ne lâches rien.'};
+  if(dec && dec<1980) return {titre:'Cinéphile de patrimoine', texte:'Les classiques ne vieillissent pas, surtout chez toi.'};
+  if(dec===1980) return {titre:'Enfant des années 80', texte:'Synthés, néons et jaquettes cultes : tu y es resté.'};
+  if(dec===1990) return {titre:'Nostalgique des années 90', texte:'L\'âge d\'or du vidéoclub vit encore dans ton salon.'};
+  if(S.series/n >= 0.3) return {titre:'Marathonien des séries', texte:'Encore un épisode ? Toujours.'};
+  if(f==='DVD') return {titre:'Fidèle du DVD', texte:'Le format qui a tout changé, et qui tient toujours la route.'};
+  return {titre:'Collectionneur éclectique', texte:'Un peu de tout, beaucoup de bon : ton rayon a du goût.'};
+}
+
+function wrappedAffiche(it, grande){
+  const src = it && (it.posterUrl || it.poster);
+  return src ? '<img src="'+escHtml(src)+'" alt="" loading="lazy" onerror="wrappedImgKo(this)"'+(grande?' class="grande"':'')+'>'
+             : '<div class="w-affiche-vide">'+escHtml((it && (it.title||'')) || '')+'</div>';
+}
+// Affiche introuvable : une case vide plutôt qu'une image cassée
+function wrappedImgKo(img){ const d = document.createElement('div'); d.className = 'w-affiche-vide' + (img.classList.contains('grande') ? ' grande' : ''); img.replaceWith(d); }
+const wrappedAnim = (html, d) => '<div class="w-anim" style="--d:'+d+'s">'+html+'</div>';
+
+// Liste des écrans (ceux sans données sont sautés)
+function wrappedEcrans(S){
+  const E = [];
+  const ajout = (fond, html, extra) => E.push(Object.assign({fond, html}, extra||{}));
+  const s = S.surAnnee;
+  const ouRayon = s ? 'tes ajouts de l\'année' : 'ton rayon';
+
+  E.push(wrappedEcranIntro(S.an, S.pseudo));
+
+  // Le rayon
+  if(!S.total){
+    ajout(['#3a0624','#120a2e'], wrappedAnim('<div class="w-sur">Ton rayon</div>',0)
+      + wrappedAnim('<div class="w-titre">Encore vide…</div>',.2)
+      + wrappedAnim('<div class="w-texte">Ajoute tes premiers films, et l\'an prochain ton bilan sera bien rempli. Les membres, eux, n\'ont pas chômé…</div>',.4));
+  } else if(s){
+    const max = Math.max(...S.mois, 1);
+    const barres = S.mois.map((n,i)=>'<div class="'+(i===S.moisTop?'top':'')+'"><b style="height:'+Math.max(3, Math.round(n/max*100))+'%;--d:'+(.5+i*.05)+'s"></b>'+WRAPPED_MOIS[i].slice(0,1).toUpperCase()+'</div>').join('');
+    ajout(['#3a0624','#120a2e'], wrappedAnim('<div class="w-sur">Cette année</div>',0)
+      + wrappedAnim('<div class="w-grand" data-compte="'+S.n+'">'+S.n+'</div>',.15)
+      + wrappedAnim('<div class="w-titre">'+(S.n>1?'films rangés':'film rangé')+' dans ton rayon</div>',.3)
+      + '<div class="w-mois">'+barres+'</div>'
+      + wrappedAnim('<div class="w-texte">C\'est en <b>'+WRAPPED_MOIS_LONG[S.moisTop]+'</b> que tu as le plus craqué : '+wrappedPluriel(S.mois[S.moisTop],'film')+'.<br>Ton rayon compte maintenant '+wrappedFr(S.total)+' titres.</div>',1.1));
+  } else {
+    ajout(['#3a0624','#120a2e'], wrappedAnim('<div class="w-sur">Ton rayon</div>',0)
+      + wrappedAnim('<div class="w-grand" data-compte="'+S.total+'">'+S.total+'</div>',.15)
+      + wrappedAnim('<div class="w-titre">titres dans ton rayon</div>',.3)
+      + wrappedAnim('<div class="w-texte">Pas d\'ajout cette année… mais quelle collection !</div>',.5));
+  }
+
+  // Le format
+  if(S.formats.length){
+    const total = S.formats.reduce((t,f)=>t+f[1], 0);
+    const top = S.formats[0][0];
+    const phrases = {VHS:'Le grain, les jaquettes, le bruit du magnéto : tu as le goût du vrai.',
+      DVD:'Le DVD, fidèle compagnon des soirées depuis plus de 25 ans.',
+      BLURAY:'Netteté et bonus à gogo : le Blu-ray reste ton terrain de jeu.',
+      BLURAY4K:'Rien en dessous de la 4K : tes yeux te remercient.',
+      LASERDISC:'Le Laser Disc ! Tu fais partie d\'un club très fermé.'};
+    const barres = S.formats.slice(0,5).map((f,i)=>{
+      const pct = Math.round(f[1]/total*100);
+      return '<div class="w-format"><span>'+escHtml(fmtLabel(f[0]))+'</span><i style="width:'+Math.max(4,pct*0.62)+'%;--d:'+(.5+i*.12)+'s"></i><em>'+pct+' %</em></div>';
+    }).join('');
+    ajout(['#062a33','#0b0b2a'], wrappedAnim('<div class="w-sur">Ton format de cœur</div>',0)
+      + wrappedAnim('<div class="w-titre w-titre-xl">'+escHtml(fmtLabel(top))+'</div>',.15)
+      + '<div class="w-formats">'+barres+'</div>'
+      + wrappedAnim('<div class="w-texte">'+escHtml(phrases[top]||'Un format choisi avec soin.')+'</div>',1));
+  }
+
+  // Le réalisateur
+  if(S.reals[0] && S.reals[0][1]>=2){
+    const [nom, nb] = S.reals[0];
+    const films = S.base.filter(it=>wrappedListe(it.directors).includes(nom)).slice(0,3);
+    ajout(['#2b1a05','#1a0610'], wrappedAnim('<div class="w-sur">Ton réalisateur</div>',0)
+      + (S.realPhoto ? wrappedAnim('<img class="w-photo" src="'+escHtml(S.realPhoto)+'" alt="">',.15) : '')
+      + wrappedAnim('<div class="w-titre">'+escHtml(nom)+'</div>',.3)
+      + wrappedAnim('<div class="w-texte">'+nb+' de ses films dans '+ouRayon+'.</div>',.45)
+      + wrappedAnim('<div class="w-affiches">'+films.map(f=>wrappedAffiche(f)).join('')+'</div>',.6),
+      {img:(films.find(f=>f.posterUrl)||{}).posterUrl});
+  }
+
+  // Genre et décennie
+  if(S.genres.length || S.decennies.length){
+    let html = '';
+    if(S.genres.length){
+      const [g, nb] = S.genres[0];
+      html += wrappedAnim('<div class="w-sur">Ton genre</div>',0)
+        + wrappedAnim('<div class="w-titre w-titre-xl">'+escHtml(g)+'</div>',.15)
+        + wrappedAnim('<div class="w-texte">'+Math.round(nb/S.base.length*100)+' % de '+ouRayon+(S.genres[1]?', devant '+escHtml(S.genres[1][0].toLowerCase()):'')+'.</div>',.3);
+    }
+    if(S.decennies.length){
+      const dec = S.decennies[0][0];
+      const nomDec = dec>=2000 ? 'années '+dec : 'années '+String(dec).slice(2);
+      const films = S.base.filter(it=>{ const y = wrappedAnFilm(it); return y && Math.floor(y/10)*10===dec && it.posterUrl; }).slice(0,3);
+      html += wrappedAnim('<div class="w-sur" style="margin-top:28px;">Ta décennie</div>',.5)
+        + wrappedAnim('<div class="w-titre">Les '+nomDec+'</div>',.65)
+        + wrappedAnim('<div class="w-affiches">'+films.map(f=>wrappedAffiche(f)).join('')+'</div>',.8);
+    }
+    ajout(['#1d0636','#05222a'], html);
+  }
+
+  // Le trésor et le doyen
+  if(S.tresor){
+    const t = S.tresor;
+    ajout(['#2e2205','#0a0a14'], wrappedAnim('<div class="w-sur">Ta pièce maîtresse</div>',0)
+      + wrappedAnim('<div class="w-affiches">'+wrappedAffiche(t, true)+'</div>',.15)
+      + wrappedAnim('<div class="w-titre">'+escHtml(t.title)+'</div>',.3)
+      + wrappedAnim('<div class="w-texte">Estimée à <b class="w-or">'+escHtml(prixFr(Number(t.estimatedValue)))+'</b>'+(t.format?' en '+escHtml(fmtLabel(t.format)):'')+'.<br>Valeur totale estimée de ton rayon : <b class="w-or">'+escHtml(prixFr(Math.round(S.valeurTotale)))+'</b></div>',.45)
+      + (S.doyen && S.doyen!==t ? wrappedAnim('<div class="w-texte w-petit">Ton doyen : « '+escHtml(S.doyen.title)+' » ('+wrappedAnFilm(S.doyen)+')</div>',.6) : ''),
+      {img:t.posterUrl});
+  } else if(S.doyen){
+    const d = S.doyen, age = S.an - wrappedAnFilm(d);
+    ajout(['#2e2205','#0a0a14'], wrappedAnim('<div class="w-sur">Le doyen de ton rayon</div>',0)
+      + wrappedAnim('<div class="w-affiches">'+wrappedAffiche(d, true)+'</div>',.15)
+      + wrappedAnim('<div class="w-titre">'+escHtml(d.title)+'</div>',.3)
+      + wrappedAnim('<div class="w-texte">Sorti en '+wrappedAnFilm(d)+' : '+wrappedPluriel(age,'an')+' et toujours en rayon.</div>',.45),
+      {img:d.posterUrl});
+  }
+
+  // Le quiz
+  if(S.quiz && S.quiz.parties){
+    const q = S.quiz;
+    ajout(['#062e1a','#0a0a1e'], wrappedAnim('<div class="w-sur">Quiz du jour</div>',0)
+      + wrappedAnim('<div class="w-grand" data-compte="'+q.bonnes+'">'+q.bonnes+'</div>',.15)
+      + wrappedAnim('<div class="w-titre">'+(q.bonnes>1?'films trouvés':'film trouvé')+'</div>',.3)
+      + '<div class="w-tuiles">'
+      + wrappedAnim('<div class="w-tuile"><b>'+wrappedFr(q.parties)+'</b><span>'+(q.parties>1?'parties jouées':'partie jouée')+'</span></div>',.45)
+      + wrappedAnim('<div class="w-tuile"><b>'+wrappedFr(q.points)+'</b><span>points</span></div>',.55)
+      + (q.record ? wrappedAnim('<div class="w-tuile"><b>🔥 '+q.record+'</b><span>jours de série record</span></div>',.65) : '')
+      + wrappedAnim('<div class="w-tuile"><b>'+Math.round(q.bonnes/q.parties*100)+' %</b><span>de réussite</span></div>',.75)
+      + '</div>');
+  }
+
+  // Côté communauté (moi)
+  const so = S.social;
+  const tuiles = [[so.coms,'commentaire','commentaires'],[so.reacs,'réaction donnée','réactions données'],[so.msgs,'message envoyé','messages envoyés'],
+                  [so.posts,'publication sur Le Mur','publications sur Le Mur'],[so.cartes,'carte dans ton album','cartes dans ton album']].filter(t=>t[0]>0);
+  if(tuiles.length || S.rang){
+    let html = wrappedAnim('<div class="w-sur">Toi et la communauté</div>',0);
+    if(S.rang) html += wrappedAnim('<div class="w-grand">n°'+S.rang+'</div>',.15)
+      + wrappedAnim('<div class="w-titre">des ajouts de l\'année</div>',.3)
+      + (S.depasse>=30 ? wrappedAnim('<div class="w-texte">Tu as rangé plus de films que '+S.depasse+' % des membres.</div>',.4) : '');
+    else html += wrappedAnim('<div class="w-titre">Tu as fait vivre le club</div>',.15);
+    if(tuiles.length) html += '<div class="w-tuiles">'+tuiles.slice(0,4).map((t,i)=>wrappedAnim('<div class="w-tuile"><b>'+wrappedFr(t[0])+'</b><span>'+(t[0]>1?t[2]:t[1])+'</span></div>', .5+i*.1)).join('')+'</div>';
+    ajout(['#2e0618','#081a2e'], html);
+  }
+
+  // Le jumeau ciné
+  if(S.jumeau){
+    const j = S.jumeau;
+    const pos = /^[0-9.%\s]+$/.test(j.position||'') ? j.position : '50% 25%';
+    const avatar = j.avatar ? '<img class="w-photo w-jumeau-photo" src="'+escHtml(j.avatar)+'" alt="" style="object-position:'+escHtml(pos)+';" onerror="this.remove()">'
+                            : '<div class="w-photo w-jumeau-photo w-jumeau-initiale">'+escHtml((j.pseudo||'?').slice(0,1).toUpperCase())+'</div>';
+    const pct = Math.min(99, Math.max(1, Math.round(j.score*100)));
+    ajout(['#062a2a','#2a0628'], wrappedAnim('<div class="w-sur">Ton jumeau ciné</div>',0)
+      + wrappedAnim(avatar,.15)
+      + wrappedAnim('<div class="w-titre">'+escHtml(j.pseudo)+'</div>',.3)
+      + wrappedAnim('<div class="w-texte"><b>'+wrappedPluriel(j.nb,'film')+' en commun</b> dans vos rayons · '+pct+' % d\'affinité.<br>Vous vous êtes retrouvés sur :</div>',.45)
+      + wrappedAnim('<div class="w-affiches">'+j.exemples.map(f=>wrappedAffiche(f)).join('')+'</div>',.6)
+      + wrappedAnim('<div class="w-actions"><button type="button" onclick="wrappedVoirJumeau()">👀 Voir son rayon</button></div>',.75),
+      {img:(j.exemples.find(f=>f.posterUrl)||{}).posterUrl});
+  }
+
+  // Tous ensemble
+  if(S.commuTotal){
+    const f = S.filmCommu;
+    ajout(['#0a1f3a','#2a0630'], wrappedAnim('<div class="w-sur">Tous ensemble</div>',0)
+      + wrappedAnim('<div class="w-grand" data-compte="'+S.commuTotal+'">'+wrappedFr(S.commuTotal)+'</div>',.15)
+      + wrappedAnim('<div class="w-titre">films rangés par '+wrappedPluriel(S.commuMembres,'membre')+' en '+S.an+'</div>',.3)
+      + (f ? wrappedAnim('<div class="w-affiches">'+wrappedAffiche(f)+'</div>',.5)
+           + wrappedAnim('<div class="w-texte">Le film le plus rangé : « '+escHtml(f.title)+' », dans '+f.n+' rayons.</div>',.6) : ''),
+      {img:f && f.poster});
+  }
+
+  // Le profil, puis la carte à partager
+  ajout(['#3a0430','#033040'], wrappedAnim('<div class="w-sur">Ton profil de collectionneur '+S.an+'</div>',0)
+    + wrappedAnim('<div class="w-profil">'+escHtml(S.profil.titre)+'</div>',.35)
+    + wrappedAnim('<div class="w-texte">'+escHtml(S.profil.texte)+'</div>',.7));
+  ajout(['#120318','#04141c'], wrappedAnim('<div class="w-sur">Ta carte '+S.an+'</div>',0)
+    + wrappedAnim('<div class="w-carte" id="wrappedCarte">Préparation de ta carte…</div>',.15)
+    + wrappedAnim('<div class="w-actions">'
+      + '<button type="button" class="primary" onclick="wrappedPartager()">📤 Partager</button>'
+      + '<button type="button" onclick="wrappedTelecharger()">⬇️ Enregistrer</button>'
+      + '<button type="button" onclick="wrappedAller(0)">↺ Revoir</button></div>',.3), {final:true});
+  return E;
+}
+
+function wrappedEcranIntro(an, pseudo){
+  return {fond:['#2a0530','#061a2e'], html:
+    wrappedAnim('<div class="w-neon">Ma Vidéothèque</div>',0)
+    + wrappedAnim('<div class="w-grand w-grand-an">'+an+'</div>',.25)
+    + wrappedAnim('<div class="w-texte">Salut <b>'+escHtml(pseudo)+'</b> ! Voici ton année de collectionneur.</div>',.6)
+    + '<div class="w-astuce">Touche à droite pour avancer, à gauche pour revenir</div>'};
+}
+
+async function ouvrirWrapped(){
+  if(!currentUser) return;
+  wrappedArreterMinuteur();
+  const an = wrappedAnnee();
+  const pseudo = (currentProfile && currentProfile.username) || '';
+  const etat = wrappedEtat = {an, i:0, ecrans:[wrappedEcranIntro(an, pseudo)], S:null, image:null, pret:false};
+  document.getElementById('overlayWrapped').classList.add('open');
+  document.body.classList.add('modal-open');
+  wrappedAfficher(0);
+  try{ localStorage.setItem('wrappedVu_'+an, '1'); }catch(e){}
+  afficherAccesWrapped();
+  try{
+    const S = await wrappedCalculer(an);
+    if(wrappedEtat !== etat) return; // fermé ou relancé entre-temps
+    etat.S = S; etat.ecrans = wrappedEcrans(S); etat.pret = true;
+    wrappedDessinerBarres();
+    if(etat.attente){ etat.attente = false; wrappedAller(etat.i+1); }
+    wrappedPreparerImage(S, etat);
+  }catch(e){
+    console.warn('Bilan de l\'année non calculé :', e);
+    if(wrappedEtat === etat){ etat.ecrans.push({fond:['#2a0530','#061a2e'], final:true, html:'<div class="w-titre">Oups</div><div class="w-texte">Ton bilan n\'a pas pu être préparé. Réessaie dans un instant.</div>'}); etat.pret = true; wrappedDessinerBarres(); }
+  }
+}
+function fermerWrapped(){
+  wrappedArreterMinuteur();
+  wrappedEtat = null;
+  document.getElementById('overlayWrapped').classList.remove('open');
+  document.getElementById('wrappedEcran').innerHTML = '';
+  if(!document.querySelector('.overlay.open')) document.body.classList.remove('modal-open');
+}
+function wrappedArreterMinuteur(){ if(wrappedEtat && wrappedEtat.minuteur){ clearTimeout(wrappedEtat.minuteur); wrappedEtat.minuteur = null; } }
+
+function wrappedDessinerBarres(){
+  const e = wrappedEtat; if(!e) return;
+  document.getElementById('wrappedBarres').innerHTML = e.ecrans.map((x,i)=>
+    '<div class="wrapped-barre'+(i<e.i?' fait':i===e.i&&!x.final?' encours':i===e.i?' fait':'')+'" style="--duree:'+WRAPPED_DUREE+'ms"><i></i></div>').join('');
+}
+function wrappedAfficher(i){
+  const e = wrappedEtat; if(!e) return;
+  e.i = i;
+  const ec = e.ecrans[i];
+  const box = document.getElementById('wrappedEcran');
+  box.style.setProperty('--w1', ec.fond[0]);
+  box.style.setProperty('--w2', ec.fond[1]);
+  box.innerHTML = (ec.img ? '<div class="wrapped-fond" style="background-image:url(\''+escHtml(ec.img)+'\')"></div>' : '') + ec.html;
+  wrappedDessinerBarres();
+  // Les grands nombres défilent de 0 à leur valeur
+  box.querySelectorAll('[data-compte]').forEach(el=>{
+    const cible = parseInt(el.dataset.compte, 10) || 0, t0 = performance.now();
+    const pas = t=>{ const p = Math.min(1, (t-t0)/1200); el.textContent = wrappedFr(Math.round(cible*(1-Math.pow(1-p,3)))); if(p<1 && el.isConnected) requestAnimationFrame(pas); };
+    requestAnimationFrame(pas);
+  });
+  if(ec.final && e.image) wrappedMontrerCarte();
+  wrappedArreterMinuteur();
+  if(!ec.final) e.minuteur = setTimeout(()=>wrappedAller(e.i+1), WRAPPED_DUREE);
+}
+function wrappedAller(i){
+  const e = wrappedEtat; if(!e) return;
+  if(i<0) i = 0;
+  if(i>=e.ecrans.length){
+    if(!e.pret){ e.attente = true; wrappedArreterMinuteur(); return; } // les stats arrivent : on attend
+    i = e.ecrans.length-1;
+    if(e.i===i) return;
+  }
+  wrappedAfficher(i);
+}
+
+// ── Carte à partager (image 1080 × 1920, format story Instagram) ──
+function wrappedChargerImage(url){
+  return new Promise(ok=>{
+    const im = new Image(); im.crossOrigin = 'anonymous';
+    const t = setTimeout(()=>ok(null), 6000);
+    im.onload = ()=>{ clearTimeout(t); ok(im); };
+    im.onerror = ()=>{ clearTimeout(t); ok(null); };
+    im.src = url;
+  });
+}
+async function wrappedPreparerImage(S, etat){
+  try{
+    await Promise.all(['400 100px "Bebas Neue"','400 60px "Tilt Neon"','700 40px Inter','400 30px Inter'].map(f=>document.fonts.load(f).catch(()=>null)));
+    // Affiches : seulement celles de TMDB (les autres sites refusent souvent d'être recopiés dans une image)
+    const vues = new Set(), urls = [];
+    const pousser = it=>{ const u = it && it.posterUrl; if(u && /^https:\/\/image\.tmdb\.org\//.test(u) && !vues.has(u) && urls.length<4){ vues.add(u); urls.push(u.replace(/\/t\/p\/[^/]+\//, '/t/p/w342/')); } };
+    pousser(S.tresor);
+    if(S.reals[0]) S.base.filter(it=>wrappedListe(it.directors).includes(S.reals[0][0])).forEach(pousser);
+    S.base.slice().sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||''))).forEach(pousser);
+    const images = (await Promise.all(urls.map(wrappedChargerImage))).filter(Boolean);
+    let blob = null;
+    try{ blob = await wrappedDessinerCarte(S, images); }
+    catch(e){ blob = await wrappedDessinerCarte(S, []); } // image refusée par le navigateur : la carte sans affiches
+    if(wrappedEtat !== etat) return;
+    etat.image = blob;
+    if(etat.ecrans[etat.i] && etat.ecrans[etat.i].final) wrappedMontrerCarte();
+  }catch(e){
+    console.warn('Carte du bilan non dessinée :', e);
+    const el = document.getElementById('wrappedCarte'); if(el) el.textContent = 'La carte n\'a pas pu être dessinée.';
+  }
+}
+function wrappedMontrerCarte(){
+  const e = wrappedEtat, el = document.getElementById('wrappedCarte');
+  if(!e || !e.image || !el) return;
+  if(!e.imageUrl) e.imageUrl = URL.createObjectURL(e.image);
+  el.textContent = '';
+  el.style.backgroundImage = 'url("'+e.imageUrl+'")';
+}
+function wrappedTexteAjuste(x, texte, max, taille, police){
+  let t = taille;
+  do{ x.font = police.replace('{t}', t); t -= 2; } while(x.measureText(texte).width>max && t>18);
+  if(x.measureText(texte).width<=max) return texte;
+  let s = texte; while(s.length>1 && x.measureText(s+'…').width>max) s = s.slice(0,-1);
+  return s+'…';
+}
+function wrappedRect(x, X, Y, W, H, r){ x.beginPath(); x.moveTo(X+r,Y); x.arcTo(X+W,Y,X+W,Y+H,r); x.arcTo(X+W,Y+H,X,Y+H,r); x.arcTo(X,Y+H,X,Y,r); x.arcTo(X,Y,X+W,Y,r); x.closePath(); }
+function wrappedLignes(x, texte, max){
+  const mots = texte.split(' '), lignes = [];
+  let l = '';
+  mots.forEach(m=>{ const essai = l ? l+' '+m : m; if(x.measureText(essai).width>max && l){ lignes.push(l); l = m; } else l = essai; });
+  if(l) lignes.push(l);
+  return lignes;
+}
+function wrappedDessinerCarte(S, images){
+  const W = 1080, H = 1920, c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const x = c.getContext('2d');
+  // Fond sombre et halos néon
+  const fond = x.createLinearGradient(0,0,0,H); fond.addColorStop(0,'#1a0420'); fond.addColorStop(.55,'#0d0d14'); fond.addColorStop(1,'#04151c');
+  x.fillStyle = fond; x.fillRect(0,0,W,H);
+  [[160,240,520,'rgba(255,46,136,.35)'],[940,1650,560,'rgba(46,230,255,.28)'],[900,520,380,'rgba(255,210,63,.12)']].forEach(([cx,cy,r,col])=>{
+    const g = x.createRadialGradient(cx,cy,0,cx,cy,r); g.addColorStop(0,col); g.addColorStop(1,'rgba(0,0,0,0)');
+    x.fillStyle = g; x.fillRect(0,0,W,H);
+  });
+  x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+  // Enseigne
+  x.font = '400 64px "Tilt Neon", sans-serif';
+  x.shadowColor = '#ff2e88'; x.shadowBlur = 34; x.fillStyle = '#fff5fa';
+  x.fillText('MA VIDÉOTHÈQUE', W/2, 170); x.fillText('MA VIDÉOTHÈQUE', W/2, 170);
+  x.shadowBlur = 0;
+  // Année
+  x.font = '400 300px "Bebas Neue", sans-serif';
+  const ga = x.createLinearGradient(260,0,820,0); ga.addColorStop(0,'#ff2e88'); ga.addColorStop(.5,'#ffd23f'); ga.addColorStop(1,'#2ee6ff');
+  x.fillStyle = ga; x.fillText(String(S.an), W/2, 450);
+  x.fillStyle = '#bff8ff';
+  x.fillText(wrappedTexteAjuste(x, S.pseudo, 900, 46, '700 {t}px Inter, sans-serif'), W/2, 530);
+  // Profil
+  x.fillStyle = '#ffffff';
+  const titre = wrappedTexteAjuste(x, S.profil.titre.toUpperCase(), 900, 86, '400 {t}px "Bebas Neue", sans-serif');
+  x.shadowColor = '#ff2e88'; x.shadowBlur = 24; x.fillText(titre, W/2, 660); x.shadowBlur = 0;
+  x.font = '400 32px Inter, sans-serif'; x.fillStyle = 'rgba(255,255,255,.78)';
+  wrappedLignes(x, S.profil.texte, 860).slice(0,2).forEach((l,i)=>x.fillText(l, W/2, 718+i*42));
+  // Affiches
+  let y = 820;
+  if(images.length){
+    const pw = 205, ph = 307, gap = 22, total = images.length*pw + (images.length-1)*gap;
+    images.forEach((im,i)=>{
+      const px = (W-total)/2 + i*(pw+gap);
+      x.save(); wrappedRect(x, px, y, pw, ph, 14); x.clip(); x.drawImage(im, px, y, pw, ph); x.restore();
+      x.strokeStyle = 'rgba(255,255,255,.18)'; x.lineWidth = 2; wrappedRect(x, px, y, pw, ph, 14); x.stroke();
+    });
+    y += ph + 60;
+  } else y += 40;
+  // Chiffres clés (4 cases)
+  const cases = [];
+  if(S.total) cases.push([S.surAnnee ? 'Films rangés en '+S.an : 'Titres dans le rayon', wrappedFr(S.surAnnee ? S.n : S.total)]);
+  if(S.formats.length) cases.push(['Format de cœur', fmtLabel(S.formats[0][0])]);
+  if(S.reals[0] && S.reals[0][1]>=2) cases.push(['Réalisateur', S.reals[0][0]]);
+  if(S.genres.length) cases.push(['Genre', S.genres[0][0]]);
+  if(S.decennies.length) cases.push(['Décennie', S.decennies[0][0]>=2000 ? String(S.decennies[0][0]) : 'Années '+String(S.decennies[0][0]).slice(2)]);
+  if(S.quiz && S.quiz.bonnes) cases.push(['Trouvés au quiz', wrappedFr(S.quiz.bonnes)]);
+  if(S.commuTotal) cases.push(['Rangés par le club', wrappedFr(S.commuTotal)]);
+  const cw = 470, ch = 190, cg = 24;
+  cases.slice(0,4).forEach((cs,i)=>{
+    const cx = (W - (cw*2+cg))/2 + (i%2)*(cw+cg), cy = y + Math.floor(i/2)*(ch+cg);
+    x.fillStyle = 'rgba(255,255,255,.07)'; wrappedRect(x, cx, cy, cw, ch, 22); x.fill();
+    x.strokeStyle = i%2 ? 'rgba(46,230,255,.45)' : 'rgba(255,46,136,.45)'; x.lineWidth = 2; wrappedRect(x, cx, cy, cw, ch, 22); x.stroke();
+    x.font = '600 26px Inter, sans-serif'; x.fillStyle = 'rgba(255,255,255,.65)';
+    x.fillText(wrappedTexteAjuste(x, cs[0].toUpperCase(), cw-40, 26, '600 {t}px Inter, sans-serif'), cx+cw/2, cy+58);
+    x.fillStyle = '#ffffff';
+    x.fillText(wrappedTexteAjuste(x, String(cs[1]).toUpperCase(), cw-40, 78, '400 {t}px "Bebas Neue", sans-serif'), cx+cw/2, cy+148);
+  });
+  // Pied
+  const hote = /^(localhost|127\.|$)/.test(location.hostname) ? '' : location.hostname;
+  x.font = '400 30px Inter, sans-serif'; x.fillStyle = 'rgba(255,255,255,.6)';
+  x.fillText(hote ? 'Fais ton bilan sur '+hote : 'Ma Vidéothèque · le club des collectionneurs', W/2, H-70);
+  return new Promise((ok, ko)=>{ try{ c.toBlob(b=>b ? ok(b) : ko(new Error('image vide')), 'image/png'); }catch(e){ ko(e); } });
+}
+async function wrappedPartager(){
+  const e = wrappedEtat; if(!e || !e.image) return;
+  const fichier = new File([e.image], 'ma-videotheque-'+e.an+'.png', {type:'image/png'});
+  if(navigator.canShare && navigator.canShare({files:[fichier]})){
+    try{ await navigator.share({files:[fichier], title:'Ma Vidéothèque '+e.an, text:'Mon année de collectionneur 🎞️'}); return; }
+    catch(err){ if(err && err.name==='AbortError') return; }
+  }
+  wrappedTelecharger();
+}
+function wrappedTelecharger(){
+  const e = wrappedEtat; if(!e || !e.image) return;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(e.image); a.download = 'ma-videotheque-'+e.an+'.png';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+}
+document.addEventListener('keydown', ev=>{
+  if(!wrappedEtat || !document.getElementById('overlayWrapped').classList.contains('open')) return;
+  if(ev.key==='ArrowRight' || ev.key===' '){ ev.preventDefault(); wrappedAller(wrappedEtat.i+1); }
+  else if(ev.key==='ArrowLeft'){ ev.preventDefault(); wrappedAller(wrappedEtat.i-1); }
+});
+document.getElementById('wrappedFermer').addEventListener('click', ev=>{ ev.stopPropagation(); fermerWrapped(); });
+document.getElementById('wrappedPrec').addEventListener('click', ()=>wrappedEtat && wrappedAller(wrappedEtat.i-1));
+document.getElementById('wrappedSuiv').addEventListener('click', ()=>wrappedEtat && wrappedAller(wrappedEtat.i+1));
+
+
 // ── BANNIÈRE PROFIL ──
 let pendingBannerUrl = null;
 
@@ -10091,6 +10798,7 @@ async function loadAccueil(){
   const feed = document.getElementById('accueilFeed');
   const strip = document.getElementById('accueilEnLigne');
   if(!feed || !currentUser) return;
+  try{ afficherAccesWrapped(); }catch(e){ console.warn('Accès au bilan de l\'année :', e); }
   if(!accueilEtat.items.length) feed.innerHTML = '<div class="activity-empty">Chargement...</div>';
   const depuis = new Date(Date.now()-30*86400000).toISOString();
 
