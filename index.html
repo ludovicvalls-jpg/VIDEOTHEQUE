@@ -1629,6 +1629,10 @@
   /* Écran « cadeau » avant le booster d'une carte spéciale */
   .cadeau-ecran{display:flex;flex-direction:column;align-items:center;text-align:center;padding:24px 20px;max-width:560px;animation:cadeauArrivee .6s cubic-bezier(.2,1.4,.4,1);}
   .cadeau-paquet{position:relative;font-size:120px;line-height:1;filter:drop-shadow(0 0 30px rgba(255,210,63,.55));animation:cadeauSecousse 2.4s ease-in-out .6s infinite;}
+  .cadeau-sur{font-size:14px;letter-spacing:3px;text-transform:uppercase;color:#bff8ff;margin-top:22px;}
+  .cadeau-sur + .cadeau-titre{margin-top:2px;}
+  .offrir-date{width:auto;margin:0;padding:4px 6px;font-size:13px;}
+  .card-etiquette{color:#ffd23f;}
   .cadeau-titre{font-family:'Bebas Neue',sans-serif;font-size:clamp(38px,9vw,60px);letter-spacing:2px;color:#ffd23f;margin-top:18px;text-shadow:0 0 18px rgba(255,210,63,.6);}
   .cadeau-mot{font-family:Inter,sans-serif;font-size:clamp(19px,4.6vw,26px);line-height:1.4;color:#fff;margin-top:14px;white-space:pre-line;overflow-wrap:anywhere;}
   .cadeau-signe{font-family:Inter,sans-serif;font-size:13px;color:var(--muted);margin-top:12px;}
@@ -2084,6 +2088,15 @@
   .w-carte{width:min(230px,56vw,calc((100dvh - 260px)*0.5625));aspect-ratio:9/16;border-radius:12px;box-shadow:0 10px 40px rgba(0,0,0,.7);background:#1c1c26 center/cover no-repeat;margin:4px auto 16px;display:flex;align-items:center;justify-content:center;font-size:13px;color:rgba(255,255,255,.6);padding:12px;}
   .w-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;}
   .w-actions button{font-size:14px;padding:10px 16px;}
+  .w-aide{font-size:12px;color:rgba(255,255,255,.6);margin-top:10px;max-width:300px;margin-left:auto;margin-right:auto;}
+  .w-insta{display:inline-block;margin-top:14px;font-size:13px;font-weight:600;color:#ffb3d6;text-decoration:none;pointer-events:auto;}
+  .w-insta:hover{color:#fff;}
+  /* Instagram du site : petite ligne discrète dans l'accueil */
+  .insta-suivre{display:flex;align-items:center;gap:10px;margin:0 0 14px;padding:9px 12px;border-radius:12px;border:1px solid var(--card-border);background:rgba(255,255,255,.03);font-size:13px;color:var(--muted);}
+  .insta-suivre a{color:var(--pink);font-weight:700;text-decoration:none;white-space:nowrap;}
+  .insta-suivre span{flex:1;min-width:0;}
+  .insta-suivre button{background:none;border:none;color:var(--muted);padding:2px 6px;margin:0;font-size:14px;cursor:pointer;}
+  a.hamburger-item{display:block;text-decoration:none;}
 
 </style>
 </head>
@@ -2195,6 +2208,7 @@
         <div class="hamburger-item" id="menuProfil">Mon Profil</div>
         <div class="hamburger-item" id="menuStats">Mes Stats</div>
         <div class="hamburger-item" id="menuInstaller" style="display:none;">📲 Installer l'appli</div>
+        <a class="hamburger-item" id="menuInstagram" href="https://www.instagram.com/mavideothequefr/" target="_blank" rel="noopener">📸 Suis-nous sur Instagram</a>
         <div class="hamburger-item" id="menuPleinEcran">Plein écran</div>
         <div class="hamburger-item hamburger-danger" id="menuLogout">Déconnexion</div>
       </div>
@@ -2300,7 +2314,11 @@
               <label class="card-speciale-case"><input type="radio" name="cardOffre" value="tous" checked> À tous les membres (ceux qui s'inscriront plus tard la recevront aussi)</label>
               <label class="card-speciale-case"><input type="radio" name="cardOffre" value="membre"> À un membre :
                 <input type="text" id="cardOffrePseudo" placeholder="Pseudo" maxlength="40" style="flex:1;min-width:120px;margin:0;"></label>
+              <label class="card-speciale-case"><input type="radio" name="cardOffre" value="jours"> Aux membres qui se connectent le
+                <input type="date" id="cardOffreDu" class="offrir-date"> jusqu'au <input type="date" id="cardOffreAu" class="offrir-date" title="Facultatif : laisse vide pour un seul jour"></label>
             </div>
+            <label class="card-speciale-case">Nom de la carte :
+              <input type="text" id="cardSpecialeNom" maxlength="30" placeholder="SPÉCIALE (ex. Cadeau de bienvenue)" style="flex:1;min-width:140px;margin:0;"></label>
             <textarea id="cardSpecialeMot" maxlength="200" rows="2" placeholder="Mot du cadeau, affiché en grand quand le membre le reçoit (facultatif)"></textarea>
             <div class="hint" style="margin:6px 0 0;">Les membres qui ne l'ont pas ne la voient pas dans leur album (pas de carte mystère).</div>
           </div>
@@ -2360,7 +2378,7 @@
       </div>
       <div class="extras-card" id="extrasCardWrapped" onclick="ouvrirWrapped()" style="display:none;">
         <div class="extras-card-icon">🎞️</div>
-        <div class="extras-card-title">Ta Vidéothèque <span class="wrapped-an"></span></div>
+        <div class="extras-card-title">Wrap Ma Vidéothèque <span class="wrapped-an"></span></div>
         <div class="extras-card-desc">Ton bilan de l'année : formats, réalisateurs, trésors du rayon, et ta carte à partager</div>
       </div>
       <div class="extras-card" id="extrasCardQuiz" onclick="showExtrasSection('extrasQuiz')">
@@ -2617,6 +2635,7 @@
       <button type="button" class="nouveautes-fleche droite" data-defile="1" aria-label="Films suivants">›</button>
     </div>
     <div id="accueilActus" class="accueil-actus" style="display:none;"></div>
+    <div id="accueilInsta"></div>
     <div id="accueilFlashback"></div>
     <div id="accueilIna"></div>
     <div class="feed-actions">
@@ -3101,6 +3120,9 @@
     <label class="card-speciale-case"><input type="radio" name="offrirA" value="membre" checked> À un membre :
       <input type="text" id="offrirPseudo" placeholder="Pseudo" maxlength="40" style="flex:1;min-width:120px;margin:0;"></label>
     <label class="card-speciale-case"><input type="radio" name="offrirA" value="tous"> À tous les membres (et aux futurs inscrits)</label>
+    <label class="card-speciale-case"><input type="radio" name="offrirA" value="jours"> Aux membres qui se connectent le
+      <input type="date" id="offrirDu" class="offrir-date"> jusqu'au <input type="date" id="offrirAu" class="offrir-date" title="Facultatif : laisse vide pour un seul jour"></label>
+    <div class="hint" style="margin:-4px 0 8px;">Par jour : seuls les membres qui passent sur le site ce(s) jour(s)-là la reçoivent (heure de Paris), ni avant, ni après.</div>
     <textarea id="offrirMot" maxlength="200" rows="3" placeholder="Ton mot, affiché en grand comme un cadeau quand le membre ouvre son booster (facultatif)"></textarea>
     <div class="card-admin-msg" id="offrirMsg"></div>
     <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
@@ -3858,7 +3880,8 @@
   Ma Vidéothèque — Plateforme communautaire de collectionneurs &nbsp;·&nbsp;
   <a onclick="openCGU()">Conditions Générales d'Utilisation</a> &nbsp;·&nbsp;
   <a onclick="ouvrirPageLegale('confidOverlay')">Confidentialité</a> &nbsp;·&nbsp;
-  <a onclick="ouvrirPageLegale('mentionsOverlay')">Mentions légales</a>
+  <a onclick="ouvrirPageLegale('mentionsOverlay')">Mentions légales</a> &nbsp;·&nbsp;
+  <a href="https://www.instagram.com/mavideothequefr/" target="_blank" rel="noopener">📸 Instagram</a>
   <div class="tmdb-mention">Données et images de films fournies par <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>. Ce site utilise l'API TMDB mais n'est ni approuvé ni certifié par TMDB.</div>
 </footer>
 
@@ -10058,7 +10081,10 @@ async function loadMembers(){
 // Proposé en décembre et en janvier : bilan de l'année qui se termine (en janvier, celle qui vient de finir).
 // Tout est calculé à l'ouverture : le rayon (déjà chargé dans `collection`) + quelques comptages en base.
 // Rien n'est enregistré, sauf « déjà vu » sur cet appareil (localStorage wrappedVu_<année>).
-const WRAPPED_DUREE = 7000; // durée d'un écran (ms) avant de passer au suivant
+const WRAPPED_DUREE = 10000; // durée d'un écran (ms) avant de passer au suivant
+// Compte Instagram du site
+const INSTAGRAM_COMPTE = 'mavideothequefr';
+const INSTAGRAM_URL = 'https://www.instagram.com/' + INSTAGRAM_COMPTE + '/';
 const WRAPPED_MOIS = ['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
 const WRAPPED_MOIS_LONG = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
 let wrappedEtat = null; // {an, ecrans, i, minuteur, S, image}
@@ -10082,7 +10108,7 @@ function afficherAccesWrapped(){
   const vu = wrappedVu();
   el.innerHTML = '<button type="button" class="wrapped-acces'+(vu?' vu':'')+'" onclick="ouvrirWrapped()">'
     + '<span class="wrapped-acces-icone">🎞️</span>'
-    + '<span class="wrapped-acces-texte"><b>Ta Vidéothèque '+an+'</b>'
+    + '<span class="wrapped-acces-texte"><b>Wrap Ma Vidéothèque '+an+'</b>'
     + '<span>'+(vu ? 'Revois ton année ciné et partage ta carte' : 'Ton année de collectionneur est prête : formats, réalisateurs, trésors…')+'</span></span>'
     + '<span class="wrapped-acces-go">'+(vu ? 'Revoir' : 'Découvrir')+' ›</span></button>';
 }
@@ -10230,6 +10256,26 @@ function wrappedVoirJumeau(){
   if(!j) return;
   fermerWrapped();
   openMemberCollection(j.uid, j.pseudo);
+}
+
+// Petite ligne « Suis-nous sur Instagram » dans l'accueil. Discrète : jamais le premier jour de visite
+// sur cet appareil, et plus jamais une fois cliquée ou fermée (localStorage instaSuivre = 'fait').
+function afficherInstaAccueil(){
+  const el = document.getElementById('accueilInsta');
+  if(!el) return;
+  let etat = null;
+  try{
+    etat = localStorage.getItem('instaSuivre');
+    if(!etat){ localStorage.setItem('instaSuivre', quizJourCle()); etat = quizJourCle(); }
+  }catch(e){ el.innerHTML = ''; return; }
+  if(etat === 'fait' || etat === quizJourCle()){ el.innerHTML = ''; return; }
+  el.innerHTML = '<div class="insta-suivre"><span>📸 Ma Vidéothèque est sur Instagram : nouveautés, quiz et pépites des rayons.</span>'
+    + '<a href="'+INSTAGRAM_URL+'" target="_blank" rel="noopener" data-insta>Suivre @'+INSTAGRAM_COMPTE+'</a>'
+    + '<button type="button" title="Ne plus afficher" aria-label="Ne plus afficher" data-insta>✕</button></div>';
+  el.querySelectorAll('[data-insta]').forEach(b=>b.addEventListener('click', ()=>{
+    try{ localStorage.setItem('instaSuivre', 'fait'); }catch(e){}
+    setTimeout(()=>{ el.innerHTML = ''; }, 50);
+  }));
 }
 
 // « Profil de collectionneur » : un titre amusant tiré du rayon
@@ -10425,15 +10471,19 @@ function wrappedEcrans(S){
   ajout(['#120318','#04141c'], wrappedAnim('<div class="w-sur">Ta carte '+S.an+'</div>',0)
     + wrappedAnim('<div class="w-carte" id="wrappedCarte">Préparation de ta carte…</div>',.15)
     + wrappedAnim('<div class="w-actions">'
-      + '<button type="button" class="primary" onclick="wrappedPartager()">📤 Partager</button>'
-      + '<button type="button" onclick="wrappedTelecharger()">⬇️ Enregistrer</button>'
-      + '<button type="button" onclick="wrappedAller(0)">↺ Revoir</button></div>',.3), {final:true});
+      + (wrappedPeutPartager() ? '<button type="button" class="primary" onclick="wrappedPartager()">📸 Partager en story</button>' : '')
+      + '<button type="button"'+(wrappedPeutPartager() ? '' : ' class="primary"')+' onclick="wrappedTelecharger()">⬇️ Enregistrer l\'image</button>'
+      + '<button type="button" onclick="wrappedAller(0)">↺ Revoir</button></div>'
+      + '<div class="w-aide" id="wrappedAide">'+(wrappedPeutPartager()
+          ? 'Choisis Instagram, puis « Story ».'
+          : 'Pour la publier sur Instagram, ouvre ton Wrap depuis ton téléphone, ou envoie-toi l\'image.')+'</div>'
+      + '<a class="w-insta" href="'+INSTAGRAM_URL+'" target="_blank" rel="noopener">📸 Suis @'+INSTAGRAM_COMPTE+' sur Instagram</a>',.3), {final:true});
   return E;
 }
 
 function wrappedEcranIntro(an, pseudo){
   return {fond:['#2a0530','#061a2e'], html:
-    wrappedAnim('<div class="w-neon">Ma Vidéothèque</div>',0)
+    wrappedAnim('<div class="w-neon">Wrap Ma Vidéothèque</div>',0)
     + wrappedAnim('<div class="w-grand w-grand-an">'+an+'</div>',.25)
     + wrappedAnim('<div class="w-texte">Salut <b>'+escHtml(pseudo)+'</b> ! Voici ton année de collectionneur.</div>',.6)
     + '<div class="w-astuce">Touche à droite pour avancer, à gauche pour revenir</div>'};
@@ -10574,7 +10624,7 @@ function wrappedDessinerCarte(S, images){
   // Enseigne
   x.font = '400 64px "Tilt Neon", sans-serif';
   x.shadowColor = '#ff2e88'; x.shadowBlur = 34; x.fillStyle = '#fff5fa';
-  x.fillText('MA VIDÉOTHÈQUE', W/2, 170); x.fillText('MA VIDÉOTHÈQUE', W/2, 170);
+  x.fillText('WRAP MA VIDÉOTHÈQUE', W/2, 170); x.fillText('WRAP MA VIDÉOTHÈQUE', W/2, 170);
   x.shadowBlur = 0;
   // Année
   x.font = '400 300px "Bebas Neue", sans-serif';
@@ -10619,24 +10669,34 @@ function wrappedDessinerCarte(S, images){
     x.fillText(wrappedTexteAjuste(x, String(cs[1]).toUpperCase(), cw-40, 78, '400 {t}px "Bebas Neue", sans-serif'), cx+cw/2, cy+148);
   });
   // Pied
-  const hote = /^(localhost|127\.|$)/.test(location.hostname) ? '' : location.hostname;
-  x.font = '400 30px Inter, sans-serif'; x.fillStyle = 'rgba(255,255,255,.6)';
-  x.fillText(hote ? 'Fais ton bilan sur '+hote : 'Ma Vidéothèque · le club des collectionneurs', W/2, H-70);
+  x.font = '600 34px Inter, sans-serif'; x.fillStyle = 'rgba(255,255,255,.85)';
+  x.fillText('📸 @' + INSTAGRAM_COMPTE, W/2, H-110);
+  x.font = '400 28px Inter, sans-serif'; x.fillStyle = 'rgba(255,255,255,.55)';
+  x.fillText('Ma Vidéothèque · le club des collectionneurs de films', W/2, H-64);
   return new Promise((ok, ko)=>{ try{ c.toBlob(b=>b ? ok(b) : ko(new Error('image vide')), 'image/png'); }catch(e){ ko(e); } });
+}
+// Partager = la feuille de partage du téléphone, où l'on choisit Instagram (aucune page web ne peut publier
+// elle-même une story). Sur ordinateur, le partage de fichiers n'existe pas : seul « Enregistrer » est proposé.
+function wrappedPeutPartager(){
+  try{ return !!(navigator.canShare && navigator.canShare({files:[new File([''], 'test.png', {type:'image/png'})]})); }catch(e){ return false; }
 }
 async function wrappedPartager(){
   const e = wrappedEtat; if(!e || !e.image) return;
-  const fichier = new File([e.image], 'ma-videotheque-'+e.an+'.png', {type:'image/png'});
-  if(navigator.canShare && navigator.canShare({files:[fichier]})){
-    try{ await navigator.share({files:[fichier], title:'Ma Vidéothèque '+e.an, text:'Mon année de collectionneur 🎞️'}); return; }
-    catch(err){ if(err && err.name==='AbortError') return; }
+  const fichier = new File([e.image], 'wrap-ma-videotheque-'+e.an+'.png', {type:'image/png'});
+  const aide = document.getElementById('wrappedAide');
+  try{
+    // Sans texte : Instagram ignore le texte, et certaines applis refusent un partage image + texte
+    await navigator.share({files:[fichier]});
+  }catch(err){
+    if(err && err.name==='AbortError') return;
+    wrappedTelecharger();
+    if(aide) aide.textContent = 'Partage impossible ici : l\'image est enregistrée, publie-la depuis l\'appli Instagram.';
   }
-  wrappedTelecharger();
 }
 function wrappedTelecharger(){
   const e = wrappedEtat; if(!e || !e.image) return;
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(e.image); a.download = 'ma-videotheque-'+e.an+'.png';
+  a.href = URL.createObjectURL(e.image); a.download = 'wrap-ma-videotheque-'+e.an+'.png';
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
 }
@@ -10799,6 +10859,7 @@ async function loadAccueil(){
   const strip = document.getElementById('accueilEnLigne');
   if(!feed || !currentUser) return;
   try{ afficherAccesWrapped(); }catch(e){ console.warn('Accès au bilan de l\'année :', e); }
+  try{ afficherInstaAccueil(); }catch(e){}
   if(!accueilEtat.items.length) feed.innerHTML = '<div class="activity-empty">Chargement...</div>';
   const depuis = new Date(Date.now()-30*86400000).toISOString();
 
@@ -14815,7 +14876,7 @@ function cardHtml(c){
   if(c.full_art){
     return '<div class="tcg-card full-art ' + r.cls + '"><img src="' + cardAttr(c.image_url) + '" alt="' + cardAttr(c.title) + '" loading="lazy" draggable="false"><div class="tcg-holo"></div></div>';
   }
-  const badge = CARD_KINDS[cardKind(c)].badge;
+  const badge = cardKind(c) === 'speciale' && c.etiquette ? escHtml(String(c.etiquette).toUpperCase()) : CARD_KINDS[cardKind(c)].badge;
   return '<div class="tcg-card ' + r.cls + '">'
     + '<div class="tcg-inner">'
     +   '<div class="tcg-top"><span class="tcg-genre">' + badge + '</span><span class="tcg-stars">' + r.stars + '</span></div>'
@@ -14863,7 +14924,7 @@ async function checkNewCards(){
     const parFilm = new Map();
     collection.filter(i => i.tmdbId).forEach(i => { const k = cardFilmKey(i.tmdbId, i.isSeries); if(!parFilm.has(k)) parFilm.set(k, i); });
     const mesFilms = [...parFilm.values()];
-    const gagnee = c => cardKind(c) === 'speciale' ? !!c.offerte_tous // offerte à tous : aussi aux nouveaux inscrits
+    const gagnee = c => cardKind(c) === 'speciale' ? (!!c.offerte_tous || cardOffreAujourdhui(c)) // offerte à tous (aussi aux nouveaux inscrits) ou aux connectés du jour
       : cardKind(c) === 'film'
       ? parFilm.has(cardFilmKey(c.tmdb_id, c.is_series))
       : cardFilmsDePersonne(c, mesFilms) >= CARTE_PERSONNE_FILMS;
@@ -14920,7 +14981,8 @@ function boosterCadeau(c){
   ov.innerHTML =
     '<div class="cadeau-ecran">'
     + '<div class="cadeau-paquet" aria-hidden="true">🎁</div>'
-    + '<div class="cadeau-titre">Un cadeau pour toi !</div>'
+    + (c.etiquette ? '<div class="cadeau-sur">Un cadeau pour toi !</div><div class="cadeau-titre">' + escHtml(c.etiquette) + '</div>'
+                   : '<div class="cadeau-titre">Un cadeau pour toi !</div>')
     + (mot ? '<div class="cadeau-mot">« ' + escHtml(mot) + ' »</div>' : '')
     + '<div class="cadeau-signe">— L\'équipe de Ma Vidéothèque</div>'
     + '<button type="button" class="primary cadeau-ouvrir" id="cadeauOuvrirBtn">Ouvrir mon cadeau</button>'
@@ -15374,6 +15436,8 @@ function cardSpecialeReglages(coche, carte){
   document.getElementById('cardSpecialeOpts').style.display = coche ? '' : 'none';
   document.getElementById('cardOffreChoix').style.display = carte ? 'none' : '';
   document.getElementById('cardSpecialeMot').value = carte ? (carte.message || '') : '';
+  document.getElementById('cardSpecialeNom').value = carte ? (carte.etiquette || '') : '';
+  if(!carte){ document.getElementById('cardOffreDu').value = cardJourParis(); document.getElementById('cardOffreAu').value = ''; }
   if(!carte){ document.getElementById('cardOffrePseudo').value = ''; document.querySelector('input[name="cardOffre"][value="tous"]').checked = true; }
 }
 document.getElementById('cardSpeciale').addEventListener('change', () => {
@@ -15383,6 +15447,9 @@ document.getElementById('cardSpeciale').addEventListener('change', () => {
 document.getElementById('cardOffrePseudo').addEventListener('focus', () => {
   document.querySelector('input[name="cardOffre"][value="membre"]').checked = true;
 });
+['cardOffreDu', 'cardOffreAu'].forEach(id => document.getElementById(id).addEventListener('focus', () => {
+  document.querySelector('input[name="cardOffre"][value="jours"]').checked = true;
+}));
 function cardAdminMajBouton(){
   const exists = cardAdminExistante(cardAdminChosen);
   document.getElementById('cardAdminCreateBtn').textContent = exists ? 'Enregistrer la modification'
@@ -15400,6 +15467,34 @@ async function cardOffrir(id, pseudo, mot){
   return data || 0;
 }
 
+// Offrir aux membres qui se connectent du jour du au jour au (heure de Paris ; au vide = un seul jour).
+// Script supabase/2026-12-13_32_cartes_cadeaux_par_jour.sql. Renvoie le nombre de membres déjà servis.
+function cardJourParis(){ return quizJourCle(); } // AAAA-MM-JJ, heure de Paris
+function cardOffreAujourdhui(c){
+  if(!c || !c.offerte_du) return false;
+  const j = cardJourParis();
+  return j >= c.offerte_du && j <= (c.offerte_au || c.offerte_du);
+}
+function cardDateCourte(d){ const [a, m, j] = String(d).split('-'); return j + '/' + m + (a !== cardJourParis().slice(0, 4) ? '/' + a : ''); }
+function cardPeriodeTexte(c){
+  if(!c.offerte_du) return '';
+  return (!c.offerte_au || c.offerte_au === c.offerte_du) ? 'Connectés le ' + cardDateCourte(c.offerte_du)
+    : 'Connectés du ' + cardDateCourte(c.offerte_du) + ' au ' + cardDateCourte(c.offerte_au);
+}
+// Vérifie les deux dates d'un formulaire ; renvoie {du, au} ou un message d'erreur
+function cardLirePeriode(idDu, idAu){
+  const du = document.getElementById(idDu).value, au = document.getElementById(idAu).value || '';
+  if(!du) return {erreur: 'Choisis le jour de connexion.'};
+  if(au && au < du) return {erreur: 'La date de fin est avant la date de début.'};
+  return {du, au: au || null};
+}
+async function cardOffrirJours(id, du, au, mot){
+  const {data, error} = await sb.rpc('offrir_carte_jours', {p_card: id, p_du: du, p_au: au || null, p_message: mot || null});
+  if(error) throw new Error(/offrir_carte_jours|function/i.test(error.message) && !/admin|spéciale|date|jour/i.test(error.message)
+    ? 'exécute d\'abord le script supabase/2026-12-13_32_cartes_cadeaux_par_jour.sql' : error.message);
+  return data || 0;
+}
+
 // Fenêtre « 🎁 Offrir » (bouton de la liste admin) : pseudo ou tous, + le mot du cadeau
 let offrirCarte = null;
 function offrirOuvrir(card){
@@ -15408,7 +15503,9 @@ function offrirOuvrir(card){
   document.getElementById('offrirCarte').innerHTML = cardHtml(card);
   document.getElementById('offrirPseudo').value = '';
   document.getElementById('offrirMot').value = '';
-  document.querySelector('input[name="offrirA"][value="membre"]').checked = true;
+  document.getElementById('offrirDu').value = card.offerte_du || cardJourParis();
+  document.getElementById('offrirAu').value = card.offerte_du ? (card.offerte_au || '') : '';
+  document.querySelector('input[name="offrirA"][value="' + (card.offerte_du ? 'jours' : 'membre') + '"]').checked = true;
   document.getElementById('offrirMsg').textContent = '';
   document.getElementById('offrirEnvoyer').disabled = false;
   document.getElementById('overlayOffrir').classList.add('open');
@@ -15422,16 +15519,31 @@ document.getElementById('offrirAnnuler').addEventListener('click', offrirFermer)
 document.getElementById('offrirPseudo').addEventListener('focus', () => {
   document.querySelector('input[name="offrirA"][value="membre"]').checked = true;
 });
+['offrirDu', 'offrirAu'].forEach(id => document.getElementById(id).addEventListener('focus', () => {
+  document.querySelector('input[name="offrirA"][value="jours"]').checked = true;
+}));
 document.getElementById('offrirEnvoyer').addEventListener('click', async () => {
   const card = offrirCarte, msg = document.getElementById('offrirMsg'), btn = document.getElementById('offrirEnvoyer');
   if(!card) return;
-  const tous = document.querySelector('input[name="offrirA"]:checked').value === 'tous';
-  const pseudo = tous ? '' : document.getElementById('offrirPseudo').value.trim();
+  const choix = document.querySelector('input[name="offrirA"]:checked').value;
+  const tous = choix === 'tous', jours = choix === 'jours';
+  const pseudo = choix === 'membre' ? document.getElementById('offrirPseudo').value.trim() : '';
   const mot = document.getElementById('offrirMot').value.trim().slice(0, 200);
-  if(!tous && !pseudo){ msg.style.color = '#ff8080'; msg.textContent = 'Écris le pseudo du membre.'; return; }
+  const periode = jours ? cardLirePeriode('offrirDu', 'offrirAu') : null;
+  if(choix === 'membre' && !pseudo){ msg.style.color = '#ff8080'; msg.textContent = 'Écris le pseudo du membre.'; return; }
+  if(periode && periode.erreur){ msg.style.color = '#ff8080'; msg.textContent = periode.erreur; return; }
   btn.disabled = true;
   msg.style.color = 'var(--muted)'; msg.textContent = 'Envoi du cadeau...';
   try{
+    if(jours){
+      const nb = await cardOffrirJours(card.id, periode.du, periode.au, mot);
+      offrirFermer();
+      cardAdminSetMsg('🎁 Carte offerte aux membres ' + cardPeriodeTexte({offerte_du: periode.du, offerte_au: periode.au}).replace('Connectés', 'connectés')
+        + (nb ? ' (' + nb + ' déjà servis).' : '.'), 'var(--cyan)');
+      await loadAlbum();
+      renderCardAdminList();
+      return;
+    }
     const nb = await cardOffrir(card.id, pseudo, mot);
     offrirFermer();
     cardAdminSetMsg(pseudo
@@ -15601,9 +15713,13 @@ document.getElementById('cardAdminCreateBtn').addEventListener('click', async ()
   const ch = cardAdminChosen;
   const existante = cardAdminExistante(ch);
   const speciale = cardSpecialeCochee();
-  const offreMembre = speciale && !existante && document.querySelector('input[name="cardOffre"]:checked').value === 'membre';
+  const offreChoix = speciale && !existante ? document.querySelector('input[name="cardOffre"]:checked').value : '';
+  const offreMembre = offreChoix === 'membre';
   const pseudo = offreMembre ? document.getElementById('cardOffrePseudo').value.trim() : '';
   if(offreMembre && !pseudo){ cardAdminSetMsg('Écris le pseudo du membre à qui offrir la carte (étape 4).', '#ff8080'); return; }
+  const periode = offreChoix === 'jours' ? cardLirePeriode('cardOffreDu', 'cardOffreAu') : null;
+  if(periode && periode.erreur){ cardAdminSetMsg(periode.erreur + ' (étape 4)', '#ff8080'); return; }
+  const etiquette = speciale ? document.getElementById('cardSpecialeNom').value.trim().slice(0, 30) : '';
   const mot = speciale ? document.getElementById('cardSpecialeMot').value.trim().slice(0, 200) : '';
   btn.disabled = true;
   cardAdminSetMsg('Envoi de l\'image...');
@@ -15621,6 +15737,8 @@ document.getElementById('cardAdminCreateBtn').addEventListener('click', async ()
   };
   let error, nouvelle = null;
   if(speciale) commun.message = mot || null;
+  // Nom de la carte (script 32) : envoyé seulement s'il est rempli ou s'il y en avait un, pour marcher sans le script
+  if(speciale && (etiquette || (existante && existante.etiquette))) commun.etiquette = etiquette || null;
   if(existante){
     // Carte déjà là : on remplace son image (les membres qui l'ont la gardent)
     cardAdminSetMsg('Remplacement de la carte...');
@@ -15643,7 +15761,9 @@ document.getElementById('cardAdminCreateBtn').addEventListener('click', async ()
     btn.disabled = false;
     await sb.storage.from('cards').remove([path]);
     const manqueScript = ch.kind !== 'film' && /kind|person_id|tmdb_id/i.test(error.message);
-    cardAdminSetMsg(speciale && /sujet|message|offerte|kind/i.test(error.message)
+    cardAdminSetMsg(speciale && /etiquette/i.test(error.message)
+      ? '❌ Le nom de la carte demande d\'exécuter d\'abord le script supabase/2026-12-13_32_cartes_cadeaux_par_jour.sql.'
+      : speciale && /sujet|message|offerte|kind/i.test(error.message)
       ? '❌ Les cartes spéciales demandent d\'exécuter d\'abord le script supabase/2026-12-05_25_cartes_speciales.sql.'
       : manqueScript
       ? '❌ Les cartes acteurs et réalisateurs demandent d\'exécuter d\'abord le script supabase/2026-12-01_13_cartes_acteurs_realisateurs.sql.'
@@ -15654,8 +15774,14 @@ document.getElementById('cardAdminCreateBtn').addEventListener('click', async ()
   if(nouvelle){
     cardAdminSetMsg('Envoi du cadeau...');
     try{
-      const nb = await cardOffrir(nouvelle.id, pseudo, mot);
-      fin = '🎁 Carte spéciale « ' + ch.title + ' » offerte ' + (pseudo ? 'à ' + pseudo : 'à tous les membres (' + nb + ')') + ' !';
+      if(periode){
+        const nb = await cardOffrirJours(nouvelle.id, periode.du, periode.au, mot);
+        fin = '🎁 Carte spéciale « ' + ch.title + ' » offerte aux membres ' + cardPeriodeTexte({offerte_du: periode.du, offerte_au: periode.au}).replace('Connectés', 'connectés')
+          + (nb ? ' (' + nb + ' déjà servis)' : '') + ' !';
+      } else {
+        const nb = await cardOffrir(nouvelle.id, pseudo, mot);
+        fin = '🎁 Carte spéciale « ' + ch.title + ' » offerte ' + (pseudo ? 'à ' + pseudo : 'à tous les membres (' + nb + ')') + ' !';
+      }
     }catch(e){
       fin = '⚠️ Carte spéciale créée mais pas offerte : ' + e.message + '. Utilise « 🎁 Offrir » dans la liste plus bas.';
       couleur = '#ffd23f';
@@ -16485,7 +16611,8 @@ function cardAdminItemHtml(c){
   return '<div class="card-admin-item' + (spe ? ' speciale' : '') + '" data-cid="' + c.id + '">'
     + '<div class="card-admin-thumb">' + cardHtml(c)
     +   '<button type="button" class="card-suppr" data-suppr="' + c.id + '" title="Supprimer la carte « ' + cardAttr(c.title) + ' »" aria-label="Supprimer la carte">✕</button></div>'
-    + (spe ? '<div class="card-offerte" data-offerte="' + c.id + '">' + (c.offerte_tous ? 'Offerte à tous' : '…') + '</div>'
+    + (spe ? (c.etiquette ? '<div class="card-offerte card-etiquette">« ' + escHtml(c.etiquette) + ' »</div>' : '')
+           + '<div class="card-offerte" data-offerte="' + c.id + '">' + (c.offerte_tous ? 'Offerte à tous' : c.offerte_du ? escHtml(cardPeriodeTexte(c)) : '…') + '</div>'
            + '<button type="button" data-offrir="' + c.id + '">🎁 Offrir</button>' : '')
     + '<button type="button" data-edit="' + c.id + '">✏️ Modifier</button>'
     + '</div>';
@@ -16505,7 +16632,9 @@ async function cardAdminDestinataires(){
     const el = document.querySelector('#cardAdminList [data-offerte="' + c.id + '"]');
     if(!el) return;
     const l = (uc || []).filter(u => u.card_id === c.id).map(u => noms[u.user_id] || '?');
-    el.textContent = l.length ? 'Offerte à ' + l.slice(0, 4).join(', ') + (l.length > 4 ? ' +' + (l.length - 4) : '') : 'Pas encore offerte';
+    const periode = cardPeriodeTexte(c);
+    el.textContent = (periode ? periode + ' · ' : '')
+      + (l.length ? (periode ? '' : 'Offerte à ') + l.slice(0, 4).join(', ') + (l.length > 4 ? ' +' + (l.length - 4) : '') : periode ? 'personne encore' : 'Pas encore offerte');
     el.title = l.join(', ');
   });
 }
