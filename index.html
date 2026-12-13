@@ -552,7 +552,10 @@
   .feed-com-bulle{flex:1;min-width:0;background:rgba(255,255,255,0.04);border-radius:10px;padding:6px 10px;font-size:14px;line-height:1.45;position:relative;}
   .feed-com-bulle .feed-when{margin-left:4px;}
   .feed-com-texte{white-space:pre-wrap;overflow-wrap:anywhere;}
-  .feed-com-suppr{position:absolute;top:2px;right:4px;background:none;border:none;color:var(--muted);font-size:13px;padding:2px 6px;cursor:pointer;}
+  /* Boutons ✕ et 🚩 côte à côte en haut à droite de la bulle (un admin a les deux sur les commentaires des autres) */
+  .feed-com-actions{position:absolute;top:2px;right:4px;display:flex;gap:2px;}
+  .feed-com-actions:empty{display:none;}
+  .feed-com-suppr{background:none;border:none;color:var(--muted);font-size:13px;padding:2px 6px;margin:0;cursor:pointer;}
   .feed-com-suppr:hover{color:#ff8080;background:none;}
   .feed-com-saisie{display:flex;gap:8px;align-items:flex-end;}
   .feed-com-saisie textarea{flex:1;min-width:0;resize:none;background:#1c1c26;border:1px solid var(--card-border);color:var(--text);border-radius:16px;padding:8px 12px;font-family:'Inter',sans-serif;font-size:15px;line-height:1.4;}
@@ -11100,8 +11103,10 @@ function zoneCommentaires(item){
     return '<div class="feed-com">'
       + '<span class="user-link" data-link-uid="'+escHtml(c.user_id)+'" data-link-uname="'+escHtml(p.username||'Membre')+'">'+avatarMembre(p.avatar_url,p.avatar_position,p.username,26)+'</span>'
       + '<div class="feed-com-bulle"><b>'+lienMembre(c.user_id,p.username||'Membre')+'</b> <span class="feed-when">'+ilYa(c.created_at)+'</span>'
+      + '<span class="feed-com-actions">'
       + (peutSuppr?'<button class="feed-com-suppr" data-com-suppr="'+escHtml(String(c.id))+'" title="Supprimer ce commentaire">✕</button>':'')
       + (c.user_id!==currentUser.id?'<button class="feed-com-suppr" data-com-signaler="'+escHtml(String(c.id))+'" title="Signaler ce commentaire">🚩</button>':'')
+      + '</span>'
       + '<div class="feed-com-texte">'+escHtml(c.content)+'</div></div></div>';
   }).join('');
   if(ouvert) h += '<div class="feed-com-saisie"><textarea data-com-texte="'+attr+'" maxlength="500" rows="1" placeholder="Écrire un commentaire…">'+escHtml(accueilEtat.brouillons.get(cle)||'')+'</textarea>'
@@ -14868,6 +14873,7 @@ const CARD_RARITIES = {
 const ALBUM_PER_PAGE = 9;
 let albumAllCards = [];
 let albumOwnedIds = new Set();
+let albumMots = new Map(); // card_id → mot du cadeau reçu (mon album seulement)
 let albumPageIdx = 0;
 let albumKind = 'film';       // onglet de l'album : film / acteur / realisateur
 let boosterPremiere = null;   // {restant} si ce sont les toutes premières cartes du membre
@@ -15176,8 +15182,11 @@ async function loadAlbum(){
       return;
     }
   }
-  const {data:owned} = await sb.from('user_cards').select('card_id').eq('user_id', targetId);
+  // Dans mon album, on lit aussi le mot de chaque cadeau (script 26), repris sous la carte ouverte en grand
+  let {data:owned, error:errOwned} = await sb.from('user_cards').select(!viewingOther && userCardsMotOk ? 'card_id,message' : 'card_id').eq('user_id', targetId);
+  if(errOwned && !viewingOther && userCardsMotOk) ({data:owned} = await sb.from('user_cards').select('card_id').eq('user_id', targetId));
   albumOwnedIds = new Set((owned || []).map(o => o.card_id));
+  albumMots = new Map((owned || []).filter(o => o.message).map(o => [o.card_id, o.message]));
   albumPageIdx = 0;
   renderAlbum('');
   if(!viewingOther && currentProfile?.is_admin && document.getElementById('albumAdminPanel').style.display !== 'none') renderCardAdminList();
@@ -15362,9 +15371,11 @@ function openCardViewer(c){
   document.getElementById('cardViewerInner').innerHTML = cardHtml(c);
   // Carte spéciale : son titre et sa description (écrits par l'admin) sous la carte
   const info = document.getElementById('cardViewerInfo');
-  const spe = cardKind(c) === 'speciale' && (c.etiquette || c.description);
+  // Texte : la description, sinon le mot écrit en l'offrant (le mien, sinon celui de l'offre à tous)
+  const texte = cardKind(c) === 'speciale' ? (c.description || albumMots.get(c.id) || c.message || '') : '';
+  const spe = cardKind(c) === 'speciale' && (c.etiquette || texte);
   info.innerHTML = spe ? '<div class="card-viewer-titre">' + escHtml(c.etiquette || c.title) + '</div>'
-    + (c.description ? '<div class="card-viewer-desc">' + escHtml(c.description) + '</div>' : '') : '';
+    + (texte ? '<div class="card-viewer-desc">' + escHtml(texte) + '</div>' : '') : '';
   info.style.display = spe ? '' : 'none';
   v.classList.add('open');
 }
