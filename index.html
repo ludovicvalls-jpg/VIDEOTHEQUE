@@ -844,6 +844,7 @@
   .actu-source.s-allocine{color:#ffd23f;}
   .actu-source.s-premiere{color:#ff8a8a;}
   .actu-source.s-horreurquebec{color:#ff5c5c;}
+  .actu-source.s-horreurnews{color:#ff7a3d;}
   .actu-theme{display:inline-block;font-size:11px;font-weight:700;padding:0 6px;margin-left:6px;border-radius:4px;background:rgba(200,20,40,.18);color:#ff6b6b;}
   .actus-filtre.filtre-horreur{border-color:rgba(255,92,92,.5);color:#ff8080;}
   .actus-filtre.filtre-horreur.active{background:#c8142a;border-color:#c8142a;color:#fff;}
@@ -13536,13 +13537,13 @@ document.getElementById('overlayConseils').addEventListener('click', e => {
 
 // ════════ ACTUS CINÉ ════════
 // Edge Function « actus-cine » (supabase/functions/actus-cine, notice 2026-12-01_19) : flux RSS
-// d'Écran Large, AlloCiné, Première, plus l'horreur (rubrique d'Écran Large, Horreur Québec, theme
+// d'Écran Large, AlloCiné, Première, plus l'horreur (rubrique d'Écran Large, Horreur Québec, HorreurNews, theme
 // « horreur ») → titre, source, date, court résumé, image, lien. On n'affiche que ça : l'article se
 // lit sur le site d'origine (nouvel onglet). Gardé 10 min en mémoire. Page #sectionActus (onglet
 // « Actus », menu ☰, barre du bas ; filtres Tout / 🩸 Horreur / par site) + bloc « À la une »
 // (#accueilActus, 3 actus). Silencieux si la fonction ne répond pas : ne jamais bloquer l'accueil.
 // Seules les sources de ACTUS_SOURCES sont affichées (une source retirée disparaît tout de suite).
-const ACTUS_SOURCES = {ecranlarge: 'Écran Large', allocine: 'AlloCiné', premiere: 'Première', horreurquebec: 'Horreur Québec'};
+const ACTUS_SOURCES = {ecranlarge: 'Écran Large', allocine: 'AlloCiné', premiere: 'Première', horreurquebec: 'Horreur Québec', horreurnews: 'HorreurNews'};
 let actusCache = null, actusQuand = 0, actusEnCours = null, actusFiltre = 'tout';
 function chargerActus(){
   if(actusCache && Date.now() - actusQuand < 10 * 60 * 1000) return Promise.resolve(actusCache);

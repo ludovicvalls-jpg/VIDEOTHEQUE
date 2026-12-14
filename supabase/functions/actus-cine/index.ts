@@ -1,7 +1,7 @@
 // Fonction relais « actus-cine » (Supabase Edge Function)
 // -------------------------------------------------------
 // Lit les flux RSS publics d'actualité cinéma (Écran Large, AlloCiné, Première) et d'horreur
-// (rubrique horreur d'Écran Large, Horreur Québec), et renvoie les articles récents :
+// (rubrique horreur d'Écran Large, Horreur Québec, HorreurNews), et renvoie les articles récents :
 // titre, source, date, court résumé, image, lien, thème (« horreur » pour les flux horreur).
 // Seuls le titre, quelques lignes et le lien sont repris : l'article se lit sur le site d'origine.
 // Les flux sont gardés en mémoire 30 minutes pour ne pas solliciter ces sites à chaque visite.
@@ -38,6 +38,7 @@ const SOURCES = [
   { cle: 'allocine', id: 'allocine', nom: 'AlloCiné', url: 'https://www.allocine.fr/rss/news.xml', domaine: 'allocine.fr', langue: 'fr', theme: null },
   { cle: 'premiere', id: 'premiere', nom: 'Première', url: 'https://www.premiere.fr/rss.xml', domaine: 'premiere.fr', langue: 'fr', theme: null },
   { cle: 'horreurquebec', id: 'horreurquebec', nom: 'Horreur Québec', url: 'https://www.horreur.quebec/feed/', domaine: 'horreur.quebec', langue: 'fr', theme: 'horreur' },
+  { cle: 'horreurnews', id: 'horreurnews', nom: 'HorreurNews', url: 'https://horreurnews.com/feed/', domaine: 'horreurnews.com', langue: 'fr', theme: 'horreur' },
 ];
 const PAR_SOURCE = 15;            // articles gardés par source
 const DUREE_CACHE = 30 * 60 * 1000;
@@ -101,7 +102,8 @@ async function lireSource(src: typeof SOURCES[number]): Promise<Actu[]> {
       const pd = champ(it, /<pubDate>([\s\S]*?)<\/pubDate>/);
       date = pd ? new Date(pd.trim()).toISOString() : null;
       // WordPress termine souvent le résumé par « [&#8230;] » ou « The post … appeared first on … »
-      const texte = sansBalises(descBrute.replace(/<p>\s*(L’article|L'article|The post)[\s\S]*$/i, '').replace(/\[…\]|\[\.\.\.\]/g, ''));
+      // (dans un <p> ou juste après, comme chez HorreurNews : toujours suivi d'un lien)
+      const texte = sansBalises(descBrute.replace(/(?:<p>\s*)?(?:L’article|L'article|The post)\s+<a[\s\S]*$/i, '').replace(/\[…\]|\[\.\.\.\]/g, ''));
       resume = texte ? couper(texte, 240) : null;
     }
     if (!date || isNaN(new Date(date).getTime())) continue;
