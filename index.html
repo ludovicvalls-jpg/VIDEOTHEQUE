@@ -547,8 +547,26 @@ try{
   .mf-poster-vide{width:100%;aspect-ratio:2/3;background:#1c1c26;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--muted);}
   .mf-cliquable{cursor:pointer;}
   h2.mf-cliquable:hover{color:var(--cyan);}
-  .mf-poster.mf-cliquable:hover img{box-shadow:0 0 0 2px var(--cyan),0 4px 14px rgba(0,0,0,.6);}
-  .mf-fiche-btn{margin-top:12px;font-size:13px;padding:7px 12px;}
+  .mf-poster.mf-zoomable{cursor:zoom-in;}
+  .mf-poster.mf-zoomable:hover img{box-shadow:0 0 0 2px var(--pink),0 4px 14px rgba(0,0,0,.6);}
+  /* « Fiche détaillée » : enseigne néon rose de vidéoclub */
+  .mf-fiche-btn{margin-top:14px;font-family:'Bebas Neue',sans-serif;font-size:21px;font-weight:400;letter-spacing:1.5px;line-height:1;padding:9px 16px 7px;
+    color:#fff5fa;background:rgba(255,46,136,0.12);border:2px solid var(--pink);border-radius:10px;
+    box-shadow:0 0 6px rgba(255,46,136,.8),0 0 20px rgba(255,46,136,.4),inset 0 0 10px rgba(255,46,136,.3);
+    text-shadow:0 0 5px var(--pink),0 0 14px var(--pink);animation:mfNeon 4s infinite;}
+  .mf-fiche-btn:hover{background:var(--pink);color:#fff;border-color:var(--pink);
+    box-shadow:0 0 10px var(--pink),0 0 34px rgba(255,46,136,.7);text-shadow:0 0 6px rgba(255,255,255,.7);}
+  .mf-fiche-btn .fleche{display:inline-block;margin-left:4px;transition:transform .15s;}
+  .mf-fiche-btn:hover .fleche{transform:translateX(3px);}
+  @keyframes mfNeon{0%,92%,100%{opacity:1;}93%{opacity:.55;}94%{opacity:1;}96%{opacity:.7;}97%{opacity:1;}}
+  @media (prefers-reduced-motion:reduce){.mf-fiche-btn{animation:none;}}
+  @media (max-width:599px){.mf-fiche-btn{font-size:18px;padding:8px 11px 6px;white-space:nowrap;}.mf-fiche-btn .fleche{display:none;}}
+  /* Affiche en grand (clic sur l'affiche d'un film d'un membre) */
+  .overlay.affiche-zoom{align-items:center;padding:20px;cursor:zoom-out;z-index:100010;}
+  .affiche-zoom img{max-width:min(92vw,620px);max-height:88vh;border-radius:10px;display:block;margin:auto;
+    box-shadow:0 0 0 2px var(--pink),0 0 34px rgba(255,46,136,.45),0 10px 40px rgba(0,0,0,.8);}
+  .affiche-zoom .modal-close-x{position:fixed;top:14px;right:14px;border-color:var(--pink);color:var(--pink);}
+  .affiche-zoom .modal-close-x:hover{background:var(--pink);color:#fff;}
   .mf-synopsis{margin:-6px 0 16px;cursor:pointer;}
   .mf-synopsis-meta{font-family:'Inter',monospace;font-size:12px;color:var(--muted);margin-bottom:6px;}
   .mf-synopsis-texte{font-size:15px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden;}
@@ -3568,6 +3586,11 @@ try{
   </div>
 </div>
 
+<!-- AFFICHE EN GRAND (clic sur l'affiche de la fiche d'un film d'un membre) -->
+<div class="overlay affiche-zoom" id="overlayAfficheZoom">
+  <button type="button" class="modal-close-x" id="afficheZoomFermer" aria-label="Fermer">✕</button>
+  <img id="afficheZoomImg" alt="">
+</div>
 <!-- MODAL FICHE FILM MEMBRE -->
 <div class="overlay" id="overlayMemberFilm" style="z-index:100001;">
   <div class="modal" style="max-width:480px;">
@@ -3578,7 +3601,7 @@ try{
         <div id="mfMeta" style="font-family:'Inter',monospace;font-size:13px;color:var(--muted);margin-bottom:8px;"></div>
         <div id="mfTags" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
         <div id="mfAvisNote" class="mf-avis-note" style="display:none;"></div>
-        <button type="button" id="mfFicheBtn" class="mf-fiche-btn" style="display:none;">🎬 Fiche détaillée</button>
+        <button type="button" id="mfFicheBtn" class="mf-fiche-btn" style="display:none;">🎬 Fiche détaillée <span class="fleche">→</span></button>
       </div>
     </div>
     <div id="mfSynopsis" class="mf-synopsis" style="display:none;"></div>
@@ -6226,12 +6249,13 @@ function openMemberFilm(it, memberUserId, memberUsername, onClose){
     ? `<img src="${escHtml(it.posterUrl)}" alt="">`
     : `<div class="mf-poster-vide">Pas d'affiche</div>`;
 
-  // Affiche et titre ouvrent la fiche détaillée (si le film est relié à TMDB) ; le synopsis s'affiche dessous
+  // L'affiche s'agrandit au clic ; titre, synopsis et bouton ouvrent la fiche détaillée (si le film est relié à TMDB)
   currentMemberFilm = it;
   const cliquable = !!it.tmdbId;
-  posterEl.classList.toggle('mf-cliquable', cliquable);
+  posterEl.classList.toggle('mf-zoomable', !!it.posterUrl);
+  posterEl.title = it.posterUrl ? 'Agrandir l\'affiche' : '';
   document.getElementById('mfTitle').classList.toggle('mf-cliquable', cliquable);
-  posterEl.title = document.getElementById('mfTitle').title = cliquable ? 'Voir la fiche détaillée' : '';
+  document.getElementById('mfTitle').title = cliquable ? 'Voir la fiche détaillée' : '';
   document.getElementById('mfFicheBtn').style.display = cliquable ? '' : 'none';
   chargerSynopsisMembre(it);
 
@@ -6358,9 +6382,29 @@ async function chargerSynopsisMembre(it){
     el.style.display = 'block';
   }catch(e){ console.warn('Synopsis non chargé :', e.message); }
 }
-['mfPoster','mfTitle','mfFicheBtn','mfSynopsis'].forEach(id=>document.getElementById(id).addEventListener('click', ()=>{
+['mfTitle','mfFicheBtn','mfSynopsis'].forEach(id=>document.getElementById(id).addEventListener('click', ()=>{
   if(currentMemberFilm && currentMemberFilm.tmdbId) ouvrirFicheFilm(currentMemberFilm);
 }));
+// Affiche en grand : version TMDB plus nette si possible (w780), sinon l'image telle quelle
+document.getElementById('mfPoster').addEventListener('click', ()=>{
+  const url = currentMemberFilm && currentMemberFilm.posterUrl;
+  if(!url) return;
+  const img = document.getElementById('afficheZoomImg');
+  const nette = /^https:\/\/image\.tmdb\.org\/t\/p\/w\d+\//.test(url) ? url.replace(/\/t\/p\/w\d+\//, '/t/p/w780/') : url;
+  img.onerror = ()=>{ img.onerror = null; img.src = url; };
+  img.src = nette;
+  img.alt = 'Affiche de « ' + (currentMemberFilm.title || '') + ' »';
+  document.getElementById('overlayAfficheZoom').classList.add('open');
+  document.body.classList.add('modal-open');
+});
+// Un clic n'importe où (ou la croix) referme ; la fiche du film reste ouverte dessous
+document.getElementById('overlayAfficheZoom').addEventListener('click', ()=>{
+  document.getElementById('overlayAfficheZoom').classList.remove('open');
+  document.getElementById('afficheZoomImg').removeAttribute('src');
+});
+document.addEventListener('keydown', e=>{
+  if(e.key === 'Escape' && document.getElementById('overlayAfficheZoom').classList.contains('open')) document.getElementById('afficheZoomFermer').click();
+});
 
 // ── FILM EN VEDETTE ──
 // Grande image en haut de page : un film tiré au hasard dans les rayons des membres, à chaque chargement.
