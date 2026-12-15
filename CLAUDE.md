@@ -18,7 +18,7 @@ Le dépôt GitHub `ludovicvalls-jpg/VIDEOTHEQUE` est déployé tel quel sur **Ve
 ## Architecture
 
 Tout tient dans **`index.html`** (~5 900 lignes), en trois blocs :
-1. `<style>` (début du fichier) : CSS global, couleurs en variables CSS (`--pink`, `--cyan`, `--muted`…).
+1. `<style>` (début du fichier) : CSS global, couleurs en variables CSS (`--pink`, `--cyan`, `--muted`…). Le `@import` des polices Google (Inter, Tilt Neon, Bebas Neue) doit rester la **toute première règle** du `<style>` : placé après une autre règle, le navigateur l'ignore et le site perd ses polices.
 2. Le HTML : écran de connexion `#loginScreen`, puis `#app` qui contient des `<div class="section" id="sectionXxx">` (Rayon, Wantlist/Market, Members, Messages, Activity, Forum, Extras, Deals, Profile).
 3. Un seul `<script>` (après les `<script src>` de supabase-js v2 et Leaflet 1.9.4) avec toute la logique, en fonctions globales.
 
@@ -90,6 +90,8 @@ Clés en clair dans le script (`SUPABASE_URL`/`SUPABASE_KEY` anon, `TMDB_KEY`, `
 Dossier `sauvegarde/` : `sauvegarde-quotidienne.yml` (GitHub Actions, chaque nuit : `supabase db dump` rôles / structure / données via le secret `SUPABASE_DB_URL` en « Session pooler », + images du seau `cards` lues avec la clé publique ; copies gardées 14 jours en « Artifacts ») et `README.md` (mise en place, restauration). Ce fichier tourne dans le dépôt **privé** `ludovicvalls-jpg/VIDEOTHEQUE-sauvegardes`, jamais dans ce dépôt public (la copie contient messages et comptes) : le modifier ici puis le recopier là-bas.
 
 ## Application installable (PWA)
+
+**Aperçu des liens partagés** (Facebook, WhatsApp, Discord…) : balises Open Graph / Twitter en tête de `index.html`, adresses complètes en `https://www.mavideotheque.fr/` (l'adresse sans www redirige vers elle). Image `icons/partage.jpg` (1200 × 630, enseigne néon dessinée sur canvas avec les polices du site). Facebook garde l'ancien aperçu en cache : « Récupérer à nouveau » sur developers.facebook.com/tools/debug après un changement.
 
 `manifest.webmanifest` + `icons/` + `sw.js` permettent d'installer le site sur l'écran d'accueil (plein écran, sans barre du navigateur). `sw.js` ne met volontairement rien en cache (il reçoit seulement les notifications push) : ne pas y ajouter de cache sans prévoir la mise à jour des versions. Les icônes sont générées par script (texte « MV » néon) ; les régénérer plutôt que les retoucher à la main.
 
