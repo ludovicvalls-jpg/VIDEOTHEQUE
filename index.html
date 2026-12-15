@@ -1417,6 +1417,18 @@ try{
   .quiz-abandon button:not(.quiz-abandon-lien){margin:0 6px 6px 0;font-size:13px;}
   .quiz-abandon-oui{border-color:#ff4444;color:#ff8080;}
   .quiz-resultat-affiche{width:70px;height:105px;object-fit:cover;border-radius:4px;flex-shrink:0;}
+  /* Saison « Affiches mystère » : l'affiche sous une mosaïque de 4 × 4 cases (image dessinée par l'Edge Function quiz-image) */
+  .quiz-mosaique{position:relative;width:min(100%,300px);margin:0 auto 8px;border-radius:8px;overflow:hidden;background:#14141c;border:1px solid var(--card-border);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}
+  .quiz-mosaique img{display:block;width:100%;height:auto;opacity:0;transition:opacity .25s;pointer-events:none;}
+  .quiz-mosaique.chargee img{opacity:1;}
+  .quiz-mosaique:not(.chargee){aspect-ratio:2/3;}
+  .quiz-mosaique-grille{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);}
+  .qm-case{display:flex;align-items:center;justify-content:center;border:1px solid rgba(0,229,255,.12);background:repeating-linear-gradient(135deg,#1a1a24 0 6px,#16161f 6px 12px);color:rgba(0,229,255,.35);font-family:'Bebas Neue',sans-serif;font-size:22px;transition:opacity .45s, transform .45s;}
+  .qm-case.vue{opacity:0;transform:scale(.85);border-color:transparent;}
+  .quiz-mosaique-info{text-align:center;font-family:'Inter',sans-serif;font-size:13px;color:var(--muted);margin-bottom:12px;}
+  .quiz-mosaique-info strong{color:var(--cyan);}
+  .quiz-essai-bandeau{background:rgba(255,210,63,.12);border:1px solid rgba(255,210,63,.5);color:#ffd23f;border-radius:6px;padding:6px 10px;font-family:'Inter',sans-serif;font-size:12px;margin-bottom:10px;text-align:center;}
+  .quiz-essai-btn{font-size:12px;opacity:.85;}
   #extrasQuizCard > button{margin:0 8px 8px 0;}
   .quiz-jour-date{font-family:'Inter',sans-serif;font-size:13px;color:var(--muted);margin-bottom:8px;}
   .quiz-jour-debut p{font-family:'Inter',sans-serif;font-size:14px;line-height:1.55;margin:0 0 16px;}
@@ -2609,7 +2621,7 @@ try{
       <div class="extras-card" id="extrasCardQuiz" onclick="showExtrasSection('extrasQuiz')">
         <div class="extras-card-icon">🎯</div>
         <div class="extras-card-title">Quiz du jour<span class="quiz-point" title="Le quiz du jour t'attend"></span></div>
-        <div class="extras-card-desc">Chaque jour, 10 synopsis mystère : série, points et classement des membres</div>
+        <div class="extras-card-desc">Chaque jour, un film mystère à retrouver : série, points et classement des membres</div>
       </div>
       <div class="extras-card" onclick="showExtrasSection('extrasFlashback')">
         <div class="extras-card-icon">⏪</div>
@@ -2817,7 +2829,7 @@ try{
   <!-- SOUS-SECTION QUIZ -->
   <div id="extrasQuiz" style="display:none;padding:20px 24px;max-width:560px;margin:0 auto;">
     <button onclick="showExtrasSection(null)" style="font-family:'Inter',monospace;font-size:13px;margin-bottom:16px;">← Retour aux Extras</button>
-    <h2 style="font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:1px;margin:0 0 4px;">🎯 Le Quiz du jour · Synopsis mystère</h2>
+    <h2 id="quizTitre" style="font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:1px;margin:0 0 4px;">🎯 Le Quiz du jour · Synopsis mystère</h2>
     <p id="quizSousTitre" style="font-family:'Inter',monospace;font-size:13px;color:var(--muted);margin:0 0 16px;">Retrouvez le film à partir de son synopsis</p>
     <div id="extrasQuizCard" style="background:var(--card);border:1px solid var(--card-border);border-radius:8px;padding:20px;">
       <button onclick="initExtrasQuiz()" class="primary">Lancer le quiz</button>
@@ -6969,7 +6981,11 @@ async function quizAccueil(){
   const avecJour = quizJourOk === true;
   document.getElementById('quizJourBloc').style.display = avecJour ? '' : 'none';
   document.getElementById('quizClassementBloc').style.display = avecJour ? '' : 'none';
-  document.getElementById('quizSousTitre').textContent = avecJour
+  const affiche = avecJour && quizQuestion && quizQuestion.theme === 'affiche';
+  document.getElementById('quizTitre').textContent = affiche ? '🎯 Le Quiz du jour · Affiche mystère' : '🎯 Le Quiz du jour · Synopsis mystère';
+  document.getElementById('quizSousTitre').textContent = affiche
+    ? 'Saison affiches : chaque jour, une affiche mystère dévoilée case par case, la même pour tout le monde. Une seule réponse : garde ta série !'
+    : avecJour
     ? 'Chaque jour, un synopsis mystère, le même pour tout le monde. Une seule réponse : garde ta série !'
     : 'Retrouvez le film à partir de son synopsis';
   if(!avecJour){ card.innerHTML = '<button onclick="initExtrasQuiz()" class="primary">Lancer le quiz</button>'; return; }
@@ -6991,22 +7007,30 @@ function quizAfficherCarteJour(){
   const date = `<div class="quiz-jour-date">Quiz du ${escHtml(quizDateLisible(q.jour))}</div>`;
   const duree = q.duree || QUIZ_DUREE;
   quizArreterChrono();
-  if(q.reponse){ card.innerHTML = date + quizResultatHtml(q.reponse); return; }
-  if(q.synopsis == null){
-    // Pas commencé : la base n'a pas encore envoyé le synopsis
+  quizMosaiqueArreter();
+  const affiche = q.theme === 'affiche';
+  const essaiBtn = quizEstAdmin() ? `<button onclick="quizEssaiCommencer()" class="quiz-essai-btn" title="Partie d'essai de la saison affiches : ne compte pas, n'utilise pas le film du jour">🧪 Essayer la saison affiches (admin)</button>` : '';
+  if(q.reponse){ card.innerHTML = date + quizResultatHtml(q.reponse) + (essaiBtn ? ' ' + essaiBtn : ''); return; }
+  if(!quizEnCours(q)){
+    // Pas commencé : la base n'a encore envoyé ni le synopsis ni l'affiche
     card.innerHTML = `${date}
       <div class="quiz-pret">
         <div class="quiz-pret-chrono">⏱️ ${duree} s</div>
         <ol class="quiz-etapes">
-          <li>Lis le synopsis.</li>
+          ${affiche
+            ? `<li>Regarde l'affiche : <strong>une case se dévoile toutes les ${QUIZ_MOSAIQUE_PAS} s</strong>.</li>`
+            : `<li>Lis le synopsis.</li>`}
           <li>Tape le titre et <strong>touche le bon film dans la liste</strong>.</li>
           <li>Valide. <strong>Une seule réponse</strong> : si elle est fausse, c'est fini pour aujourd'hui.</li>
         </ol>
-        <p>Le chrono démarre dès que le synopsis s'affiche et <strong>ne s'arrête pas</strong>.</p>
+        <p>Le chrono démarre dès que ${affiche ? 'la première case de l\'affiche s\'affiche' : 'le synopsis s\'affiche'} et <strong>ne s'arrête pas</strong>.</p>
         <p class="quiz-avert-quitter">🚫 <strong>Ne quitte pas la page pendant le chrono</strong> : changer d'onglet ou d'appli, recharger, fermer ou verrouiller l'écran = <strong>réponse comptée fausse</strong>. Pas de recherche sur Internet !</p>
-        <p class="quiz-regle">10 points (5 avec l'indice) + 1 point par jour de série (jusqu'à +5).</p>
-        <button onclick="quizCommencer()" class="primary">▶ Afficher le synopsis</button>
+        <p class="quiz-regle">${affiche
+          ? `Plus tu trouves tôt, plus tu marques : 16 points avec 1 case, puis 1 de moins à chaque case dévoilée (1 point avec les 16). L'indice divise les points par 2. + 1 point par jour de série (jusqu'à +5).`
+          : `10 points (5 avec l'indice) + 1 point par jour de série (jusqu'à +5).`}</p>
+        <button onclick="quizCommencer()" class="primary">▶ Afficher ${affiche ? 'l\'affiche' : 'le synopsis'}</button>
         <button onclick="initExtrasQuiz()" class="quiz-libre-btn">🎲 Entraînement libre</button>
+        ${essaiBtn}
       </div>
       <div id="quizErreurEnvoi" class="quiz-erreur"></div>`;
     return;
@@ -7014,7 +7038,9 @@ function quizAfficherCarteJour(){
   card.innerHTML = `${date}
     <div class="quiz-chrono" id="quizChrono"><div class="quiz-chrono-barre"><div id="quizChronoBarre"></div></div><span id="quizChronoTexte"></span></div>
     <div class="quiz-avert-quitter petit">🚫 Reste sur la page : la quitter = réponse fausse</div>
-    <div class="quiz-synopsis quiz-protege" oncopy="return false" oncut="return false" oncontextmenu="return false">${quizSurligner(escHtml(q.synopsis))}</div>
+    ${affiche
+      ? quizMosaiqueHtml()
+      : `<div class="quiz-synopsis quiz-protege" oncopy="return false" oncut="return false" oncontextmenu="return false">${quizSurligner(escHtml(q.synopsis))}</div>`}
     <div id="quizJourIndice" class="quiz-indice">${q.indice ? '💡 ' + escHtml(q.indice) : ''}</div>
     <div id="quizChamp" class="quiz-champ">
       <label for="extrasQuizInput" class="quiz-champ-lib">Tape le titre puis touche le bon film dans la liste</label>
@@ -7027,7 +7053,7 @@ function quizAfficherCarteJour(){
     <div id="quizChoix" class="quiz-choix" style="display:none;"></div>
     <div class="quiz-actions">
       <button id="extrasQuizValider" onclick="quizValiderJour()" class="primary" disabled>Valider ma réponse</button>
-      ${q.indice ? '' : `<button id="quizIndiceBtn" onclick="quizDemanderIndice()" title="Première lettre et nombre de lettres du titre">💡 Indice <small>(5 pts au lieu de 10)</small></button>`}
+      ${q.indice ? '' : `<button id="quizIndiceBtn" onclick="quizDemanderIndice()" title="Première lettre et nombre de lettres du titre">💡 Indice <small>${affiche ? '(points ÷ 2)' : '(5 pts au lieu de 10)'}</small></button>`}
     </div>
     <div id="quizAbandon" class="quiz-abandon">
       <button type="button" class="quiz-abandon-lien" onclick="quizAbandonDemander(true)">🏳️ Je ne trouve pas : abandonner</button>
@@ -7035,8 +7061,163 @@ function quizAfficherCarteJour(){
     <div id="quizErreurEnvoi" class="quiz-erreur"></div>`;
   // Page quittée pendant le chrono (onglet fermé ou rechargé avant l'envoi) : réponse fausse tout de suite
   if(currentUser && localStorage.getItem('quizQuitte_' + currentUser.id) === String(q.jour)){ quizPageQuittee(); return; }
+  if(affiche) quizMosaiqueDemarrer(false);
   quizDemarrerChrono(Number(q.restant) || 0, duree);
   // Pas de focus automatique : sur téléphone, le clavier cacherait le synopsis avant même de l'avoir lu
+}
+
+// Partie en cours (synopsis ou affiche déjà envoyés) ; « synopsis » seul : base sans le script 39
+function quizEnCours(q){ return !!q && !q.reponse && (!!q.en_cours || q.synopsis != null); }
+function quizEstAdmin(){ return !!(currentProfile && currentProfile.is_admin); }
+
+// ── Saison « Affiches mystère » (script supabase/2026-12-15_39_quiz_saison_affiches.sql) ──
+// L'affiche est cachée sous 4 × 4 cases ; une de plus toutes les 4 s. L'image vient de l'Edge Function
+// quiz-image, qui ne dessine que les cases déjà dévoilées : le site ne connaît jamais l'adresse de
+// l'affiche entière. Ces nombres ne servent qu'à l'affichage ; c'est la base qui compte cases et points.
+const QUIZ_MOSAIQUE_PAS = 4, QUIZ_MOSAIQUE_CASES = 16;
+let quizMosaique = null; // {essai, charge (cases reçues), enCours, url (blob affiché)}
+
+function quizPointsAffiche(tuiles, indice){
+  const b = Math.max(1, 17 - Math.min(QUIZ_MOSAIQUE_CASES, Math.max(1, tuiles))); // 16 → 1 : un point de moins par case
+  return indice ? Math.ceil(b / 2) : b;
+}
+function quizMosaiqueHtml(){
+  let cases = '';
+  for(let i = 0; i < QUIZ_MOSAIQUE_CASES; i++) cases += `<div class="qm-case" data-i="${i}">?</div>`;
+  return `<div class="quiz-mosaique quiz-protege" id="quizMosaique" oncontextmenu="return false">
+      <img id="quizMosaiqueImg" alt="Affiche mystère" draggable="false">
+      <div class="quiz-mosaique-grille">${cases}</div>
+    </div>
+    <div class="quiz-mosaique-info" id="quizMosaiqueInfo">Chargement de l'affiche…</div>`;
+}
+function quizMosaiqueDemarrer(essai){
+  quizMosaiqueArreter();
+  quizMosaique = {essai: !!essai, charge: 0, enCours: false, url: null};
+  quizMosaiqueCharger();
+}
+function quizMosaiqueArreter(){
+  if(quizMosaique && quizMosaique.url) URL.revokeObjectURL(quizMosaique.url);
+  quizMosaique = null;
+}
+async function quizMosaiqueCharger(){
+  const m = quizMosaique;
+  if(!m || m.enCours) return;
+  m.enCours = true;
+  try{
+    const {data:{session}} = await sb.auth.getSession();
+    if(!session) throw new Error('connexion perdue');
+    const r = await fetch(SUPABASE_URL + '/functions/v1/quiz-image', {
+      method: 'POST',
+      headers: {Authorization: 'Bearer ' + session.access_token, apikey: SUPABASE_KEY, 'Content-Type': 'application/json'},
+      body: JSON.stringify({essai: m.essai})
+    });
+    if(quizMosaique !== m) return; // partie terminée entre-temps
+    if(!r.ok){
+      let msg = 'erreur ' + r.status;
+      try{ msg = (await r.json()).erreur || msg; }catch{}
+      throw new Error(msg);
+    }
+    const tuiles = (r.headers.get('x-quiz-tuiles') || '').split(',').filter(Boolean).map(Number);
+    const blob = await r.blob();
+    const img = document.getElementById('quizMosaiqueImg');
+    if(!img || quizMosaique !== m) return;
+    const url = URL.createObjectURL(blob);
+    img.onload = ()=>{
+      if(m.url && m.url !== url) URL.revokeObjectURL(m.url);
+      m.url = url;
+      document.getElementById('quizMosaique')?.classList.add('chargee');
+      document.querySelectorAll('#quizMosaique .qm-case').forEach(c=>c.classList.toggle('vue', tuiles.includes(Number(c.dataset.i))));
+    };
+    img.src = url;
+    m.charge = Math.max(m.charge, tuiles.length);
+    m.erreur = null;
+  }catch(e){
+    console.warn('Affiche du quiz non chargée :', e.message);
+    if(quizMosaique === m) m.erreur = e.message;
+    const info = document.getElementById('quizMosaiqueInfo');
+    if(info && quizMosaique === m) info.textContent = '⚠️ Affiche non chargée (' + e.message + '), nouvel essai…';
+  }finally{
+    m.enCours = false;
+  }
+}
+// Appelée par le chrono (4 fois par seconde) avec le temps écoulé
+function quizMosaiqueTic(ecoule){
+  const m = quizMosaique;
+  if(!m) return;
+  const attendu = Math.min(QUIZ_MOSAIQUE_CASES, 1 + Math.floor(Math.max(0, ecoule) / QUIZ_MOSAIQUE_PAS));
+  if(attendu > m.charge || (m.erreur && !m.enCours)) quizMosaiqueCharger();
+  const info = document.getElementById('quizMosaiqueInfo');
+  if(info && !m.erreur){
+    const indice = !!(quizQuestion && quizQuestion.indice) && !m.essai;
+    const pts = quizPointsAffiche(attendu, indice);
+    info.innerHTML = `🧩 ${attendu}/${QUIZ_MOSAIQUE_CASES} cases · trouve maintenant : <strong>${pts} point${pts>1?'s':''}</strong>`;
+  }
+}
+
+// Partie d'essai (admins) : vérifie la mosaïque avant la saison, sans rien enregistrer
+async function quizEssaiCommencer(){
+  const card = document.getElementById('extrasQuizCard');
+  card.querySelectorAll('button').forEach(b=>b.disabled = true);
+  const {data, error} = await sb.rpc('quiz_essai_affiche');
+  if(error){
+    card.querySelectorAll('button').forEach(b=>b.disabled = false);
+    const z = document.getElementById('quizErreurEnvoi');
+    if(z) z.textContent = '⚠️ ' + error.message; else alert(error.message);
+    return;
+  }
+  quizArreterChrono();
+  _extrasQuizSelected = null;
+  quizEssaiEnvoi = false;
+  card.innerHTML = `<div class="quiz-essai-bandeau">🧪 Partie d'essai (admin) : rien n'est enregistré, ce n'est pas le film du jour</div>
+    <div class="quiz-chrono" id="quizChrono"><div class="quiz-chrono-barre"><div id="quizChronoBarre"></div></div><span id="quizChronoTexte"></span></div>
+    ${quizMosaiqueHtml()}
+    <div id="quizChamp" class="quiz-champ">
+      <label for="extrasQuizInput" class="quiz-champ-lib">Tape le titre puis touche le bon film dans la liste</label>
+      <div style="position:relative;">
+        <input id="extrasQuizInput" type="text" enterkeyhint="search" placeholder="Titre du film…" autocomplete="off" autocorrect="off" spellcheck="false"
+          oninput="extrasQuizSearch(this.value)" onfocus="quizChampFocus()" style="width:100%;">
+        <div id="extrasQuizSugg" class="quiz-sugg-liste"></div>
+      </div>
+    </div>
+    <div id="quizChoix" class="quiz-choix" style="display:none;"></div>
+    <div class="quiz-actions">
+      <button id="extrasQuizValider" onclick="quizEssaiFin(_extrasQuizSelected ? _extrasQuizSelected.id : null)" class="primary" disabled>Valider ma réponse</button>
+      <button onclick="quizEssaiFin(null)">🏳️ Voir la réponse</button>
+      <button onclick="quizAfficherCarteJour()">↩ Retour au quiz du jour</button>
+    </div>
+    <div id="quizErreurEnvoi" class="quiz-erreur"></div>`;
+  quizMosaiqueDemarrer(true);
+  quizDemarrerChrono(Number(data.restant) || QUIZ_DUREE, Number(data.duree) || QUIZ_DUREE);
+}
+// Réponse de l'essai (tmdb = film choisi, null = abandon ou temps écoulé) : corrigée par la base (script 40)
+let quizEssaiEnvoi = false;
+async function quizEssaiFin(tmdb){
+  if(quizEssaiEnvoi) return;
+  quizEssaiEnvoi = true;
+  quizArreterChrono();
+  quizMosaiqueArreter();
+  const card = document.getElementById('extrasQuizCard');
+  let {data, error} = await sb.rpc('quiz_essai_repondre', {p_tmdb: tmdb == null ? null : Number(tmdb)});
+  if(error && /quiz_essai_repondre/.test(error.message || '')) ({data, error} = await sb.rpc('quiz_essai_reponse')); // script 40 pas encore exécuté
+  quizEssaiEnvoi = false;
+  _extrasQuizSelected = null;
+  if(error || !data){ card.innerHTML = '<div class="quiz-erreur">⚠️ ' + escHtml(error ? error.message : 'Pas d\'essai en cours') + '</div><button onclick="quizAfficherCarteJour()">↩ Retour</button>'; return; }
+  const img = data.image ? `<img src="https://image.tmdb.org/t/p/w342${escHtml(data.image)}" alt="" style="width:min(100%,300px);display:block;margin:0 auto 10px;border-radius:8px;">` : '';
+  let verdict = '';
+  if('ok' in data){
+    verdict = data.ok
+      ? `<div style="text-align:center;font-size:20px;font-weight:700;color:var(--green,#3ddc84);margin-bottom:6px;">✅ Trouvé ! ${Number(data.points)} point${data.points>1?'s':''}</div>
+         <div style="text-align:center;color:var(--muted);margin-bottom:10px;">🧩 avec ${Number(data.tuiles)} case${data.tuiles>1?'s':''} sur ${QUIZ_MOSAIQUE_CASES}</div>`
+      : `<div style="text-align:center;font-size:20px;font-weight:700;color:var(--pink);margin-bottom:10px;">${data.repondu ? '❌ Raté' : '⏱️ Pas de réponse'} : 0 point</div>`;
+  }
+  card.innerHTML = `<div class="quiz-essai-bandeau">🧪 Partie d'essai (admin) : rien n'est enregistré</div>
+    ${verdict}
+    ${img}
+    <div style="text-align:center;font-size:17px;font-weight:600;">${escHtml(data.titre)} <span style="color:var(--muted);font-size:14px;">${escHtml(data.annee||'')}</span></div>
+    <div class="quiz-actions" style="justify-content:center;margin-top:12px;">
+      <button onclick="quizEssaiCommencer()" class="primary">🧪 Un autre essai</button>
+      <button onclick="quizAfficherCarteJour()">↩ Retour au quiz du jour</button>
+    </div>`;
 }
 
 // « Abandonner » : confirmation sur place (le chrono continue pendant ce temps)
@@ -7065,7 +7246,12 @@ function quizDemarrerChrono(restant, duree){
     barre.style.width = (s / duree * 100) + '%';
     document.getElementById('quizChrono').classList.toggle('urgent', s <= 10);
     texte.textContent = Math.ceil(s) + ' s';
-    if(s <= 0){ quizArreterChrono(); quizValiderJour(!_extrasQuizSelected); }
+    if(quizMosaique) quizMosaiqueTic(duree - s);
+    if(s <= 0){
+      quizArreterChrono();
+      if(quizMosaique && quizMosaique.essai) quizEssaiFin(_extrasQuizSelected ? _extrasQuizSelected.id : null);
+      else quizValiderJour(!_extrasQuizSelected);
+    }
   };
   quizChrono = {minuteur: setInterval(tic, 250)};
   tic();
@@ -7087,6 +7273,8 @@ async function quizCommencer(){
 function quizResultatHtml(r){
   const poster = r.poster ? `<img src="https://image.tmdb.org/t/p/w154${escHtml(r.poster)}" alt="" class="quiz-resultat-affiche">` : '';
   const bonus = r.ok && r.bonus ? ` (dont +${r.bonus} de série)` : '';
+  const affiche = r.theme === 'affiche';
+  const cases = affiche && r.ok && r.tuiles ? `<div style="font-family:'Inter',sans-serif;font-size:13px;color:var(--muted);margin-top:4px;">🧩 Trouvé avec ${r.tuiles} case${r.tuiles>1?'s':''} sur ${QUIZ_MOSAIQUE_CASES}</div>` : '';
   return `
     <div class="${r.ok?'quiz-reveal-ok':'quiz-reveal-ko'}">
       ${poster}
@@ -7095,12 +7283,13 @@ function quizResultatHtml(r){
         <div style="font-size:17px;font-weight:600;">${escHtml(r.titre)}</div>
         <div style="font-family:'Inter',sans-serif;font-size:13px;color:var(--muted);">${escHtml(r.annee||'')}</div>
         <div style="font-family:'Inter',sans-serif;font-size:14px;color:var(--cyan);margin-top:6px;">+${r.points} point${r.points>1?'s':''}${bonus}</div>
+        ${cases}
         ${r.serie ? `<div class="quiz-res-serie">🔥 ${r.serie} jour${r.serie>1?'s':''} joué${r.serie>1?'s':''} d'affilée</div>` : ''}
         ${r.ok && r.reussite ? `<div class="quiz-res-serie">🎯 ${r.reussite} bonne${r.reussite>1?'s':''} réponse${r.reussite>1?'s':''} d'affilée</div>`
           : !r.ok && r.reussite_avant > 0 ? `<div class="quiz-res-serie perdue">🎯 série de ${r.reussite_avant} bonne${r.reussite_avant>1?'s':''} réponse${r.reussite_avant>1?'s':''} terminée</div>` : ''}
       </div>
     </div>
-    <div class="quiz-jour-demain">Prochain synopsis demain. En attendant, tu peux t'entraîner (ça ne compte pas).</div>
+    <div class="quiz-jour-demain">${affiche ? 'Prochaine affiche' : 'Prochain synopsis'} demain. En attendant, tu peux t'entraîner (ça ne compte pas).</div>
     <button onclick="ouvrirFicheFilm({tmdbId:${Number(r.tmdb_id)||0}, title:${escHtml(JSON.stringify(r.titre||''))}})">Voir la fiche du film</button>
     <button onclick="initExtrasQuiz()">🎲 Entraînement libre</button>`;
 }
@@ -7121,7 +7310,8 @@ async function quizDemanderIndice(){
 // se fermerait avant la fin de la requête : l'envoi est refait au prochain affichage du quiz.
 let quizQuitteeMsg = false;
 function quizPageQuittee(){
-  if(!currentUser || !quizQuestion || quizQuestion.reponse || quizQuestion.synopsis == null) return;
+  if(!currentUser || !quizQuestion || quizQuestion.reponse || !quizEnCours(quizQuestion)) return;
+  if(quizMosaique && quizMosaique.essai) return; // partie d'essai d'un admin : rien n'est enregistré
   localStorage.setItem('quizQuitte_' + currentUser.id, String(quizQuestion.jour));
   quizQuitteeMsg = true;
   _extrasQuizSelected = null;

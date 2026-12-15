@@ -93,7 +93,7 @@ async function rappelQuiz(): Promise<Response> {
     for (let k = 1; k <= 45; k++) { if (j.has(jourParis(new Date(Date.now() - k * 86400000)))) serie++; else break; }
     const charge = JSON.stringify(serie >= 2
       ? { titre: '🔥 Ta série de ' + serie + ' jours est en jeu !', texte: 'Joue le quiz du jour avant minuit pour la garder.', ouvrir: 'quiz', tag: 'quiz' }
-      : { titre: '🎯 Le quiz du jour t\'attend', texte: '70 secondes pour retrouver le film à partir de son synopsis.', ouvrir: 'quiz', tag: 'quiz' });
+      : { titre: '🎯 Le quiz du jour t\'attend', texte: '70 secondes pour retrouver le film mystère du jour.', ouvrir: 'quiz', tag: 'quiz' });
     envoyes += await envoyer(abos.filter((a) => a.user_id === uid), charge, 'normal');
   }
   return new Response(JSON.stringify({ envoyes }), { headers: { 'Content-Type': 'application/json' } });
