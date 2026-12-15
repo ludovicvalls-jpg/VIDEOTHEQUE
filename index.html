@@ -9837,9 +9837,27 @@ async function handleNotifClick(notifId, type, collectionId){
   loadNotifications();
 }
 
+// Ouvrir la cloche vaut lecture : la bulle disparaît tout de suite. Les nouvelles restent
+// en surbrillance tant que la liste est ouverte, puis s'affichent comme lues à la prochaine ouverture.
+// Seules les notifs affichées sont marquées (les note_comment se lisent dans la messagerie).
+async function marquerNotifsVues(){
+  const nonLues = notifsAffichees.filter(n=>!n.seen);
+  if(!nonLues.length) return;
+  nonLues.forEach(n=>{ n.seen = true; });
+  document.getElementById('notifBellBadge').style.display = 'none';
+  document.getElementById('notifBadge').style.display = 'none';
+  pastilleNb.notifs = 0; majPastilleAppli();
+  const {error} = await sb.from('notifications').update({seen:true}).in('id', nonLues.map(n=>n.id));
+  if(error) console.warn('Notifications non marquées comme lues :', error.message);
+}
 document.getElementById('notifBellBtn').addEventListener('click', e=>{
   e.stopPropagation();
-  document.getElementById('notifDropdown').classList.toggle('open');
+  const dd = document.getElementById('notifDropdown');
+  dd.classList.toggle('open');
+  if(dd.classList.contains('open')){
+    renderNotifDropdown(notifsAffichees); // retire la surbrillance de celles lues à l'ouverture précédente
+    marquerNotifsVues();
+  }
 });
 document.addEventListener('click', ()=> document.getElementById('notifDropdown').classList.remove('open'));
 document.getElementById('notifMarkAllBtn').addEventListener('click', async e=>{
