@@ -25,5 +25,9 @@ la fonction n'est pas installée, le bandeau ne s'affiche simplement pas.
 ## À savoir
 
 - Les flux sont relus au plus toutes les 30 minutes, puis gardés en mémoire.
-- Seuls les bons plans de moins de 21 jours sont affichés (40 maximum).
+- Seuls les bons plans de moins de 21 jours sont affichés.
+- Historique (15 décembre 2026) : exécuter `supabase/2026-12-15_41_bons_plans_historique.sql`
+  puis redéployer la fonction. Chaque bon plan lu est alors gardé dans la table
+  `bons_plans_web` : 3 semaines visibles (400 au plus) au lieu des 1 à 2 derniers jours.
+  Sans la table, la fonction se contente des flux (40 au plus).
 - Chaque carte renvoie vers la page Dealabs du bon plan.

@@ -474,8 +474,6 @@ try{
   .deals-filtre{border:none;border-radius:0;background:transparent;color:var(--muted);padding:7px 14px;font-size:13px;cursor:pointer;}
   .deals-filtre.actif{background:var(--cyan);color:#0d0d14;font-weight:700;}
   #sectionDeals[data-filtre="web"] .deals-bloc-commu, #sectionDeals[data-filtre="commu"] .deals-web{display:none;}
-  .deals-web:not(.tout) .deal-web-cache{display:none;}
-  .deals-web-plus{display:block;margin:14px auto 0;border-color:#ffa62e;color:#ffa62e;}
   .deals-bloc{margin:14px 16px 0;padding:12px 14px 14px;border:1px solid rgba(46,230,255,.5);border-radius:10px;background:rgba(46,230,255,.04);box-shadow:0 0 12px rgba(46,230,255,.2);}
   .deals-bloc-tete{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-bottom:12px;}
   .deals-bloc-titre{font-family:'Bebas Neue',sans-serif;font-size:21px;letter-spacing:1px;color:var(--cyan);}
@@ -16019,16 +16017,15 @@ async function chargerBonsPlansWeb(){
   if(!plans.length){ box.innerHTML=''; return; }
   const ilYa=d=>{ const h=Math.floor((Date.now()-new Date(d).getTime())/3600000); if(isNaN(h)) return ''; if(h<1) return 'à l\'instant'; if(h<24) return 'il y a '+h+' h'; const j=Math.floor(h/24); return 'il y a '+j+' j'; };
   box.innerHTML='<div class="deals-web-tete"><span class="deals-web-titre">🌐 Repérés sur le web</span>'
-    +'<span class="deals-web-src">Blu-ray, 4K et DVD en promo · via <a href="https://www.dealabs.com" target="_blank" rel="noopener">Dealabs</a></span></div>'
-    +'<div class="deals-web-liste">'+plans.map((p,idx)=>
-      '<a class="deal-web'+(idx>=12?' deal-web-cache':'')+'" href="'+safeUrl(p.lien)+'" target="_blank" rel="noopener" title="'+escHtml(p.titre)+'">'
+    +'<span class="deals-web-src">'+(plans.length>40?plans.length+' promos Blu-ray, 4K et DVD sur 3 semaines':'Blu-ray, 4K et DVD en promo')+' · via <a href="https://www.dealabs.com" target="_blank" rel="noopener">Dealabs</a></span></div>'
+    +'<div class="deals-web-liste">'+plans.map(p=>
+      '<a class="deal-web" href="'+safeUrl(p.lien)+'" target="_blank" rel="noopener" title="'+escHtml(p.titre)+'">'
       +'<div class="deal-web-img">'+(p.image?'<img src="'+safeUrl(p.image)+'" alt="" loading="lazy">':'🎞️')
       +'<span class="deal-web-groupe">'+escHtml(/(^|[^a-z0-9])4k([^a-z0-9]|$)|uhd/i.test(p.titre)?'4K':(p.groupe||''))+'</span></div>'
       +'<div class="deal-web-titre">'+escHtml(p.titre)+'</div>'
       +'<div class="deal-web-bas">'+(p.prix?'<b>'+escHtml(p.prix)+'</b>':'')+(p.magasin?'<span>'+escHtml(p.magasin)+'</span>':'')+'</div>'
       +'<div class="deal-web-date">'+escHtml(ilYa(p.date))+'</div>'
-      +'</a>').join('')+'</div>'
-    +(plans.length>12?'<button type="button" class="deals-web-plus" onclick="this.parentNode.classList.add(\'tout\');this.remove();">Voir les '+(plans.length-12)+' autres bons plans du web</button>':'');
+      +'</a>').join('')+'</div>';
 }
 async function loadDeals(){
   chargerBonsPlansWeb();
