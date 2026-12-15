@@ -938,6 +938,16 @@ try{
     transition:border-color .15s,transform .15s;}
   a.actu:hover{border-color:var(--pink);transform:translateY(-2px);}
   .actu-image{width:120px;height:80px;object-fit:cover;border-radius:8px;flex-shrink:0;background:#1c1c26;}
+  .actu-image.actu-affiche{width:60px;height:90px;border-radius:6px;}
+  .actu-image.actu-personne{object-position:50% 18%;}   /* photo d'un acteur dans un cadre large : garder le visage */
+  /* Actu sans image : fond flou coloré sur noir, couleurs tirées du titre (--c1, --c2, --c3) */
+  .actu-vide{position:relative;overflow:hidden;background:#07070b;isolation:isolate;}
+  .actu-vide::before,.actu-vide::after,.actu-vide i{content:"";position:absolute;border-radius:50%;filter:blur(14px);opacity:.75;z-index:-1;}
+  .actu-vide::before{width:75%;height:85%;left:-12%;top:-20%;background:var(--c1,#ff2e88);}
+  .actu-vide::after{width:70%;height:80%;right:-15%;bottom:-25%;background:var(--c2,#2ee6ff);opacity:.6;}
+  .actu-vide i{width:45%;height:55%;left:38%;top:30%;background:var(--c3,#8a3cff);opacity:.5;filter:blur(18px);}
+  .actu-vide b{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 35%,rgba(0,0,0,.65) 100%),
+    repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px);}
   .actu-texte{flex:1;min-width:0;font-family:'Inter',sans-serif;}
   .actu-meta{font-size:12px;color:var(--muted);margin-bottom:4px;}
   .actu-source{font-weight:700;color:var(--cyan);}
@@ -959,7 +969,7 @@ try{
   .accueil-actus-liste a.actu{flex-direction:column;}
   .accueil-actus-liste .actu-image{width:100%;height:130px;}
   @media(max-width:899px){ .accueil-actus-liste{grid-template-columns:1fr;} .accueil-actus-liste a.actu{flex-direction:row;} .accueil-actus-liste .actu-image{width:96px;height:64px;} }
-  @media(max-width:599px){ .actu-image{width:88px;height:60px;} .actu-titre{font-size:14px;} }
+  @media(max-width:599px){ .actu-image{width:88px;height:60px;} .actu-image.actu-affiche{width:52px;height:78px;} .actu-titre{font-size:14px;} }
   .extras-card-externe{font-family:'Inter',sans-serif;font-size:15px;color:var(--muted);vertical-align:2px;}
   .kc-card{cursor:pointer;text-align:center;}
   .kc-card:hover .kc-img{border-color:var(--pink);}
@@ -14666,11 +14676,28 @@ function chargerActus(){
   })();
   return actusEnCours;
 }
+// Actu sans image : fond flou coloré sur noir, toujours les mêmes couleurs pour un même titre
+const ACTU_FLOU_COULEURS = ['#ff2e88', '#2ee6ff', '#8a3cff', '#ff6b2e', '#e0164f', '#2e6bff', '#ffb02e', '#c42eff', '#16c9a0'];
+function actuFlouHtml(a, compacte){
+  let h = 0;
+  for (const c of String(a.titre || a.lien || '')) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const n = ACTU_FLOU_COULEURS.length, c = i => ACTU_FLOU_COULEURS[(h >>> (i * 4)) % n];
+  let c2 = c(1), c3 = c(2);
+  if (c2 === c(0)) c2 = ACTU_FLOU_COULEURS[(ACTU_FLOU_COULEURS.indexOf(c2) + 3) % n];
+  if (a.theme === 'horreur') c3 = '#e0164f';          // une touche de rouge sang pour l'horreur
+  return '<div class="actu-image actu-vide' + (compacte ? '' : ' actu-affiche') + '" aria-hidden="true" style="--c1:' + c(0) + ';--c2:' + c2 + ';--c3:' + c3 + '"><i></i><b></b></div>';
+}
 function actuCarteHtml(a, compacte){
   const lien = safeUrl(a.lien);
-  const image = a.image && safeUrl(a.image) !== '#' ? safeUrl(a.image) : null;
+  // Jamais les photos des sites (droits des photographes) : seulement l'affiche TMDB du film reconnu dans le titre,
+  // ou la photo TMDB de l'acteur / réalisateur (a.type = 'personne'), trouvées par la fonction actus-cine. L'ancien champ a.image est ignoré.
+  const tmdb = u => u && /^https:\/\/image\.tmdb\.org\/t\/p\//.test(u) ? u : null;
+  const image = compacte ? (tmdb(a.fond) || tmdb(a.affiche)) : tmdb(a.affiche);
+  const personne = a.type === 'personne';
+  const legende = a.film ? ' title="' + escHtml((personne ? 'Photo : ' : 'Affiche : ') + a.film + ' (TMDB)') + '"' : '';
   return '<a class="actu' + (compacte ? ' compacte' : '') + '" href="' + escHtml(lien) + '" target="_blank" rel="noopener noreferrer">'
-    + (image ? '<img class="actu-image" src="' + escHtml(image) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : '')
+    + (image ? '<img class="actu-image' + (compacte ? '' : ' actu-affiche') + (personne ? ' actu-personne' : '') + '" src="' + escHtml(image) + '" alt=""' + legende + ' data-flou="' + escHtml(actuFlouHtml(a, compacte)) + '" loading="lazy" onerror="this.outerHTML=this.dataset.flou">'
+      : actuFlouHtml(a, compacte))
     + '<div class="actu-texte">'
     +   '<div class="actu-meta"><span class="actu-source s-' + escHtml(a.source || '') + '">' + escHtml(ACTUS_SOURCES[a.source] || a.sourceNom || '') + '</span>'
     +   (a.theme === 'horreur' ? '<span class="actu-theme">🩸 Horreur</span>' : '')
