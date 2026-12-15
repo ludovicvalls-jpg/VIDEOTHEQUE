@@ -4719,7 +4719,8 @@ async function loadCollection(){
     return it;
   });
   render();
-  completerCastings(); // casting, genres et réalisateur des films qui n'en ont pas, en arrière-plan
+  // Titres « undefined » réparés d'abord (le type série peut changer), puis casting, genres et réalisateur, en arrière-plan
+  reparerTitresUndefined().catch(()=>{}).finally(completerCastings);
 }
 async function savePret(it){
   if(it.loanedTo){
@@ -12355,7 +12356,7 @@ async function loadTmdbInfo(tmdbId){
       if(item){ item.castCrew = castCrewStr; item.genres = genres; item.directors = directors.join(', '); }
     }
     content.innerHTML=
-      '<div class="meta-line">'+[d.release_date?d.release_date.slice(0,4):'',d.runtime?d.runtime+' min':'',d.vote_average?d.vote_average.toFixed(1)+'/10':'',genres].filter(Boolean).join(' · ')+'</div>'
+      '<div class="meta-line">'+[(d.release_date||d.first_air_date||'').slice(0,4),d.runtime?d.runtime+' min':'',d.vote_average?d.vote_average.toFixed(1)+'/10':'',genres].filter(Boolean).join(' · ')+'</div>'
       +(directors.length?'<div style="margin-top:4px;font-size:13px;color:var(--muted);">Réal. : <span style="color:var(--text);">'+directors.join(', ')+'</span></div>':'')
       +(actors.length?'<div style="font-size:13px;color:var(--muted);">Avec : <span style="color:var(--text);">'+actors.join(', ')+'</span></div>':'')
       +'<div style="margin-top:6px;">'+(d.overview||'Pas de synopsis.')+'</div>'
@@ -12478,7 +12479,7 @@ async function loadDirectorFilms(personId,personName){
     const films=(data.crew||[]).filter(c=>c.job==='Director'&&c.poster_path).sort((a,b)=>(b.release_date||'').localeCompare(a.release_date||''));
     if(films.length===0){ hint.textContent='Aucun film.'; return; }
     hint.textContent=films.length+' film(s) - clique sur l affiche.';
-    resultsDiv.innerHTML='<div class="director-films">'+films.map(f=>'<img src="https://image.tmdb.org/t/p/w200'+f.poster_path+'" data-url="https://image.tmdb.org/t/p/w500'+f.poster_path+'" data-year="'+(f.release_date||'').slice(0,4)+'" data-id="'+f.id+'" data-original="'+(f.original_title||'').replace(/"/g,'&quot;')+'" title="'+f.title+'">').join('')+'</div>';
+    resultsDiv.innerHTML='<div class="director-films">'+films.map(f=>'<img src="https://image.tmdb.org/t/p/w200'+f.poster_path+'" data-url="https://image.tmdb.org/t/p/w500'+f.poster_path+'" data-year="'+(f.release_date||'').slice(0,4)+'" data-id="'+f.id+'" data-original="'+escHtml(f.original_title||'')+'" title="'+escHtml(f.title||'')+'">').join('')+'</div>';
     resultsDiv.querySelectorAll('img').forEach(img=>{
       img.addEventListener('click',()=>{
         resultsDiv.querySelectorAll('img').forEach(i=>i.classList.remove('selected')); img.classList.add('selected');
@@ -12516,7 +12517,11 @@ async function searchPoster(){
     const results=withPoster.slice(0,20);
     if(results.length===0){ hint.textContent='Aucun résultat. Essaie en anglais.'; return; }
     hint.textContent='Clique sur le bon film.';
-    resultsDiv.innerHTML=results.map(r=>'<img src="https://image.tmdb.org/t/p/w200'+r.poster_path+'" data-url="https://image.tmdb.org/t/p/w500'+r.poster_path+'" data-year="'+(r.release_date||'').slice(0,4)+'" data-id="'+r.id+'" data-original="'+(r.original_title||r.original_name||'').replace(/"/g,'&quot;')+'" title="'+r.title+'">').join('');
+    // Les séries TMDB ont « name » / « first_air_date » au lieu de « title » / « release_date »
+    resultsDiv.innerHTML=results.map(r=>{
+      const titre=r.title||r.name||'', annee=(r.release_date||r.first_air_date||'').slice(0,4);
+      return '<img src="https://image.tmdb.org/t/p/w200'+escHtml(r.poster_path)+'" data-url="https://image.tmdb.org/t/p/w500'+escHtml(r.poster_path)+'" data-year="'+escHtml(annee)+'" data-id="'+r.id+'" data-serie="'+(isSerie?'1':'0')+'" data-titre="'+escHtml(titre)+'" data-original="'+escHtml(r.original_title||r.original_name||'')+'" title="'+escHtml(titre+(annee?' ('+annee+')':''))+'">';
+    }).join('');
     resultsDiv.querySelectorAll('img').forEach(img=>{
       img.addEventListener('click',()=>{
         resultsDiv.querySelectorAll('img').forEach(i=>i.classList.remove('selected')); img.classList.add('selected');
@@ -12524,9 +12529,12 @@ async function searchPoster(){
         document.getElementById('posterPreview').innerHTML='<div style="position:relative;display:inline-block;"><img src="'+img.dataset.url+'" style="display:block;"><button type="button" onclick="clearPoster()" style="position:absolute;top:4px;right:4px;background:rgba(0,0,0,0.7);color:#fff;border:none;border-radius:50%;width:22px;height:22px;font-size:14px;cursor:pointer;line-height:1;">✕</button></div>';
         hint.innerHTML='Film selectionné. <button type="button" id="altPostersBtn" style="font-size:13px;padding:4px 10px;margin-left:6px;">Affiches alternatives</button>';
         document.getElementById('altPostersBtn').addEventListener('click',()=>loadAltPosters(img.dataset.id));
-        if(img.dataset.year&&!document.getElementById('inputYear').value) document.getElementById('inputYear').value=img.dataset.year;
-        if(img.title) document.getElementById('inputTitle').value=img.title;
-        if(img.dataset.original) document.getElementById('inputTitleOriginal').value=img.dataset.original;
+        // Le type suit la recherche : une série choisie reste une série même si on a touché au bouton entre-temps
+        setMediaType(img.dataset.serie==='1'?'serie':'film');
+        // Choisir une affiche donne l'année de ce titre (remplace celle d'un choix précédent)
+        if(img.dataset.year) document.getElementById('inputYear').value=img.dataset.year;
+        if(img.dataset.titre) document.getElementById('inputTitle').value=img.dataset.titre;
+        document.getElementById('inputTitleOriginal').value=img.dataset.original||'';
         loadTmdbInfo(pendingTmdbId);
         estimerPrixSiVide();
       });
@@ -12767,6 +12775,39 @@ function exportCsv(){
 // une requête TMDB par film (fiche + crédits), puis une mise à jour ciblée des 3 colonnes.
 // Un film sans résultat reçoit « · » pour ne pas être redemandé à chaque connexion.
 let castingsEnCours = false;
+// Répare MES titres enregistrés « undefined » : l'ancienne recherche lisait « title » sur les résultats
+// de séries TMDB (qui ont « name »). Ils viennent donc tous d'une recherche de séries : tmdb_id est un id de série,
+// même si le film a été enregistré comme « Film » (bouton changé après la recherche).
+let titresReparesPour = null; // une seule réparation par compte et par visite
+async function reparerTitresUndefined(){
+  if(!currentUser || titresReparesPour === currentUser.id) return;
+  const casses = collection.filter(i=>i.tmdbId && (i.title==='undefined' || !String(i.title||'').trim()));
+  if(!casses.length) return;
+  titresReparesPour = currentUser.id;
+  const uid = currentUser.id;
+  let repares = 0;
+  for(const it of casses){
+    if(!currentUser || currentUser.id !== uid) break;
+    try{
+      const d = await (await fetch('https://api.themoviedb.org/3/tv/'+encodeURIComponent(it.tmdbId)+'?api_key='+TMDB_KEY+'&language=fr-FR')).json();
+      const titre = d && (d.name || d.original_name);
+      if(!titre) continue;
+      const maj = {title:titre, is_series:true};
+      if(!it.year && d.first_air_date) maj.year = d.first_air_date.slice(0,4);
+      if(!it.titleOriginal && d.original_name && d.original_name!==titre) maj.title_original = d.original_name;
+      const {error} = await sb.from('collection').update(maj).eq('id', it.id).eq('user_id', uid);
+      if(error) continue;
+      [it, collection.find(c=>c.id===it.id)].forEach(f=>{ if(f){
+        f.title = titre; f.isSeries = true;
+        if(maj.year) f.year = maj.year;
+        if(maj.title_original) f.titleOriginal = maj.title_original;
+      } });
+      repares++;
+    }catch(e){ /* titre suivant */ }
+    await new Promise(ok=>setTimeout(ok,300));
+  }
+  if(repares && currentUser && currentUser.id === uid) render();
+}
 async function completerCastings(){
   if(castingsEnCours || !currentUser) return;
   // Sans casting, ou film (pas série) dont le casting date d'avant la colonne directors :
