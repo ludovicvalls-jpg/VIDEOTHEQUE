@@ -307,7 +307,7 @@ try{
   .feed-card{--accent:var(--cyan);background:linear-gradient(135deg, color-mix(in srgb, var(--accent) 9%, var(--card)) 0%, var(--card) 45%);border:1px solid var(--card-border);border-left:3px solid var(--accent);border-radius:10px;padding:12px;margin-bottom:12px;position:relative;transition:border-color .15s, box-shadow .15s;}
   .feed-card:hover{box-shadow:0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent), 0 4px 18px color-mix(in srgb, var(--accent) 15%, transparent);}
   .feed-card.t-ajouts{--accent:var(--pink);}
-  .feed-card.t-note{--accent:var(--cyan);}
+  .feed-card.t-note,.feed-card.t-avis{--accent:var(--cyan);}
   .feed-card.t-post{--accent:#b46bff;}
   .feed-card.t-deal{--accent:#ffa62e;}
   .feed-card.t-sondage{--accent:#5be37d;}
@@ -11708,7 +11708,7 @@ function commentairesDe(item){ return accueilEtat.commentaires.filter(c=>c.cible
 // Titre court d'une carte, pour les notifications
 function titreItem(item){
   const d = item.data;
-  if(item.type==='ajouts') return d.films.length===1 ? d.films[0].title : d.films.length+' films';
+  if(item.type==='ajouts' || item.type==='avis') return d.films.length===1 ? d.films[0].title : d.films.length+' films';
   if(item.type==='sondage') return d.question||'';
   if(item.type==='seance') return d.titre||'';
   if(item.type==='post') return (d.content||'').length>40 ? d.content.slice(0,40)+'…' : (d.content||'');
@@ -11749,7 +11749,8 @@ async function loadAccueil(){
   const notesReq = async ()=>{
     const base = ()=> sb.from('collection').select('id,title,poster_url,public_note,user_id,created_at,updated_at,profiles(username,avatar_url,avatar_position)')
       .not('public_note','is',null).neq('public_note','');
-    let r = await base().order('updated_at',{ascending:false}).limit(20);
+    // Tous les avis des 30 jours (un import Letterboxd peut en écrire des centaines d'un coup : ils sont regroupés plus bas)
+    let r = await base().gte('updated_at', depuis).order('updated_at',{ascending:false}).limit(400);
     if(r.error) r = await sb.from('collection').select('id,title,poster_url,public_note,user_id,created_at,profiles(username,avatar_url,avatar_position)')
       .not('public_note','is',null).neq('public_note','').order('created_at',{ascending:false}).limit(20);
     return r;
@@ -11813,6 +11814,24 @@ async function loadAccueil(){
       item.aff = {uid:dernier.user_id, username:auteur.username, avatar_url:auteur.avatar_url, avatar_position:auteur.avatar_position};
     }
   });
+  // 2 ter. Plusieurs avis d'un même membre le même jour (import Letterboxd, rattrapage…) : une seule carte « avis »,
+  // comme les ajouts. Un avis qui a sa discussion garde sa propre carte.
+  const avisParJour = new Map();
+  items.forEach(i=>{
+    if(i.type!=='note' || i.data.fil || i.aff) return;
+    const cle = i.uid+'_'+jourLocal(i.date);
+    if(!avisParJour.has(cle)) avisParJour.set(cle, []);
+    avisParJour.get(cle).push(i);
+  });
+  avisParJour.forEach((liste, cle)=>{
+    if(liste.length < 2) return;
+    liste.sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+    liste.forEach(i=>items.splice(items.indexOf(i), 1));
+    const p = liste[0];
+    // Le cœur de la carte va sur l'avis le plus récent (les réactions n'acceptent que des types connus de la base)
+    items.push({type:'avis', cible:'avis_'+cle, date:p.date, uid:p.uid, username:p.username, avatar_url:p.avatar_url, avatar_position:p.avatar_position,
+      reacType:'note', reacCible:p.cible, data:{films:liste.map(i=>i.data)}});
+  });
   // 3. Posts du Mur
   (posts.data||[]).forEach(p=>items.push({type:'post', cible:p.id, date:p.created_at, uid:p.user_id, username:p.profiles?.username, avatar_url:p.profiles?.avatar_url, avatar_position:p.profiles?.avatar_position, data:p}));
   // 4. Bons plans
@@ -11843,7 +11862,7 @@ async function loadAccueil(){
   else afficherVedetteJour();
 
   // Réactions et likes des éléments affichés
-  const cibles = accueilEtat.items.filter(i=>i.type!=='post').map(i=>String(i.cible));
+  const cibles = accueilEtat.items.filter(i=>i.type!=='post').map(i=>String(i.reacCible||i.cible));
   const postIds = accueilEtat.items.filter(i=>i.type==='post').map(i=>i.cible);
   const [reacs, likes, fbFilms, coms] = await Promise.all([
     cibles.length ? sb.from('reactions').select('cible_type,cible_id,emoji,user_id').in('cible_id', cibles) : {data:[]},
@@ -11956,12 +11975,13 @@ function barreReactions(item){
   // Seul le cœur est proposé (Pépite et « Je l'ai aussi » retirés : personne ne s'en servait)
   const choix = REACTIONS.filter(r=> r.code==='coeur');
   // Le cœur et « Commenter » d'abord ; Pépite et « Je l'ai aussi », plus discrets, à droite (icône seule, nom au survol)
+  const rType = item.reacType || item.type, rCible = String(item.reacCible || item.cible); // carte « avis » groupée : l'avis le plus récent
   const bouton = r=>{
-    const liste = accueilEtat.reactions.filter(x=>x.cible_type===item.type && x.cible_id===String(item.cible) && x.emoji===r.code);
+    const liste = accueilEtat.reactions.filter(x=>x.cible_type===rType && x.cible_id===rCible && x.emoji===r.code);
     const mien = liste.some(x=>x.user_id===currentUser.id);
     const noms = liste.map(x=>accueilEtat.profils.get(x.user_id)?.username).filter(Boolean).join(', ');
-    const pop = accueilEtat.reacPop === item.type+':'+item.cible+':'+r.code ? ' pop' : '';
-    return '<button class="reac reac-'+r.code+(mien?' mine':'')+pop+'" data-reac="'+r.code+'" data-type="'+item.type+'" data-cible="'+escHtml(String(item.cible))+'" title="'+escHtml(r.label+(noms?' — '+noms:''))+'" aria-label="'+escHtml(r.label)+'">'
+    const pop = accueilEtat.reacPop === rType+':'+rCible+':'+r.code ? ' pop' : '';
+    return '<button class="reac reac-'+r.code+(mien?' mine':'')+pop+'" data-reac="'+r.code+'" data-type="'+rType+'" data-cible="'+escHtml(rCible)+'" title="'+escHtml(r.label+(noms?' — '+noms:''))+'" aria-label="'+escHtml(r.label)+'">'
       + reacIcone(r.code)+(liste.length?'<span class="reac-nb">'+liste.length+'</span>':'')+'</button>';
   };
   const coeur = choix.find(r=>r.code==='coeur'), autres = choix.filter(r=>r.code!=='coeur');
@@ -12015,6 +12035,17 @@ function renderAccueil(){
         + (n>8?'<div class="feed-poster feed-more" data-ajouts="'+escHtml(item.cible)+'" title="Voir les '+n+' films">+'+(n-8)+'</div>':'')
         + '</div>'
         + (ventes?'<div class="feed-sub">dont '+ventes+' à vendre ou à échanger</div>':'');
+    } else if(item.type==='avis'){
+      // Plusieurs avis le même jour : les affiches, la critique la plus récente, et la liste complète au clic
+      const n = d.films.length, dernier = d.films[0];
+      action = '<span class="feed-ajouts-lien" data-ajouts="'+escHtml(item.cible)+'">a donné son avis sur '+n+' films</span>';
+      const extrait = String(dernier.public_note||'').replace(/\s+/g,' ').trim();
+      corps = '<div class="feed-posters">'+d.films.slice(0,8).map(f=>'<div class="feed-poster" data-film="'+escHtml(String(f.id))+'" title="'+escHtml(f.title)+'">'
+          + (f.poster_url ? '<img src="'+escHtml(f.poster_url)+'" loading="lazy">' : '<span>'+escHtml(f.title)+'</span>')+'</div>').join('')
+        + (n>8?'<div class="feed-poster feed-more" data-ajouts="'+escHtml(item.cible)+'" title="Voir les '+n+' avis">+'+(n-8)+'</div>':'')
+        + '</div>'
+        + (extrait?'<div class="feed-quote" data-film="'+escHtml(String(dernier.id))+'" style="cursor:pointer;"><b style="font-style:normal;">« '+escHtml(dernier.title)+' »</b> : '+escHtml(extrait.length>180?extrait.slice(0,180)+'…':extrait)+'</div>':'')
+        + '<div class="feed-sub feed-ajouts-lien" data-ajouts="'+escHtml(item.cible)+'" style="color:var(--cyan);">💬 Lire ses '+n+' avis</div>';
     } else if(item.type==='note'){
       const fil = d.fil;
       if(item.aff){
@@ -12070,13 +12101,13 @@ function renderAccueil(){
         + (rayons?'<div class="feed-sub" style="margin-top:8px;">🎬 '+rayons+'</div>':'');
     }
     // Bandeau illustré en haut de la carte : l'affiche du film, recadrée (aucune requête en plus)
-    const imgBandeau = item.type==='ajouts' ? (d.films.find(f=>f.poster_url)||{}).poster_url
+    const imgBandeau = (item.type==='ajouts' || item.type==='avis') ? (d.films.find(f=>f.poster_url)||{}).poster_url
       : (item.type==='note' || item.type==='deal') ? d.poster_url
       : item.type==='seance' ? ((d.films||[])[0]||{}).backdrop_url || ((d.films||[])[0]||{}).poster_url : null;
     const urlBandeau = imgBandeau && safeUrl(imgBandeau)!=='#' ? safeUrl(imgBandeau).replace(/["'()\\\s<>]/g, c=>encodeURIComponent(c)) : '';
     const bandeau = urlBandeau ? '<div class="feed-bandeau" style="background-image:url(&quot;'+escHtml(urlBandeau)+'&quot;)"></div>' : '';
     const qui = item.aff || item; // personne affichée en tête de carte
-    const etiquette = {ajouts:'🎞️ Ajout', note:(d.fil?'💬 Discussion':'💬 Avis'), post:'📝 Le Mur', deal:'🔥 Bon plan', sondage:'📊 Sondage', seance:'🍿 Ciné-Club', flashback:'⏪ Flashback'}[item.type]||'';
+    const etiquette = {ajouts:'🎞️ Ajout', avis:'💬 Avis', note:(d.fil?'💬 Discussion':'💬 Avis'), post:'📝 Le Mur', deal:'🔥 Bon plan', sondage:'📊 Sondage', seance:'🍿 Ciné-Club', flashback:'⏪ Flashback'}[item.type]||'';
     const tete = item.type==='flashback'
       ? '<div class="feed-head"><div class="feed-avatar" style="width:36px;height:36px;"><span>⏪</span></div>'
         + '<div style="min-width:0;"><div class="feed-action"><b>Le Flashback du jour</b></div><div class="feed-when">'+escHtml(getFlashbackDateStr())+'</div></div></div>'
@@ -12166,12 +12197,13 @@ async function ouvrirFilmDuFil(id){
 // ── Tous les films d'un ajout groupé (« a ajouté 23 films »), dans une fenêtre, sans quitter le fil ──
 let ajoutsOuvert = null;
 function ouvrirAjouts(cle){
-  const item = accueilEtat.items.find(i=>i.type==='ajouts' && i.cible===cle);
+  // Sert aussi aux avis groupés (« a donné son avis sur 40 films ») : clic sur un film = sa fiche, avec la critique
+  const item = accueilEtat.items.find(i=>(i.type==='ajouts' || i.type==='avis') && i.cible===cle);
   if(!item) return;
   ajoutsOuvert = item;
   const n = item.data.films.length;
   const quand = new Date(item.date).toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long'});
-  document.getElementById('ajoutsEntete').innerHTML = '<div class="ajouts-titre">'+lienMembre(item.uid, item.username||'Membre')+' a ajouté <b>'+n+' films</b></div>'
+  document.getElementById('ajoutsEntete').innerHTML = '<div class="ajouts-titre">'+lienMembre(item.uid, item.username||'Membre')+(item.type==='avis' ? ' a donné son avis sur <b>' : ' a ajouté <b>')+n+' films</b></div>'
     + '<div class="ajouts-date">'+escHtml(quand)+'</div>';
   const rech = document.getElementById('ajoutsRecherche');
   rech.value = ''; rech.style.display = n > 12 ? '' : 'none';
@@ -12311,7 +12343,7 @@ async function supprimerCommentaire(id){
 }
 
 async function basculerReaction(type, cible, code){
-  const item = accueilEtat.items.find(i=>i.type===type && String(i.cible)===cible);
+  const item = accueilEtat.items.find(i=>(i.reacType||i.type)===type && String(i.reacCible||i.cible)===cible);
   const mien = accueilEtat.reactions.find(x=>x.cible_type===type && x.cible_id===cible && x.emoji===code && x.user_id===currentUser.id);
   if(mien){
     accueilEtat.reactions = accueilEtat.reactions.filter(x=>x!==mien); renderAccueil();
