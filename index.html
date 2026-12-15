@@ -13116,11 +13116,12 @@ async function estimerPrix(){
 function estimerPrixSiVide(){
   if(!document.getElementById('inputValue').value) estimerPrix();
 }
-async function loadAltPosters(tmdbId){
+// serie : une série TMDB a ses images sous /tv/ID (le même numéro sous /movie/ est un tout autre film)
+async function loadAltPosters(tmdbId, serie){
   const hint=document.getElementById('modalHint'),resultsDiv=document.getElementById('searchResults');
   hint.textContent='Chargement...'; resultsDiv.innerHTML='';
   try{
-    const res=await fetch('https://api.themoviedb.org/3/movie/'+tmdbId+'/images?api_key='+TMDB_KEY+'&include_image_language=fr,en,null');
+    const res=await fetch('https://api.themoviedb.org/3/'+(serie?'tv':'movie')+'/'+encodeURIComponent(tmdbId)+'/images?api_key='+TMDB_KEY+'&include_image_language=fr,en,null');
     const data=await res.json(); const posters=data.posters||[];
     if(posters.length===0){ hint.textContent='Aucune affiche alternative.'; return; }
     hint.textContent=posters.length+' affiche(s) - clique pour choisir.';
@@ -13131,7 +13132,7 @@ async function loadAltPosters(tmdbId){
         pendingPoster={url:img.dataset.url,isPhoto:false};
         document.getElementById('posterPreview').innerHTML='<img src="'+img.dataset.url+'">';
         hint.innerHTML='Affiche selectionnee. <button type="button" id="altPostersBtn" style="font-size:13px;padding:4px 10px;margin-left:6px;">Voir d autres affiches</button>';
-        document.getElementById('altPostersBtn').addEventListener('click',()=>loadAltPosters(tmdbId));
+        document.getElementById('altPostersBtn').addEventListener('click',()=>loadAltPosters(tmdbId, serie));
       });
     });
   }catch(e){ hint.textContent='Erreur.'; }
@@ -13215,7 +13216,7 @@ async function searchPoster(){
         pendingPoster={url:img.dataset.url,isPhoto:false}; pendingTmdbId=img.dataset.id;
         document.getElementById('posterPreview').innerHTML='<div style="position:relative;display:inline-block;"><img src="'+img.dataset.url+'" style="display:block;"><button type="button" onclick="clearPoster()" style="position:absolute;top:4px;right:4px;background:rgba(0,0,0,0.7);color:#fff;border:none;border-radius:50%;width:22px;height:22px;font-size:14px;cursor:pointer;line-height:1;">✕</button></div>';
         hint.innerHTML='Film selectionné. <button type="button" id="altPostersBtn" style="font-size:13px;padding:4px 10px;margin-left:6px;">Affiches alternatives</button>';
-        document.getElementById('altPostersBtn').addEventListener('click',()=>loadAltPosters(img.dataset.id));
+        document.getElementById('altPostersBtn').addEventListener('click',()=>loadAltPosters(img.dataset.id, img.dataset.serie==='1'));
         // Le type suit la recherche : une série choisie reste une série même si on a touché au bouton entre-temps
         setMediaType(img.dataset.serie==='1'?'serie':'film');
         // Choisir une affiche donne l'année de ce titre (remplace celle d'un choix précédent)
