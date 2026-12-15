@@ -21,7 +21,20 @@
 <link rel="preconnect" href="https://image.tmdb.org">
 <link rel="dns-prefetch" href="https://enykcstuektwkflccyae.supabase.co">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script>
+// Session Supabase probablement présente (jeton gardé dans localStorage) : on n'affiche pas
+// l'écran de connexion pendant le chargement, seulement un écran d'attente.
+// La classe est retirée par onLogin, onLogout, initAuth (pas de session) ou au bout de 15 s.
+try{
+  for(let i=0;i<localStorage.length;i++){
+    if(/^sb-.+-auth-token$/.test(localStorage.key(i))){ document.documentElement.classList.add('session-probable'); break; }
+  }
+}catch(e){}
+</script>
 <style>
+  html.session-probable #loginScreen{display:none !important;}
+  html.session-probable body::after{content:'MA VIDÉOTHÈQUE';position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#0d0d14;color:#ff2e88;font:28px 'Tilt Neon',sans-serif;letter-spacing:3px;text-shadow:0 0 12px rgba(255,46,136,.7);animation:chargementPulse 1.4s ease-in-out infinite;z-index:99999;}
+  @keyframes chargementPulse{50%{opacity:.45;}}
   @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Tilt+Neon&family=Inter:wght@400;500;600;700;800&display=swap');
   :root{--bg:#0d0d14;--card:#16161f;--card-border:#25252f;--pink:#ff2e88;--cyan:#2ee6ff;--text:#f0eee6;--muted:#8a8a9a;}
   *{box-sizing:border-box;}
@@ -4223,9 +4236,14 @@ function fmtBannerHtml(f){
   return '<div class="fmt-banner b-'+f+'">'+icon+label+'</div>';
 }
 
+function finAttenteSession(){ document.documentElement.classList.remove('session-probable'); }
 async function initAuth(){
-  const {data:{session}}=await sb.auth.getSession();
-  if(session) await onLogin(session.user);
+  // Filet de sécurité : jamais plus de 15 s d'écran d'attente (réseau en panne…)
+  setTimeout(finAttenteSession, 15000);
+  let session=null;
+  try{ ({data:{session}}=await sb.auth.getSession()); }catch(e){ console.error('getSession', e); }
+  if(session){ try{ await onLogin(session.user); }finally{ finAttenteSession(); } }
+  else finAttenteSession();
   sb.auth.onAuthStateChange(async(event,session)=>{
     if(event==='PASSWORD_RECOVERY'){ showResetForm(); return; }
     // Mise à jour du compte (mot de passe, métadonnées comme le refus de la ville) : pas besoin de tout recharger
@@ -4257,6 +4275,7 @@ async function onLogin(user){
   marquerConnexion(true);
   document.getElementById('loginScreen').style.display='none';
   document.getElementById('app').style.display='block';
+  finAttenteSession();
 
   updateHamburger(profile);
 
@@ -4322,6 +4341,7 @@ function onLogout(){
   document.body.classList.remove('modo-a-traiter');
   document.getElementById('app').style.display='none';
   document.getElementById('loginScreen').style.display='flex';
+  finAttenteSession();
 }
 
 document.getElementById('tabLogin').addEventListener('click',()=>{
