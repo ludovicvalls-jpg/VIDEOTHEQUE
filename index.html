@@ -214,7 +214,8 @@ try{
   .dd-menu button:last-child{border-bottom:none;}
   .search-wrap{position:relative;}
   .search-wrap input{width:100%;padding-right:34px;}
-  .clear-btn{position:absolute;right:4px;background:transparent;border:none;color:var(--muted);font-size:16px;padding:4px 8px;cursor:pointer;display:none;}
+  /* Croix pour vider un champ de recherche : centrée verticalement DANS le champ (sans « top », elle tombait sous le champ) */
+  .clear-btn{position:absolute;right:4px;top:50%;transform:translateY(-50%);margin:0;line-height:1;background:transparent;border:none;color:var(--muted);font-size:16px;padding:6px 8px;cursor:pointer;display:none;}
   .clear-btn:hover{color:var(--pink);}
   .search-wrap.has-value .clear-btn{display:block;}
 
