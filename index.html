@@ -700,6 +700,19 @@ try{
   .fiche-plus summary{cursor:pointer;font-family:'Inter',monospace;font-size:13px;color:var(--muted);}
   .fiche-plus summary:hover{color:var(--cyan);}
   .fiche-puces{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;}
+  /* Ma note ★ (demi-étoiles) et date de visionnage */
+  .avis-ligne{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-end;margin-bottom:12px;}
+  .note-saisie{display:inline-flex;align-items:center;gap:2px;cursor:pointer;user-select:none;outline:none;border-radius:6px;padding:2px 4px;margin-left:-4px;}
+  .note-saisie:focus-visible{box-shadow:0 0 0 2px var(--cyan);}
+  .note-etoile{position:relative;display:inline-block;font-size:30px;line-height:1;width:1em;}
+  .note-etoile .fond{color:#34343f;}
+  .note-etoile .plein{position:absolute;left:0;top:0;overflow:hidden;white-space:nowrap;color:#ffd23f;text-shadow:0 0 8px rgba(255,210,63,.5);width:0;}
+  .note-effacer{background:none;border:none;color:var(--muted);font-size:14px;padding:4px 6px;margin:0 0 0 4px;cursor:pointer;}
+  .note-effacer:hover{color:#ff8080;}
+  .note-valeur{font-family:Inter,sans-serif;font-size:12px;color:var(--muted);margin-left:6px;white-space:nowrap;}
+  .note-mini{font-size:12px;padding:6px 10px;margin:0;}
+  .mf-avis-note{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:10px 0 2px;font-family:Inter,sans-serif;font-size:13px;color:var(--muted);}
+  .mf-avis-note .etoiles{color:#ffd23f;font-size:20px;letter-spacing:1px;text-shadow:0 0 8px rgba(255,210,63,.45);}
   .puce{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border:1px solid var(--card-border);border-radius:20px;background:var(--bg);cursor:pointer;font-size:14px;color:var(--muted);user-select:none;transition:all .15s;}
   .puce input{position:absolute;opacity:0;pointer-events:none;width:0;height:0;}
   .puce:hover{border-color:var(--cyan);color:var(--text);}
@@ -2878,6 +2891,8 @@ try{
         <option value="year">Date de sortie</option>
         <option value="price_asc">Prix croissant</option>
         <option value="price_desc">Prix décroissant</option>
+        <option value="ma_note" class="visionnage-champ" style="display:none;">⭐ Ma note</option>
+        <option value="vu_le" class="visionnage-champ" style="display:none;">👁️ Vus récemment</option>
         <option value="note_desc">★ Mieux notés (TMDB)</option>
         <option value="note_asc">★ Moins bien notés (TMDB)</option>
         <option value="trade">À l'échange</option>
@@ -3478,6 +3493,7 @@ try{
         <h2 id="mfTitle" style="margin:0 0 6px;font-size:22px;"></h2>
         <div id="mfMeta" style="font-family:'Inter',monospace;font-size:13px;color:var(--muted);margin-bottom:8px;"></div>
         <div id="mfTags" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+        <div id="mfAvisNote" class="mf-avis-note" style="display:none;"></div>
         <button type="button" id="mfFicheBtn" class="mf-fiche-btn" style="display:none;">🎬 Fiche détaillée</button>
       </div>
     </div>
@@ -3885,6 +3901,21 @@ try{
     <!-- ④ PARTAGER -->
     <div class="fiche-bloc neon-4">
       <div class="fiche-bloc-titre"><span>4</span> Mon avis public</div>
+      <!-- Ma note ★ (demi-étoiles) et date de visionnage : visibles des autres membres (script 38) -->
+      <div class="visionnage-champ avis-ligne" style="display:none;">
+        <div class="field" style="margin:0;">
+          <label>Ma note</label>
+          <div class="note-saisie" id="inputMaNoteEtoiles" role="slider" tabindex="0" aria-label="Ma note sur 5" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0"></div>
+          <input type="hidden" id="inputMaNote">
+        </div>
+        <div class="field" style="margin:0;">
+          <label>Vu le</label>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <input type="date" id="inputVuLe" style="width:160px;">
+            <button type="button" id="vuLeAujourdhui" class="note-mini">Aujourd'hui</button>
+          </div>
+        </div>
+      </div>
       <div class="field" style="margin-bottom:0;">
         <textarea id="inputPublicNote" rows="3" placeholder="Ton avis, une anecdote sur ce film... (visible par toute la communauté, qui peut y répondre)" style="width:100%;resize:vertical;"></textarea>
       </div>
@@ -4771,7 +4802,31 @@ function toRow(it){
     genres:it.genres||null,directors:it.directors||null,
     // Code-barres (scan) : envoyé seulement s'il existe, pour que les enregistrements
     // marchent encore si la colonne n'a pas été créée (script 2026-12-01_17)
-    ...(it.barcode ? {barcode:it.barcode} : {})};
+    ...(it.barcode ? {barcode:it.barcode} : {}),
+    // Ma note ★ et date de visionnage (script 2026-12-15_38) : envoyées seulement si les colonnes existent
+    ...(visionnageOk ? {ma_note:noteValide(it.maNote), vu_le:it.vuLe||null} : {})};
+}
+// Colonnes ma_note / vu_le présentes en base ? (vérifié par loadCollection)
+let visionnageOk = false;
+async function verifierVisionnage(){
+  const {error} = await sb.from('collection').select('ma_note,vu_le').limit(1);
+  visionnageOk = !error;
+  document.querySelectorAll('.visionnage-champ').forEach(el => { el.style.display = visionnageOk ? '' : 'none'; });
+}
+// Note sur 5 par demi-étoiles, ou null
+function noteValide(n){
+  const v = Math.round(parseFloat(n) * 2) / 2;
+  return v >= 0.5 && v <= 5 ? v : null;
+}
+// ★★★½ (texte), comme sur Letterboxd
+function etoilesTexte(n){
+  const v = noteValide(n);
+  return v ? '★'.repeat(Math.floor(v)) + (v % 1 ? '½' : '') : '';
+}
+function dateVisionnage(d){
+  if(!d) return '';
+  const [a, m, j] = String(d).split('-').map(Number);
+  return new Date(a, m - 1, j).toLocaleDateString('fr-FR', {day:'numeric', month:'long', year:'numeric'});
 }
 function fromRow(r){
   return {id:r.id,title:r.title,titleOriginal:r.title_original||'',format:r.format,year:r.year||'',watched:r.watched,shelf:r.shelf||'',
@@ -4780,7 +4835,7 @@ function fromRow(r){
     estimatedValue:r.estimated_value||null,forTrade:r.for_trade||false,forSale:r.for_sale||false,salePrice:r.sale_price||null,isSteelbook:r.is_steelbook||false,
     castCrew:r.cast_crew||'',loanedTo:r.loaned_to||'',loanedAt:r.loaned_at||null,
     isSeries:r.is_series||false,seasons:r.seasons||'',episodes:r.episodes||'',createdAt:r.created_at||null,updatedAt:r.updated_at||null,
-    barcode:r.barcode||null};
+    barcode:r.barcode||null, maNote:noteValide(r.ma_note), vuLe:r.vu_le||null};
 }
 // Rappel des prêts : au-delà de ce nombre de jours, le badge PRÊTÉ passe en rouge
 const PRET_RAPPEL_JOURS=30;
@@ -4822,7 +4877,8 @@ async function lireTout(requete, cle='id'){
 async function loadCollection(){
   const [{data, error:colErr}, {data:prets, error:pretsErr}] = await Promise.all([
     lireTout(()=>sb.from('collection').select('*').eq('user_id',currentUser.id)),
-    lireTout(()=>sb.from('collection_prets').select('collection_id,loaned_to,loaned_at'), 'collection_id')
+    lireTout(()=>sb.from('collection_prets').select('collection_id,loaned_to,loaned_at'), 'collection_id'),
+    verifierVisionnage()
   ]);
   if(colErr) console.warn('Collection non chargée :', colErr.message);
   if(pretsErr) console.warn('Prêts non chargés :', pretsErr.message);
@@ -6098,6 +6154,12 @@ function openMemberFilm(it, memberUserId, memberUsername, onClose){
   if(it.forSale) tagsEl.innerHTML += `<span class="sale-badge">VENTE${it.salePrice?' '+escHtml(it.salePrice)+'€':''}</span>`;
   if(it.forTrade) tagsEl.innerHTML += `<span class="trade-badge">ÉCHANGE</span>`;
   if(it.watched) tagsEl.innerHTML += `<span style="font-family:Inter,monospace;font-size:11px;padding:2px 8px;border-radius:2px;background:#2fae5e;color:#fff;">VU ✓</span>`;
+  // Sa note ★ et la date où il l'a vu (visibles de tous)
+  const avisNote = document.getElementById('mfAvisNote');
+  const etoiles = etoilesTexte(it.maNote);
+  avisNote.innerHTML = (etoiles ? '<span class="etoiles" title="' + String(it.maNote).replace('.', ',') + ' / 5">' + etoiles + '</span>' : '')
+    + (it.vuLe ? '<span>👁️ Vu le ' + escHtml(dateVisionnage(it.vuLe)) + '</span>' : '');
+  avisNote.style.display = etoiles || it.vuLe ? '' : 'none';
 
   const infos = [];
   if(it.estimatedValue) infos.push({label:'Valeur estimée', val:it.estimatedValue+'€'});
@@ -10171,6 +10233,14 @@ function render(){
     groups.sort((a,b)=>(a.primary.estimatedValue||0)-(b.primary.estimatedValue||0));
   } else if(filterSort==='price_desc'){
     groups.sort((a,b)=>(b.primary.estimatedValue||0)-(a.primary.estimatedValue||0));
+  } else if(filterSort==='ma_note'){
+    // Ma note ★ (la meilleure des éditions du film), puis les films pas notés par titre
+    const n = g => Math.max(0, ...g.items.map(i=>i.maNote||0));
+    groups.sort((a,b)=>n(b)-n(a) || a.primary.title.localeCompare(b.primary.title));
+  } else if(filterSort==='vu_le'){
+    // Derniers vus d'abord, puis les films sans date de visionnage par titre
+    const d = g => g.items.map(i=>i.vuLe||'').sort().pop() || '';
+    groups.sort((a,b)=>d(b).localeCompare(d(a)) || a.primary.title.localeCompare(b.primary.title));
   } else if(filterSort==='note_desc'||filterSort==='note_asc'){
     chargerNotesTmdb(); // notes manquantes demandées à TMDB en arrière-plan, le rayon se redessine au fur et à mesure
     trierParNoteTmdb(groups, filterSort==='note_desc' ? -1 : 1);
@@ -10220,7 +10290,10 @@ function render(){
       loanTitle='Prêté à '+loanedItem.loanedTo+(d!==null?' depuis '+(d===0?"aujourd'hui":d+' jour'+(d>1?'s':'')):'');
     }
     const noteT=triNote?noteTmdbDe(it):null;
+    // Tri « Ma note » / « Vus récemment » : ma note ★ sur l'affiche
+    const maNote=(filterSort==='ma_note'||filterSort==='vu_le')?Math.max(0,...g.items.map(i=>i.maNote||0)):0;
     const badgesHtml=[
+      maNote?'<span class="note-tmdb-badge" title="Ma note : '+String(maNote).replace('.',',')+' / 5">'+etoilesTexte(maNote)+'</span>':'',
       noteT?'<span class="note-tmdb-badge'+(noteT.votes<NOTES_TMDB_VOTES_MIN?' peu':'')+'" title="Note des spectateurs TMDB · '+noteT.votes.toLocaleString('fr-FR')+' vote'+(noteT.votes>1?'s':'')+'">★ '+noteT.note.toFixed(1).replace('.',',')+'</span>':'',
       isSteelbook?'<span style="font-family:Inter,monospace;font-size:11px;font-weight:700;padding:2px 6px;border-radius:2px;background:linear-gradient(90deg,#ff2e88,#2ee6ff);color:#0d0d14;">STEELBOOK®</span>':'',
       hasSale?'<span class="sale-badge">VENTE</span>':(hasTrade?'<span class="trade-badge">ÉCHANGE</span>':''),
@@ -12494,10 +12567,71 @@ document.getElementById('saveProfileBtn').addEventListener('click',async()=>{
   setTimeout(()=>document.getElementById('profileMsg').textContent='',3000);
 });
 
+// ── MA NOTE ★ (demi-étoiles) ET DATE DE VISIONNAGE (fiche d'un film) ──
+// Clic sur la moitié gauche d'une étoile = demi-étoile ; recliquer la même note l'efface.
+// Noter ou dater un film coche « Déjà vu ».
+function noteSaisieDessiner(v){
+  const box = document.getElementById('inputMaNoteEtoiles');
+  box.querySelectorAll('.note-etoile').forEach((e, i) => {
+    e.querySelector('.plein').style.width = Math.max(0, Math.min(1, v - i)) * 100 + '%';
+  });
+  box.querySelector('.note-valeur').textContent = v ? String(v).replace('.', ',') + ' / 5' : 'Pas noté';
+}
+function noteSaisieMettre(n){
+  const v = noteValide(n) || 0;
+  document.getElementById('inputMaNote').value = v || '';
+  const box = document.getElementById('inputMaNoteEtoiles');
+  box.setAttribute('aria-valuenow', v);
+  box.querySelector('.note-effacer').style.visibility = v ? '' : 'hidden';
+  noteSaisieDessiner(v);
+}
+(function(){
+  const box = document.getElementById('inputMaNoteEtoiles');
+  box.innerHTML = Array.from({length:5}, () => '<span class="note-etoile"><span class="fond">★</span><span class="plein">★</span></span>').join('')
+    + '<button type="button" class="note-effacer" title="Effacer ma note" aria-label="Effacer ma note">✕</button><span class="note-valeur"></span>';
+  const valeurAuPoint = e => {
+    const etoile = e.target.closest('.note-etoile');
+    if(!etoile) return null;
+    const i = [...box.querySelectorAll('.note-etoile')].indexOf(etoile), r = etoile.getBoundingClientRect();
+    return i + (e.clientX - r.left < r.width / 2 ? 0.5 : 1);
+  };
+  const actuelle = () => noteValide(document.getElementById('inputMaNote').value) || 0;
+  const choisir = v => {
+    noteSaisieMettre(v);
+    if(v) document.getElementById('inputWatched').checked = true;
+  };
+  box.addEventListener('click', e => {
+    if(e.target.closest('.note-effacer')){ noteSaisieMettre(null); return; }
+    const v = valeurAuPoint(e);
+    if(v !== null) choisir(v === actuelle() ? null : v);
+  });
+  box.addEventListener('mousemove', e => { const v = valeurAuPoint(e); noteSaisieDessiner(v !== null ? v : actuelle()); });
+  box.addEventListener('mouseleave', () => noteSaisieDessiner(actuelle()));
+  box.addEventListener('keydown', e => {
+    const pas = {ArrowRight:0.5, ArrowUp:0.5, ArrowLeft:-0.5, ArrowDown:-0.5}[e.key];
+    if(pas === undefined) return;
+    e.preventDefault();
+    choisir(Math.max(0, Math.min(5, actuelle() + pas)) || null);
+  });
+  const vuLe = document.getElementById('inputVuLe');
+  const aujourdhui = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  vuLe.addEventListener('focus', () => { vuLe.max = aujourdhui(); });
+  vuLe.addEventListener('change', () => {
+    if(vuLe.value && vuLe.value > aujourdhui()) vuLe.value = aujourdhui(); // pas de visionnage dans le futur
+    if(vuLe.value) document.getElementById('inputWatched').checked = true;
+  });
+  document.getElementById('vuLeAujourdhui').addEventListener('click', () => {
+    vuLe.value = aujourdhui();
+    document.getElementById('inputWatched').checked = true;
+  });
+  noteSaisieMettre(null);
+})();
+
 function resetModal(){
   editingId=null; pendingPoster=null; pendingTmdbId=null;
   document.getElementById('modalTitle').textContent='Ajouter un titre';
-  ['inputTitle','inputTitleOriginal','inputYear','inputShelf','inputValue','inputNotes','inputPublicNote','inputSalePrice','inputDirector','inputLoanedTo','inputLoanedAt','inputSeasons','inputEpisodes','inputPosterUrl'].forEach(id=>document.getElementById(id).value='');
+  ['inputTitle','inputTitleOriginal','inputYear','inputShelf','inputValue','inputNotes','inputPublicNote','inputSalePrice','inputDirector','inputLoanedTo','inputLoanedAt','inputSeasons','inputEpisodes','inputPosterUrl','inputVuLe'].forEach(id=>document.getElementById(id).value='');
+  noteSaisieMettre(null);
   setMediaType('film');
   document.getElementById('loanHint').textContent="Laisse vide si le film n'est pas prêté. Efface le nom quand on te le rend.";
   const lastFormat = localStorage.getItem('lastUsedFormat');
@@ -12547,6 +12681,8 @@ function fillFormFromItem(it){
   document.getElementById('inputFormat').value=it.format;
   document.getElementById('inputYear').value=it.year||'';
   document.getElementById('inputWatched').checked=!!it.watched;
+  noteSaisieMettre(it.maNote);
+  document.getElementById('inputVuLe').value=it.vuLe||'';
   document.getElementById('inputForTrade').checked=!!it.forTrade;
   document.getElementById('inputForSale').checked=!!it.forSale;
   document.getElementById('inputSteelbook').checked=!!it.isSteelbook;
@@ -12854,6 +12990,7 @@ async function saveItemModal(){
   const titleOriginal=document.getElementById('inputTitleOriginal').value.trim();
   const it={title,titleOriginal:titleOriginal||null,format:document.getElementById('inputFormat').value,year:document.getElementById('inputYear').value.trim(),
     watched:document.getElementById('inputWatched').checked,forTrade:document.getElementById('inputForTrade').checked,
+    maNote:noteValide(document.getElementById('inputMaNote').value),vuLe:document.getElementById('inputVuLe').value||null,
     forSale:document.getElementById('inputForSale').checked,salePrice:parseFloat(document.getElementById('inputSalePrice').value)||null,
     isSteelbook:document.getElementById('inputSteelbook').checked,
     loanedTo:loanedTo||null,loanedAt:loanedAt,
