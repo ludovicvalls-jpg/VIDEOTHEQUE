@@ -60,6 +60,9 @@ try{
   :root{--bg:#0d0d14;--card:#16161f;--card-border:#25252f;--pink:#ff2e88;--cyan:#2ee6ff;--text:#f0eee6;--muted:#8a8a9a;}
   *{box-sizing:border-box;}
   body{margin:0;background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;min-height:100vh;}
+  /* Liens : jamais le bleu foncé par défaut du navigateur, illisible sur fond sombre */
+  a{color:var(--cyan);}
+  a:visited{color:var(--cyan);}
 
   /* LOGIN */
   #loginScreen{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:16px;}
@@ -778,6 +781,13 @@ try{
   .director-name-btn{display:block;width:100%;text-align:left;padding:8px 10px;margin-bottom:4px;background:#1c1c26;border:1px solid var(--card-border);border-radius:3px;color:var(--text);font-size:15px;cursor:pointer;}
   .director-name-btn:hover{border-color:var(--cyan);color:var(--cyan);}
   .hint{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.5;}
+  /* Fiche d'ajout : actions secondaires en pilules (réalisateur, liste, scan) */
+  .fiche-pilules{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;}
+  .fiche-pilules-lib{font-size:12px;color:var(--muted);margin-right:2px;}
+  button.pilule-action{display:inline-flex;align-items:center;gap:4px;padding:5px 11px;border-radius:999px;border:1px solid rgba(0,229,255,.45);background:rgba(0,229,255,.08);color:var(--cyan);font-family:'Inter',sans-serif;font-size:12.5px;font-weight:600;text-transform:none;letter-spacing:0;white-space:nowrap;cursor:pointer;}
+  button.pilule-action:hover{background:rgba(0,229,255,.18);border-color:var(--cyan);}
+  button.pilule-action .beta-badge{margin-left:4px;}
+  .lien-action{color:var(--cyan);font-weight:600;cursor:pointer;}
   .tmdb-info{background:#1c1c26;border:1px solid var(--card-border);border-radius:4px;padding:12px;font-size:14px;line-height:1.6;color:var(--muted);}
   .tmdb-info .meta-line{font-family:'Inter',monospace;font-size:13px;color:var(--cyan);margin-bottom:6px;}
 
@@ -3851,9 +3861,16 @@ try{
               <input type="text" id="inputTitle" placeholder="Ex: Terminator" autocomplete="off">
               <button id="searchPosterBtn" type="button" class="primary" title="Chercher le film et son affiche">🔍 Chercher</button>
             </div>
-            <div class="hint">Tape le titre puis <b>Entrée</b> : choisis le bon film, l'affiche et les infos se remplissent toutes seules.
-              Plusieurs films à ajouter ? <a href="#" id="listeDepuisAjout">📝 Tape ou colle une liste de titres</a>
-              (ou <a href="#" id="scanDepuisAjout">📷 scanne leurs codes-barres</a>, encore en bêta).</div>
+            <div class="hint">Tape le titre puis <b>Entrée</b> : choisis le bon film, l'affiche et les infos se remplissent toutes seules.</div>
+            <div class="fiche-pilules">
+              <span class="fiche-pilules-lib">Pas trouvé ?</span>
+              <button type="button" class="pilule-action" id="searchDirectorBtn" title="Retrouver le film par son réalisateur">🎬 Chercher par réalisateur</button>
+            </div>
+            <div class="fiche-pilules">
+              <span class="fiche-pilules-lib">Plusieurs films ?</span>
+              <button type="button" class="pilule-action" id="listeDepuisAjout">📝 Coller une liste</button>
+              <button type="button" class="pilule-action" id="scanDepuisAjout">📷 Scanner<span class="beta-badge">Bêta</span></button>
+            </div>
           </div>
           <div class="row2">
             <div class="field">
@@ -3875,8 +3892,7 @@ try{
           <div class="poster-preview" id="posterPreview" title="Clique pour chercher l'affiche"><span>Pas encore d'affiche</span></div>
           <div class="fiche-affiche-btns">
             <button id="uploadPhotoBtn" type="button" title="Prendre ou choisir une photo">📷 Photo</button>
-            <button id="posterUrlBtn" type="button" title="Coller le lien d'une image">🔗 URL img</button>
-            <button id="searchDirectorBtn" type="button" title="Retrouver le film par son réalisateur">🎬 Réal.</button>
+            <button id="posterUrlBtn" type="button" title="Coller le lien d'une image">🔗 Lien d'image</button>
           </div>
           <input type="file" id="photoInput" accept="image/*" style="display:none;">
         </div>
@@ -12978,7 +12994,7 @@ async function searchPoster(){
     });
     const withPoster=merged.filter(r=>r.poster_path);
     const results=withPoster.slice(0,20);
-    if(results.length===0){ hint.textContent='Aucun résultat. Essaie en anglais.'; return; }
+    if(results.length===0){ hint.innerHTML='Aucun résultat. Essaie le titre en anglais, ou <a href="#" class="lien-action" id="essayerParRealisateur">🎬 cherche par réalisateur</a>.'; return; }
     hint.textContent='Clique sur le bon film.';
     // Les séries TMDB ont « name » / « first_air_date » au lieu de « title » / « release_date »
     resultsDiv.innerHTML=results.map(r=>{
@@ -13357,6 +13373,14 @@ document.getElementById('posterPreview').addEventListener('click',e=>{
 document.getElementById('inputTitle').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); document.getElementById('directorSearchWrap').style.display='none'; document.getElementById('posterUrlWrap').style.display='none'; searchPoster(); } });
 document.getElementById('inputTitleOriginal').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); document.getElementById('directorSearchWrap').style.display='none'; document.getElementById('posterUrlWrap').style.display='none'; searchPoster(); } });
 document.getElementById('searchDirectorBtn').addEventListener('click',()=>{ document.getElementById('posterUrlWrap').style.display='none'; const w=document.getElementById('directorSearchWrap'); w.style.display=w.style.display==='none'?'block':'none'; if(w.style.display==='block') document.getElementById('inputDirector').focus(); });
+// Lien « cherche par réalisateur » affiché quand la recherche par titre ne trouve rien
+document.getElementById('modalHint').addEventListener('click',e=>{
+  if(!e.target.closest('#essayerParRealisateur')) return;
+  e.preventDefault();
+  document.getElementById('posterUrlWrap').style.display='none';
+  document.getElementById('directorSearchWrap').style.display='block';
+  document.getElementById('inputDirector').focus();
+});
 document.getElementById('searchDirectorGoBtn').addEventListener('click',searchByDirector);
 document.getElementById('inputDirector').addEventListener('keydown',e=>{ if(e.key==='Enter') searchByDirector(); });
 document.getElementById('uploadPhotoBtn').addEventListener('click',()=>{ document.getElementById('directorSearchWrap').style.display='none'; document.getElementById('posterUrlWrap').style.display='none'; document.getElementById('photoInput').click(); });
