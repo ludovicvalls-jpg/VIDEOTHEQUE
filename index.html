@@ -711,6 +711,31 @@ try{
   .note-effacer:hover{color:#ff8080;}
   .note-valeur{font-family:Inter,sans-serif;font-size:12px;color:var(--muted);margin-left:6px;white-space:nowrap;}
   .note-mini{font-size:12px;padding:6px 10px;margin:0;}
+  /* Import Letterboxd */
+  .lb-modal{max-width:620px;position:relative;}
+  .lb-modal h2{padding-right:44px;}
+  .lb-texte{font-size:14px;line-height:1.5;color:var(--text);margin:0 0 10px;}
+  .lb-etapes{font-size:14px;line-height:1.55;color:var(--muted);padding-left:20px;margin:0 0 14px;}
+  .lb-etapes a{color:var(--cyan);}
+  .lb-etapes code{font-size:12px;color:var(--text);}
+  .lb-fichier{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border:1px dashed var(--pink);border-radius:10px;cursor:pointer;color:var(--text);font-size:14px;text-transform:none;letter-spacing:normal;}
+  .lb-fichier input{max-width:220px;font-size:12px;}
+  .lb-resume{font-size:14px;line-height:1.5;margin-bottom:12px;}
+  .lb-options{display:flex;flex-direction:column;gap:6px;margin-bottom:12px;padding:10px 12px;background:#12121a;border-radius:8px;}
+  .lb-liste-entete{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;font-size:13px;}
+  .lb-liste{max-height:46vh;overflow-y:auto;border:1px solid var(--card-border);border-radius:8px;}
+  .lb-ligne{display:flex;align-items:center;gap:10px;padding:6px 10px;border-bottom:1px solid rgba(255,255,255,.05);cursor:pointer;text-transform:none;letter-spacing:normal;font-size:13px;color:var(--text);margin:0;}
+  .lb-ligne.rien{opacity:.5;cursor:default;}
+  .lb-ligne input{width:16px;height:16px;margin:0;flex:none;}
+  .lb-ligne img,.lb-sans{width:32px;height:48px;object-fit:cover;border-radius:3px;flex:none;background:#1c1c26;}
+  .lb-infos{display:flex;flex-direction:column;min-width:0;}
+  .lb-infos small{color:var(--muted);font-size:11px;}
+  .lb-valeurs{font-size:12px;color:var(--muted);}
+  .lb-etoiles{color:#ffd23f;font-size:14px;}
+  .lb-douteux{color:#ffd23f;font-size:11px;}
+  .lb-absents{margin-top:10px;font-size:12px;color:var(--muted);}
+  .lb-absents summary{cursor:pointer;}
+  .lb-absents div{margin-top:6px;line-height:1.6;max-height:120px;overflow-y:auto;}
   .mf-avis-note{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:10px 0 2px;font-family:Inter,sans-serif;font-size:13px;color:var(--muted);}
   .mf-avis-note .etoiles{color:#ffd23f;font-size:20px;letter-spacing:1px;text-shadow:0 0 8px rgba(255,210,63,.45);}
   .puce{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border:1px solid var(--card-border);border-radius:20px;background:var(--bg);cursor:pointer;font-size:14px;color:var(--muted);user-select:none;transition:all .15s;}
@@ -2857,6 +2882,8 @@ try{
         <button id="csvTemplateBtn">Exemple de CSV</button>
         <button id="csvExportBtn">Exporter en CSV</button>
         <button id="csvImportBtn">Importer un CSV</button>
+        <div style="padding:8px 14px;font-family:'Inter',monospace;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid var(--card-border);border-top:1px solid var(--card-border);">Letterboxd</div>
+        <button id="lbImportBtn">🎬 Mes notes et visionnages</button>
         <div style="padding:8px 14px;font-family:'Inter',monospace;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid var(--card-border);border-top:1px solid var(--card-border);">Sélection</div>
         <button id="selectModeBtn">Sélectionner plusieurs</button>
         <button id="estimerPrixMasseBtn">Estimer les prix manquants</button>
@@ -3322,6 +3349,41 @@ try{
     <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
       <button type="button" id="offrirAnnuler">Annuler</button>
       <button type="button" class="primary" id="offrirEnvoyer">🎁 Offrir</button>
+    </div>
+  </div>
+</div>
+
+<!-- Import Letterboxd : notes ★, dates de visionnage (et critiques) du fichier d'export, sur les films du rayon -->
+<div class="overlay" id="overlayLetterboxd">
+  <div class="modal lb-modal">
+    <button type="button" class="modal-close-x" id="lbFermer" title="Fermer" aria-label="Fermer">✕</button>
+    <h2>🎬 Importer depuis Letterboxd</h2>
+    <div id="lbEtape1">
+      <p class="lb-texte">Tes notes ★, tes dates de visionnage et, si tu veux, tes critiques Letterboxd se mettent sur les films <b>déjà dans ton rayon</b>. Rien n'est ajouté au rayon.</p>
+      <ol class="lb-etapes">
+        <li>Sur Letterboxd (site web) : <a href="https://letterboxd.com/settings/data/" target="_blank" rel="noopener">Settings → Data → <b>Export your data</b></a>. Letterboxd te donne un fichier <code>.zip</code>.</li>
+        <li>Choisis ce fichier ici (ou les fichiers <code>diary.csv</code>, <code>ratings.csv</code>, <code>reviews.csv</code>, <code>watched.csv</code> qu'il contient).</li>
+      </ol>
+      <label class="lb-fichier"><input type="file" id="lbFichier" accept=".zip,.csv,application/zip,text/csv" multiple> 📂 Choisir le fichier d'export</label>
+    </div>
+    <div id="lbEtape2" style="display:none;">
+      <div class="lb-resume" id="lbResume"></div>
+      <div class="lb-options">
+        <label class="card-speciale-case"><input type="checkbox" id="lbGarderNotes" checked> Ne pas changer les notes que j'ai déjà mises sur le site</label>
+        <label class="card-speciale-case"><input type="checkbox" id="lbCritiques"> Mettre mes critiques dans « Mon avis public » (seulement là où il est vide)</label>
+        <div class="hint" id="lbCritiquesAide" style="margin:-4px 0 0 24px;display:none;">⚠️ Elles seront visibles par tous et apparaîtront dans l'accueil des membres.</div>
+      </div>
+      <div class="lb-liste-entete">
+        <b id="lbNbCoches"></b>
+        <span><button type="button" class="note-mini" id="lbToutCocher">Tout cocher</button> <button type="button" class="note-mini" id="lbRienCocher">Tout décocher</button></span>
+      </div>
+      <div class="lb-liste" id="lbListe"></div>
+      <details class="lb-absents" id="lbAbsentsBloc"><summary id="lbAbsentsTitre"></summary><div id="lbAbsents"></div></details>
+    </div>
+    <div class="card-admin-msg" id="lbMsg"></div>
+    <div class="modal-actions">
+      <button type="button" id="lbRecommencer" style="display:none;">Autre fichier</button>
+      <button type="button" class="primary" id="lbAppliquer" style="display:none;">Appliquer</button>
     </div>
   </div>
 </div>
@@ -13993,6 +14055,278 @@ function fermerConseils(){
   if(!document.querySelector('.overlay.open')) document.body.classList.remove('modal-open');
 }
 document.getElementById('conseilsFermer').addEventListener('click', fermerConseils);
+
+// ── IMPORT LETTERBOXD ──
+// Fichier d'export de Letterboxd (Settings → Data → Export your data) : un .zip avec diary.csv (journal :
+// date de visionnage, note), ratings.csv (note actuelle), reviews.csv (critiques) et watched.csv (films vus).
+// Les films sont retrouvés dans MON rayon par titre + année (titre du site, titre original, puis titre anglais
+// demandé à TMDB pour les films qui ont un tmdbId). Ne touche qu'aux films de mon rayon, jamais n'en ajoute.
+let lbFilms = [];   // films Letterboxd : {nom, annee, note, vuLe, critique}
+let lbTrouves = []; // {lb, items, coche, douteux}
+let lbEnCours = false;
+
+// CSV complet (champs entre guillemets, sauts de ligne dans les critiques)
+function lbCsv(texte){
+  const lignes = []; let ligne = [], champ = '', guill = false;
+  texte = texte.replace(/^﻿/, '');
+  for(let i = 0; i < texte.length; i++){
+    const c = texte[i];
+    if(guill){
+      if(c === '"'){ if(texte[i+1] === '"'){ champ += '"'; i++; } else guill = false; }
+      else champ += c;
+    } else if(c === '"') guill = true;
+    else if(c === ','){ ligne.push(champ); champ = ''; }
+    else if(c === '\n' || c === '\r'){
+      if(c === '\r' && texte[i+1] === '\n') i++;
+      ligne.push(champ); champ = '';
+      if(ligne.some(x => x !== '')) lignes.push(ligne);
+      ligne = [];
+    } else champ += c;
+  }
+  ligne.push(champ); if(ligne.some(x => x !== '')) lignes.push(ligne);
+  if(!lignes.length) return [];
+  const tete = lignes[0].map(h => h.trim());
+  return lignes.slice(1).map(l => Object.fromEntries(tete.map((h, i) => [h, (l[i] || '').trim()])));
+}
+// Lit un .zip sans bibliothèque (DecompressionStream du navigateur) ; renvoie {nom: texte} des fichiers .csv à la racine
+async function lbLireZip(fichier){
+  const buf = new Uint8Array(await fichier.arrayBuffer()), dv = new DataView(buf.buffer);
+  let fin = -1;
+  for(let i = buf.length - 22; i >= Math.max(0, buf.length - 70000); i--) if(dv.getUint32(i, true) === 0x06054b50){ fin = i; break; }
+  if(fin < 0) throw new Error('ce fichier n\'est pas un .zip lisible');
+  const nb = dv.getUint16(fin + 10, true);
+  let p = dv.getUint32(fin + 16, true);
+  const sortie = {};
+  for(let k = 0; k < nb; k++){
+    if(dv.getUint32(p, true) !== 0x02014b50) break;
+    const methode = dv.getUint16(p + 10, true), taille = dv.getUint32(p + 20, true);
+    const ln = dv.getUint16(p + 28, true), le = dv.getUint16(p + 30, true), lc = dv.getUint16(p + 32, true);
+    const local = dv.getUint32(p + 42, true);
+    const nom = new TextDecoder().decode(buf.subarray(p + 46, p + 46 + ln));
+    p += 46 + ln + le + lc;
+    if(!/^[^/]+\.csv$/i.test(nom)) continue; // seulement les .csv à la racine (pas deleted/, likes/, lists/…)
+    const debut = local + 30 + dv.getUint16(local + 26, true) + dv.getUint16(local + 28, true);
+    const donnees = buf.subarray(debut, debut + taille);
+    let octets;
+    if(methode === 0) octets = donnees;
+    else if(methode === 8){
+      if(typeof DecompressionStream === 'undefined') throw new Error('ton navigateur ne sait pas ouvrir les .zip : dézippe le fichier et choisis les .csv');
+      octets = new Uint8Array(await new Response(new Blob([donnees]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+    } else continue;
+    sortie[nom.toLowerCase()] = new TextDecoder().decode(octets);
+  }
+  return sortie;
+}
+// Regroupe les fichiers par film (titre + année) : note actuelle, dernière date de visionnage, dernière critique
+function lbAssembler(fichiers){
+  const films = new Map();
+  const film = r => {
+    const nom = r['Name'] || '', annee = r['Year'] || '';
+    if(!nom) return null;
+    const k = nom + '|' + annee;
+    if(!films.has(k)) films.set(k, {nom, annee, note:null, noteDate:'', vuLe:null, critique:'', critiqueDate:''});
+    return films.get(k);
+  };
+  const note = s => { const v = parseFloat(String(s).replace(',', '.')); return noteValide(v); };
+  const dateOk = s => /^\d{4}-\d{2}-\d{2}$/.test(s || '') ? s : null;
+  for(const r of lbCsv(fichiers['watched.csv'] || '')) film(r);
+  for(const r of lbCsv(fichiers['diary.csv'] || '').concat(lbCsv(fichiers['reviews.csv'] || ''))){
+    const f = film(r); if(!f) continue;
+    const vu = dateOk(r['Watched Date']) || dateOk(r['Date']);
+    if(vu && (!f.vuLe || vu > f.vuLe)) f.vuLe = vu;
+    // Note du journal : la plus récente (ratings.csv, lu après, a le dernier mot)
+    if(note(r['Rating']) && (vu || '') >= f.noteDate){ f.note = note(r['Rating']); f.noteDate = vu || ''; }
+    if(r['Review'] && (vu || r['Date'] || '') >= f.critiqueDate){
+      f.critique = r['Review'].replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '').trim().slice(0, 2000);
+      f.critiqueDate = vu || r['Date'] || '';
+    }
+  }
+  for(const r of lbCsv(fichiers['ratings.csv'] || '')){ const f = film(r); if(f && note(r['Rating'])) f.note = note(r['Rating']); }
+  return [...films.values()];
+}
+// Titre comparable : sans accents, majuscules, ponctuation ; « & » = « and »
+function lbCle(s){
+  return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim();
+}
+// Retrouve chaque film Letterboxd dans mon rayon (films seulement : Letterboxd ne note pas les séries)
+async function lbRapprocher(films, avancer){
+  const rayon = collection.filter(i => !i.isSeries);
+  // Titres connus de chaque film du rayon ; les films reliés à TMDB reçoivent aussi le titre anglais et l'original
+  const titres = new Map(rayon.map(i => [i, new Set([lbCle(i.title), lbCle(i.titleOriginal)].filter(Boolean))]));
+  const annees = new Map(rayon.map(i => [i, parseInt(i.year, 10) || null]));
+  const index = () => { const m = new Map(); titres.forEach((ts, i) => ts.forEach(t => { if(!m.has(t)) m.set(t, []); m.get(t).push(i); })); return m; };
+  const chercher = (idx, f) => {
+    const an = parseInt(f.annee, 10) || null;
+    return (idx.get(lbCle(f.nom)) || []).filter(i => !an || !annees.get(i) || Math.abs(annees.get(i) - an) <= 1);
+  };
+  let idx = index();
+  const sansRien = films.filter(f => !chercher(idx, f).length);
+  // Pas trouvé par le titre : on demande à TMDB les titres anglais / originaux des films du rayon qui n'ont pas encore de correspondance
+  if(sansRien.length){
+    const dejaPris = new Set(films.flatMap(f => chercher(idx, f)));
+    const aDemander = [...new Map(rayon.filter(i => i.tmdbId && !dejaPris.has(i)).map(i => [String(i.tmdbId), i])).values()];
+    let fait = 0;
+    await Promise.all(aDemander.map(async it => {
+      try{
+        const d = await tmdbFileJson('https://api.themoviedb.org/3/movie/' + encodeURIComponent(it.tmdbId) + '?api_key=' + TMDB_KEY + '&language=en-US');
+        rayon.filter(i => String(i.tmdbId) === String(it.tmdbId)).forEach(i => {
+          [d.title, d.original_title].forEach(t => t && titres.get(i).add(lbCle(t)));
+          if(!annees.get(i) && d.release_date) annees.set(i, parseInt(d.release_date, 10));
+        });
+      }catch(e){ /* film suivant */ }
+      avancer(++fait, aDemander.length);
+    }));
+    idx = index();
+  }
+  const trouves = [], absents = [];
+  for(const f of films){
+    const items = chercher(idx, f);
+    if(!items.length){ absents.push(f); continue; }
+    // Plusieurs éditions du même film = normal ; plusieurs films différents = à vérifier
+    const differents = new Set(items.map(i => i.tmdbId ? 'tmdb:' + i.tmdbId : 'titre:' + lbCle(i.title) + '|' + i.year)).size;
+    trouves.push({lb: f, items, douteux: differents > 1, coche: differents === 1});
+  }
+  trouves.sort((a, b) => a.items[0].title.localeCompare(b.items[0].title));
+  return {trouves, absents};
+}
+// Ce que l'import changera sur un film du rayon (null = rien)
+function lbChangement(it, f, garderNotes, critiques){
+  const maj = {};
+  if(f.note && !(garderNotes && it.maNote) && it.maNote !== f.note) maj.ma_note = f.note;
+  if(f.vuLe && (!it.vuLe || f.vuLe > it.vuLe)) maj.vu_le = f.vuLe;
+  if(!it.watched) maj.watched = true;
+  if(critiques && f.critique && !(it.publicNote || '').trim()) maj.public_note = f.critique.slice(0, 2000);
+  return Object.keys(maj).length ? maj : null;
+}
+
+function lbOuvrir(){
+  document.querySelectorAll('.dd').forEach(d => d.removeAttribute('open'));
+  lbRecommencer();
+  document.getElementById('overlayLetterboxd').classList.add('open');
+  document.body.classList.add('modal-open');
+  if(!visionnageOk) lbMessage('⚠️ Les notes ★ et dates de visionnage ne sont pas encore installées sur le site (script supabase/2026-12-15_38). L\'import est disponible juste après.', '#ffd23f');
+}
+function lbFermer(){
+  if(lbEnCours) return;
+  document.getElementById('overlayLetterboxd').classList.remove('open');
+  if(!document.querySelector('.overlay.open')) document.body.classList.remove('modal-open');
+}
+function lbMessage(t, couleur){ const m = document.getElementById('lbMsg'); m.textContent = t || ''; m.style.color = couleur || 'var(--muted)'; }
+function lbRecommencer(){
+  lbFilms = []; lbTrouves = [];
+  document.getElementById('lbEtape1').style.display = '';
+  document.getElementById('lbEtape2').style.display = 'none';
+  document.getElementById('lbAppliquer').style.display = 'none';
+  document.getElementById('lbRecommencer').style.display = 'none';
+  document.getElementById('lbFichier').value = '';
+  lbMessage('');
+}
+document.getElementById('lbImportBtn').addEventListener('click', lbOuvrir);
+document.getElementById('lbFermer').addEventListener('click', lbFermer);
+document.getElementById('overlayLetterboxd').addEventListener('click', e => { if(e.target.id === 'overlayLetterboxd') lbFermer(); });
+document.getElementById('lbRecommencer').addEventListener('click', lbRecommencer);
+document.getElementById('lbFichier').addEventListener('change', async e => {
+  const choisis = [...e.target.files];
+  if(!choisis.length || !visionnageOk) return;
+  lbMessage('Lecture du fichier…');
+  try{
+    const fichiers = {};
+    for(const f of choisis){
+      if(/\.zip$/i.test(f.name)) Object.assign(fichiers, await lbLireZip(f));
+      else fichiers[f.name.toLowerCase().replace(/^.*[\\/]/, '')] = await f.text();
+    }
+    if(!['diary.csv', 'ratings.csv', 'reviews.csv', 'watched.csv'].some(n => fichiers[n]))
+      throw new Error('aucun fichier Letterboxd reconnu (diary.csv, ratings.csv, reviews.csv ou watched.csv)');
+    lbFilms = lbAssembler(fichiers);
+    if(!lbFilms.length) throw new Error('le fichier ne contient aucun film');
+    lbMessage('Recherche de tes ' + lbFilms.length + ' films Letterboxd dans ton rayon…');
+    const {trouves, absents} = await lbRapprocher(lbFilms, (fait, total) => lbMessage('Recherche des titres anglais de ton rayon sur TMDB… ' + fait + ' / ' + total));
+    lbTrouves = trouves;
+    lbAfficher(absents);
+  }catch(err){ lbMessage('❌ ' + err.message + '.', '#ff8080'); }
+});
+
+function lbAfficher(absents){
+  document.getElementById('lbEtape1').style.display = 'none';
+  document.getElementById('lbEtape2').style.display = '';
+  document.getElementById('lbRecommencer').style.display = '';
+  const nbNotes = lbFilms.filter(f => f.note).length, nbDates = lbFilms.filter(f => f.vuLe).length;
+  document.getElementById('lbResume').innerHTML = '<b>' + lbFilms.length + '</b> films dans ton export Letterboxd (' + nbNotes + ' notés, ' + nbDates + ' avec une date de visionnage). '
+    + '<b>' + lbTrouves.length + '</b> sont dans ton rayon' + (lbTrouves.some(t => t.douteux) ? ', dont ' + lbTrouves.filter(t => t.douteux).length + ' à vérifier (plusieurs films possibles, décochés)' : '') + '.';
+  document.getElementById('lbAbsentsBloc').style.display = absents.length ? '' : 'none';
+  document.getElementById('lbAbsentsTitre').textContent = absents.length > 1
+    ? absents.length + ' films vus sur Letterboxd ne sont pas dans ton rayon'
+    : '1 film vu sur Letterboxd n\'est pas dans ton rayon';
+  document.getElementById('lbAbsents').textContent = absents.map(f => f.nom + (f.annee ? ' (' + f.annee + ')' : '')).join(' · ');
+  lbMessage(lbTrouves.length ? '' : 'Aucun film de ton export n\'a été retrouvé dans ton rayon.');
+  lbAfficherListe();
+}
+function lbAfficherListe(){
+  const garder = document.getElementById('lbGarderNotes').checked, critiques = document.getElementById('lbCritiques').checked;
+  document.getElementById('lbCritiquesAide').style.display = critiques ? '' : 'none';
+  document.getElementById('lbListe').innerHTML = lbTrouves.map((t, i) => {
+    const f = t.lb, it = t.items[0];
+    const change = t.items.some(x => lbChangement(x, f, garder, critiques));
+    const autres = t.douteux ? ' <span class="lb-douteux">⚠️ ' + t.items.map(x => escHtml(x.title) + (x.year ? ' (' + escHtml(x.year) + ')' : '')).join(' / ') + '</span>' : '';
+    return '<label class="lb-ligne' + (change ? '' : ' rien') + '">'
+      + '<input type="checkbox" data-lb="' + i + '"' + (t.coche ? ' checked' : '') + (change ? '' : ' disabled') + '>'
+      + (it.posterUrl ? '<img src="' + escHtml(it.posterUrl) + '" alt="" loading="lazy">' : '<span class="lb-sans"></span>')
+      + '<span class="lb-infos"><b>' + escHtml(it.title) + '</b>' + (it.year ? ' <small>' + escHtml(it.year) + '</small>' : '')
+      + (lbCle(f.nom) !== lbCle(it.title) ? '<small class="lb-nom">Letterboxd : ' + escHtml(f.nom) + '</small>' : '') + autres
+      + '<span class="lb-valeurs">' + (f.note ? '<span class="lb-etoiles">' + etoilesTexte(f.note) + '</span>' : '')
+      + (f.vuLe ? ' 👁️ ' + escHtml(dateVisionnage(f.vuLe)) : '') + (f.critique ? ' 📝' : '')
+      + (change ? '' : ' <i>déjà à jour</i>') + '</span></span></label>';
+  }).join('');
+  lbMajCompte();
+}
+function lbMajCompte(){
+  const garder = document.getElementById('lbGarderNotes').checked, critiques = document.getElementById('lbCritiques').checked;
+  const n = lbTrouves.filter(t => t.coche && t.items.some(x => lbChangement(x, t.lb, garder, critiques))).length;
+  document.getElementById('lbNbCoches').textContent = n + ' film' + (n > 1 ? 's' : '') + ' à mettre à jour';
+  const b = document.getElementById('lbAppliquer');
+  b.style.display = lbTrouves.length ? '' : 'none';
+  b.disabled = !n;
+  b.textContent = 'Appliquer à ' + n + ' film' + (n > 1 ? 's' : '');
+}
+document.getElementById('lbListe').addEventListener('change', e => {
+  const c = e.target.closest('[data-lb]');
+  if(c){ lbTrouves[+c.dataset.lb].coche = c.checked; lbMajCompte(); }
+});
+['lbGarderNotes', 'lbCritiques'].forEach(id => document.getElementById(id).addEventListener('change', lbAfficherListe));
+document.getElementById('lbToutCocher').addEventListener('click', () => { lbTrouves.forEach(t => { t.coche = true; }); lbAfficherListe(); });
+document.getElementById('lbRienCocher').addEventListener('click', () => { lbTrouves.forEach(t => { t.coche = false; }); lbAfficherListe(); });
+document.getElementById('lbAppliquer').addEventListener('click', async () => {
+  if(lbEnCours || !currentUser) return;
+  const garder = document.getElementById('lbGarderNotes').checked, critiques = document.getElementById('lbCritiques').checked;
+  const travail = [];
+  lbTrouves.filter(t => t.coche).forEach(t => t.items.forEach(it => { const maj = lbChangement(it, t.lb, garder, critiques); if(maj) travail.push({it, maj}); }));
+  if(!travail.length) return;
+  lbEnCours = true;
+  const btn = document.getElementById('lbAppliquer'); btn.disabled = true;
+  const uid = currentUser.id;
+  let fait = 0, erreurs = 0;
+  // 4 mises à jour à la fois, ciblées sur MES films
+  const file = travail.slice();
+  await Promise.all(Array.from({length:4}, async () => {
+    while(file.length){
+      const {it, maj} = file.shift();
+      const {error} = await sb.from('collection').update(maj).eq('id', it.id).eq('user_id', uid);
+      if(error){ erreurs++; console.warn('Letterboxd : film non mis à jour', it.title, error.message); }
+      else {
+        if('ma_note' in maj) it.maNote = maj.ma_note;
+        if('vu_le' in maj) it.vuLe = maj.vu_le;
+        if('watched' in maj) it.watched = true;
+        if('public_note' in maj) it.publicNote = maj.public_note;
+      }
+      lbMessage('Mise à jour… ' + (++fait) + ' / ' + travail.length);
+    }
+  }));
+  lbEnCours = false;
+  render();
+  lbMessage(erreurs ? '⚠️ ' + (travail.length - erreurs) + ' éditions mises à jour, ' + erreurs + ' en erreur (réessaie plus tard).'
+                    : '✓ ' + travail.length + ' édition' + (travail.length > 1 ? 's' : '') + ' de ton rayon mise' + (travail.length > 1 ? 's' : '') + ' à jour.', erreurs ? '#ffd23f' : 'var(--cyan)');
+  lbAfficherListe();
+});
 document.getElementById('overlayConseils').addEventListener('click', e => {
   if(e.target.id === 'overlayConseils') fermerConseils();
   if(e.target.closest('.conseils-cgu')){ e.preventDefault(); fermerConseils(); openCGU(); }
