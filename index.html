@@ -968,6 +968,10 @@ try{
   .post-content .mention{color:var(--pink);font-weight:600;cursor:pointer;}
   .post-delete{font-size:13px;color:var(--muted);cursor:pointer;border:none;background:transparent;padding:4px 8px;}
   .post-actions{display:flex;align-items:center;gap:6px;margin-top:10px;}
+  /* Commentaires sous les publications du Mur (mêmes bulles que le fil d'accueil) */
+  .post-card{--accent:var(--pink);}
+  .mur-coms:empty{display:none;}
+  .mur-com-btn:hover{border-color:var(--cyan);color:var(--cyan);}
   .post-like-btn{font-family:'Inter',monospace;font-size:13px;color:var(--muted);cursor:pointer;border:1px solid var(--card-border);background:transparent;padding:4px 10px;border-radius:14px;display:inline-flex;align-items:center;gap:5px;transition:border-color .15s,color .15s;}
   .post-like-btn:hover{border-color:var(--pink);color:var(--pink);}
   .post-like-btn.liked{border-color:var(--pink);color:var(--pink);background:rgba(255,46,136,0.08);}
@@ -9560,6 +9564,13 @@ async function handleNotifClick(notifId, type, collectionId){
   } else if(type==='commentaire'){
     // Ouvre le fil d'accueil sur la carte commentée, commentaires dépliés
     const m = (notifsAffichees.find(n=>String(n.id)===String(notifId))||{}).meta || {};
+    // Publication du Mur : ouverte sur Le Mur, commentaires dépliés
+    if(m.cible_type==='post' && m.cible_id){
+      murEtat.ouverts.add(String(m.cible_id)); murEtat.focus = String(m.cible_id);
+      showSection('sectionForum');
+      loadNotifications();
+      return;
+    }
     if(m.cible_type && m.cible_id){
       accueilEtat.focus = m.cible_type+'|'+m.cible_id;
       accueilEtat.ouverts.add(accueilEtat.focus);
@@ -9601,6 +9612,7 @@ async function renderPosts(posts){
     likeCounts[l.post_id] = (likeCounts[l.post_id] || 0) + 1;
     if(l.user_id === currentUser.id) likedByMe[l.post_id] = true;
   });
+  await murChargerCommentaires(posts);
 
   container.innerHTML = posts.map(p => {
     const date = new Date(p.created_at).toLocaleDateString('fr-FR', {day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
@@ -9629,7 +9641,9 @@ async function renderPosts(posts){
         ${p.image_url ? `<img src="${safeUrl(p.image_url)}" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" style="max-width:100%;max-height:300px;border-radius:6px;margin-top:8px;display:block;"><span style="display:none;font-family:Inter,monospace;font-size:12px;color:var(--muted);font-style:italic;">Image non disponible</span>` : ''}
         <div class="post-actions">
           <button class="post-like-btn ${iLiked ? 'liked' : ''}" data-pid="${p.id}">${iLiked ? '❤️' : '🤍'} <span>${count > 0 ? count : ''}</span></button>
+          ${murEtat.ok ? murBoutonCommenterHtml(p.id) : ''}
         </div>
+        <div class="mur-coms" data-mur-zone="${escHtml(String(p.id))}">${murZoneHtml(p.id)}</div>
       </div>
     </div>`;
   }).join('');
@@ -9646,7 +9660,146 @@ async function renderPosts(posts){
   container.querySelectorAll('.post-like-btn').forEach(btn => {
     btn.addEventListener('click', () => toggleLike(btn.dataset.pid));
   });
+  // Ouvert depuis une notification de commentaire : amener la publication à l'écran
+  if(murEtat.focus){
+    const zone = murZone(murEtat.focus);
+    murEtat.focus = null;
+    if(zone) setTimeout(() => zone.closest('.post-card').scrollIntoView({behavior:'smooth', block:'center'}), 50);
+  }
 }
+
+// ── COMMENTAIRES SOUS LES PUBLICATIONS DU MUR ──
+// Même table que le fil d'accueil (commentaires, cible_type 'post', cible_id = id du post) :
+// un commentaire écrit ici apparaît aussi sous la carte du post dans l'accueil, et inversement.
+// La zone d'un post est redessinée seule (murMajZone), le reste du Mur ne bouge pas.
+const murEtat = {ok:true, coms:[], profils:new Map(), ouverts:new Set(), brouillons:new Map(), posts:[], envoi:false, focus:null};
+async function murChargerCommentaires(posts){
+  murEtat.posts = posts;
+  const ids = posts.map(p => String(p.id));
+  const {data, error} = await sb.from('commentaires').select('id,cible_id,user_id,content,created_at')
+    .eq('cible_type', 'post').in('cible_id', ids).order('created_at', {ascending:true});
+  murEtat.ok = !error; // table absente : rien n'est proposé
+  murEtat.coms = data || [];
+  await murChargerProfils(murEtat.coms.map(c => c.user_id));
+}
+async function murChargerProfils(uids){
+  const manquants = [...new Set(uids)].filter(u => !murEtat.profils.has(u));
+  if(!manquants.length) return;
+  const {data} = await sb.from('profiles').select('id,username,avatar_url,avatar_position').in('id', manquants);
+  (data || []).forEach(p => murEtat.profils.set(p.id, p));
+}
+function murComsDe(pid){ return murEtat.coms.filter(c => c.cible_id === String(pid) && !estBloque(c.user_id)); }
+function murBoutonCommenterHtml(pid){
+  const n = murComsDe(pid).length;
+  return '<button class="post-like-btn mur-com-btn" data-mur-commenter="' + escHtml(String(pid)) + '">💬 ' + (n ? n : 'Commenter') + '</button>';
+}
+function murZone(pid){ return [...document.querySelectorAll('#forumPosts [data-mur-zone]')].find(z => z.dataset.murZone === String(pid)); }
+// 2 derniers commentaires en aperçu ; publication dépliée = tous + champ de saisie
+function murZoneHtml(pid){
+  if(!murEtat.ok) return '';
+  const cle = String(pid), ouvert = murEtat.ouverts.has(cle), tous = murComsDe(pid);
+  if(!tous.length && !ouvert) return '';
+  const attr = escHtml(cle);
+  let h = '<div class="feed-coms">';
+  if(!ouvert && tous.length > 2) h += '<div class="feed-sub feed-coms-plus" data-mur-commenter="' + attr + '">Voir les ' + tous.length + ' commentaires</div>';
+  h += (ouvert ? tous : tous.slice(-2)).map(c => {
+    const p = murEtat.profils.get(c.user_id) || {};
+    const peutSuppr = c.user_id === currentUser.id || currentProfile?.is_admin;
+    return '<div class="feed-com">'
+      + '<span class="user-link" data-link-uid="' + escHtml(c.user_id) + '" data-link-uname="' + escHtml(p.username || 'Membre') + '">' + avatarMembre(p.avatar_url, p.avatar_position, p.username, 26) + '</span>'
+      + '<div class="feed-com-bulle"><b>' + lienMembre(c.user_id, p.username || 'Membre') + '</b> <span class="feed-when">' + ilYa(c.created_at) + '</span>'
+      + '<span class="feed-com-actions">'
+      + (peutSuppr ? '<button class="feed-com-suppr" data-mur-suppr="' + escHtml(String(c.id)) + '" title="Supprimer ce commentaire">✕</button>' : '')
+      + (c.user_id !== currentUser.id ? '<button class="feed-com-suppr" data-mur-signaler="' + escHtml(String(c.id)) + '" title="Signaler ce commentaire">🚩</button>' : '')
+      + '</span>'
+      + '<div class="feed-com-texte">' + texteCommentaireHtml(c.content) + '</div></div></div>';
+  }).join('');
+  if(ouvert) h += '<div class="feed-com-saisie"><textarea data-mur-texte="' + attr + '" maxlength="480" rows="1" placeholder="Écrire un commentaire…">' + escHtml(murEtat.brouillons.get(cle) || '') + '</textarea>'
+    + '<button class="primary" data-mur-envoyer="' + attr + '">Envoyer</button></div>';
+  return h + '</div>';
+}
+function murMajZone(pid, focus){
+  const zone = murZone(pid);
+  if(!zone) return;
+  zone.innerHTML = murZoneHtml(pid);
+  const btn = zone.closest('.post-card')?.querySelector('[data-mur-commenter].mur-com-btn');
+  if(btn) btn.outerHTML = murBoutonCommenterHtml(pid);
+  if(focus){
+    const t = zone.querySelector('[data-mur-texte]');
+    // pas de clavier qui saute tout seul sur téléphone
+    if(t && !matchMedia('(pointer:coarse)').matches) t.focus();
+    else if(t) t.scrollIntoView({block:'nearest'});
+  }
+}
+async function murEnvoyerCommentaire(pid){
+  const cle = String(pid), post = murEtat.posts.find(p => String(p.id) === cle);
+  const content = validateText(murEtat.brouillons.get(cle) || '', 500);
+  if(!post || !content || murEtat.envoi) return;
+  murEtat.envoi = true;
+  const dejaLa = murComsDe(pid).map(c => c.user_id); // participants avant ce commentaire
+  const {data, error} = await sb.from('commentaires')
+    .insert({user_id:currentUser.id, cible_type:'post', cible_id:cle, content})
+    .select('id,cible_id,user_id,content,created_at').single();
+  murEtat.envoi = false;
+  if(error){ console.warn('Commentaire non envoyé :', error.message); alert("Le commentaire n'a pas pu être envoyé. Réessaie dans un instant."); return; }
+  murEtat.coms.push(data);
+  murEtat.profils.set(currentUser.id, {id:currentUser.id, username:currentProfile?.username, avatar_url:currentProfile?.avatar_url, avatar_position:currentProfile?.avatar_position});
+  murEtat.brouillons.delete(cle);
+  murMajZone(pid, true);
+  // Prévenir l'auteur de la publication et les membres qui ont déjà commenté (sauf moi), comme dans l'accueil
+  const dest = new Set(dejaLa); dest.add(post.user_id); dest.delete(currentUser.id);
+  if(dest.size){
+    const texte = post.content || '';
+    const titre = texte.length > 40 ? texte.slice(0, 40) + '…' : texte;
+    const {error:nErr} = await sb.from('notifications').insert([...dest].map(uid => ({
+      user_id:uid, from_user_id:currentUser.id, type:'commentaire',
+      meta:{cible_type:'post', cible_id:cle, titre, auteur:uid === post.user_id}
+    })));
+    if(nErr) console.warn('Notification de commentaire non envoyée :', nErr.message);
+  }
+}
+async function murSupprimerCommentaire(id){
+  const com = murEtat.coms.find(c => String(c.id) === String(id));
+  if(!com) return;
+  if(!confirm(com.user_id !== currentUser.id ? 'Supprimer ce commentaire (action admin) ?' : 'Supprimer ce commentaire ?')) return;
+  const {error} = await sb.from('commentaires').delete().eq('id', com.id);
+  if(error){ console.warn('Commentaire non supprimé :', error.message); return; }
+  murEtat.coms = murEtat.coms.filter(c => c !== com);
+  murMajZone(com.cible_id);
+}
+document.getElementById('forumPosts').addEventListener('click', e => {
+  const ouvrir = e.target.closest('[data-mur-commenter]');
+  if(ouvrir){
+    const cle = ouvrir.dataset.murCommenter;
+    if(murEtat.ouverts.has(cle) && ouvrir.classList.contains('mur-com-btn')) murEtat.ouverts.delete(cle);
+    else murEtat.ouverts.add(cle);
+    murMajZone(cle, murEtat.ouverts.has(cle));
+    return;
+  }
+  const envoyer = e.target.closest('[data-mur-envoyer]');
+  if(envoyer){ murEnvoyerCommentaire(envoyer.dataset.murEnvoyer); return; }
+  const suppr = e.target.closest('[data-mur-suppr]');
+  if(suppr){ murSupprimerCommentaire(suppr.dataset.murSuppr); return; }
+  const signal = e.target.closest('[data-mur-signaler]');
+  if(signal){
+    const c = murEtat.coms.find(x => String(x.id) === signal.dataset.murSignaler);
+    if(c) signaler('commentaire', c.id, c.user_id, 'Le commentaire de ' + (murEtat.profils.get(c.user_id)?.username || 'ce membre') + ' sur Le Mur', c.content);
+  }
+});
+// Le texte en cours est gardé de côté (le Mur est redessiné après un like ou une publication)
+document.getElementById('forumPosts').addEventListener('input', e => {
+  const t = e.target.closest('[data-mur-texte]');
+  if(!t) return;
+  murEtat.brouillons.set(t.dataset.murTexte, t.value);
+  t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 140) + 'px';
+});
+// Entrée envoie, Maj+Entrée va à la ligne
+document.getElementById('forumPosts').addEventListener('keydown', e => {
+  const t = e.target.closest('[data-mur-texte]');
+  if(!t || e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
+  e.preventDefault();
+  murEnvoyerCommentaire(t.dataset.murTexte);
+});
 
 async function toggleLike(postId){
   const {data:existing} = await sb.from('post_likes').select('id').eq('post_id', postId).eq('user_id', currentUser.id).maybeSingle();
