@@ -4585,7 +4585,7 @@ async function onLogin(user){
   await chargerModeration(); // membres bloqués (avant le fil et les messages) + signalements pour les admins
   try{ conseillersDemarrer(); }catch(e){ console.warn('Conseillers non démarrés :', e); } // conseillers du vidéoclub en ligne (et moi, si je le suis)
   await loadCollection();
-  setTimeout(()=>migrerPhotos().catch(e=>console.warn('Migration des photos :', e)), 8000);
+  setTimeout(()=>migrerPhotos().catch(e=>bandeauPhotos('Erreur : '+(e.message||e), true)), 3000);
   await loadWantlist();
   await loadNotifications();
   loadActivity();
@@ -13354,26 +13354,52 @@ async function envoyerPhoto(dataUrl){
 // Déplace les anciennes photos (texte dans la base) vers le Stockage, en arrière-plan, une fois par visite.
 // Chaque membre déplace les siennes ; un admin déplace celles de tout le monde.
 let photosMigrees = false;
+// Petit bandeau visible seulement par l'admin, pour suivre le déplacement des photos
+function bandeauPhotos(texte, fini){
+  if(!currentProfile?.is_admin) return;
+  let b = document.getElementById('bandeauPhotos');
+  if(!b){
+    b = document.createElement('div'); b.id = 'bandeauPhotos';
+    b.style.cssText = 'position:fixed;left:10px;right:10px;bottom:70px;z-index:99999;background:#111;color:#fff;border:1px solid #e91e63;border-radius:10px;padding:10px 12px;font:13px/1.4 Inter,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.5);';
+    b.addEventListener('click', ()=>b.remove());
+    document.body.appendChild(b);
+  }
+  b.textContent = '📷 ' + texte + (fini ? '  (touche pour fermer)' : '');
+}
 async function migrerPhotos(){
   if(photosMigrees || !currentUser) return; photosMigrees = true;
   const admin = !!currentProfile?.is_admin;
+  let deplacees = 0, premiereErreur = '';
+  const noterErreur = m => { if(!premiereErreur) premiereErreur = m; console.warn('Photos :', m); };
   for(const table of ['collection','deals']){
     for(let tour=0; tour<100; tour++){
       let q = sb.from(table).select('id,poster_url').like('poster_url','data:%').limit(10);
       if(!admin) q = q.eq('user_id', currentUser.id);
       const {data, error} = await q;
-      if(error || !data || !data.length) break;
+      if(error){ noterErreur('lecture ' + table + ' : ' + error.message); break; }
+      if(!data || !data.length) break;
       let ok = 0;
       for(const r of data){
-        const url = await envoyerPhoto(r.poster_url);
-        if(!url || url.startsWith('data:')) continue; // Stockage pas encore prêt
+        let url = null;
+        try{
+          const blob = await (await fetch(r.poster_url)).blob();
+          const path = currentUser.id + '/' + Date.now() + '-' + Math.random().toString(36).slice(2,8) + '.jpg';
+          const {error:upErr} = await sb.storage.from('photos').upload(path, blob, {contentType: blob.type || 'image/jpeg', cacheControl: '31536000', upsert: false});
+          if(upErr){ noterErreur('envoi : ' + upErr.message); continue; }
+          url = sb.storage.from('photos').getPublicUrl(path).data.publicUrl;
+        }catch(e){ noterErreur('photo illisible : ' + (e.message || e)); continue; }
         const {data:fait, error:e} = await sb.rpc('remplacer_photo', {p_table: table, p_id: String(r.id), p_url: url});
-        if(e){ console.warn('Photo non déplacée :', e.message); continue; }
-        if(fait){ ok++; const it = table==='collection' && collection.find(c=>c.id===r.id); if(it) it.posterUrl = url; }
+        if(e){ noterErreur('remplacement : ' + e.message); continue; }
+        if(!fait){ noterErreur('remplacement refusé (film ' + r.id + ')'); continue; }
+        ok++; deplacees++;
+        const it = table==='collection' && collection.find(c=>c.id===r.id); if(it) it.posterUrl = url;
+        bandeauPhotos(deplacees + ' photo(s) déplacée(s)…');
       }
       if(!ok) break; // rien n'a marché : on réessaiera à la prochaine visite
     }
   }
+  if(deplacees || premiereErreur)
+    bandeauPhotos(deplacees + ' photo(s) déplacée(s).' + (premiereErreur ? ' Problème : ' + premiereErreur : ' Terminé ✅'), true);
 }
 // Après l'ajout ou la modification d'UN film : on ne relit que ce film, pas tout le rayon
 async function rechargerFilm(local){
