@@ -13341,10 +13341,24 @@ function resizeImageFile(file){
 // Les photos ne sont plus rangées en texte dans la base (très lourd, retéléchargé à chaque affichage)
 // mais comme de vraies images dans le Stockage « photos », mises en cache par le navigateur.
 // Script SQL : supabase/2026-12-17_photos_stockage.sql. Sans lui, on garde l'ancien fonctionnement.
+// Transforme une photo « data:… » en fichier, sans fetch (Safari refuse fetch sur ces adresses)
+function dataUrlEnBlob(dataUrl){
+  const virgule = dataUrl.indexOf(',');
+  const entete = dataUrl.slice(5, virgule); // ex. image/jpeg;base64
+  const type = entete.split(';')[0] || 'image/jpeg';
+  const contenu = dataUrl.slice(virgule + 1);
+  if(entete.includes(';base64')){
+    const bin = atob(contenu.replace(/\s/g, ''));
+    const octets = new Uint8Array(bin.length);
+    for(let i=0; i<bin.length; i++) octets[i] = bin.charCodeAt(i);
+    return new Blob([octets], {type});
+  }
+  return new Blob([decodeURIComponent(contenu)], {type});
+}
 async function envoyerPhoto(dataUrl){
   if(!currentUser || !dataUrl || !dataUrl.startsWith('data:')) return dataUrl;
   try{
-    const blob = await (await fetch(dataUrl)).blob();
+    const blob = dataUrlEnBlob(dataUrl);
     const path = currentUser.id + '/' + Date.now() + '-' + Math.random().toString(36).slice(2,8) + '.jpg';
     const {error} = await sb.storage.from('photos').upload(path, blob, {contentType: blob.type || 'image/jpeg', cacheControl: '31536000', upsert: false});
     if(error){ console.warn('Photo non envoyée au Stockage :', error.message); return dataUrl; }
@@ -13382,7 +13396,7 @@ async function migrerPhotos(){
       for(const r of data){
         let url = null;
         try{
-          const blob = await (await fetch(r.poster_url)).blob();
+          const blob = dataUrlEnBlob(r.poster_url);
           const path = currentUser.id + '/' + Date.now() + '-' + Math.random().toString(36).slice(2,8) + '.jpg';
           const {error:upErr} = await sb.storage.from('photos').upload(path, blob, {contentType: blob.type || 'image/jpeg', cacheControl: '31536000', upsert: false});
           if(upErr){ noterErreur('envoi : ' + upErr.message); continue; }
