@@ -11015,8 +11015,9 @@ function afficherAccesWrapped(){
   }
   const el = document.getElementById('accueilWrapped');
   if(!el) return;
-  if(!dispo){ el.innerHTML = ''; return; }
   const vu = wrappedVu();
+  // Déjà ouvert une fois : plus de bandeau sur l'Accueil, il reste dans les Extras
+  if(!dispo || vu){ el.innerHTML = ''; return; }
   wrappedPrecharger();
   el.innerHTML = '<button type="button" class="wrapped-acces'+(vu?' vu':'')+'" onclick="ouvrirWrapped()">'
     + '<span class="wrapped-acces-icone">🎞️</span>'
@@ -11070,7 +11071,7 @@ async function wrappedCalculer(an){
     sb.from('quiz_parties').select('jour,ok,points,repondu_at').eq('user_id', me).gte('jour', an+'-01-01').lt('jour', (an+1)+'-01-01')
       .then(r=>ok(r) ? r.data||[] : null, ()=>null),
     sb.rpc('quiz_classement').then(r=>ok(r) ? (r.data||[]).find(x=>x.user_id===me)||null : null, ()=>null),
-    lireTout(()=>sb.from('collection').select('id,user_id,tmdb_id,title,poster_url').gte('created_at', debutIso).lt('created_at', finIso))
+    lireTout(()=>sb.from('collection').select('id,user_id,tmdb_id,title').gte('created_at', debutIso).lt('created_at', finIso))
       .then(r=>ok(r) ? r.data||[] : null, ()=>null),
     sb.from('profiles').select('id', {count:'exact', head:true}).then(r=>ok(r) ? r.count : null, ()=>null),
     compte('commentaires'), compte('film_note_comments'), compte('messages', 'from_user_id'), compte('reactions'), compte('posts'),
@@ -11105,13 +11106,15 @@ async function wrappedCalculer(an){
     // Le film rangé par le plus de membres différents
     const parFilm = new Map();
     commu.filter(r=>r.tmdb_id).forEach(r=>{
-      if(!parFilm.has(r.tmdb_id)) parFilm.set(r.tmdb_id, {title:r.title, poster:r.poster_url, membres:new Set()});
-      const f = parFilm.get(r.tmdb_id);
-      f.membres.add(r.user_id);
-      if(!f.poster && r.poster_url) f.poster = r.poster_url;
+      if(!parFilm.has(r.tmdb_id)) parFilm.set(r.tmdb_id, {tmdb:r.tmdb_id, title:r.title, membres:new Set()});
+      parFilm.get(r.tmdb_id).membres.add(r.user_id);
     });
     const top = [...parFilm.values()].sort((a,b)=>b.membres.size-a.membres.size)[0];
-    if(top && top.membres.size>=2) S.filmCommu = {title:top.title, poster:top.poster, n:top.membres.size};
+    if(top && top.membres.size>=2){
+      // L'affiche est lue pour ce seul film (et plus pour tous les films de l'année)
+      const {data:aff} = await sb.from('collection').select('poster_url').eq('tmdb_id', top.tmdb).not('poster_url','is',null).limit(1);
+      S.filmCommu = {title:top.title, poster:(aff && aff[0] && aff[0].poster_url) || null, n:top.membres.size};
+    }
   }
   S.profil = wrappedProfil(S);
   return S;
@@ -11406,7 +11409,7 @@ function wrappedEcranIntro(an, pseudo){
 let wrappedCache = null; // {an, uid, nb, t, promesse}
 function wrappedStats(an){
   const c = wrappedCache, nb = collection.length;
-  if(c && c.an===an && c.uid===currentUser.id && c.nb===nb && Date.now()-c.t < 600000) return c.promesse;
+  if(c && c.an===an && c.uid===currentUser.id && c.nb===nb && Date.now()-c.t < 3600000) return c.promesse;
   const promesse = wrappedCalculer(an);
   wrappedCache = {an, uid:currentUser.id, nb, t:Date.now(), promesse};
   promesse.catch(()=>{ if(wrappedCache && wrappedCache.promesse===promesse) wrappedCache = null; });
@@ -11414,6 +11417,9 @@ function wrappedStats(an){
 }
 let wrappedPrechargeMinuteur = null;
 function wrappedPrecharger(){
+  // Désactivé (17/12/2026) : ce pré-calcul relisait les films de TOUS les membres à chaque passage sur l'Accueil
+  // et faisait exploser le trafic Supabase. Les stats sont maintenant calculées seulement à l'ouverture du Wrap.
+  return;
   if(wrappedPrechargeMinuteur || !currentUser || !wrappedDisponible()) return;
   wrappedPrechargeMinuteur = setTimeout(()=>{
     wrappedPrechargeMinuteur = null;
@@ -11452,6 +11458,7 @@ function fermerWrapped(){
   document.getElementById('overlayWrapped').classList.remove('open');
   document.getElementById('wrappedEcran').innerHTML = '';
   if(!document.querySelector('.overlay.open')) document.body.classList.remove('modal-open');
+  try{ afficherAccesWrapped(); }catch(e){} // retire le bandeau de l'Accueil
 }
 function wrappedArreterMinuteur(){ if(wrappedEtat && wrappedEtat.minuteur){ clearTimeout(wrappedEtat.minuteur); wrappedEtat.minuteur = null; } }
 
@@ -13415,8 +13422,8 @@ async function migrerPhotos(){
       if(!ok) break; // rien n'a marché : on réessaiera à la prochaine visite
     }
   }
-  if(deplacees || premiereErreur)
-    bandeauPhotos(deplacees + ' photo(s) déplacée(s).' + (premiereErreur ? ' Problème : ' + premiereErreur : ' Terminé ✅'), true);
+  // Le bandeau n'apparaît plus que s'il y a eu de vraies photos à déplacer (les erreurs restent dans la console)
+  if(deplacees) bandeauPhotos(deplacees + ' photo(s) déplacée(s).' + (premiereErreur ? ' Problème : ' + premiereErreur : ' Terminé ✅'), true);
 }
 // Après l'ajout ou la modification d'UN film : on ne relit que ce film, pas tout le rayon
 async function rechargerFilm(local){
