@@ -4585,6 +4585,7 @@ async function onLogin(user){
   await chargerModeration(); // membres bloqués (avant le fil et les messages) + signalements pour les admins
   try{ conseillersDemarrer(); }catch(e){ console.warn('Conseillers non démarrés :', e); } // conseillers du vidéoclub en ligne (et moi, si je le suis)
   await loadCollection();
+  setTimeout(()=>migrerPhotos().catch(e=>console.warn('Migration des photos :', e)), 8000);
   await loadWantlist();
   await loadNotifications();
   loadActivity();
@@ -13336,12 +13337,63 @@ function resizeImageFile(file){
     reader.onerror=reject; reader.readAsDataURL(file);
   });
 }
+// ===== Économie de trafic Supabase =====
+// Les photos ne sont plus rangées en texte dans la base (très lourd, retéléchargé à chaque affichage)
+// mais comme de vraies images dans le Stockage « photos », mises en cache par le navigateur.
+// Script SQL : supabase/2026-12-17_photos_stockage.sql. Sans lui, on garde l'ancien fonctionnement.
+async function envoyerPhoto(dataUrl){
+  if(!currentUser || !dataUrl || !dataUrl.startsWith('data:')) return dataUrl;
+  try{
+    const blob = await (await fetch(dataUrl)).blob();
+    const path = currentUser.id + '/' + Date.now() + '-' + Math.random().toString(36).slice(2,8) + '.jpg';
+    const {error} = await sb.storage.from('photos').upload(path, blob, {contentType: blob.type || 'image/jpeg', cacheControl: '31536000', upsert: false});
+    if(error){ console.warn('Photo non envoyée au Stockage :', error.message); return dataUrl; }
+    return sb.storage.from('photos').getPublicUrl(path).data.publicUrl;
+  }catch(e){ console.warn('Photo non envoyée au Stockage :', e); return dataUrl; }
+}
+// Déplace les anciennes photos (texte dans la base) vers le Stockage, en arrière-plan, une fois par visite.
+// Chaque membre déplace les siennes ; un admin déplace celles de tout le monde.
+let photosMigrees = false;
+async function migrerPhotos(){
+  if(photosMigrees || !currentUser) return; photosMigrees = true;
+  const admin = !!currentProfile?.is_admin;
+  for(const table of ['collection','deals']){
+    for(let tour=0; tour<100; tour++){
+      let q = sb.from(table).select('id,poster_url').like('poster_url','data:%').limit(10);
+      if(!admin) q = q.eq('user_id', currentUser.id);
+      const {data, error} = await q;
+      if(error || !data || !data.length) break;
+      let ok = 0;
+      for(const r of data){
+        const url = await envoyerPhoto(r.poster_url);
+        if(!url || url.startsWith('data:')) continue; // Stockage pas encore prêt
+        const {data:fait, error:e} = await sb.rpc('remplacer_photo', {p_table: table, p_id: String(r.id), p_url: url});
+        if(e){ console.warn('Photo non déplacée :', e.message); continue; }
+        if(fait){ ok++; const it = table==='collection' && collection.find(c=>c.id===r.id); if(it) it.posterUrl = url; }
+      }
+      if(!ok) break; // rien n'a marché : on réessaiera à la prochaine visite
+    }
+  }
+}
+// Après l'ajout ou la modification d'UN film : on ne relit que ce film, pas tout le rayon
+async function rechargerFilm(local){
+  const {data:r, error} = await sb.from('collection').select('*').eq('id', local.id).maybeSingle();
+  if(error || !r) return loadCollection();
+  const it = fromRow(r);
+  it.loanedTo = local.loanedTo || ''; it.loanedAt = local.loanedAt || null; // les prêts sont rangés à part
+  const i = collection.findIndex(c=>c.id===r.id);
+  if(i >= 0) collection[i] = it; else collection.push(it);
+  render();
+  completerCastings().catch(()=>{});
+}
 async function handlePhotoUpload(file){
   const hint=document.getElementById('modalHint'); hint.textContent='Traitement...';
   try{
     const dataUrl=await resizeImageFile(file);
-    pendingPoster={url:dataUrl,isPhoto:true};
     document.getElementById('posterPreview').innerHTML='<img src="'+dataUrl+'">';
+    hint.textContent='Envoi de la photo...';
+    const url=await envoyerPhoto(dataUrl); // rangée dans le Stockage (beaucoup moins de trafic)
+    pendingPoster={url:url,isPhoto:true};
     document.getElementById('searchResults').innerHTML=''; hint.textContent='Photo prete.';
   }catch(e){ hint.textContent='Erreur.'; }
 }
@@ -13386,7 +13438,7 @@ async function saveItemModal(){
       return;
     }
     closeModal();
-    await loadCollection();
+    await rechargerFilm(existing);
     checkNewCards();
   } else {
     const newIt={id:uid(),...it};
@@ -13398,7 +13450,7 @@ async function saveItemModal(){
     }
     localStorage.setItem('lastUsedFormat', newIt.format); // se souvenir du format pour le prochain ajout
     closeModal();
-    await loadCollection(); // recharger depuis Supabase pour avoir le vrai created_at
+    await rechargerFilm(newIt); // relire ce film seulement, pour avoir le vrai created_at
     checkNewCards(); // une carte à gagner ?
   }
 }
@@ -13728,14 +13780,15 @@ document.getElementById('allTitlesBtn').addEventListener('click', async function
   panel.innerHTML='<p style="padding:16px;font-family:Inter,monospace;font-size:13px;color:var(--muted);">Chargement...</p>';
   panel.style.display='block';
   this.textContent='✕ Fermer';
-  const {data}=await lireTout(()=>sb.from('collection').select('title,format,poster_url,tmdb_id,year,is_steelbook').order('title'));
+  const {data:tout}=await lireTout(()=>sb.from('collection').select('id,title,format,poster_url,tmdb_id,year,is_steelbook,profiles(id,username)'));
+  const data=(tout||[]).slice().sort((a,b)=>(a.title||'').localeCompare(b.title||''));
   if(!data||!data.length){ panel.innerHTML='<p style="padding:16px;font-family:Inter,monospace;font-size:13px;color:var(--muted);">Aucun titre.</p>'; return; }
   // Dédoublonner par tmdb_id ou par titre
   const seen=new Set(); const uniq=[];
   data.forEach(r=>{ const k=r.tmdb_id||r.title; if(!seen.has(k)){ seen.add(k); uniq.push(r); }});
   // Récupérer les owners par tmdb_id
   const tmdbIds=[...new Set(uniq.filter(r=>r.tmdb_id).map(r=>r.tmdb_id))];
-  const {data:ownersData}=await lireTout(()=>sb.from('collection').select('tmdb_id,title,profiles(id,username)'));
+  const ownersData=tout; // déjà lu juste au-dessus
   const ownerMap={};
   (ownersData||[]).forEach(r=>{
     const k=r.tmdb_id||r.title;
@@ -16179,7 +16232,7 @@ document.getElementById('dealPhotoInput').addEventListener('change',async e=>{
   const file=e.target.files[0]; if(!file) return;
   try{
     const dataUrl=await resizeImageFile(file);
-    pendingDealPoster=dataUrl; pendingDealTmdbId=null;
+    pendingDealPoster=await envoyerPhoto(dataUrl); pendingDealTmdbId=null;
     document.getElementById('dealPosterPreview').innerHTML=`<img src="${dataUrl}" style="height:110px;border-radius:6px;">`;
     document.getElementById('dealSearchResults').innerHTML='';
   }catch(err){ alert('Erreur photo.'); }
