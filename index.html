@@ -4588,8 +4588,7 @@ async function onLogin(user){
   setTimeout(()=>migrerPhotos().catch(e=>bandeauPhotos('Erreur : '+(e.message||e), true)), 3000);
   await loadWantlist();
   await loadNotifications();
-  loadActivity();
-  loadAccueil();
+  loadAccueil(); // l'onglet Activité se charge seulement quand on l'ouvre
   checkNewCards(); // cartes à collectionner
   livresCharger().catch(e=>console.warn('Bibliothèque ciné :', e)); // bouton 📚 Livres ciné du rayon
   // Vérifier les messages non lus
@@ -5415,10 +5414,11 @@ function showSection(section, pushHistory=true){
       t.parentElement.scrollTo({left:t.offsetLeft - (t.parentElement.clientWidth - t.offsetWidth)/2, behavior:'smooth'});
   });
   document.getElementById(section).classList.add('active');
-  if(section==='sectionAccueil') loadAccueil();
+  // Accueil et Activité : rechargés au plus toutes les 2 minutes en changeant d'onglet (le bouton ↻ recharge toujours)
+  if(section==='sectionAccueil' && Date.now()-accueilChargeA > 120000) loadAccueil();
   if(section==='sectionMembers') loadMembers();
   if(section==='sectionForum') loadForum();
-  if(section==='sectionActivity') loadActivity();
+  if(section==='sectionActivity' && Date.now()-activiteChargeeA > 120000) loadActivity();
   if(section==='sectionMessages') loadMessages();
   if(section==='sectionDeals') loadDeals();
   if(section==='sectionAlbum') loadAlbum();
@@ -9742,6 +9742,7 @@ document.getElementById('flashbackVoirBtn').addEventListener('click',()=>{
 
 // ── ACTIVITÉ RÉCENTE ──
 async function loadActivity(){
+  activiteChargeeA = Date.now();
   const feed = document.getElementById('activityFeed');
   feed.innerHTML = '<div class="activity-empty">Chargement...</div>';
   try{
@@ -11789,7 +11790,9 @@ function avatarMembre(url, pos, nom, taille=36){
 }
 function jourLocal(iso){ const d=new Date(iso); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 
+var accueilChargeA = 0, activiteChargeeA = 0; // heure du dernier chargement
 async function loadAccueil(){
+  accueilChargeA = Date.now();
   const feed = document.getElementById('accueilFeed');
   const strip = document.getElementById('accueilEnLigne');
   if(!feed || !currentUser) return;
