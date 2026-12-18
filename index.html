@@ -2294,6 +2294,68 @@ try{
   .insta-suivre button{background:none;border:none;color:var(--muted);padding:2px 6px;margin:0;font-size:14px;cursor:pointer;}
   a.hamburger-item{display:block;text-decoration:none;}
 
+  /* ════════ LE PODCAST SANS VISAGE ════════ */
+  /* Bloc de l'accueil (#accueilPodcast) : logo, bouton écouter / reprendre, liste des épisodes dépliable */
+  .pod-accueil{margin:24px 0 8px;}
+  .pod-carte{background:linear-gradient(135deg,rgba(200,20,40,.16) 0%,var(--card) 55%);border:1px solid var(--card-border);border-radius:14px;padding:14px;font-family:'Inter',sans-serif;}
+  .pod-tete{display:flex;gap:14px;align-items:center;}
+  .pod-logo{width:84px;height:84px;border-radius:12px;object-fit:cover;flex-shrink:0;background:#1c1c26;box-shadow:0 6px 18px rgba(0,0,0,.5);}
+  .pod-tete-texte{flex:1;min-width:0;}
+  .pod-sur{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#ff6b6b;}
+  .pod-nom{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:1px;line-height:1.05;color:var(--text);margin:2px 0 3px;}
+  .pod-accroche{font-size:13px;line-height:1.4;color:var(--muted);}
+  .pod-boutons{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;}
+  .pod-btn{display:inline-flex;align-items:center;gap:6px;margin:0;padding:9px 14px;border-radius:999px;font-family:'Inter',sans-serif;font-size:14px;font-weight:700;text-transform:none;letter-spacing:0;cursor:pointer;
+    background:var(--pink);border:1px solid var(--pink);color:#fff;max-width:100%;}
+  .pod-btn:hover{background:#ff4d9a;border-color:#ff4d9a;color:#fff;}
+  .pod-btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .pod-btn.secondaire{background:transparent;border-color:var(--card-border);color:var(--text);font-weight:600;}
+  .pod-btn.secondaire:hover{border-color:var(--cyan);color:var(--text);background:transparent;}
+  .pod-reprise{font-size:12px;color:var(--muted);margin-top:8px;}
+  .pod-liste{margin-top:12px;max-height:380px;overflow-y:auto;border-top:1px solid var(--card-border);-webkit-overflow-scrolling:touch;}
+  .pod-ep{display:flex;gap:10px;align-items:center;width:100%;margin:0;padding:10px 2px;background:none;border:none;border-bottom:1px solid #1f1f27;border-radius:0;
+    text-align:left;font-family:'Inter',sans-serif;text-transform:none;letter-spacing:0;color:var(--text);cursor:pointer;}
+  .pod-ep:hover{background:rgba(255,255,255,.03);border-color:#1f1f27;color:var(--text);}
+  .pod-ep img{width:48px;height:48px;border-radius:8px;object-fit:cover;flex-shrink:0;background:#1c1c26;}
+  .pod-ep-texte{flex:1;min-width:0;}
+  .pod-ep-titre{display:block;font-size:14px;font-weight:600;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .pod-ep-meta{display:block;font-size:12px;color:var(--muted);margin-top:2px;}
+  .pod-ep-etat{font-size:12px;font-weight:600;color:var(--cyan);flex-shrink:0;}
+  .pod-ep-etat.fini{color:var(--muted);}
+  .pod-ep.joue .pod-ep-titre{color:var(--pink);}
+  /* Lecteur fixe (#podLecteur) : reste affiché d'une page à l'autre, au-dessus de la barre du bas sur téléphone */
+  .pod-lecteur{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:16px;width:min(520px,calc(100vw - 32px));z-index:8990;
+    background:rgba(16,16,22,.97);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid #2a2a36;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.55);
+    padding:10px 10px 8px;font-family:'Inter',sans-serif;align-items:center;gap:8px;flex-wrap:wrap;}
+  body.pod-actif .pod-lecteur{display:flex;}
+  .pod-lecteur img{width:40px;height:40px;border-radius:8px;object-fit:cover;flex-shrink:0;background:#1c1c26;}
+  .pod-lecteur-texte{flex:1;min-width:0;display:flex;flex-direction:column;}
+  .pod-lecteur-texte b{font-size:13px;font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .pod-lecteur-texte span{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;}
+  .pod-lecteur button{margin:0;padding:0;width:36px;height:36px;border-radius:50%;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;
+    background:transparent;border:none;color:var(--text);font-family:'Inter',sans-serif;font-size:12px;font-weight:700;text-transform:none;letter-spacing:0;cursor:pointer;}
+  .pod-lecteur button:hover{background:rgba(255,255,255,.06);border:none;color:var(--text);}
+  .pod-lecteur button svg{width:22px;height:22px;fill:currentColor;}
+  .pod-lecteur #podLecture{width:42px;height:42px;background:var(--pink);color:#fff;}
+  .pod-lecteur #podLecture:hover{background:#ff4d9a;color:#fff;}
+  .pod-lecteur #podFermer{width:28px;height:28px;color:var(--muted);font-size:14px;}
+  .pod-barre{flex-basis:100%;width:100%;height:18px;margin:0;padding:0;background:transparent;-webkit-appearance:none;appearance:none;accent-color:var(--pink);cursor:pointer;}
+  .pod-barre::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--pink) var(--pct,0%),#2c2c38 var(--pct,0%));}
+  .pod-barre::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#fff;margin-top:-5px;border:none;}
+  .pod-barre::-moz-range-track{height:4px;border-radius:2px;background:#2c2c38;}
+  .pod-barre::-moz-range-progress{height:4px;border-radius:2px;background:var(--pink);}
+  .pod-barre::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:none;}
+  /* Lecteur affiché : les boutons flottants et les bandeaux du bas remontent au-dessus de lui */
+  body.pod-actif :is(.quiz-jour-btn,.conseillers-btn,.conseillers-panneau,#remonterBtn,#installBandeau,#pleinEcranBandeau){translate:0 -66px;}
+  body.pod-actif{padding-bottom:90px;}
+  /* Pas de lecteur par-dessus une conversation ouverte ni quand le clavier des messages est ouvert (le son continue) */
+  body:has(#msgInput:focus) .pod-lecteur, body:has(#sectionMessages.active .conversation-view.open) .pod-lecteur{display:none !important;}
+  @media(max-width:599px){
+    .pod-lecteur{left:8px;right:8px;width:auto;transform:none;bottom:calc(68px + env(safe-area-inset-bottom));}
+    body.pod-actif{padding-bottom:calc(132px + env(safe-area-inset-bottom));}
+    .pod-logo{width:72px;height:72px;}
+    .pod-nom{font-size:23px;}
+  }
 </style>
 </head>
 <body>
@@ -2426,6 +2488,18 @@ try{
   <button class="nav-tab" data-section="sectionExtras">Les Extras<span class="flashback-point" title="Nouveau Flashback"></span></button>
   <button class="nav-tab" data-section="sectionDeals">Bons Plans</button>
   <button class="nav-tab" data-section="sectionAlbum">Album</button>
+</div>
+
+<!-- LECTEUR DU PODCAST : reste affiché d'une page à l'autre (fonctions pod… du script) -->
+<div id="podLecteur" class="pod-lecteur" role="region" aria-label="Lecteur du podcast">
+  <img id="podLecteurImg" alt="">
+  <div class="pod-lecteur-texte"><b id="podLecteurTitre"></b><span id="podLecteurTemps">0:00</span></div>
+  <button type="button" id="podRecul" aria-label="Reculer de 15 secondes">-15</button>
+  <button type="button" id="podLecture" aria-label="Lecture"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
+  <button type="button" id="podAvance" aria-label="Avancer de 30 secondes">+30</button>
+  <button type="button" id="podFermer" aria-label="Fermer le lecteur">✕</button>
+  <input type="range" id="podBarre" class="pod-barre" min="0" max="100" step="1" value="0" aria-label="Position dans l'épisode">
+  <audio id="podAudio" preload="none"></audio>
 </div>
 
 <!-- MOBILE : barre d'onglets en bas de l'écran (« Plus » ouvre le menu ☰) -->
@@ -2899,6 +2973,7 @@ try{
       <button type="button" class="nouveautes-fleche droite" data-defile="1" aria-label="Films suivants">›</button>
     </div>
     <div id="accueilActus" class="accueil-actus" style="display:none;"></div>
+    <div id="accueilPodcast" class="pod-accueil" style="display:none;"></div>
     <div id="accueilPush"></div>
     <div id="accueilInsta"></div>
     <div id="accueilFlashback"></div>
@@ -11844,6 +11919,7 @@ async function loadAccueil(){
   renderNouveautes(act.data||[]);
   afficherActusAccueil(); // « À la une » : indépendant du fil, ne bloque jamais l'accueil
   afficherInaDuJour();   // « L'archive INA du jour » : idem
+  try{ podAfficherAccueil(); }catch(e){ console.warn('Podcast :', e); } // « Le Podcast sans visage » : idem
 
   // 2. Avis publics
   (notes.data||[]).forEach(n=>{
@@ -14849,6 +14925,298 @@ function afficherActusAccueil(){
     document.getElementById('accueilActusTout').addEventListener('click', () => showSection('sectionActus'));
   }).catch(() => { bloc.style.display = 'none'; });
 }
+
+// ════════ LE PODCAST SANS VISAGE ════════
+// Flux RSS lu via /podcast-flux.rss : réécriture Vercel (vercel.json) vers lepodcastsansvisage.fr/feed.rss,
+// donc même adresse que le site (pas de blocage CORS) et rien du tout côté Supabase.
+// Liste gardée 6 h dans localStorage « podcastCache ». Les fichiers audio sont lus directement
+// chez l'hébergeur du podcast (CSP : media-src dans vercel.json).
+// Reprise : position de chaque épisode dans localStorage « podcastPositions » ({id: {t, fini}}),
+// dernier épisode écouté dans « podcastDernier ». Commandes de l'écran verrouillé : Media Session.
+// Accueil : bloc #accueilPodcast (podAfficherAccueil, appelée par loadAccueil sans pouvoir le bloquer).
+// Lecteur fixe #podLecteur (classe body.pod-actif) : reste affiché d'une page à l'autre.
+var POD_FLUX = '/podcast-flux.rss';
+var POD_CACHE_DUREE = 6 * 3600 * 1000;
+var POD_ITUNES = 'http://www.itunes.com/dtds/podcast-1.0.dtd';
+var POD_MOIS = {jan:0, feb:1, fev:1, mar:2, apr:3, avr:3, may:4, mai:4, jun:5, jul:6, aug:7, aou:7, sep:8, oct:9, nov:10, dec:11};
+var podEpisodes = null, podInfos = null, podChargement = null;
+var podEnCours = null, podSrcMise = false, podDepart = 0, podListeOuverte = false, podDerniereSauvegarde = 0, podDernierEtatMedia = 0;
+
+function podLireLS(cle, def){ try{ const v = localStorage.getItem(cle); return v === null ? def : JSON.parse(v); }catch(e){ return def; } }
+function podEcrireLS(cle, val){ try{ localStorage.setItem(cle, JSON.stringify(val)); }catch(e){} }
+function podPositions(){ const p = podLireLS('podcastPositions', {}); return (p && typeof p === 'object') ? p : {}; }
+function podTexte(el, nom){ const n = el.getElementsByTagName(nom)[0]; return n ? (n.textContent || '').trim() : ''; }
+function podItunes(el, nom){ const n = el.getElementsByTagNameNS(POD_ITUNES, nom)[0]; return n || null; }
+// Dates du flux du type « Mon, 03 mar 2026 12:00:00 +0100 » (mois en minuscules : lues à la main)
+function podDate(txt){
+  const m = /(\d{1,2})\s+([A-Za-zéû]{3})[A-Za-zéû]*\.?\s+(\d{4})/.exec(txt || '');
+  if(!m) return '';
+  const mois = POD_MOIS[m[2].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')];
+  if(mois === undefined) return '';
+  return new Date(Date.UTC(+m[3], mois, +m[1], 12)).toISOString();
+}
+function podSecondes(txt){
+  const p = String(txt || '').split(':').map(Number);
+  if(p.some(isNaN)) return 0;
+  return p.reduce((t, n) => t * 60 + n, 0);
+}
+function podDuree(s){
+  s = Math.max(0, Math.floor(s || 0));
+  const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60;
+  return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(sec).padStart(2, '0');
+}
+function podMinutes(s){ const m = Math.round((s || 0) / 60); return m >= 60 ? Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0') : m + ' min'; }
+
+function podCharger(){
+  if(podEpisodes) return Promise.resolve(podEpisodes);
+  if(podChargement) return podChargement;
+  podChargement = (async () => {
+    const cache = podLireLS('podcastCache', null);
+    if(cache && Array.isArray(cache.episodes) && cache.episodes.length && Date.now() - cache.quand < POD_CACHE_DUREE){
+      podInfos = cache.infos || {}; podEpisodes = cache.episodes; return podEpisodes;
+    }
+    try{
+      const r = await fetch(POD_FLUX, {cache: 'no-cache'});
+      if(!r.ok) throw new Error('HTTP ' + r.status);
+      const xml = new DOMParser().parseFromString(await r.text(), 'application/xml');
+      if(xml.getElementsByTagName('parsererror').length) throw new Error('flux illisible');
+      const canal = xml.getElementsByTagName('channel')[0];
+      if(!canal) throw new Error('flux vide');
+      const imgCanal = podItunes(canal, 'image');
+      podInfos = {
+        titre: podTexte(canal, 'title') || 'Le Podcast sans visage',
+        image: safeUrl((imgCanal && imgCanal.getAttribute('href')) || ''),
+        lien: safeUrl(podTexte(canal, 'link') || 'https://lepodcastsansvisage.fr/')
+      };
+      const eps = [];
+      Array.from(canal.getElementsByTagName('item')).forEach(it => {
+        const enc = it.getElementsByTagName('enclosure')[0];
+        const audio = safeUrl(enc ? enc.getAttribute('url') : '');
+        if(audio === '#') return;
+        const img = podItunes(it, 'image'), duree = podItunes(it, 'duration'), saison = podItunes(it, 'season'), num = podItunes(it, 'episode');
+        eps.push({
+          id: podTexte(it, 'guid') || audio,
+          titre: podTexte(it, 'title') || 'Épisode',
+          date: podDate(podTexte(it, 'pubDate')),
+          audio,
+          image: safeUrl((img && img.getAttribute('href')) || '') !== '#' ? safeUrl(img.getAttribute('href')) : podInfos.image,
+          duree: duree ? podSecondes(duree.textContent) : 0,
+          saison: saison ? (saison.textContent || '').trim() : '',
+          numero: num ? (num.textContent || '').trim() : ''
+        });
+      });
+      if(!eps.length) throw new Error('aucun épisode');
+      eps.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      podEpisodes = eps;
+      podEcrireLS('podcastCache', {quand: Date.now(), infos: podInfos, episodes: podEpisodes});
+    }catch(e){
+      console.warn('Podcast non chargé :', e.message);
+      if(cache && Array.isArray(cache.episodes) && cache.episodes.length){ podInfos = cache.infos || {}; podEpisodes = cache.episodes; }
+    }finally{ podChargement = null; }
+    return podEpisodes;
+  })();
+  return podChargement;
+}
+
+// ── Bloc de l'accueil ──
+function podAfficherAccueil(){
+  const bloc = document.getElementById('accueilPodcast');
+  if(!bloc) return;
+  podCharger().then(eps => {
+    if(!eps || !eps.length){ bloc.style.display = 'none'; return; }
+    podDessinerAccueil();
+    bloc.style.display = '';
+  }).catch(() => { bloc.style.display = 'none'; });
+}
+function podEpisodeAReprendre(){
+  if(!podEpisodes) return null;
+  const id = podLireLS('podcastDernier', null), pos = podPositions()[id];
+  const ep = podEpisodes.find(e => e.id === id);
+  return (ep && pos && !pos.fini && pos.t > 20) ? {ep, t: pos.t} : null;
+}
+function podDessinerAccueil(){
+  const bloc = document.getElementById('accueilPodcast');
+  if(!bloc || !podEpisodes || !podEpisodes.length) return;
+  const audio = document.getElementById('podAudio');
+  const joue = podEnCours && audio && !audio.paused;
+  const reprise = podEpisodeAReprendre();
+  const dernier = podEpisodes[0];
+  let principal;
+  if(joue) principal = '<button type="button" class="pod-btn" data-pod-action="pause">⏸ <span>Pause</span></button>';
+  else if(reprise) principal = '<button type="button" class="pod-btn" data-pod-ep="' + escHtml(reprise.ep.id) + '">▶ <span>Reprendre « ' + escHtml(reprise.ep.titre) + ' »</span></button>';
+  else principal = '<button type="button" class="pod-btn" data-pod-ep="' + escHtml(dernier.id) + '">▶ <span>Écouter le dernier épisode</span></button>';
+  let sousTitre = '';
+  if(!joue && reprise && reprise.ep.duree) sousTitre = '<div class="pod-reprise">Il te reste ' + podMinutes(reprise.ep.duree - reprise.t) + ' à écouter.</div>';
+  else if(!joue && !reprise) sousTitre = '<div class="pod-reprise">Dernier épisode : « ' + escHtml(dernier.titre) + ' »</div>';
+  bloc.innerHTML = '<div class="pod-carte">'
+    + '<div class="pod-tete">'
+    + (podInfos && podInfos.image && podInfos.image !== '#' ? '<img class="pod-logo" src="' + escHtml(podInfos.image) + '" alt="" loading="lazy">' : '')
+    + '<div class="pod-tete-texte"><div class="pod-sur">🎙️ Le podcast</div><div class="pod-nom">Le Podcast sans visage</div>'
+    + '<div class="pod-accroche">Le cinéma de genre entre potes : un thème, une sélection de films, et on en parle.</div></div>'
+    + '</div>'
+    + '<div class="pod-boutons">' + principal
+    + '<button type="button" class="pod-btn secondaire" data-pod-action="liste">' + (podListeOuverte ? 'Masquer les épisodes ▴' : 'Tous les épisodes (' + podEpisodes.length + ') ▾') + '</button></div>'
+    + sousTitre
+    + (podListeOuverte ? '<div class="pod-liste" id="podListe">' + podListeHtml() + '</div>' : '')
+    + '</div>';
+}
+function podListeHtml(){
+  const pos = podPositions();
+  return podEpisodes.map(ep => {
+    const p = pos[ep.id], enCours = podEnCours && podEnCours.id === ep.id;
+    const date = ep.date ? new Date(ep.date).toLocaleDateString('fr-FR', {day: 'numeric', month: 'short', year: 'numeric'}) : '';
+    const meta = [ep.saison && ep.numero ? 'S' + ep.saison + ' E' + ep.numero : '', ep.duree ? podMinutes(ep.duree) : '', date].filter(Boolean).join(' · ');
+    let etat = '';
+    if(p && p.fini) etat = '<span class="pod-ep-etat fini">✓ Écouté</span>';
+    else if(p && p.t > 20 && ep.duree) etat = '<span class="pod-ep-etat">Reste ' + podMinutes(ep.duree - p.t) + '</span>';
+    return '<button type="button" class="pod-ep' + (enCours ? ' joue' : '') + '" data-pod-ep="' + escHtml(ep.id) + '">'
+      + '<img src="' + escHtml(ep.image) + '" alt="" loading="lazy">'
+      + '<span class="pod-ep-texte"><span class="pod-ep-titre">' + (enCours ? '🔊 ' : '') + escHtml(ep.titre) + '</span><span class="pod-ep-meta">' + escHtml(meta) + '</span></span>'
+      + etat + '</button>';
+  }).join('');
+}
+document.getElementById('accueilPodcast').addEventListener('click', e => {
+  const b = e.target.closest('[data-pod-ep],[data-pod-action]');
+  if(!b) return;
+  if(b.dataset.podAction === 'liste'){
+    podListeOuverte = !podListeOuverte;
+    podDessinerAccueil();
+    return;
+  }
+  if(b.dataset.podAction === 'pause'){ document.getElementById('podAudio').pause(); return; }
+  const ep = podEpisodes && podEpisodes.find(x => x.id === b.dataset.podEp);
+  if(!ep) return;
+  if(podEnCours && podEnCours.id === ep.id){ podBasculer(); return; }
+  podChoisir(ep);
+  podLancer();
+});
+
+// ── Lecteur ──
+function podChoisir(ep){
+  podSauver(true);
+  const audio = document.getElementById('podAudio');
+  audio.pause();
+  podEnCours = ep;
+  podSrcMise = false;
+  podEcrireLS('podcastDernier', ep.id);
+  document.getElementById('podLecteurTitre').textContent = ep.titre;
+  const img = document.getElementById('podLecteurImg');
+  img.src = ep.image && ep.image !== '#' ? ep.image : '';
+  const p = podPositions()[ep.id];
+  podDepart = (p && !p.fini) ? Math.max(0, p.t - 3) : 0;   // 3 s en arrière pour reprendre le fil
+  podMajTemps(podDepart, ep.duree);
+  document.body.classList.add('pod-actif');
+  podMediaSession();
+}
+function podLancer(){
+  const audio = document.getElementById('podAudio');
+  if(!podEnCours) return;
+  if(!podSrcMise){ audio.src = podEnCours.audio; podSrcMise = true; }
+  document.getElementById('podLecteurTemps').textContent = 'Chargement…';
+  const promesse = audio.play();
+  if(promesse && promesse.catch) promesse.catch(err => {
+    if(err && err.name === 'AbortError') return;
+    document.getElementById('podLecteurTemps').textContent = 'Lecture impossible, réessaie';
+  });
+}
+function podBasculer(){
+  const audio = document.getElementById('podAudio');
+  if(!podEnCours) return;
+  if(audio.paused) podLancer(); else audio.pause();
+}
+function podSauver(forcer){
+  const audio = document.getElementById('podAudio');
+  if(!podEnCours || !podSrcMise || !audio) return;
+  const maintenant = Date.now();
+  if(!forcer && maintenant - podDerniereSauvegarde < 5000) return;
+  podDerniereSauvegarde = maintenant;
+  const t = audio.currentTime || 0, d = audio.duration || podEnCours.duree || 0;
+  if(t < 1) return;
+  const pos = podPositions();
+  pos[podEnCours.id] = {t: Math.floor(t), fini: d > 0 && t >= d - 30};
+  podEcrireLS('podcastPositions', pos);
+}
+function podMajTemps(t, d){
+  document.getElementById('podLecteurTemps').textContent = podDuree(t) + (d ? ' / ' + podDuree(d) : '');
+  const barre = document.getElementById('podBarre');
+  if(d){ barre.max = Math.floor(d); }
+  if(!barre.matches(':active')) barre.value = Math.floor(t);
+  barre.style.setProperty('--pct', d ? Math.min(100, t / d * 100) + '%' : '0%');
+}
+function podIconeLecture(enLecture){
+  const b = document.getElementById('podLecture');
+  b.innerHTML = enLecture ? '<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+  b.setAttribute('aria-label', enLecture ? 'Pause' : 'Lecture');
+}
+function podDeplacer(ecart){
+  const audio = document.getElementById('podAudio');
+  if(!podSrcMise){ podDepart = Math.max(0, podDepart + ecart); podMajTemps(podDepart, podEnCours && podEnCours.duree); return; }
+  const d = audio.duration || Infinity;
+  audio.currentTime = Math.min(Math.max(0, (audio.currentTime || 0) + ecart), d - 1);
+}
+function podMediaSession(){
+  if(!('mediaSession' in navigator) || !podEnCours) return;
+  try{
+    const img = podEnCours.image && podEnCours.image !== '#' ? podEnCours.image : (podInfos && podInfos.image);
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: podEnCours.titre, artist: 'Le Podcast sans visage', album: 'Ma Vidéothèque',
+      artwork: img && img !== '#' ? [{src: img, sizes: '512x512', type: 'image/jpeg'}] : []
+    });
+    const a = (nom, f) => { try{ navigator.mediaSession.setActionHandler(nom, f); }catch(e){} };
+    a('play', () => podLancer());
+    a('pause', () => document.getElementById('podAudio').pause());
+    a('seekbackward', d => podDeplacer(-((d && d.seekOffset) || 15)));
+    a('seekforward', d => podDeplacer((d && d.seekOffset) || 30));
+    a('seekto', d => { if(d && typeof d.seekTime === 'number' && podSrcMise) document.getElementById('podAudio').currentTime = d.seekTime; });
+  }catch(e){}
+}
+(function podBrancherLecteur(){
+  const audio = document.getElementById('podAudio');
+  const barre = document.getElementById('podBarre');
+  audio.addEventListener('loadedmetadata', () => {
+    if(podDepart > 0 && podDepart < (audio.duration || Infinity) - 5){ try{ audio.currentTime = podDepart; }catch(e){} }
+    podDepart = 0;
+  });
+  audio.addEventListener('timeupdate', () => {
+    if(!podEnCours) return;
+    podMajTemps(audio.currentTime, audio.duration || podEnCours.duree);
+    podSauver(false);
+    if('mediaSession' in navigator && navigator.mediaSession.setPositionState && Date.now() - podDernierEtatMedia > 4000 && isFinite(audio.duration)){
+      podDernierEtatMedia = Date.now();
+      try{ navigator.mediaSession.setPositionState({duration: audio.duration, position: Math.min(audio.currentTime, audio.duration), playbackRate: audio.playbackRate || 1}); }catch(e){}
+    }
+  });
+  audio.addEventListener('play', () => { podIconeLecture(true); podDessinerAccueil(); });
+  audio.addEventListener('playing', () => { if(podEnCours) podMajTemps(audio.currentTime, audio.duration || podEnCours.duree); });
+  audio.addEventListener('pause', () => { podIconeLecture(false); podSauver(true); podDessinerAccueil(); });
+  audio.addEventListener('ended', () => { podSauver(true); podIconeLecture(false); podDessinerAccueil(); });
+  audio.addEventListener('error', () => {
+    if(!podSrcMise) return;
+    podIconeLecture(false);
+    document.getElementById('podLecteurTemps').textContent = 'Épisode indisponible pour le moment';
+  });
+  document.getElementById('podLecture').addEventListener('click', podBasculer);
+  document.getElementById('podRecul').addEventListener('click', () => podDeplacer(-15));
+  document.getElementById('podAvance').addEventListener('click', () => podDeplacer(30));
+  document.getElementById('podFermer').addEventListener('click', () => {
+    audio.pause();
+    podSauver(true);
+    document.body.classList.remove('pod-actif');
+    podDessinerAccueil();
+  });
+  barre.addEventListener('input', () => {
+    const d = audio.duration || (podEnCours && podEnCours.duree) || 0;
+    barre.style.setProperty('--pct', d ? Math.min(100, barre.value / d * 100) + '%' : '0%');
+    document.getElementById('podLecteurTemps').textContent = podDuree(+barre.value) + (d ? ' / ' + podDuree(d) : '');
+  });
+  barre.addEventListener('change', () => {
+    if(podSrcMise) audio.currentTime = +barre.value;
+    else { podDepart = +barre.value; }
+  });
+  // Page cachée ou fermée : on garde la position tout de suite
+  document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'hidden') podSauver(true); });
+  window.addEventListener('pagehide', () => podSauver(true));
+})();
 
 // ════════ CONSEILLERS DU VIDÉOCLUB ════════
 // Un membre coche « Je veux bien être conseiller » (profiles.conseiller, script 2026-12-01_18).

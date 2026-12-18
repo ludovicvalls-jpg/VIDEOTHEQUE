@@ -29,9 +29,15 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src 'self' https://fonts.gstatic.com https://unpkg.com; img-src 'self' https: data: blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.themoviedb.org https://catalogue.bnf.fr https://www.googleapis.com https://api.giphy.com https://nominatim.openstreetmap.org https://api.allorigins.win; frame-src https://player.ina.fr; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests;"
+          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src 'self' https://fonts.gstatic.com https://unpkg.com; img-src 'self' https: data: blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.themoviedb.org https://catalogue.bnf.fr https://www.googleapis.com https://api.giphy.com https://nominatim.openstreetmap.org https://api.allorigins.win; media-src 'self' https://dts.podtrac.com https://lepodcastsansvisage.fr; frame-src https://player.ina.fr; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests;"
         }
       ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/podcast-flux.rss",
+      "destination": "https://lepodcastsansvisage.fr/feed.rss"
     }
   ]
 }
