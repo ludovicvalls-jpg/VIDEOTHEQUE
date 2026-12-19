@@ -489,6 +489,9 @@ try{
   .deal-web-img{position:relative;height:110px;border-radius:5px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:30px;}
   .deal-web-img img{max-width:100%;max-height:100%;object-fit:contain;}
   .deal-web-groupe{position:absolute;top:4px;left:4px;background:rgba(13,13,20,.85);color:#ffa62e;font-family:'Inter',monospace;font-size:10px;padding:1px 5px;border-radius:3px;}
+  /* Bon plan qui correspond à un film de ma wantlist : cadre rose néon + étiquette */
+  .deal-web.deal-wantlist{border-color:var(--pink);box-shadow:0 0 0 1px var(--pink),0 0 14px rgba(255,46,136,.45);}
+  .deal-web-wantlist{position:absolute;bottom:4px;left:4px;right:4px;background:var(--pink);color:#fff;font-family:'Inter',sans-serif;font-size:10px;font-weight:700;padding:2px 5px;border-radius:3px;text-align:center;}
   .deal-web-titre{font-size:13px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-height:3.9em;}
   .deal-web-bas{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;font-size:12px;color:var(--muted);}
   .deal-web-bas b{color:#ffa62e;font-family:'Inter',monospace;font-size:15px;}
@@ -10033,6 +10036,10 @@ function renderNotifDropdown(notifs){
       const quoi = !m.auteur ? (m.cible_type==='flashback' ? 'le Flashback'+t : plusieurs ? 'un ajout de '+escHtml(m.titre) : m.cible_type==='ajouts' ? "l'ajout"+t : m.cible_type==='post' ? 'la publication'+t : m.cible_type==='deal' ? 'le bon plan'+t : 'le sondage'+t)
         : plusieurs ? 'tes '+escHtml(m.titre)+' ajoutés' : m.cible_type==='ajouts' ? 'ton ajout'+t : m.cible_type==='post' ? 'ta publication'+t : m.cible_type==='deal' ? 'ton bon plan'+t : 'ton sondage'+t;
       text = '💬 <b>'+lienMembre(n.from_user_id, from)+'</b> a '+(m.auteur?'':'aussi ')+'commenté '+quoi;
+    } else if(n.type==='bon_plan_web'){
+      const m = n.meta || {};
+      const ou = [m.prix, m.magasin ? 'chez '+m.magasin : ''].filter(Boolean).join(' ');
+      text = '🔥 « '+escHtml(m.titre || 'Un film')+' », qui est dans ta wantlist, est en promo'+(ou ? ' : <b>'+escHtml(ou)+'</b>' : '');
     } else if(n.type==='wantlist_match'){
       const quoi = n.film ? (n.film.for_sale ? 'met en vente' : (n.film.for_trade ? 'propose à l\'échange' : 'proposait')) : 'propose';
       text = '🎯 <b>'+lienMembre(n.from_user_id, from)+'</b> '+quoi+' « '+escHtml(n.film ? n.film.title : 'un film')+' », qui est dans ta wantlist';
@@ -10045,14 +10052,21 @@ function renderNotifDropdown(notifs){
       +'</div>';
   }).join('');
   list.querySelectorAll('.notif-item').forEach(el=>{
-    el.addEventListener('click', ()=> handleNotifClick(el.dataset.id, el.dataset.type, el.dataset.cid));
+    el.addEventListener('click', ()=>{
+      // Bon plan du web : la page Dealabs s'ouvre tout de suite (avant tout « await », sinon le navigateur bloque l'onglet)
+      if(el.dataset.type==='bon_plan_web'){
+        const m = (notifsAffichees.find(n=>String(n.id)===String(el.dataset.id))||{}).meta || {};
+        if(/^https:\/\/www\.dealabs\.com\//.test(m.lien||'')) window.open(safeUrl(m.lien), '_blank', 'noopener');
+      }
+      handleNotifClick(el.dataset.id, el.dataset.type, el.dataset.cid);
+    });
   });
 }
 
 async function handleNotifClick(notifId, type, collectionId){
   await sb.from('notifications').update({seen:true}).eq('id', notifId);
   document.getElementById('notifDropdown').classList.remove('open');
-  if(type==='new_deal'){
+  if(type==='new_deal' || type==='bon_plan_web'){
     showSection('sectionDeals');
   } else if(type==='reaction'){
     showSection('sectionAccueil');
@@ -16018,14 +16032,44 @@ async function chargerBonsPlansWeb(){
   const ilYa=d=>{ const h=Math.floor((Date.now()-new Date(d).getTime())/3600000); if(isNaN(h)) return ''; if(h<1) return 'à l\'instant'; if(h<24) return 'il y a '+h+' h'; const j=Math.floor(h/24); return 'il y a '+j+' j'; };
   box.innerHTML='<div class="deals-web-tete"><span class="deals-web-titre">🌐 Repérés sur le web</span>'
     +'<span class="deals-web-src">'+(plans.length>40?plans.length+' promos Blu-ray, 4K et DVD sur 3 semaines':'Blu-ray, 4K et DVD en promo')+' · via <a href="https://www.dealabs.com" target="_blank" rel="noopener">Dealabs</a></span></div>'
-    +'<div class="deals-web-liste">'+plans.map(p=>
-      '<a class="deal-web" href="'+safeUrl(p.lien)+'" target="_blank" rel="noopener" title="'+escHtml(p.titre)+'">'
+    +'<div class="deals-web-liste">'+bonsPlansWantlistDabord(plans).map(p=>
+      '<a class="deal-web'+(p._wantlist?' deal-wantlist':'')+'" href="'+safeUrl(p.lien)+'" target="_blank" rel="noopener" title="'+escHtml(p.titre)+'">'
       +'<div class="deal-web-img">'+(p.image?'<img src="'+safeUrl(p.image)+'" alt="" loading="lazy">':'🎞️')
-      +'<span class="deal-web-groupe">'+escHtml(/(^|[^a-z0-9])4k([^a-z0-9]|$)|uhd/i.test(p.titre)?'4K':(p.groupe||''))+'</span></div>'
+      +'<span class="deal-web-groupe">'+escHtml(/(^|[^a-z0-9])4k([^a-z0-9]|$)|uhd/i.test(p.titre)?'4K':(p.groupe||''))+'</span>'
+      +(p._wantlist?'<span class="deal-web-wantlist">🎯 Dans ta wantlist</span>':'')+'</div>'
       +'<div class="deal-web-titre">'+escHtml(p.titre)+'</div>'
       +'<div class="deal-web-bas">'+(p.prix?'<b>'+escHtml(p.prix)+'</b>':'')+(p.magasin?'<span>'+escHtml(p.magasin)+'</span>':'')+'</div>'
       +'<div class="deal-web-date">'+escHtml(ilYa(p.date))+'</div>'
       +'</a>').join('')+'</div>';
+}
+// ── Bons plans du web qui correspondent à MA wantlist (badge « 🎯 Dans ta wantlist », placés en tête) ──
+// Même règle que la fonction bons-plans-web, qui envoie les notifications : titre du bon plan
+// sans les mots de format = titre du film, et le format de la wantlist s'il est précisé.
+// ⚠️ Toute modification ici doit être recopiée dans supabase/functions/bons-plans-web/index.ts.
+const bpNormal = s => String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+  .replace(/[’'`]/g,"'").replace(/&/g,' et ').replace(/[^a-z0-9']+/g,' ').trim();
+const BP_TETE_FORMAT = /^\s*(?:(?:blu[- ]?ray|4k|uhd|ultra\s?hd|dvd|coffret|collection|collector|steelbook|combo|l['’]int[ée]grale|int[ée]grale|et|en)(?![\p{L}\d])|[+&\/:\-–—])\s*/iu;
+const BP_COUPE_FORMAT = /\s+(?:[-–—,]\s|en\s+(?:4k|blu|dvd|uhd)|[ée]dition(?![\p{L}])|version(?![\p{L}])|coffret(?![\p{L}])|combo(?![\p{L}])|steelbook(?![\p{L}])|collector(?![\p{L}])|\+\s|4k(?![\p{L}\d])|uhd(?![\p{L}])|ultra\s?hd(?![\p{L}])|blu[- ]?ray(?![\p{L}])|dvd(?![\p{L}])|via\s|chez\s|à\s+\d)/iu;
+function bpTitresDuBonPlan(titre){
+  let t = String(titre||'').replace(/\[[^\]]*\]/g,' ').replace(/\([^)]*\)/g,' ').replace(/\s+/g,' ').trim();
+  if(/^(?:s[ée]lection|lot\s|\d+\s+(?:blu|dvd|films?|4k)|graveur|meuble)/i.test(t)) return [];
+  for(let i=0;i<12;i++){ const u=t.replace(BP_TETE_FORMAT,''); if(u===t) break; t=u; }
+  const coupe = t.split(BP_COUPE_FORMAT)[0];
+  return [...new Set([bpNormal(t), bpNormal(coupe)])].filter(x=>x.length>=2);
+}
+const BP_FORMATS = {DVD:/dvd/i, BLURAY:/blu.?ray/i, BLURAY4K:/4k|uhd|ultra\s?hd/i};
+function bonPlanCorrespond(titrePlan, titreFilm, format){
+  if(format && (!BP_FORMATS[format] || !BP_FORMATS[format].test(titrePlan))) return false;
+  const w = bpNormal(titreFilm);
+  if(!w) return false;
+  return bpTitresDuBonPlan(titrePlan).some(c => c===w
+    || (w.split(' ').length>=2 && w.length>=8 && c.startsWith(w+' ')
+      && !/^(?:\d|ii|iii|iv|v|vi|partie|chapitre|saison|vol)(?![a-z])/.test(c.slice(w.length+1))));
+}
+function bonsPlansWantlistDabord(plans){
+  const souhaits = (typeof wantlist!=='undefined' && Array.isArray(wantlist)) ? wantlist : [];
+  plans.forEach(p => { p._wantlist = souhaits.some(w => bonPlanCorrespond(p.titre, w.title, w.format||'')); });
+  return [...plans.filter(p=>p._wantlist), ...plans.filter(p=>!p._wantlist)];
 }
 async function loadDeals(){
   chargerBonsPlansWeb();

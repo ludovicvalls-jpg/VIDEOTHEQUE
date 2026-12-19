@@ -47,6 +47,10 @@ function texteNotification(n: any, de: string): { titre: string; texte: string; 
     case 'commentaire': return { titre: '💬 ' + de + ' a ' + (m.auteur ? '' : 'aussi ') + 'commenté', texte: (m.auteur ? 'Ta publication' : 'Une publication que tu as commentée') + t, ouvrir: 'accueil', tag: 'commentaire' };
     case 'new_deal': return { titre: '🔥 Nouveau bon plan', texte: n.deal_title ? court(n.deal_title, 90) : de + ' a partagé un bon plan', ouvrir: 'deals', tag: 'deal' };
     case 'wantlist_match': return { titre: '🎯 Un film de ta wantlist est dispo', texte: de + ' le propose', ouvrir: 'market', tag: 'wantlist' };
+    // Bon plan Dealabs qui correspond à un film de la wantlist (fonction bons-plans-web)
+    case 'bon_plan_web': return { titre: '🔥 ' + court(m.titre || 'Un film de ta wantlist', 60) + ' en promo',
+      texte: [m.prix, m.magasin ? 'chez ' + m.magasin : ''].filter(Boolean).join(' ') || court(m.bon_plan, 90),
+      ouvrir: 'deals', tag: 'bonplan-' + (m.id || '') };
     default: return null;
   }
 }

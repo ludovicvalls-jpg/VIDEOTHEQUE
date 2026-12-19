@@ -107,8 +107,70 @@ async function historique(frais: BonPlan[], limite: number): Promise<BonPlan[] |
   return Array.isArray(rows) ? rows : null;
 }
 
-async function bonsPlans(): Promise<BonPlan[]> {
-  if (cache && Date.now() - cache.quand < DUREE_CACHE) return cache.plans;
+// ── Alerte wantlist (script supabase/2026-12-15_42_alerte_wantlist_bons_plans.sql) ──
+// Un bon plan correspond à un film de wantlist si son titre, débarrassé des mots de format
+// (« Blu-ray 4K », « Coffret », « Édition collector »…), est celui du film ; et si la wantlist
+// précise un format, le bon plan doit le contenir. Même règle côté site (bonPlanCorrespond).
+// ⚠️ Toute modification ici doit être recopiée dans index.html.
+const normal = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+  .replace(/[’'`]/g, "'").replace(/&/g, ' et ').replace(/[^a-z0-9']+/g, ' ').trim();
+const TETE_FORMAT = /^\s*(?:(?:blu[- ]?ray|4k|uhd|ultra\s?hd|dvd|coffret|collection|collector|steelbook|combo|l['’]int[ée]grale|int[ée]grale|et|en)(?![\p{L}\d])|[+&\/:\-–—])\s*/iu;
+const COUPE_FORMAT = /\s+(?:[-–—,]\s|en\s+(?:4k|blu|dvd|uhd)|[ée]dition(?![\p{L}])|version(?![\p{L}])|coffret(?![\p{L}])|combo(?![\p{L}])|steelbook(?![\p{L}])|collector(?![\p{L}])|\+\s|4k(?![\p{L}\d])|uhd(?![\p{L}])|ultra\s?hd(?![\p{L}])|blu[- ]?ray(?![\p{L}])|dvd(?![\p{L}])|via\s|chez\s|à\s+\d)/iu;
+function titresDuBonPlan(titre: string): string[] {
+  let t = titre.replace(/\[[^\]]*\]/g, ' ').replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
+  if (/^(?:s[ée]lection|lot\s|\d+\s+(?:blu|dvd|films?|4k)|graveur|meuble)/i.test(t)) return [];   // pas un film précis
+  for (let i = 0; i < 12; i++) { const u = t.replace(TETE_FORMAT, ''); if (u === t) break; t = u; }
+  const coupe = t.split(COUPE_FORMAT)[0];
+  return [...new Set([normal(t), normal(coupe)])].filter((x) => x.length >= 2);
+}
+const FORMATS_BON_PLAN: Record<string, RegExp> = { DVD: /dvd/i, BLURAY: /blu.?ray/i, BLURAY4K: /4k|uhd|ultra\s?hd/i };
+function bonPlanCorrespond(titrePlan: string, titreFilm: string, format: string): boolean {
+  if (format && (!FORMATS_BON_PLAN[format] || !FORMATS_BON_PLAN[format].test(titrePlan))) return false;
+  const w = normal(titreFilm || '');
+  if (!w) return false;
+  return titresDuBonPlan(titrePlan).some((c) => c === w
+    || (w.split(' ').length >= 2 && w.length >= 8 && c.startsWith(w + ' ')
+      && !/^(?:\d|ii|iii|iv|v|vi|partie|chapitre|saison|vol)(?![a-z])/.test(c.slice(w.length + 1))));
+}
+// Examine les bons plans pas encore traités ; notifie les membres qui ont le film dans leur wantlist.
+// Seulement les bons plans de moins de 3 jours (les plus vieux sont marqués traités sans alerte).
+async function alerterWantlists() {
+  const rep = await base('bons_plans_web?select=id,titre,lien,prix,magasin,date&alerte_faite=eq.false&order=date.desc&limit=300');
+  if (!rep.ok) return;                                   // script 42 pas encore exécuté
+  const plans = await rep.json();
+  if (!Array.isArray(plans) || !plans.length) return;
+  const recents = plans.filter((p: any) => Date.now() - new Date(p.date).getTime() < 3 * 86400000);
+  const envois: any[] = [];
+  if (recents.length) {
+    const souhaits: any[] = [];
+    for (let debut = 0; debut < 20000; debut += 1000) {  // toute la wantlist, par pages de 1000
+      const r = await base('wantlist?select=user_id,title,format&order=id', { headers: { Range: debut + '-' + (debut + 999) } });
+      if (!r.ok) return;
+      const page = await r.json();
+      souhaits.push(...page);
+      if (page.length < 1000) break;
+    }
+    for (const p of recents) {
+      const deja = new Set<string>();
+      for (const w of souhaits) {
+        if (!w.user_id || deja.has(w.user_id) || !bonPlanCorrespond(p.titre, w.title, w.format || '')) continue;
+        deja.add(w.user_id);
+        envois.push({ user_id: w.user_id, type: 'bon_plan_web', seen: false,
+          meta: { titre: w.title, bon_plan: p.titre, prix: p.prix, magasin: p.magasin, lien: p.lien, id: p.id } });
+      }
+    }
+  }
+  if (envois.length) {
+    const r = await base('notifications', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(envois) });
+    if (!r.ok) return;                                   // on réessaiera au prochain passage
+  }
+  await base('bons_plans_web?id=in.(' + plans.map((p: any) => p.id).join(',') + ')', {
+    method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ alerte_faite: true }),
+  });
+}
+
+async function bonsPlans(force = false): Promise<BonPlan[]> {
+  if (!force && cache && Date.now() - cache.quand < DUREE_CACHE) return cache.plans;
   const listes = await Promise.all(FLUX.map((f) => lireFlux(f.url, f.groupe).catch(() => [])));
   const vus = new Set<string>();
   const limite = Date.now() - JOURS_MAX * 86400000;
@@ -117,6 +179,7 @@ async function bonsPlans(): Promise<BonPlan[]> {
     .filter((p) => !p.date || new Date(p.date).getTime() >= limite)
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
   const garde = await historique(frais, limite).catch(() => null);
+  if (garde) await alerterWantlists().catch(() => {});
   const plans = garde && garde.length ? garde : frais.slice(0, 40);
   // On ne remplace le cache que si on a bien reçu quelque chose
   if (plans.length || !cache) cache = { quand: Date.now(), plans };
@@ -125,6 +188,13 @@ async function bonsPlans(): Promise<BonPlan[]> {
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
+  // Tâche programmée « bons-plans-alertes » (pg_cron, toutes les 30 min) : même secret que le
+  // rappel du quiz (PUSH_WEBHOOK_SECRET). Relit Dealabs sans attendre la visite d'un membre.
+  const secret = Deno.env.get('PUSH_WEBHOOK_SECRET');
+  if (secret && req.headers.get('x-push-secret') === secret) {
+    const plans = await bonsPlans(true).catch(() => []);
+    return new Response(JSON.stringify({ ok: true, plans: plans.length }), { headers: { 'Content-Type': 'application/json' } });
+  }
   if (!(await membreConnecte(req))) {
     return new Response(JSON.stringify({ erreur: 'non_connecte' }), { status: 401, headers: { ...CORS, 'Content-Type': 'application/json' } });
   }

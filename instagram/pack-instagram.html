@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ma Vidéothèque · Pack Instagram</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Tilt+Neon&family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0d0d14;--card:#16161f;--card-border:#25252f;--pink:#ff2e88;--cyan:#2ee6ff;--text:#f0eee6;--muted:#8a8a9a;}
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;}
+  header{padding:28px 24px 10px;text-align:center;}
+  h1{font-family:'Tilt Neon',sans-serif;font-weight:400;letter-spacing:4px;margin:0;font-size:clamp(26px,4vw,44px);color:#fff5fa;
+     text-shadow:0 0 6px #ff2e88,0 0 18px #ff2e88,0 0 40px #ff2e88;}
+  header p{color:var(--muted);margin:10px auto 0;max-width:720px;line-height:1.5;font-size:14px;}
+  .globaux{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:end;padding:16px 24px;margin:0 auto;max-width:1100px;}
+  .globaux label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);}
+  input,textarea,select{background:#0d0d14;color:var(--text);border:1px solid var(--card-border);border-radius:6px;padding:8px 10px;font:inherit;font-size:13px;}
+  textarea{resize:vertical;min-height:60px;}
+  input:focus,textarea:focus,select:focus{outline:none;border-color:var(--cyan);}
+  button{background:var(--pink);color:#fff;border:none;border-radius:6px;padding:9px 14px;font:inherit;font-weight:700;font-size:13px;cursor:pointer;}
+  button.sec{background:transparent;border:1px solid var(--cyan);color:var(--cyan);}
+  button:hover{filter:brightness(1.15);}
+  h2{font-family:'Bebas Neue',sans-serif;font-weight:400;letter-spacing:2px;font-size:28px;color:var(--cyan);margin:34px 24px 4px;}
+  .groupe-desc{color:var(--muted);font-size:13px;margin:0 24px 14px;}
+  .grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;padding:0 24px;}
+  .carte{background:var(--card);border:1px solid var(--card-border);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px;}
+  .carte canvas{width:100%;height:auto;border-radius:6px;display:block;background:#000;}
+  .carte .nom{font-weight:700;font-size:14px;}
+  .carte .taille{color:var(--muted);font-size:12px;font-weight:400;}
+  .champs{display:flex;flex-direction:column;gap:8px;}
+  .champs label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted);}
+  footer{color:var(--muted);font-size:12px;text-align:center;padding:40px 24px;}
+</style>
+</head>
+<body>
+<header>
+  <h1>MA VIDÉOTHÈQUE · PACK INSTAGRAM</h1>
+  <p>Chaque visuel est dessiné aux couleurs du site. Modifie les textes, ajoute une affiche si besoin, puis télécharge le PNG (taille réelle Instagram : 1080 px de large).</p>
+</header>
+
+<div class="globaux">
+  <label>Compte Instagram<input id="gPseudo" value="@mavideothequefr"></label>
+  <label>Appel à l'action<input id="gCta" value="LIEN EN BIO"></label>
+  <button id="toutTelecharger">⬇ Tout télécharger</button>
+</div>
+
+<div id="contenu"></div>
+<footer>Astuce : sur Instagram, la photo de profil est découpée en rond, et les couvertures « À la une » ne gardent que le cercle du milieu.</footer>
+
+<script>
+/* ============ Couleurs et outils de dessin ============ */
+const C={bg:'#0d0d14',pink:'#ff2e88',cyan:'#2ee6ff',text:'#f0eee6',muted:'#8a8a9a'};
+const NEON={rose:C.pink,cyan:C.cyan};
+
+function hasard(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+
+/* Fond : nuit violette, halos rose et cyan, lignes de balayage VHS, grain */
+function fond(ctx,w,h,inverse){
+  ctx.fillStyle=C.bg;ctx.fillRect(0,0,w,h);
+  const halo=(x,y,r,col,a)=>{const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col+a);g.addColorStop(1,col+'00');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);};
+  const [p1,p2]=inverse?[[w*.88,h*.08],[w*.1,h*.94]]:[[w*.12,h*.08],[w*.9,h*.94]];
+  halo(p1[0],p1[1],w*.85,C.pink,'38');
+  halo(p2[0],p2[1],w*.85,C.cyan,'2a');
+  ctx.fillStyle='rgba(255,255,255,0.022)';
+  for(let y=0;y<h;y+=5)ctx.fillRect(0,y,w,1);
+  const r=hasard(w*7+h);
+  for(let i=0;i<w*h/900;i++){ctx.fillStyle=`rgba(255,255,255,${r()*0.05})`;ctx.fillRect(r()*w,r()*h,2,2);}
+  const v=ctx.createRadialGradient(w/2,h/2,Math.min(w,h)*.35,w/2,h/2,Math.max(w,h)*.75);
+  v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,0.55)');ctx.fillStyle=v;ctx.fillRect(0,0,w,h);
+}
+
+/* Texte néon : plusieurs halos colorés puis un cœur presque blanc */
+function neon(ctx,txt,x,y,o){
+  o=Object.assign({font:'100px "Tilt Neon"',color:C.pink,align:'center',spacing:0,force:1,core:'#fff5fa'},o);
+  ctx.save();ctx.font=o.font;ctx.textAlign=o.align;ctx.textBaseline='middle';ctx.letterSpacing=o.spacing+'px';
+  ctx.fillStyle=o.color;ctx.shadowColor=o.color;
+  for(const b of [70,34,14]){ctx.shadowBlur=b*o.force;ctx.fillText(txt,x,y);}
+  ctx.shadowBlur=5*o.force;ctx.fillStyle=o.core;ctx.fillText(txt,x,y);
+  ctx.restore();
+}
+/* Texte simple */
+function texte(ctx,txt,x,y,o){
+  o=Object.assign({font:'500 40px Inter',color:C.text,align:'center',spacing:0,base:'middle'},o);
+  ctx.save();ctx.font=o.font;ctx.textAlign=o.align;ctx.textBaseline=o.base;ctx.letterSpacing=o.spacing+'px';ctx.fillStyle=o.color;ctx.fillText(txt,x,y);ctx.restore();
+}
+/* Tube néon le long d'un tracé */
+function tube(ctx,trace,color,lw){
+  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=color;ctx.shadowColor=color;ctx.lineWidth=lw;
+  for(const b of [55,26,10]){ctx.shadowBlur=b;ctx.beginPath();trace(ctx);ctx.stroke();}
+  ctx.shadowBlur=6;ctx.strokeStyle='#ffffff';ctx.globalAlpha=.9;ctx.lineWidth=Math.max(2,lw*.33);ctx.beginPath();trace(ctx);ctx.stroke();
+  ctx.restore();
+}
+/* Taille de police qui tient dans maxW */
+function ajuster(ctx,txt,modele,taille,maxW,spacing){
+  ctx.save();ctx.letterSpacing=(spacing||0)+'px';
+  while(taille>10){ctx.font=modele.replace('#',taille);if(ctx.measureText(txt).width<=maxW)break;taille-=4;}
+  ctx.restore();return modele.replace('#',taille);
+}
+/* Découpe en lignes */
+function lignes(ctx,txt,font,maxW){
+  ctx.save();ctx.font=font;const out=[];
+  for(const para of String(txt).split('\n')){
+    let l='';for(const m of para.split(' ')){const t=l?l+' '+m:m;if(ctx.measureText(t).width>maxW&&l){out.push(l);l=m;}else l=t;}out.push(l);
+  }
+  ctx.restore();return out;
+}
+function paragraphe(ctx,txt,x,y,maxW,o){
+  o=Object.assign({font:'400 40px Inter',color:C.text,inter:1.4,align:'center'},o);
+  const taille=parseInt(o.font.match(/(\d+)px/)[1]);const ls=lignes(ctx,txt,o.font,maxW);
+  ls.forEach((l,i)=>texte(ctx,l,x,y+i*taille*o.inter,{font:o.font,color:o.color,align:o.align,base:'top'}));
+  return y+ls.length*taille*o.inter;
+}
+
+/* ============ Icônes au néon (tracés) ============ */
+const ICONES={
+  cassette(c,x,y,s){const w=s,h=s*.62,x0=x-w/2,y0=y-h/2;
+    c.roundRect(x0,y0,w,h,s*.06);
+    c.roundRect(x0+w*.12,y0+h*.13,w*.76,h*.47,s*.03);
+    for(const dx of [-.2,.2]){const r=h*.12,cx=x+w*dx,cy=y0+h*.365;c.moveTo(cx+r,cy);c.arc(cx,cy,r,0,Math.PI*2);}
+    c.moveTo(x0+w*.2,y0+h);c.lineTo(x0+w*.27,y0+h*.76);c.lineTo(x0+w*.73,y0+h*.76);c.lineTo(x0+w*.8,y0+h);},
+  disque(c,x,y,s){c.moveTo(x+s/2,y);c.arc(x,y,s/2,0,Math.PI*2);c.moveTo(x+s*.12,y);c.arc(x,y,s*.12,0,Math.PI*2);
+    c.moveTo(x+Math.cos(-2.7)*s*.34,y+Math.sin(-2.7)*s*.34);c.arc(x,y,s*.34,-2.7,-1.8);},
+  etiquette(c,x,y,s){c.save();c.translate(x,y);c.rotate(-Math.PI/6);
+    c.moveTo(-s*.5,0);c.lineTo(-s*.22,-s*.3);c.lineTo(s*.5,-s*.3);c.lineTo(s*.5,s*.3);c.lineTo(-s*.22,s*.3);c.closePath();
+    c.moveTo(-s*.12,0);c.arc(-s*.19,0,s*.07,0,Math.PI*2);c.restore();},
+  question(c,x,y,s){const r=s*.25,cy=y-s*.17;c.arc(x,cy,r,Math.PI*1.05,Math.PI*2.25);c.lineTo(x,y+s*.13);
+    c.moveTo(x+s*.03,y+s*.38);c.arc(x,y+s*.38,s*.03,0,Math.PI*2);},
+  clap(c,x,y,s){const x0=x-s/2;c.roundRect(x0,y-s*.12,s,s*.55,s*.04);c.moveTo(x0,y+s*.04);c.lineTo(x0+s,y+s*.04);
+    for(let i=0;i<4;i++){c.moveTo(x0+s*(.12+i*.24),y-s*.12);c.lineTo(x0+s*(.02+i*.24),y+s*.04);}
+    c.save();c.translate(x0,y-s*.16);c.rotate(-.28);c.rect(0,-s*.15,s,s*.15);
+    for(let i=0;i<4;i++){c.moveTo(s*(.12+i*.24),-s*.15);c.lineTo(s*(.02+i*.24),0);}c.restore();},
+  etoile(c,x,y,s){for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?s*.21:s*.5;const px=x+Math.cos(a)*r,py=y+Math.sin(a)*r;i?c.lineTo(px,py):c.moveTo(px,py);}c.closePath();},
+  coeur(c,x,y,s){c.moveTo(x,y+s*.4);c.bezierCurveTo(x-s*.62,y-s*.02,x-s*.3,y-s*.56,x,y-s*.2);c.bezierCurveTo(x+s*.3,y-s*.56,x+s*.62,y-s*.02,x,y+s*.4);},
+  carte(c,x,y,s){c.roundRect(x-s*.34,y-s*.5,s*.68,s,s*.06);c.roundRect(x-s*.26,y-s*.42,s*.52,s*.84,s*.03);ICONES.etoile(c,x,y-s*.04,s*.36);},
+  bulle(c,x,y,s){c.roundRect(x-s*.5,y-s*.36,s,s*.58,s*.12);c.moveTo(x-s*.22,y+s*.22);c.lineTo(x-s*.3,y+s*.42);c.lineTo(x-s*.02,y+s*.22);}
+};
+const ICONES_NOMS={cassette:'Cassette VHS',disque:'Disque',etiquette:'Étiquette prix',question:'Point d\'interrogation',clap:'Clap de cinéma',etoile:'Étoile',coeur:'Cœur',carte:'Carte à collectionner',bulle:'Bulle de discussion'};
+function icone(ctx,nom,x,y,s,col,lw){tube(ctx,c=>ICONES[nom](c,x,y,s),col,lw||Math.max(6,s*.035));}
+
+/* Pastille néon (format, mot-clé) */
+function pastille(ctx,txt,x,y,col,taille){
+  taille=taille||40;ctx.save();ctx.font=`${taille}px "Bebas Neue"`;ctx.letterSpacing='3px';const w=ctx.measureText(txt).width+taille*1.1;ctx.restore();
+  tube(ctx,c=>c.roundRect(x-w/2,y-taille*.75,w,taille*1.5,taille*.75),col,4);
+  neon(ctx,txt,x,y+taille*.06,{font:`${taille}px "Bebas Neue"`,color:col,spacing:3,force:.4});
+  return w;
+}
+function rangeePastilles(ctx,mots,cx,y,taille,maxW){
+  ctx.save();ctx.font=`${taille}px "Bebas Neue"`;ctx.letterSpacing='3px';
+  const larg=mots.map(m=>ctx.measureText(m).width+taille*1.1);ctx.restore();
+  const ecart=taille*.5;const total=larg.reduce((a,b)=>a+b,0)+ecart*(mots.length-1);
+  if(total>maxW&&taille>20)return rangeePastilles(ctx,mots,cx,y,taille-2,maxW);
+  let x=cx-total/2;mots.forEach((m,i)=>{pastille(ctx,m,x+larg[i]/2,y,i%2?C.cyan:C.pink,taille);x+=larg[i]+ecart;});
+}
+
+/* Image (affiche) recadrée dans un cadre */
+function imageCadre(ctx,img,x,y,w,h,r){
+  ctx.save();ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.clip();
+  if(img){const k=Math.max(w/img.width,h/img.height),iw=img.width*k,ih=img.height*k;ctx.drawImage(img,x+(w-iw)/2,y+(h-ih)/2,iw,ih);}
+  else{const g=ctx.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,'#1d1030');g.addColorStop(1,'#0b2230');ctx.fillStyle=g;ctx.fillRect(x,y,w,h);
+    texte(ctx,'Ajoute une affiche',x+w/2,y+h/2,{font:'600 34px Inter',color:'rgba(255,255,255,.45)'});}
+  ctx.restore();
+}
+
+/* Signature en bas des posts */
+function signature(ctx,w,y,g){
+  neon(ctx,'MA VIDÉOTHÈQUE',w/2,y,{font:'34px "Tilt Neon"',color:C.pink,spacing:6,force:.5});
+  texte(ctx,g.pseudo,w/2,y+44,{font:'500 26px Inter',color:C.muted,spacing:2});
+}
+
+/* ============ Les modèles ============ */
+const OPT_COUL=[{v:'rose',t:'Rose'},{v:'cyan',t:'Cyan'}];
+const OPT_ICONES=Object.entries(ICONES_NOMS).map(([v,t])=>({v,t}));
+
+const MODELES={
+  iconeMV:{w:1080,h:1080,dessin(ctx,w,h,v){
+    fond(ctx,w,h);const col=NEON[v.couleur],autre=v.couleur==='rose'?C.cyan:C.pink;
+    tube(ctx,c=>{c.moveTo(w/2+430,h/2);c.arc(w/2,h/2,430,0,Math.PI*2);},col,16);
+    tube(ctx,c=>{c.moveTo(w/2+385,h/2);c.arc(w/2,h/2,385,0,Math.PI*2);},autre,4);
+    neon(ctx,v.lettres,w/2,h/2+30,{font:ajuster(ctx,v.lettres,'#px "Tilt Neon"',470,620),color:col,force:1.2});
+  }},
+  iconeVHS:{w:1080,h:1080,dessin(ctx,w,h,v){
+    fond(ctx,w,h,true);const col=NEON[v.couleur],autre=v.couleur==='rose'?C.cyan:C.pink;
+    icone(ctx,'cassette',w/2,h/2+20,820,col,16);
+    neon(ctx,v.etiquette,w/2,h/2-65,{font:ajuster(ctx,v.etiquette,'#px "Tilt Neon"',110,190,4),color:autre,spacing:4,force:.9});
+  }},
+  lancement:{w:1080,h:1350,dessin(ctx,w,h,v,g){
+    fond(ctx,w,h);
+    texte(ctx,v.surtitre,w/2,120,{font:'700 30px Inter',color:C.cyan,spacing:10});
+    neon(ctx,v.titre1,w/2,270,{font:'150px "Tilt Neon"',spacing:10});
+    neon(ctx,v.titre2,w/2,420,{font:ajuster(ctx,v.titre2,'#px "Tilt Neon"',150,960,8),spacing:8});
+    neon(ctx,v.sousTitre,w/2,545,{font:ajuster(ctx,v.sousTitre,'#px "Tilt Neon"',46,900,5),color:C.cyan,spacing:5,force:.6});
+    icone(ctx,'cassette',w/2,790,440,C.pink,10);
+    rangeePastilles(ctx,['VHS','DVD','BLU-RAY','4K','LASER DISC'],w/2,1050,40,960);
+    texte(ctx,g.cta,w/2,1190,{font:'800 44px Inter',color:'#fff',spacing:4});
+    texte(ctx,g.pseudo,w/2,1250,{font:'500 28px Inter',color:C.muted,spacing:2});
+  }},
+  formats:{w:1080,h:1350,dessin(ctx,w,h,v,g){
+    fond(ctx,w,h,true);
+    neon(ctx,v.titre,w/2,150,{font:ajuster(ctx,v.titre,'#px "Bebas Neue"',150,960,6),spacing:6});
+    texte(ctx,v.sousTitre,w/2,250,{font:'500 36px Inter',color:C.text});
+    const rangs=[['cassette','VHS',v.vhs],['disque','DVD',v.dvd],['disque','BLU-RAY',v.bluray],['disque','4K ULTRA HD',v.uhd],['disque','LASER DISC',v.laser]];
+    rangs.forEach(([ic,nom,desc],i)=>{const y=380+i*160,col=i%2?C.cyan:C.pink;
+      icone(ctx,ic,200,y,ic==='cassette'?150:(nom==='LASER DISC'?130:110),col,6);
+      neon(ctx,nom,320,y-24,{font:'70px "Bebas Neue"',color:col,align:'left',spacing:3,force:.5});
+      texte(ctx,desc,322,y+34,{font:'400 30px Inter',color:C.text,align:'left'});});
+    signature(ctx,w,1220,g);
+  }},
+  slide:{w:1080,h:1350,dessin(ctx,w,h,v,g){
+    fond(ctx,w,h,v.idx%2===0);const col=NEON[v.couleur];
+    texte(ctx,'MA VIDÉOTHÈQUE',w/2,90,{font:'600 26px Inter',color:C.muted,spacing:8});
+    ctx.save();ctx.font='520px "Bebas Neue"';ctx.textAlign='right';ctx.textBaseline='alphabetic';ctx.lineWidth=3;ctx.strokeStyle=col+'40';ctx.strokeText(v.numero,w-50,560);ctx.restore();
+    icone(ctx,v.icone,w/2,440,360,col,10);
+    neon(ctx,v.titre,w/2,760,{font:ajuster(ctx,v.titre,'#px "Bebas Neue"',150,960,5),color:col,spacing:5});
+    paragraphe(ctx,v.texte,w/2,860,860,{font:'400 42px Inter',inter:1.45});
+    const n=+v.total||5,i=+v.idx;for(let k=0;k<n;k++){const x=w/2+(k-(n-1)/2)*34;ctx.beginPath();ctx.arc(x,1260,k===i-1?9:6,0,Math.PI*2);ctx.fillStyle=k===i-1?col:'rgba(255,255,255,.25)';ctx.fill();}
+    texte(ctx,i<n?'GLISSE →':g.cta,w-70,1260,{font:'700 26px Inter',color:C.muted,align:'right',spacing:4});
+  }},
+  coupDeCoeur:{w:1080,h:1350,dessin(ctx,w,h,v,g){
+    fond(ctx,w,h);
+    {const ft=ajuster(ctx,v.surtitre,'#px "Bebas Neue"',110,760,6);neon(ctx,v.surtitre,w/2,118,{font:ft,spacing:6});
+    ctx.save();ctx.font=ft;ctx.letterSpacing='6px';const dx=ctx.measureText(v.surtitre).width/2+75;ctx.restore();
+    icone(ctx,'coeur',w/2-dx,112,70,C.pink,6);icone(ctx,'coeur',w/2+dx,112,70,C.pink,6);}
+    imageCadre(ctx,v.affiche,w/2-250,200,500,750,18);
+    tube(ctx,c=>c.roundRect(w/2-250,200,500,750,18),C.cyan,6);
+    neon(ctx,v.film,w/2,1030,{font:ajuster(ctx,v.film,'#px "Bebas Neue"',96,960,3),color:'#ffffff',spacing:3,force:.25,core:'#fff'});
+    texte(ctx,v.infos,w/2,1095,{font:'600 32px Inter',color:C.cyan,spacing:3});
+    if(v.mot)paragraphe(ctx,'« '+v.mot+' »',w/2,1140,900,{font:'italic 400 32px Inter',color:C.text,inter:1.35});
+    texte(ctx,v.membre?('Le choix de '+v.membre+' · '+g.pseudo):g.pseudo,w/2,1290,{font:'500 26px Inter',color:C.muted,spacing:2});
+  }},
+  quiz:{w:1080,h:1350,dessin(ctx,w,h,v,g){
+    fond(ctx,w,h,true);
+    texte(ctx,v.surtitre,w/2,110,{font:'700 30px Inter',color:C.cyan,spacing:10});
+    neon(ctx,'DEVINE',w/2,240,{font:'190px "Bebas Neue"',spacing:8});
+    neon(ctx,'LE FILM',w/2,400,{font:'190px "Bebas Neue"',spacing:8});
+    tube(ctx,c=>c.roundRect(110,550,860,480,26),C.cyan,6);
+    tube(ctx,c=>{c.moveTo(w/2+70,550);c.arc(w/2,550,70,0,Math.PI*2);},C.pink,6);
+    ctx.save();ctx.fillStyle=C.bg;ctx.beginPath();ctx.arc(w/2,550,64,0,Math.PI*2);ctx.fill();ctx.restore();
+    neon(ctx,v.chrono,w/2,554,{font:'60px "Bebas Neue"',spacing:1,force:.5});
+    const f=v.synopsis.length>260?'400 34px Inter':'400 38px Inter';
+    const nl=lignes(ctx,v.synopsis,f,760).length,ht=nl*parseInt(f.match(/(\d+)px/)[1])*1.45;
+    paragraphe(ctx,v.synopsis,w/2,Math.max(640,815-ht/2),760,{font:f,inter:1.45});
+    if(v.indice)texte(ctx,'Indice : '+v.indice,w/2,1090,{font:'600 32px Inter',color:C.pink,spacing:1});
+    texte(ctx,v.pied,w/2,1170,{font:'700 32px Inter',color:'#fff',spacing:2});
+    texte(ctx,g.pseudo,w/2,1250,{font:'500 26px Inter',color:C.muted,spacing:2});
+  }},
+  storyRejoindre:{w:1080,h:1920,dessin(ctx,w,h,v,g){
+    fond(ctx,w,h);
+    neon(ctx,'MA',w/2,330,{font:'170px "Tilt Neon"',spacing:10});
+    neon(ctx,'VIDÉOTHÈQUE',w/2,500,{font:'150px "Tilt Neon"',spacing:6});
+    neon(ctx,v.sousTitre,w/2,630,{font:ajuster(ctx,v.sousTitre,'#px "Tilt Neon"',48,900,5),color:C.cyan,spacing:5,force:.6});
+    icone(ctx,'cassette',w/2,870,420,C.pink,10);
+    const pts=v.points.split('\n').filter(Boolean).slice(0,5);
+    pts.forEach((p,i)=>{const y=1120+i*86;icone(ctx,'etoile',190,y,40,i%2?C.cyan:C.pink,4);texte(ctx,p,240,y,{font:'500 40px Inter',align:'left'});});
+    tube(ctx,c=>c.roundRect(w/2-320,1580,640,130,65),C.pink,8);
+    neon(ctx,g.cta,w/2,1648,{font:'72px "Bebas Neue"',spacing:6,force:.6});
+    texte(ctx,g.pseudo,w/2,1770,{font:'500 32px Inter',color:C.muted,spacing:2});
+  }},
+  storyQuestion:{w:1080,h:1920,dessin(ctx,w,h,v,g){
+    fond(ctx,w,h,true);
+    texte(ctx,v.surtitre,w/2,330,{font:'700 32px Inter',color:C.cyan,spacing:10});
+    let y=470;for(const l of lignes(ctx,v.question,'130px "Bebas Neue"',940)){neon(ctx,l,w/2,y,{font:'130px "Bebas Neue"',spacing:4});y+=135;}
+    const c=(x,y,dx,dy)=>tube(ctx,k=>{k.moveTo(x+dx*90,y);k.lineTo(x,y);k.lineTo(x,y+dy*90);},C.cyan,6);
+    const top=Math.max(y+40,820),bas=1500;c(160,top,1,1);c(920,top,-1,1);c(160,bas,1,-1);c(920,bas,-1,-1);
+    texte(ctx,v.consigne,w/2,1600,{font:'500 34px Inter',color:C.muted});
+    signature(ctx,w,1720,g);
+  }},
+  couverture:{w:1080,h:1920,dessin(ctx,w,h,v){
+    fond(ctx,w,h,v.couleur==='cyan');const col=NEON[v.couleur],autre=v.couleur==='rose'?C.cyan:C.pink;
+    tube(ctx,c=>{c.moveTo(w/2+400,h/2);c.arc(w/2,h/2,400,0,Math.PI*2);},col,14);
+    tube(ctx,c=>{c.moveTo(w/2+360,h/2);c.arc(w/2,h/2,360,0,Math.PI*2);},autre,3);
+    icone(ctx,v.icone,w/2,h/2+(v.icone==='clap'?-40:0),380,col,12);
+  }}
+};
+
+/* ============ Le pack (instances) ============ */
+const PACK=[
+  {groupe:'Photo de profil',desc:'1080 × 1080. Instagram l\'affiche en rond : tout tient dans le cercle.'},
+  {id:'01-icone-mv',nom:'Icône « MV »',m:'iconeMV',champs:[['lettres','Lettres','MV'],['couleur','Couleur','rose',OPT_COUL]]},
+  {id:'02-icone-mv-cyan',nom:'Icône « MV » (cyan)',m:'iconeMV',champs:[['lettres','Lettres','MV'],['couleur','Couleur','cyan',OPT_COUL]]},
+  {id:'03-icone-vhs',nom:'Icône cassette VHS',m:'iconeVHS',champs:[['etiquette','Texte de l\'étiquette','MV'],['couleur','Couleur','cyan',OPT_COUL]]},
+
+  {groupe:'Posts de présentation',desc:'1080 × 1350 (format portrait, celui qui prend le plus de place dans le fil).'},
+  {id:'04-post-lancement',nom:'Post de lancement',m:'lancement',champs:[['surtitre','Sur-titre','BIENVENUE AU VIDÉOCLUB'],['titre1','Titre (ligne 1)','MA'],['titre2','Titre (ligne 2)','VIDÉOTHÈQUE'],['sousTitre','Slogan','Le cinéma au creux de la main']]},
+  {id:'05-post-formats',nom:'Tous les formats',m:'formats',champs:[['titre','Titre','TOUS TES FORMATS'],['sousTitre','Sous-titre','Une seule étagère pour toute ta collection.'],
+    ['vhs','VHS','La madeleine des années vidéoclub'],['dvd','DVD','Les bonus, les coffrets, les éditions collector'],['bluray','Blu-ray','La HD et les SteelBook'],['uhd','4K Ultra HD','Le meilleur de l\'image, à la maison'],['laser','Laser Disc','Le Graal des collectionneurs']]},
+
+  {groupe:'Carrousel : les fonctionnalités',desc:'5 images à publier ensemble, dans l\'ordre (publie le post de lancement en premier si tu veux une couverture).'},
+  {id:'06-carrousel-1',nom:'Carrousel 1/5',m:'slide',champs:[['numero','Numéro','01'],['titre','Titre','TON RAYON'],['texte','Texte','Range tous tes films physiques, note-les, suis tes prêts et découvre la valeur de ta collection.','ta'],['icone','Icône','cassette',OPT_ICONES],['couleur','Couleur','rose',OPT_COUL]],fixe:{idx:1,total:5}},
+  {id:'07-carrousel-2',nom:'Carrousel 2/5',m:'slide',champs:[['numero','Numéro','02'],['titre','Titre','LE MARKET'],['texte','Texte','Vends, échange et complète ta wantlist entre collectionneurs. Tu es prévenu dès qu\'un film que tu cherches est mis en vente.','ta'],['icone','Icône','etiquette',OPT_ICONES],['couleur','Couleur','cyan',OPT_COUL]],fixe:{idx:2,total:5}},
+  {id:'08-carrousel-3',nom:'Carrousel 3/5',m:'slide',champs:[['numero','Numéro','03'],['titre','Titre','QUIZ DU JOUR'],['texte','Texte','Un synopsis. 70 secondes. Le même film pour tout le monde. Grimpe au classement du mois.','ta'],['icone','Icône','question',OPT_ICONES],['couleur','Couleur','rose',OPT_COUL]],fixe:{idx:3,total:5}},
+  {id:'09-carrousel-4',nom:'Carrousel 4/5',m:'slide',champs:[['numero','Numéro','04'],['titre','Titre','CINÉ-CLUB'],['texte','Texte','On vote pour le film, chacun le regarde (ou on se retrouve), puis on en parle ensemble.','ta'],['icone','Icône','clap',OPT_ICONES],['couleur','Couleur','cyan',OPT_COUL]],fixe:{idx:4,total:5}},
+  {id:'10-carrousel-5',nom:'Carrousel 5/5',m:'slide',champs:[['numero','Numéro','05'],['titre','Titre','ALBUM DE CARTES'],['texte','Texte','Ta collection débloque des cartes : films, acteurs, réalisateurs… Ouvre tes boosters et complète ton classeur !','ta'],['icone','Icône','carte',OPT_ICONES],['couleur','Couleur','rose',OPT_COUL]],fixe:{idx:5,total:5}},
+
+  {groupe:'Modèles réutilisables',desc:'À refaire chaque semaine : change les textes, ajoute l\'affiche, télécharge.'},
+  {id:'11-coup-de-coeur',nom:'Coup de cœur d\'un membre',m:'coupDeCoeur',champs:[['surtitre','Sur-titre','COUP DE CŒUR'],['affiche','Affiche du film','','img'],['film','Titre du film','TITRE DU FILM'],['infos','Année · format','1984 · VHS'],['mot','Petit mot (facultatif)','Le film qui m\'a donné envie de collectionner.','ta'],['membre','Pseudo du membre (facultatif)','']]},
+  {id:'12-quiz',nom:'Devine le film',m:'quiz',champs:[['surtitre','Sur-titre','QUIZ DU JOUR'],['synopsis','Synopsis','Un shérif d\'une petite station balnéaire tente de convaincre le maire de fermer les plages après plusieurs attaques… mais l\'été vient de commencer.','ta'],['chrono','Chrono','70 S'],['indice','Indice (facultatif)','1975'],['pied','Pied de page','Ta réponse en commentaire 👇']]},
+
+  {groupe:'Stories',desc:'1080 × 1920. Le haut et le bas restent libres pour les boutons d\'Instagram.'},
+  {id:'13-story-rejoindre',nom:'Story « Rejoins le club »',m:'storyRejoindre',champs:[['sousTitre','Slogan','Le cinéma au creux de la main'],['points','Points forts (un par ligne)','Ton rayon en ligne\nVentes et échanges entre membres\nLe quiz du jour\nLe Ciné-Club\nL\'album de cartes','ta']]},
+  {id:'14-story-question',nom:'Story question (sondage)',m:'storyQuestion',champs:[['surtitre','Sur-titre','LA QUESTION DU JOUR'],['question','Question','TON FORMAT PRÉFÉRÉ ?','ta'],['consigne','Petit texte sous le cadre','Place le sticker sondage dans le cadre']]},
+
+  {groupe:'Couvertures « À la une »',desc:'1080 × 1920, à choisir comme couverture d\'une story à la une (Instagram garde le cercle du milieu).'},
+  {id:'15-une-rayon',nom:'À la une : Rayon',m:'couverture',champs:[['icone','Icône','cassette',OPT_ICONES],['couleur','Couleur','rose',OPT_COUL]]},
+  {id:'16-une-market',nom:'À la une : Market',m:'couverture',champs:[['icone','Icône','etiquette',OPT_ICONES],['couleur','Couleur','cyan',OPT_COUL]]},
+  {id:'17-une-quiz',nom:'À la une : Quiz',m:'couverture',champs:[['icone','Icône','question',OPT_ICONES],['couleur','Couleur','rose',OPT_COUL]]},
+  {id:'18-une-cineclub',nom:'À la une : Ciné-Club',m:'couverture',champs:[['icone','Icône','clap',OPT_ICONES],['couleur','Couleur','cyan',OPT_COUL]]},
+  {id:'19-une-cartes',nom:'À la une : Cartes',m:'couverture',champs:[['icone','Icône','carte',OPT_ICONES],['couleur','Couleur','rose',OPT_COUL]]},
+  {id:'20-une-coups-de-coeur',nom:'À la une : Coups de cœur',m:'couverture',champs:[['icone','Icône','coeur',OPT_ICONES],['couleur','Couleur','cyan',OPT_COUL]]},
+  {id:'21-une-discussions',nom:'À la une : Discussions',m:'couverture',champs:[['icone','Icône','bulle',OPT_ICONES],['couleur','Couleur','rose',OPT_COUL]]}
+];
+
+/* ============ Interface ============ */
+const cartes=[];
+function globaux(){return{pseudo:document.getElementById('gPseudo').value,cta:document.getElementById('gCta').value};}
+function dessiner(it){
+  const m=MODELES[it.m];const ctx=it.canvas.getContext('2d');
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,m.w,m.h);ctx.letterSpacing='0px';
+  m.dessin(ctx,m.w,m.h,Object.assign({},it.fixe||{},it.val),globaux());
+}
+function construire(){
+  const racine=document.getElementById('contenu');let grille=null;
+  for(const it of PACK){
+    if(it.groupe){const h=document.createElement('h2');h.textContent=it.groupe;const p=document.createElement('p');p.className='groupe-desc';p.textContent=it.desc;
+      grille=document.createElement('div');grille.className='grille';racine.append(h,p,grille);continue;}
+    const m=MODELES[it.m];it.val={};
+    const carte=document.createElement('div');carte.className='carte';
+    const nom=document.createElement('div');nom.className='nom';nom.innerHTML=`${it.nom} <span class="taille">${m.w} × ${m.h}</span>`;
+    const cv=document.createElement('canvas');cv.width=m.w;cv.height=m.h;it.canvas=cv;
+    const champs=document.createElement('div');champs.className='champs';
+    for(const [k,label,def,type] of it.champs){
+      const lab=document.createElement('label');lab.textContent=label;let el;
+      if(Array.isArray(type)){el=document.createElement('select');for(const o of type){const op=document.createElement('option');op.value=o.v;op.textContent=o.t;el.append(op);}el.value=def;it.val[k]=def;}
+      else if(type==='img'){el=document.createElement('input');el.type='file';el.accept='image/*';it.val[k]=null;
+        el.addEventListener('change',()=>{const f=el.files[0];if(!f)return;const img=new Image();img.onload=()=>{it.val[k]=img;dessiner(it);};img.src=URL.createObjectURL(f);});}
+      else{el=document.createElement(type==='ta'?'textarea':'input');el.value=def;it.val[k]=def;}
+      if(type!=='img')el.addEventListener('input',()=>{it.val[k]=el.value;dessiner(it);});
+      lab.append(el);champs.append(lab);
+    }
+    const bt=document.createElement('button');bt.textContent='⬇ Télécharger le PNG';bt.addEventListener('click',()=>telecharger(it));
+    carte.append(nom,cv,champs,bt);grille.append(carte);cartes.push(it);
+  }
+}
+function telecharger(it){
+  return new Promise(res=>it.canvas.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='mavideotheque-'+it.id+'.png';document.body.append(a);a.click();a.remove();setTimeout(()=>{URL.revokeObjectURL(a.href);res();},400);},'image/png'));
+}
+document.getElementById('toutTelecharger').addEventListener('click',async()=>{for(const it of cartes)await telecharger(it);});
+for(const id of ['gPseudo','gCta'])document.getElementById(id).addEventListener('input',()=>cartes.forEach(dessiner));
+
+construire();
+Promise.all(['100px "Tilt Neon"','100px "Bebas Neue"','400 40px Inter','500 40px Inter','600 40px Inter','700 40px Inter','800 40px Inter','italic 400 40px Inter']
+  .map(f=>document.fonts.load(f,'MA VIDÉOTHÈQUE'))).catch(()=>{}).then(()=>cartes.forEach(dessiner));
+</script>
+</body>
+</html>

@@ -31,3 +31,16 @@ la fonction n'est pas installée, le bandeau ne s'affiche simplement pas.
   `bons_plans_web` : 3 semaines visibles (400 au plus) au lieu des 1 à 2 derniers jours.
   Sans la table, la fonction se contente des flux (40 au plus).
 - Chaque carte renvoie vers la page Dealabs du bon plan.
+
+## Alerte wantlist (15 décembre 2026)
+
+Prévient un membre quand un bon plan Dealabs correspond à un film de sa wantlist
+(même titre, et même format si la wantlist en précise un).
+
+1. Avoir exécuté le script 41 (historique).
+2. Ouvrir `supabase/2026-12-15_42_alerte_wantlist_bons_plans.sql`, remplacer
+   `COLLE_ICI_TON_SECRET` par la valeur du secret `PUSH_WEBHOOK_SECRET` (le même que
+   dans le script 36 du rappel du quiz), puis l'exécuter dans le SQL Editor.
+3. Redéployer les fonctions `bons-plans-web` et `notifications-push`.
+
+Les alertes ne concernent que les bons plans de moins de 3 jours, une seule fois chacun.
