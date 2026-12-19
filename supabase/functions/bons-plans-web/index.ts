@@ -132,41 +132,50 @@ function bonPlanCorrespond(titrePlan: string, titreFilm: string, format: string)
     || (w.split(' ').length >= 2 && w.length >= 8 && c.startsWith(w + ' ')
       && !/^(?:\d|ii|iii|iv|v|vi|partie|chapitre|saison|vol)(?![a-z])/.test(c.slice(w.length + 1))));
 }
-// Examine les bons plans pas encore traités ; notifie les membres qui ont le film dans leur wantlist.
-// Seulement les bons plans de moins de 3 jours (les plus vieux sont marqués traités sans alerte).
-async function alerterWantlists() {
-  const rep = await base('bons_plans_web?select=id,titre,lien,prix,magasin,date&alerte_faite=eq.false&order=date.desc&limit=300');
-  if (!rep.ok) return;                                   // script 42 pas encore exécuté
+// Compare TOUS les bons plans de la rubrique (21 jours) à toutes les wantlists, à chaque passage :
+// un membre qui ajoute un film à sa wantlist est prévenu même si le bon plan était déjà là.
+// La table bons_plans_alertes (script supabase/2026-12-19_43_alerte_wantlist_par_membre.sql)
+// retient qui a été prévenu de quel bon plan : jamais deux fois la même alerte.
+async function alerterWantlists(limite: number) {
+  const rep = await base('bons_plans_web?select=id,titre,lien,prix,magasin&date=gte.'
+    + encodeURIComponent(new Date(limite).toISOString()) + '&order=date.desc&limit=' + MAX_HISTORIQUE);
+  if (!rep.ok) return;
   const plans = await rep.json();
   if (!Array.isArray(plans) || !plans.length) return;
-  const recents = plans.filter((p: any) => Date.now() - new Date(p.date).getTime() < 3 * 86400000);
-  const envois: any[] = [];
-  if (recents.length) {
-    const souhaits: any[] = [];
-    for (let debut = 0; debut < 20000; debut += 1000) {  // toute la wantlist, par pages de 1000
-      const r = await base('wantlist?select=user_id,title,format&order=id', { headers: { Range: debut + '-' + (debut + 999) } });
-      if (!r.ok) return;
-      const page = await r.json();
-      souhaits.push(...page);
-      if (page.length < 1000) break;
-    }
-    for (const p of recents) {
-      const deja = new Set<string>();
-      for (const w of souhaits) {
-        if (!w.user_id || deja.has(w.user_id) || !bonPlanCorrespond(p.titre, w.title, w.format || '')) continue;
-        deja.add(w.user_id);
-        envois.push({ user_id: w.user_id, type: 'bon_plan_web', seen: false,
-          meta: { titre: w.title, bon_plan: p.titre, prix: p.prix, magasin: p.magasin, lien: p.lien, id: p.id } });
-      }
+  const souhaits: any[] = [];
+  for (let debut = 0; debut < 20000; debut += 1000) {    // toute la wantlist, par pages de 1000
+    const r = await base('wantlist?select=user_id,title,format&order=id', { headers: { Range: debut + '-' + (debut + 999) } });
+    if (!r.ok) return;
+    const page = await r.json();
+    souhaits.push(...page);
+    if (page.length < 1000) break;
+  }
+  const trouves = new Map<string, any>();                // « membre|bon plan » → notification
+  for (const p of plans) {
+    for (const w of souhaits) {
+      const cle = w.user_id + '|' + p.id;
+      if (!w.user_id || trouves.has(cle) || !bonPlanCorrespond(p.titre, w.title, w.format || '')) continue;
+      trouves.set(cle, { user_id: w.user_id, type: 'bon_plan_web', seen: false,
+        meta: { titre: w.title, bon_plan: p.titre, prix: p.prix, magasin: p.magasin, lien: p.lien, id: p.id } });
     }
   }
-  if (envois.length) {
-    const r = await base('notifications', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(envois) });
-    if (!r.ok) return;                                   // on réessaiera au prochain passage
-  }
-  await base('bons_plans_web?id=in.(' + plans.map((p: any) => p.id).join(',') + ')', {
-    method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ alerte_faite: true }),
+  if (!trouves.size) return;
+  // On réserve les couples : la base ne renvoie que ceux qui n'avaient encore jamais été alertés
+  const r = await base('bons_plans_alertes?on_conflict=user_id,plan_id', {
+    method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates,return=representation' },
+    body: JSON.stringify([...trouves.values()].map((n) => ({ user_id: n.user_id, plan_id: n.meta.id }))),
   });
+  if (!r.ok) return;                                     // script 43 pas encore exécuté
+  const nouveaux = await r.json();
+  if (!Array.isArray(nouveaux) || !nouveaux.length) return;
+  const envois = nouveaux.map((a: any) => trouves.get(a.user_id + '|' + a.plan_id)).filter(Boolean);
+  const n = await base('notifications', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(envois) });
+  if (!n.ok) {                                           // échec : on libère les couples, nouvel essai au prochain passage
+    for (const a of nouveaux) {
+      await base('bons_plans_alertes?user_id=eq.' + a.user_id + '&plan_id=eq.' + encodeURIComponent(a.plan_id),
+        { method: 'DELETE' }).catch(() => {});
+    }
+  }
 }
 
 async function bonsPlans(force = false): Promise<BonPlan[]> {
@@ -179,7 +188,7 @@ async function bonsPlans(force = false): Promise<BonPlan[]> {
     .filter((p) => !p.date || new Date(p.date).getTime() >= limite)
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
   const garde = await historique(frais, limite).catch(() => null);
-  if (garde) await alerterWantlists().catch(() => {});
+  if (garde) await alerterWantlists(limite).catch(() => {});
   const plans = garde && garde.length ? garde : frais.slice(0, 40);
   // On ne remplace le cache que si on a bien reçu quelque chose
   if (plans.length || !cache) cache = { quand: Date.now(), plans };

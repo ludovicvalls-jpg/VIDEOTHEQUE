@@ -43,4 +43,11 @@ Prévient un membre quand un bon plan Dealabs correspond à un film de sa wantli
    dans le script 36 du rappel du quiz), puis l'exécuter dans le SQL Editor.
 3. Redéployer les fonctions `bons-plans-web` et `notifications-push`.
 
-Les alertes ne concernent que les bons plans de moins de 3 jours, une seule fois chacun.
+## Alerte wantlist par membre (19 décembre 2026)
+
+Tous les bons plans de la rubrique (21 jours) sont comparés aux wantlists à chaque passage :
+un membre qui ajoute un film à sa wantlist alors que le bon plan est déjà là est prévenu
+(30 minutes au plus), une seule fois par bon plan.
+
+1. Exécuter `supabase/2026-12-19_43_alerte_wantlist_par_membre.sql` dans le SQL Editor.
+2. Redéployer la fonction `bons-plans-web`.
