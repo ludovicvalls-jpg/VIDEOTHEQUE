@@ -869,6 +869,7 @@ try{
   a.hamburger-item{text-decoration:none;}
   .hamburger-item:hover{background:rgba(255,255,255,.06);color:#fff;}
   .hm-ico{flex-shrink:0;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;color:#8b8ba0;}
+  .btn-ico{width:16px;height:16px;vertical-align:-3px;margin-right:2px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
   .hamburger-item:hover .hm-ico{color:#d6d6e0;}
   .hm-chevron{color:#5e5e74;}
   .hamburger-item.actif{background:rgba(255,46,136,.09);color:#fff;box-shadow:inset 2px 0 0 var(--pink);border-radius:0 8px 8px 0;}
@@ -2529,6 +2530,68 @@ try{
   .astuce-resume{font-size:13px;line-height:1.45;color:var(--muted);}
   .astuce-boutons{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;}
   @media(max-width:520px){.astuce-carte{flex-direction:column;align-items:stretch;}.astuce-illus{flex:none;max-width:none;}}
+  /* Notifications (toast) et confirmations (choisir / confirmer) : remplacent alert() et confirm() */
+  .toast-zone{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:200000;display:flex;flex-direction:column;align-items:center;gap:8px;width:min(440px,calc(100vw - 24px));pointer-events:none;}
+  @media(max-width:599px){.toast-zone{bottom:calc(84px + env(safe-area-inset-bottom));}}
+  .toast{pointer-events:auto;display:flex;align-items:flex-start;gap:10px;width:100%;box-sizing:border-box;padding:11px 10px 11px 13px;border-radius:12px;background:#17171f;border:1px solid rgba(255,255,255,.1);box-shadow:0 10px 30px rgba(0,0,0,.55);font-family:'Inter',sans-serif;font-size:14px;line-height:1.4;color:#ececf2;animation:toastEntre .28s cubic-bezier(.2,.9,.3,1.2);}
+  .toast.sort{animation:toastSort .25s ease forwards;}
+  .toast-ico{flex-shrink:0;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-top:-1px;}
+  .toast-ico svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
+  .toast-ok .toast-ico{background:rgba(61,220,132,.15);color:#3ddc84;}
+  .toast-erreur{border-color:rgba(255,90,90,.35);}
+  .toast-erreur .toast-ico{background:rgba(255,90,90,.15);color:#ff7070;}
+  .toast-info .toast-ico{background:rgba(0,229,255,.12);color:var(--cyan);}
+  .toast-texte{flex:1;min-width:0;white-space:pre-line;overflow-wrap:anywhere;}
+  .toast-x{flex-shrink:0;margin:-2px 0 0;padding:2px 6px;background:none;border:none;color:#7d7d92;font-size:13px;cursor:pointer;line-height:1;}
+  .toast-x:hover{color:#fff;background:none;}
+  @keyframes toastEntre{from{opacity:0;transform:translateY(14px) scale(.97);}to{opacity:1;transform:none;}}
+  @keyframes toastSort{to{opacity:0;transform:translateY(8px) scale(.98);}}
+  .dialogue-fond{position:fixed;inset:0;z-index:200001;background:rgba(5,5,10,.72);display:flex;align-items:center;justify-content:center;padding:16px;animation:dialogueFond .18s ease;}
+  .dialogue-fond.sort{animation:dialogueFondSort .18s ease forwards;}
+  .dialogue{width:min(420px,100%);background:#15151e;border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:20px 20px 16px;box-shadow:0 20px 60px rgba(0,0,0,.6);font-family:'Inter',sans-serif;animation:dialogueEntre .22s cubic-bezier(.2,.9,.3,1.15);}
+  .dialogue-titre{font-size:17px;font-weight:700;color:#f2f2f6;margin-bottom:8px;}
+  .dialogue-texte{font-size:14.5px;line-height:1.5;color:#c9c9d6;white-space:pre-line;overflow-wrap:anywhere;}
+  .dialogue-boutons{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-top:18px;}
+  .dialogue-btn{margin:0;padding:9px 16px;border-radius:999px;font-family:'Inter',sans-serif;font-size:14px;font-weight:600;text-transform:none;letter-spacing:0;cursor:pointer;border:1px solid rgba(255,255,255,.14);background:transparent;color:#e6e6ee;}
+  .dialogue-btn:hover{border-color:rgba(255,255,255,.35);background:rgba(255,255,255,.04);color:#fff;}
+  .dialogue-btn.principal{background:var(--pink);border-color:var(--pink);color:#fff;}
+  .dialogue-btn.principal:hover{background:#ff4d9a;border-color:#ff4d9a;}
+  .dialogue-btn.danger{background:#d93a4a;border-color:#d93a4a;color:#fff;}
+  .dialogue-btn.danger:hover{background:#ec4757;border-color:#ec4757;}
+  .dialogue-btn:focus-visible{outline:2px solid var(--cyan);outline-offset:2px;}
+  @media(max-width:599px){.dialogue-fond{align-items:flex-end;padding:0;}.dialogue{width:100%;border-radius:18px 18px 0 0;padding-bottom:calc(18px + env(safe-area-inset-bottom));}.dialogue-boutons{flex-direction:column-reverse;}.dialogue-btn{width:100%;padding:12px;}}
+  @keyframes dialogueFond{from{opacity:0;}}
+  @keyframes dialogueFondSort{to{opacity:0;}}
+  @keyframes dialogueEntre{from{opacity:0;transform:translateY(12px) scale(.97);}}
+  @media(prefers-reduced-motion:reduce){.toast,.toast.sort,.dialogue,.dialogue-fond,.dialogue-fond.sort{animation-duration:.01s;}}
+  /* Emplacements de chargement (squelette()) */
+  .sq{background:linear-gradient(100deg,rgba(255,255,255,.045) 30%,rgba(255,255,255,.11) 50%,rgba(255,255,255,.045) 70%);background-size:300% 100%;animation:sqScintille 1.5s ease-in-out infinite;border-radius:6px;}
+  @keyframes sqScintille{from{background-position:100% 0;}to{background-position:0 0;}}
+  .sq-annonce{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);}
+  .sq-affiche{aspect-ratio:2/3;border-radius:4px;}
+  .sq-trait{height:11px;margin-top:9px;width:85%;}
+  .sq-trait.court{width:55%;}
+  .sq-rond{width:64px;height:64px;border-radius:50%;flex-shrink:0;}
+  .sq-rond.petit{width:38px;height:38px;}
+  .sq-carte{background:var(--card);border:1px solid var(--card-border);border-radius:10px;padding:22px 14px 18px;display:flex;flex-direction:column;align-items:center;}
+  .sq-carte .sq-trait{margin-left:auto;margin-right:auto;}
+  .sq-bloc{background:var(--card);border:1px solid var(--card-border);border-radius:14px;padding:16px;margin-bottom:14px;}
+  .sq-bloc-haut{display:flex;align-items:center;gap:10px;}
+  .sq-bloc-haut .sq-trait{margin:0;width:40%;}
+  .sq-image{height:120px;margin-top:14px;border-radius:10px;}
+  .sq-ligne{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.04);}
+  .sq-ligne-textes{flex:1;}
+  .sq-ligne-textes .sq-trait:first-child{margin-top:0;}
+  /* Transitions douces : changement de section, cartes du Market */
+  .section.active{animation:sectionEntre .28s ease-out;}
+  @keyframes sectionEntre{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+  @media(hover:hover){.want-card{transition:border-color .15s,transform .15s,box-shadow .15s;}.want-card:hover{transform:translateY(-3px);box-shadow:0 8px 22px rgba(0,0,0,.45);}}
+  /* Film qui vient d'être ajouté au rayon : apparaît avec un petit rebond et un halo */
+  .tape.vient-arrive{animation:tapeArrive .6s cubic-bezier(.2,.9,.3,1.25);}
+  .tape.vient-arrive::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 2px var(--pink),0 0 18px var(--pink);opacity:0;animation:tapeHalo 1.8s ease-out;pointer-events:none;}
+  @keyframes tapeArrive{0%{opacity:0;transform:scale(.7);}60%{opacity:1;transform:scale(1.06);}100%{transform:scale(1);}}
+  @keyframes tapeHalo{0%,30%{opacity:1;}100%{opacity:0;}}
+  @media(prefers-reduced-motion:reduce){.sq{animation:none;}.section.active,.tape.vient-arrive,.tape.vient-arrive::after{animation:none;}}
 </style>
 </head>
 <body>
@@ -3181,8 +3244,8 @@ try{
 <div class="section" id="sectionRayon">
   <div class="toolbar">
     <button id="addBtn" class="primary">+ Ajouter<span class="toolbar-desktop">&nbsp;un titre</span></button>
-    <button id="listeOuvrirBtn" type="button" title="Ajouter plusieurs films d'un coup à partir d'une liste de titres">📝 Plusieurs<span class="toolbar-desktop">&nbsp;films</span></button>
-    <button id="scanOuvrirBtn" type="button" title="Scanner les codes-barres de tes boîtiers (en bêta : beaucoup de codes ne sont pas encore reconnus)">📷 Scanner<span class="beta-badge">bêta</span></button>
+    <button id="listeOuvrirBtn" type="button" title="Ajouter plusieurs films d'un coup à partir d'une liste de titres"><svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg> Plusieurs<span class="toolbar-desktop">&nbsp;films</span></button>
+    <button id="scanOuvrirBtn" type="button" title="Scanner les codes-barres de tes boîtiers (en bêta : beaucoup de codes ne sont pas encore reconnus)"><svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2"/><path d="M8 8v8M11 8v8M14 8v8M17 8v8"/></svg> Scanner<span class="beta-badge">bêta</span></button>
     <button id="sagasOuvrirBtn" type="button" title="Les sagas dont il te manque des films, d'après TMDB">Sagas à compléter</button>
 
     <!-- Menu "..." qui regroupe tout sur mobile -->
@@ -3199,7 +3262,7 @@ try{
         <button id="csvExportBtn">Exporter en CSV</button>
         <button id="csvImportBtn">Importer un CSV</button>
         <div style="padding:8px 14px;font-family:'Inter',monospace;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid var(--card-border);border-top:1px solid var(--card-border);">Letterboxd</div>
-        <button id="lbImportBtn">🎬 Mes notes et visionnages</button>
+        <button id="lbImportBtn">Mes notes et visionnages</button>
         <div style="padding:8px 14px;font-family:'Inter',monospace;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid var(--card-border);border-top:1px solid var(--card-border);">Sélection</div>
         <button id="selectModeBtn">Sélectionner plusieurs</button>
         <button id="estimerPrixMasseBtn">Estimer les prix manquants</button>
@@ -4197,7 +4260,7 @@ try{
             <div class="fiche-pilules">
               <span class="fiche-pilules-lib">Plusieurs films ?</span>
               <button type="button" class="pilule-action" id="listeDepuisAjout">📝 Coller une liste</button>
-              <button type="button" class="pilule-action" id="scanDepuisAjout">📷 Scanner<span class="beta-badge">Bêta</span></button>
+              <button type="button" class="pilule-action" id="scanDepuisAjout"><svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2"/><path d="M8 8v8M11 8v8M14 8v8M17 8v8"/></svg> Scanner<span class="beta-badge">Bêta</span></button>
             </div>
           </div>
           <div class="row2">
@@ -4716,6 +4779,92 @@ try{
 // SÉCURITÉ — fonctions utilitaires
 // ═══════════════════════════════════════════════════════
 
+// ── Notifications et confirmations au style du site ──
+// Remplacent alert() et confirm() du navigateur (fenêtres grises qui cassent l'ambiance) : ne plus en utiliser.
+// toast(texte, type?) : petite bulle en bas de l'écran, partie seule ; type 'ok' | 'erreur' | 'info', deviné du texte
+// s'il manque (❌, « impossible »… = erreur). Un ❌ / ✅ / ⚠️ en tête est retiré : l'icône de la bulle le remplace.
+// confirmer(texte, {titre, ok, annuler, danger}) → Promise<bool> ; choisir({titre, texte, boutons:[{label, valeur, style}]})
+// → Promise<valeur | null> (Échap, clic à côté = null). Texte toujours posé en textContent (jamais de HTML).
+const TOAST_ICONES = {
+  ok: '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  erreur: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></svg>',
+  info: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5v.01"/></svg>'
+};
+function toast(texte, type){
+  let zone = document.getElementById('toastZone');
+  if(!zone){
+    zone = document.createElement('div'); zone.id = 'toastZone'; zone.className = 'toast-zone';
+    zone.setAttribute('role', 'status'); zone.setAttribute('aria-live', 'polite');
+    document.body.appendChild(zone);
+  }
+  let t = String(texte ?? '');
+  if(!TOAST_ICONES[type]){
+    if(/^\s*(❌|⚠️|⛔)/u.test(t) || /(erreur|impossible|échec|echec|invalide|refus|n'a pas pu|pas pu être)/i.test(t)) type = 'erreur';
+    else if(/^\s*(✅|✔️?|✓|🎉)/u.test(t) || /(terminé|termine|enregistré|ajouté|envoyé|supprimé|retiré)/i.test(t)) type = 'ok';
+    else type = 'info';
+  }
+  t = t.replace(/^\s*(❌|✅|⚠️|✔️?|✓|⛔|ℹ️)\s*/u, '');
+  const el = document.createElement('div');
+  el.className = 'toast toast-' + type;
+  el.innerHTML = '<span class="toast-ico" aria-hidden="true">' + TOAST_ICONES[type] + '</span><span class="toast-texte"></span>'
+    + '<button type="button" class="toast-x" aria-label="Fermer">✕</button>';
+  el.querySelector('.toast-texte').textContent = t;
+  zone.appendChild(el);
+  while(zone.children.length > 3) zone.firstElementChild.remove();
+  const fermer = () => { if(el.classList.contains('sort')) return; el.classList.add('sort'); setTimeout(() => el.remove(), 260); };
+  el.querySelector('.toast-x').addEventListener('click', fermer);
+  setTimeout(fermer, type === 'erreur' ? 7000 : Math.min(9000, 3200 + t.length * 35));
+  return el;
+}
+function choisir({titre = '', texte = '', boutons = []} = {}){
+  return new Promise(resoudre => {
+    const fond = document.createElement('div');
+    fond.className = 'dialogue-fond';
+    fond.innerHTML = '<div class="dialogue" role="alertdialog" aria-modal="true"><div class="dialogue-titre"></div><div class="dialogue-texte"></div><div class="dialogue-boutons"></div></div>';
+    const zoneTitre = fond.querySelector('.dialogue-titre'), zoneTexte = fond.querySelector('.dialogue-texte');
+    zoneTitre.textContent = titre; if(!titre) zoneTitre.remove();
+    zoneTexte.textContent = texte; if(!texte) zoneTexte.remove();
+    let fini = false;
+    const clavier = e => { if(e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); finir(null); } };
+    function finir(valeur){
+      if(fini) return; fini = true;
+      document.removeEventListener('keydown', clavier, true);
+      fond.classList.add('sort'); setTimeout(() => fond.remove(), 200);
+      resoudre(valeur);
+    }
+    const zoneBoutons = fond.querySelector('.dialogue-boutons');
+    boutons.forEach(b => {
+      const x = document.createElement('button');
+      x.type = 'button'; x.className = 'dialogue-btn ' + (b.style || 'secondaire'); x.textContent = b.label;
+      x.addEventListener('click', () => finir(b.valeur));
+      zoneBoutons.appendChild(x);
+    });
+    fond.addEventListener('click', e => { if(e.target === fond) finir(null); });
+    document.addEventListener('keydown', clavier, true);
+    document.body.appendChild(fond);
+    const principal = zoneBoutons.querySelector('.principal, .danger') || zoneBoutons.lastElementChild;
+    if(principal) principal.focus();
+  });
+}
+async function confirmer(texte, {titre = '', ok = 'Confirmer', annuler = 'Annuler', danger = false} = {}){
+  return (await choisir({titre, texte, boutons: [
+    {label: annuler, valeur: false, style: 'secondaire'},
+    {label: ok, valeur: true, style: danger ? 'danger' : 'principal'}
+  ]})) === true;
+}
+// Emplacements gris qui scintillent pendant un chargement (à la place de « Chargement… ») : la liste a déjà sa forme.
+// type : 'affiche' (grille de films), 'carte' (membres), 'bloc' (fil, bons plans), 'ligne' (conversations).
+// Les éléments sont les enfants directs du conteneur : ils prennent la place des vraies cartes de sa grille.
+function squelette(type, nb){
+  const un = {
+    affiche: '<div class="sq sq-affiche"></div>',
+    carte: '<div class="sq-carte"><div class="sq sq-rond"></div><div class="sq sq-trait"></div><div class="sq sq-trait court"></div></div>',
+    bloc: '<div class="sq-bloc"><div class="sq-bloc-haut"><div class="sq sq-rond petit"></div><div class="sq sq-trait"></div></div><div class="sq sq-image"></div><div class="sq sq-trait"></div><div class="sq sq-trait court"></div></div>',
+    ligne: '<div class="sq-ligne"><div class="sq sq-rond petit"></div><div class="sq-ligne-textes"><div class="sq sq-trait"></div><div class="sq sq-trait court"></div></div></div>'
+  }[type] || '<div class="sq sq-trait"></div>';
+  return '<span class="sq-annonce" role="status">Chargement…</span>' + un.repeat(nb || 6);
+}
+
 // Échapper le HTML pour éviter les injections XSS
 function escHtml(str){
   if(!str) return '';
@@ -4746,7 +4895,7 @@ function checkLoginRateLimit(){
   _loginAttempts.count++;
   if(_loginAttempts.count>5){
     const wait=Math.ceil((_loginAttempts.resetAt-now)/1000);
-    alert('Trop de tentatives. Réessaie dans '+wait+' secondes.');
+    toast('Trop de tentatives. Réessaie dans '+wait+' secondes.');
     return false;
   }
   return true;
@@ -6219,7 +6368,7 @@ async function loadMessages(){
 
 async function loadConversations(){
   const list = document.getElementById('conversationsList');
-  list.innerHTML = '<div style="padding:16px;font-size:14px;color:var(--muted);">Chargement...</div>';
+  list.innerHTML = squelette('ligne', 6);
 
   // Récupérer tous les messages envoyés ou reçus
   const {data} = await sb.from('messages')
@@ -6460,9 +6609,9 @@ async function fetchMessages(){
 }
 
 async function deleteMessage(msgId){
-  if(!confirm('Supprimer définitivement ce message pour vous deux ?')) return;
+  if(!await confirmer('Supprimer définitivement ce message pour vous deux ?', {ok: 'Supprimer', danger: true})) return;
   const {error} = await sb.from('messages').delete().eq('id', msgId).eq('from_user_id', currentUser.id);
-  if(error){ alert('❌ Impossible de supprimer ce message : '+error.message); return; }
+  if(error){ toast('❌ Impossible de supprimer ce message : '+error.message); return; }
   await fetchMessages();
   loadConversations();
 }
@@ -6491,7 +6640,7 @@ async function sendMessage(){
   if(error){
     // On rend le texte pour ne rien perdre
     input.value = content;
-    alert(/row-level security|policy/i.test(error.message || '')
+    toast(/row-level security|policy/i.test(error.message || '')
       ? 'Message non envoyé : ce membre ne peut pas recevoir tes messages.'
       : 'Message non envoyé. Vérifie ta connexion et réessaie.');
     return;
@@ -6971,7 +7120,7 @@ async function postNoteComment(collectionId, ownerId, ownerUsername){
     user_id: currentUser.id,
     content: content
   });
-  if(error){ alert('❌ Erreur : impossible d\'envoyer le commentaire.'); return; }
+  if(error){ toast('❌ Erreur : impossible d\'envoyer le commentaire.'); return; }
   input.value = '';
   // Prévenir le propriétaire du film (sauf s'il commente sa propre note)
   if(ownerId && ownerId !== currentUser.id){
@@ -7002,11 +7151,11 @@ function editerNoteComment(bloc, c, collectionId, ownerId, ownerUsername){
   const annuler = ()=>{ form.remove(); txt.style.display=''; };
   const enregistrer = async ()=>{
     const content = validateText(champ.value.trim(), 500);
-    if(!content){ alert('La note ne peut pas être vide (pour l\'effacer, utilise la croix ✕).'); return; }
+    if(!content){ toast('La note ne peut pas être vide (pour l\'effacer, utilise la croix ✕).'); return; }
     if(content === c.content){ annuler(); return; }
     let {error} = await sb.from('film_note_comments').update({content, updated_at:new Date().toISOString()}).eq('id', c.id).select('id').single();
     if(error && /updated_at/.test(error.message||'')) ({error} = await sb.from('film_note_comments').update({content}).eq('id', c.id).select('id').single());
-    if(error){ console.warn('Modification refusée :', error.message); alert('❌ Impossible de modifier cette note pour le moment.'); return; }
+    if(error){ console.warn('Modification refusée :', error.message); toast('❌ Impossible de modifier cette note pour le moment.'); return; }
     loadNoteComments(collectionId, ownerId, ownerUsername);
     rafraichirAccueilSiVisible();
   };
@@ -7017,7 +7166,7 @@ function editerNoteComment(bloc, c, collectionId, ownerId, ownerUsername){
 
 async function deleteNoteComment(commentId, collectionId, ownerId, ownerUsername){
   const msg = currentProfile?.is_admin ? 'Supprimer ce commentaire (action admin) ?' : 'Supprimer ce commentaire ?';
-  if(!confirm(msg)) return;
+  if(!await confirmer(msg, {ok: 'Supprimer', danger: true})) return;
   await sb.from('film_note_comments').delete().eq('id', commentId);
   loadNoteComments(collectionId, ownerId, ownerUsername);
   rafraichirAccueilSiVisible();
@@ -7587,7 +7736,7 @@ async function quizEssaiCommencer(){
   if(error){
     card.querySelectorAll('button').forEach(b=>b.disabled = false);
     const z = document.getElementById('quizErreurEnvoi');
-    if(z) z.textContent = '⚠️ ' + error.message; else alert(error.message);
+    if(z) z.textContent = '⚠️ ' + error.message; else toast(error.message);
     return;
   }
   quizArreterChrono();
@@ -8161,7 +8310,7 @@ document.querySelectorAll('.quiz-onglet').forEach(b=>b.addEventListener('click',
 document.getElementById('quizRappelPushCase').addEventListener('change', async e=>{
   if(!currentUser) return;
   const {error} = await sb.from('profiles').update({rappel_quiz: e.target.checked}).eq('id', currentUser.id);
-  if(error){ e.target.checked = !e.target.checked; alert('Réglage non enregistré : ' + error.message); return; }
+  if(error){ e.target.checked = !e.target.checked; toast('Réglage non enregistré : ' + error.message); return; }
   if(currentProfile) currentProfile.rappel_quiz = e.target.checked;
   // Cocher sans notifications activées sur cet appareil : on les propose tout de suite
   if(e.target.checked && pushPossible() && Notification.permission !== 'granted') pushActiver();
@@ -8333,7 +8482,7 @@ async function livreOuvrir(id){
     if(!sup.classList.contains('confirm')){ sup.classList.add('confirm'); sup.textContent = 'Sûr ? Retouche pour supprimer'; return; }
     sup.disabled = true;
     const {error} = await sb.from('livres').delete().eq('id', l.id);
-    if(error){ sup.disabled = false; alert('Suppression impossible : ' + error.message); return; }
+    if(error){ sup.disabled = false; toast('Suppression impossible : ' + error.message); return; }
     document.getElementById('overlayLivre').classList.remove('open');
     await livresRafraichir();
   });
@@ -8363,7 +8512,7 @@ async function livreBasculer(l){
     ? await sb.from('livres_membres').delete().eq('user_id', currentUser.id).eq('livre_id', l.id)
     : await sb.from('livres_membres').insert({user_id: currentUser.id, livre_id: l.id});
   btn.disabled = false;
-  if(error){ alert('Impossible : ' + error.message); return; }
+  if(error){ toast('Impossible : ' + error.message); return; }
   if(avait){ livresMiens.delete(l.id); livresNbProprios.set(l.id, Math.max(0, (livresNbProprios.get(l.id) || 1) - 1)); }
   else { livresMiens.add(l.id); livresNbProprios.set(l.id, (livresNbProprios.get(l.id) || 0) + 1); }
   livreOuvrir(l.id);
@@ -8724,7 +8873,7 @@ const LIVRES_DEPART = [
 ];
 async function livresImporterDepart(){
   const btn = document.getElementById('lvDepartBtn'), msg = document.getElementById('lvDepartMsg');
-  if(!btn || !confirm('Chercher ces ' + LIVRES_DEPART.length + ' livres dans le catalogue de la BnF et les ajouter à la bibliothèque ?\n\nTu pourras corriger ou supprimer chacun depuis sa fiche.')) return;
+  if(!btn || !await confirmer('Chercher ces ' + LIVRES_DEPART.length + ' livres dans le catalogue de la BnF et les ajouter à la bibliothèque ?\n\nTu pourras corriger ou supprimer chacun depuis sa fiche.', {ok: 'Lancer la recherche'})) return;
   btn.disabled = true;
   const isbns = new Set(livresTous.map(l => l.isbn).filter(Boolean));
   const titres = new Set(livresTous.map(l => livresNormal(l.titre)));
@@ -8772,7 +8921,7 @@ async function livresImporterDepart(){
   btn.disabled = false;
   localStorage.removeItem('livresDepartReprise');
   await livresRafraichir(); // redessine la page (le bloc admin disparaît au-delà de 40 livres)
-  alert('✓ ' + faits + ' livre' + (faits > 1 ? 's' : '') + ' ajouté' + (faits > 1 ? 's' : '') + (sautes ? ', ' + sautes + ' sauté' + (sautes > 1 ? 's' : '') + ' (déjà présents ou introuvables)' : ''));
+  toast('✓ ' + faits + ' livre' + (faits > 1 ? 's' : '') + ' ajouté' + (faits > 1 ? 's' : '') + (sautes ? ', ' + sautes + ' sauté' + (sautes > 1 ? 's' : '') + ' (déjà présents ou introuvables)' : ''));
 }
 
 // ── COUPS DE CŒUR ──
@@ -8997,7 +9146,7 @@ async function loadSondages(){
 
 async function deleteSondage(pollId){
   const msg = currentProfile?.is_admin ? 'Supprimer ce sondage (action admin) ?' : 'Supprimer ce sondage ?';
-  if(!confirm(msg)) return;
+  if(!await confirmer(msg, {ok: 'Supprimer', danger: true})) return;
   await sb.from('movie_polls').delete().eq('id', pollId);
   loadSondages();
 }
@@ -9356,9 +9505,9 @@ document.getElementById('seanceContenu').addEventListener('click', async e => {
   const retirer = e.target.closest('[data-retirer-film]');
   if(retirer){
     e.stopPropagation();
-    if(!confirm('Retirer ce film de la séance ? Les votes pour ce film seront perdus.')) return;
+    if(!await confirmer('Retirer ce film de la séance ? Les votes pour ce film seront perdus.', {ok: 'Retirer', danger: true})) return;
     const {error} = await sb.from('seance_films').delete().eq('id', retirer.dataset.retirerFilm);
-    if(error){ alert('❌ ' + error.message); return; }
+    if(error){ toast('❌ ' + error.message); return; }
     return loadCineClub();
   }
   const vote = e.target.closest('[data-vote]');
@@ -9368,7 +9517,7 @@ document.getElementById('seanceContenu').addEventListener('click', async e => {
     const {error} = monVote && monVote.film_id === vote.dataset.vote
       ? await sb.from('seance_votes').delete().eq('seance_id', id).eq('user_id', moi)
       : await sb.from('seance_votes').upsert({seance_id:id, user_id:moi, film_id:vote.dataset.vote}, {onConflict:'seance_id,user_id'});
-    if(error){ alert('❌ ' + error.message); return; }
+    if(error){ toast('❌ ' + error.message); return; }
     return loadCineClub();
   }
   if(e.target.closest('[data-fiche-film]')){
@@ -9382,7 +9531,7 @@ document.getElementById('seanceContenu').addEventListener('click', async e => {
     const {error} = r === 'non'
       ? await sb.from('seance_participants').delete().eq('seance_id', id).eq('user_id', moi)
       : await sb.from('seance_participants').upsert({seance_id:id, user_id:moi, reponse:r}, {onConflict:'seance_id,user_id'});
-    if(error){ alert('❌ ' + error.message); return; }
+    if(error){ toast('❌ ' + error.message); return; }
     return loadCineClub();
   }
   const etoile = e.target.closest('[data-etoile]');
@@ -9392,10 +9541,10 @@ document.getElementById('seanceContenu').addEventListener('click', async e => {
     return;
   }
   if(e.target.id === 'ccAvisBtn'){
-    if(!ccNoteChoisie){ alert('Choisis d\'abord une note de 1 à 5 étoiles.'); return; }
+    if(!ccNoteChoisie){ toast('Choisis d\'abord une note de 1 à 5 étoiles.'); return; }
     const {error} = await sb.from('seance_avis').upsert({seance_id:id, user_id:moi, note:ccNoteChoisie,
       texte: validateText(document.getElementById('ccAvisTexte').value, 500) || null}, {onConflict:'seance_id,user_id'});
-    if(error){ alert('❌ ' + error.message); return; }
+    if(error){ toast('❌ ' + error.message); return; }
     return loadCineClub();
   }
   if(e.target.id === 'ccComBtn'){
@@ -9405,13 +9554,13 @@ document.getElementById('seanceContenu').addEventListener('click', async e => {
     e.target.disabled = true;
     const {error} = await sb.from('commentaires').insert({user_id:moi, cible_type:'seance', cible_id:id, content:texte});
     e.target.disabled = false;
-    if(error){ alert('❌ ' + error.message); return; }
+    if(error){ toast('❌ ' + error.message); return; }
     ta.value = '';
     return chargerDiscussionSeance(id);
   }
   const supprCom = e.target.closest('[data-com-suppr-seance]');
   if(supprCom){
-    if(!confirm('Supprimer ce message ?')) return;
+    if(!await confirmer('Supprimer ce message ?', {ok: 'Supprimer', danger: true})) return;
     await sb.from('commentaires').delete().eq('id', supprCom.dataset.comSupprSeance);
     return chargerDiscussionSeance(id);
   }
@@ -9436,9 +9585,9 @@ document.getElementById('seanceContenu').addEventListener('click', async e => {
   }
   if(e.target.id === 'ccModifier') return ccOuvrirCreation(s);
   if(e.target.id === 'ccSupprSeance'){
-    if(!confirm('Supprimer définitivement cette séance, ses votes et sa discussion ?')) return;
+    if(!await confirmer('Supprimer définitivement cette séance, ses votes et sa discussion ?', {ok: 'Supprimer', danger: true})) return;
     const {error} = await sb.from('seances').delete().eq('id', id);
-    if(error){ alert('❌ ' + error.message); return; }
+    if(error){ toast('❌ ' + error.message); return; }
     await sb.from('commentaires').delete().eq('cible_type', 'seance').eq('cible_id', id);
     fermerSeance();
     return loadCineClub();
@@ -10116,7 +10265,7 @@ document.getElementById('flashbackVoirBtn').addEventListener('click',()=>{
 async function loadActivity(){
   activiteChargeeA = Date.now();
   const feed = document.getElementById('activityFeed');
-  feed.innerHTML = '<div class="activity-empty">Chargement...</div>';
+  feed.innerHTML = squelette('bloc', 3);
   try{
     const {data} = await sb.from('public_activity').select('*').limit(200);
     if(!data || data.length === 0){
@@ -10639,7 +10788,7 @@ async function murEnvoyerCommentaire(pid){
     .insert({user_id:currentUser.id, cible_type:'post', cible_id:cle, content})
     .select('id,cible_id,user_id,content,created_at').single();
   murEtat.envoi = false;
-  if(error){ console.warn('Commentaire non envoyé :', error.message); alert("Le commentaire n'a pas pu être envoyé. Réessaie dans un instant."); return; }
+  if(error){ console.warn('Commentaire non envoyé :', error.message); toast("Le commentaire n'a pas pu être envoyé. Réessaie dans un instant."); return; }
   murEtat.coms.push(data);
   murEtat.profils.set(currentUser.id, {id:currentUser.id, username:currentProfile?.username, avatar_url:currentProfile?.avatar_url, avatar_position:currentProfile?.avatar_position});
   murEtat.brouillons.delete(cle);
@@ -10659,7 +10808,7 @@ async function murEnvoyerCommentaire(pid){
 async function murSupprimerCommentaire(id){
   const com = murEtat.coms.find(c => String(c.id) === String(id));
   if(!com) return;
-  if(!confirm(com.user_id !== currentUser.id ? 'Supprimer ce commentaire (action admin) ?' : 'Supprimer ce commentaire ?')) return;
+  if(!await confirmer(com.user_id !== currentUser.id ? 'Supprimer ce commentaire (action admin) ?' : 'Supprimer ce commentaire ?', {ok: 'Supprimer', danger: true})) return;
   const {error} = await sb.from('commentaires').delete().eq('id', com.id);
   if(error){ console.warn('Commentaire non supprimé :', error.message); return; }
   murEtat.coms = murEtat.coms.filter(c => c !== com);
@@ -10713,7 +10862,7 @@ async function toggleLike(postId){
 async function publishPost(){
   const content = validateText(document.getElementById('forumInput').value.trim(), 2000);
   const imageUrl = pendingImageUrl || null;
-  if(!content && !imageUrl){ alert("Écris quelque chose ou ajoute une image avant de publier."); return; }
+  if(!content && !imageUrl){ toast("Écris quelque chose ou ajoute une image avant de publier."); return; }
 
   const {data:post, error} = await sb.from('posts').insert({
     user_id: currentUser.id,
@@ -10721,7 +10870,7 @@ async function publishPost(){
     image_url: imageUrl
   }).select('*,profiles(username)').single();
 
-  if(error){ alert("Erreur à la publication."); return; }
+  if(error){ toast("Erreur à la publication."); return; }
 
   document.getElementById('forumInput').value = '';
   pendingImageUrl = null;
@@ -10752,7 +10901,7 @@ async function publishPost(){
 
 async function deletePost(postId){
   const msg = currentProfile?.is_admin ? "Supprimer ce message (action admin) ?" : "Supprimer ce message ?";
-  if(!confirm(msg)) return;
+  if(!await confirmer(msg, {ok: 'Supprimer', danger: true})) return;
   await sb.from('posts').delete().eq('id', postId);
   const {data:posts} = await sb.from('posts').select('*,profiles(username,avatar_url,avatar_position)').order('created_at', {ascending:false}).limit(50);
   await renderPosts(posts || []);
@@ -10824,7 +10973,7 @@ document.getElementById('imageUrlCancelBtn').addEventListener('click', ()=>{
 
 document.getElementById('imageUrlConfirmBtn').addEventListener('click', ()=>{
   const url = document.getElementById('imageUrlInput').value.trim();
-  if(!url || !url.startsWith('http')){ alert('Colle un lien valide qui commence par https://'); return; }
+  if(!url || !url.startsWith('http')){ toast('Colle un lien valide qui commence par https://'); return; }
   pendingImageUrl = url;
   document.getElementById('imagePreview').src = url;
   document.getElementById('imagePreviewWrap').style.display = 'block';
@@ -11100,7 +11249,7 @@ async function loadMarketListings(kind){
   const sortSelId = kind==='for_sale' ? 'marketSaleSort' : 'marketTradeSort';
   const grid = document.getElementById(gridId);
   const sortVal = document.getElementById(sortSelId)?.value || 'date_added';
-  grid.innerHTML = '<div style="padding:20px;color:var(--muted);">Chargement...</div>';
+  grid.innerHTML = squelette('affiche', 9);
   let query = sb.from('collection').select('*,profiles(username)').eq(kind, true);
   if(sortVal==='date_added') query = query.order('created_at', {ascending:false});
   else if(sortVal==='date_added_asc') query = query.order('created_at', {ascending:true});
@@ -11189,7 +11338,7 @@ function openWantEdit(id){
 }
 async function saveWant(){
   const title=document.getElementById('wantTitle').value.trim();
-  if(!title){ alert('Donne un titre.'); return; }
+  if(!title){ toast('Donne un titre.'); return; }
   const format=document.getElementById('wantFormat').value;
   if(editingWantId){
     const w=wantlist.find(x=>x.id===editingWantId);
@@ -11207,7 +11356,7 @@ async function saveWant(){
 }
 async function deleteWant(){
   if(!editingWantId) return;
-  if(!confirm('Retirer de la wantlist ?')) return;
+  if(!await confirmer('Retirer de la wantlist ?', {ok: 'Retirer', danger: true})) return;
   await deleteWantItem(editingWantId);
   wantlist=wantlist.filter(x=>x.id!==editingWantId);
   document.getElementById('overlayWant').classList.remove('open');
@@ -11232,10 +11381,10 @@ function openWantBulkModal(){
 }
 async function applyWantBulkFormat(){
   const ids = Array.from(document.querySelectorAll('.wantBulkItem:checked')).map(cb=>cb.value);
-  if(ids.length===0){ alert('Sélectionne au moins un titre.'); return; }
+  if(ids.length===0){ toast('Sélectionne au moins un titre.'); return; }
   const format = document.getElementById('wantBulkFormat').value;
   const {error} = await sb.from('wantlist').update({format}).in('id', ids);
-  if(error){ alert('❌ Erreur : '+error.message); return; }
+  if(error){ toast('❌ Erreur : '+error.message); return; }
   document.getElementById('overlayWantBulk').classList.remove('open');
   document.body.classList.remove('modal-open');
   await loadWantlist();
@@ -11292,7 +11441,7 @@ function afficherCompteurMembres(profiles){
 }
 async function loadMembers(){
   const grid=document.getElementById('membersGrid');
-  grid.innerHTML='<div style="padding:20px;color:var(--muted);font-family:Inter,monospace;font-size:13px;">Chargement...</div>';
+  grid.innerHTML=squelette('carte', 8);
   // lireTout : au-delà de 1000 inscrits, une requête simple s'arrêterait à 1000
   const {data:profiles}=await lireTout(()=>sb.from('profiles').select('id,username,collection_public,avatar_url,avatar_position,last_seen_at'));
   if(!profiles||profiles.length===0){ grid.innerHTML='<div class="empty">Aucun membre.</div>'; return; }
@@ -11353,7 +11502,7 @@ async function loadMembers(){
   }).join('');
   document.querySelectorAll('.member-card').forEach(card=>{
     card.addEventListener('click',()=>{
-      if(card.dataset.public==='false'&&card.dataset.uid!==currentUser.id){ alert('Collection privee.'); return; }
+      if(card.dataset.public==='false'&&card.dataset.uid!==currentUser.id){ toast('Cette collection est privée.'); return; }
       openMemberCollection(card.dataset.uid,card.dataset.name);
     });
   });
@@ -12192,7 +12341,7 @@ async function loadAccueil(){
   try{ afficherAccesWrapped(); }catch(e){ console.warn('Accès au bilan de l\'année :', e); }
   try{ afficherInstaAccueil(); }catch(e){}
   try{ pushAfficherPropositions(); }catch(e){}
-  if(!accueilEtat.items.length) feed.innerHTML = '<div class="activity-empty">Chargement...</div>';
+  if(!accueilEtat.items.length) feed.innerHTML = squelette('bloc', 3);
   const depuis = new Date(Date.now()-30*86400000).toISOString();
 
   const notesReq = async ()=>{
@@ -12766,7 +12915,7 @@ async function envoyerCommentaire(cle, texte){
     .insert({user_id:currentUser.id, cible_type:item.type, cible_id:String(item.cible), content})
     .select('id,cible_type,cible_id,user_id,content,created_at').single();
   accueilEtat.envoiCom = false;
-  if(error){ console.warn('Commentaire non envoyé :', error.message); alert("Le commentaire n'a pas pu être envoyé. Réessaie dans un instant."); return; }
+  if(error){ console.warn('Commentaire non envoyé :', error.message); toast("Le commentaire n'a pas pu être envoyé. Réessaie dans un instant."); return; }
   accueilEtat.commentaires.push(data);
   accueilEtat.brouillons.delete(cle);
   renderAccueil();
@@ -12786,7 +12935,7 @@ async function supprimerCommentaire(id){
   const com = accueilEtat.commentaires.find(c=>String(c.id)===String(id));
   if(!com) return;
   const admin = com.user_id!==currentUser.id;
-  if(!confirm(admin ? 'Supprimer ce commentaire (action admin) ?' : 'Supprimer ce commentaire ?')) return;
+  if(!await confirmer(admin ? 'Supprimer ce commentaire (action admin) ?' : 'Supprimer ce commentaire ?', {ok: 'Supprimer', danger: true})) return;
   const {error} = await sb.from('commentaires').delete().eq('id', com.id);
   if(error){ console.warn('Commentaire non supprimé :', error.message); return; }
   accueilEtat.commentaires = accueilEtat.commentaires.filter(c=>c!==com);
@@ -12890,7 +13039,7 @@ let memberFicheJeton = 0;
 async function openMemberCollection(userId, username, onClose){
   const jeton = ++memberFicheJeton;
   document.getElementById('memberModalTitle').textContent = username;
-  document.getElementById('memberGrid').innerHTML='<div style="padding:20px;color:var(--muted);">Chargement...</div>';
+  document.getElementById('memberGrid').innerHTML=squelette('affiche', 12);
   document.getElementById('overlayMember')._onClose=onClose||null;
   document.getElementById('overlayMember').classList.add('open');
   document.getElementById('memberModal').scrollTop = 0;
@@ -12961,10 +13110,10 @@ async function openMemberCollection(userId, username, onClose){
     adminToggleEl.innerHTML = `<label><input type="checkbox" id="memberAdminCheckbox" ${profile?.is_admin?'checked':''} style="width:auto;margin:0;"> 🛠️ Droits admin</label>`;
     document.getElementById('memberAdminCheckbox').addEventListener('change', async (e)=>{
       const checked = e.target.checked;
-      const ok = confirm(checked ? `Donner les droits admin à ${username} ?` : `Retirer les droits admin à ${username} ?`);
+      const ok = await confirmer(checked ? `Donner les droits admin à ${username} ?` : `Retirer les droits admin à ${username} ?`, {ok: checked ? 'Donner les droits' : 'Retirer les droits', danger: !checked});
       if(!ok){ e.target.checked = !checked; return; }
       const {error} = await sb.from('profiles').update({is_admin: checked}).eq('id', userId);
-      if(error){ alert("❌ Impossible de modifier les droits admin : " + error.message); e.target.checked = !checked; }
+      if(error){ toast("❌ Impossible de modifier les droits admin : " + error.message); e.target.checked = !checked; }
     });
   } else {
     adminToggleEl.innerHTML = '';
@@ -13273,12 +13422,12 @@ function endDrag(){
 document.getElementById('saveProfileBtn').addEventListener('click',async()=>{
   const username=document.getElementById('profileUsername').value.trim();
   const isPublic=document.getElementById('profilePublic').checked;
-  if(!username){ alert('Le pseudo ne peut pas être vide.'); return; }
+  if(!username){ toast('Le pseudo ne peut pas être vide.'); return; }
   // Nouveau pseudo : mêmes règles qu'à l'inscription, et pas celui d'un autre membre (usurpation)
   if(username !== (currentProfile?.username || '')){
-    if(!/^[a-zA-Z0-9_]{3,30}$/.test(username)){ alert('Le pseudo doit faire entre 3 et 30 caractères : lettres, chiffres et _ seulement.'); return; }
+    if(!/^[a-zA-Z0-9_]{3,30}$/.test(username)){ toast('Le pseudo doit faire entre 3 et 30 caractères : lettres, chiffres et _ seulement.'); return; }
     const {data:pris} = await sb.from('profiles').select('id').ilike('username', username.replace(/_/g, '\\_')).neq('id', currentUser.id).limit(1);
-    if(pris && pris.length){ alert('Ce pseudo est déjà pris par un autre membre.'); return; }
+    if(pris && pris.length){ toast('Ce pseudo est déjà pris par un autre membre.'); return; }
   }
   const position = `${Math.round(avatarOffsetX)}% ${Math.round(avatarOffsetY)}%`;
   const letterboxd = document.getElementById('profileLetterboxd').value.trim();
@@ -13837,7 +13986,7 @@ async function handlePhotoUpload(file){
 }
 async function saveItemModal(){
   const title=document.getElementById('inputTitle').value.trim();
-  if(!title){ alert('Donne un titre.'); return; }
+  if(!title){ toast('Donne un titre.'); return; }
   // Récupérer le castCrew existant si on édite
   let existingCastCrew = '';
   if(editingId){
@@ -13872,29 +14021,41 @@ async function saveItemModal(){
     try{
       await saveItem(existing);
     }catch(e){
-      alert('❌ '+e.message+'\n\nTa modification n\'a pas été sauvegardée. Vérifie ta connexion et réessaie.');
+      toast('❌ '+e.message+'\n\nTa modification n\'a pas été sauvegardée. Vérifie ta connexion et réessaie.');
       return;
     }
     closeModal();
     await rechargerFilm(existing);
+    toast('Modifications enregistrées.', 'ok');
     checkNewCards();
   } else {
     const newIt={id:uid(),...it};
     try{
       await saveItem(newIt);
     }catch(e){
-      alert('❌ '+e.message+'\n\nLe titre n\'a pas été sauvegardé. Vérifie ta connexion et réessaie.');
+      toast('❌ '+e.message+'\n\nLe titre n\'a pas été sauvegardé. Vérifie ta connexion et réessaie.');
       return;
     }
     localStorage.setItem('lastUsedFormat', newIt.format); // se souvenir du format pour le prochain ajout
     closeModal();
     await rechargerFilm(newIt); // relire ce film seulement, pour avoir le vrai created_at
+    filmArriveDansLeRayon(newIt);
     checkNewCards(); // une carte à gagner ?
   }
 }
+// Retour visuel après un ajout : la nouvelle affiche apparaît avec un rebond et un halo rose, ramenée à l'écran, + petite bulle.
+function filmArriveDansLeRayon(it){
+  toast('« ' + it.title + ' » est dans ton rayon.', 'ok');
+  const el = [...document.querySelectorAll('#grid .tape')].find(t => t.dataset.key === String(it.id));
+  if(!el) return; // masqué par un filtre ou une recherche
+  el.classList.add('vient-arrive');
+  const r = el.getBoundingClientRect();
+  if(r.top < 0 || r.bottom > innerHeight) el.scrollIntoView({block: 'center', behavior: 'smooth'});
+  setTimeout(() => el.classList.remove('vient-arrive'), 2000);
+}
 async function deleteItemModal(){
   if(!editingId) return;
-  if(!confirm('Retirer cet exemplaire ?')) return;
+  if(!await confirmer('Retirer cet exemplaire ?', {ok: 'Retirer', danger: true})) return;
   await deleteItemFromDb(editingId); collection=collection.filter(i=>i.id!==editingId);
   closeModal(); render();
 }
@@ -13905,8 +14066,8 @@ function toggleSelectMode(){
 }
 async function removeDuplicates(){
   const concerned=Array.from(selectedKeys).filter(k=>{ const g=lastGroups.get(k); return g&&g.length>1; });
-  if(concerned.length===0){ alert('Aucun doublon selectionne.'); return; }
-  if(!confirm('Supprimer 1 exemplaire sur '+concerned.length+' fiche(s) ?')) return;
+  if(concerned.length===0){ toast('Aucun doublon sélectionné.'); return; }
+  if(!await confirmer('Supprimer 1 exemplaire sur '+concerned.length+' fiche(s) ?', {ok: 'Supprimer', danger: true})) return;
   for(const key of concerned){
     const group=lastGroups.get(key),toRemove=group[group.length-1];
     await deleteItemFromDb(toRemove.id); collection=collection.filter(i=>i.id!==toRemove.id);
@@ -13918,14 +14079,14 @@ async function removeDuplicates(){
 async function deleteSelection(){
   if(selectedKeys.size===0) return;
   const toDelete=collection.filter(i=>selectedKeys.has(i.id));
-  if(!confirm('Retirer '+selectedKeys.size+' fiche(s) ?')) return;
+  if(!await confirmer('Retirer '+selectedKeys.size+' fiche(s) ?', {ok: 'Retirer', danger: true})) return;
   await deleteItemsFromDb(toDelete.map(i=>i.id)); collection=collection.filter(i=>!selectedKeys.has(i.id));
   selectionMode=false; selectedKeys=new Set(); lastSelectedKey=null;
   document.getElementById('selectModeBtn').textContent='Sélectionner plusieurs';
   updateSelectionBar(); render();
 }
 function exportCollection(){
-  if(collection.length===0){ alert('Collection vide.'); return; }
+  if(collection.length===0){ toast('Ton rayon est vide.'); return; }
   const blob=new Blob([JSON.stringify(collection,null,2)],{type:'application/json'});
   const url=URL.createObjectURL(blob),a=document.createElement('a');
   a.href=url; a.download='videotheque-'+new Date().toISOString().slice(0,10)+'.json';
@@ -13936,12 +14097,15 @@ async function importCollection(file){
   reader.onload=async e=>{
     let imported;
     try{ imported=JSON.parse(e.target.result); if(!Array.isArray(imported)) throw new Error(); }
-    catch(err){ alert('Fichier invalide.'); return; }
-    const replace=confirm('OK = remplacer. Annuler = ajouter.');
+    catch(err){ toast('Ce fichier n\'est pas une sauvegarde valide.', 'erreur'); return; }
+    const choix=await choisir({titre:'Importer '+imported.length+' film(s)', texte:'« Ajouter » les met à la suite de ton rayon actuel.\n« Remplacer » efface d\'abord tout ton rayon actuel ('+collection.length+' film(s)) : c\'est définitif.',
+      boutons:[{label:'Annuler', valeur:null}, {label:'Remplacer mon rayon', valeur:'remplacer', style:'danger'}, {label:'Ajouter', valeur:'ajouter', style:'principal'}]});
+    if(!choix) return;
+    const replace=choix==='remplacer';
     if(replace){ await deleteItemsFromDb(collection.map(i=>i.id)); collection=[]; }
     const existingIds=new Set(collection.map(i=>i.id));
     for(const it of imported){ const newIt={...it,id:existingIds.has(it.id)?uid():it.id}; collection.push(newIt); await saveItem(newIt); }
-    render(); alert('Import termine : '+imported.length+' titre(s).');
+    render(); toast('Import terminé : '+imported.length+' titre(s).');
   };
   reader.readAsText(file);
 }
@@ -13986,8 +14150,8 @@ async function fetchFirstTmdbMatch(title){
 }
 async function importCsvFile(file){
   const text=await file.text(),rows=parseCsvText(text);
-  if(rows.length===0){ alert('Aucun titre.'); return; }
-  if(!confirm(rows.length+' titre(s). On y va ?')) return;
+  if(rows.length===0){ toast('Aucun titre trouvé dans ce fichier.', 'erreur'); return; }
+  if(!await confirmer(rows.length+' titre(s). On y va ?', {ok: 'Importer'})) return;
   const progress=document.getElementById('importProgress'),fill=document.getElementById('importProgressFill'),txt=document.getElementById('importProgressText');
   progress.style.display='block'; let withPoster=0;
   for(let i=0;i<rows.length;i++){
@@ -13998,7 +14162,7 @@ async function importCsvFile(file){
     collection.push(newIt); await saveItem(newIt); if(tmdb) withPoster++;
     await new Promise(r=>setTimeout(r,250));
   }
-  render(); progress.style.display='none'; alert('Import termine : '+rows.length+' ajout(s), '+withPoster+' avec affiche.');
+  render(); progress.style.display='none'; toast('Import terminé : '+rows.length+' ajout(s), '+withPoster+' avec affiche.');
 }
 function downloadCsvTemplate(){
   const csv="titre,format\nHard Revenge Milly,DVD\nAlien,BLURAY\n";
@@ -14018,7 +14182,7 @@ document.querySelectorAll('.dd-menu button').forEach(btn=>{
 document.addEventListener('click',e=>{ if(!e.target.closest('.dd')) document.querySelectorAll('.dd').forEach(d=>d.removeAttribute('open')); });
 
 function exportCsv(){
-  if(collection.length===0){ alert('Collection vide.'); return; }
+  if(collection.length===0){ toast('Ton rayon est vide.'); return; }
   const rows = [['titre','format','année','vu','emplacement','notes','à l\'échange','à vendre','prix vente']];
   collection.forEach(it=>{
     rows.push([
@@ -14114,11 +14278,11 @@ async function completerCastings(){
 let prixMasseEnCours=false;
 document.getElementById('estimerPrixMasseBtn').addEventListener('click', async ()=>{
   document.querySelectorAll('.dd').forEach(d=>d.removeAttribute('open'));
-  if(prixMasseEnCours){ alert('L\'estimation est déjà en cours.'); return; }
+  if(prixMasseEnCours){ toast('L\'estimation est déjà en cours.'); return; }
   const films = collection.filter(i=>!i.estimatedValue && i.title);
-  if(films.length === 0){ alert('Tous tes films ont déjà une valeur estimée !'); return; }
+  if(films.length === 0){ toast('Tous tes films ont déjà une valeur estimée !'); return; }
   const minutes = Math.max(1, Math.round(films.length*1.5/60));
-  if(!confirm(`${films.length} film(s) sans valeur estimée.\n\nOn va chercher sur eBay le prix d'occasion le plus bas de chacun et le mettre comme valeur. Les valeurs que tu as déjà saisies ne seront pas touchées.\n\nDurée : environ ${minutes} min. Tu peux continuer à utiliser le site pendant ce temps. On y va ?`)) return;
+  if(!await confirmer(`${films.length} film(s) sans valeur estimée.\n\nOn va chercher sur eBay le prix d'occasion le plus bas de chacun et le mettre comme valeur. Les valeurs que tu as déjà saisies ne seront pas touchées.\n\nDurée : environ ${minutes} min. Tu peux continuer à utiliser le site pendant ce temps. On y va ?`, {ok: 'Importer'})) return;
 
   prixMasseEnCours=true;
   const barre=document.createElement('div');
@@ -14142,7 +14306,7 @@ document.getElementById('estimerPrixMasseBtn').addEventListener('click', async (
   barre.remove();
   prixMasseEnCours=false;
   render();
-  alert(`✓ Terminé : ${trouves} film(s) estimé(s) sur ${films.length}.`+(trouves<films.length?`\n\n${films.length-trouves} film(s) n'ont pas été trouvés sur eBay (souvent des éditions rares) : tu peux les estimer à la main.`:''));
+  toast(`✓ Terminé : ${trouves} film(s) estimé(s) sur ${films.length}.`+(trouves<films.length?`\n\n${films.length-trouves} film(s) n'ont pas été trouvés sur eBay (souvent des éditions rares) : tu peux les estimer à la main.`:''));
 });
 document.getElementById('cancelBtn').addEventListener('click',closeModal);
 document.getElementById('saveBtn').addEventListener('click',saveItemModal);
@@ -14623,13 +14787,13 @@ document.getElementById('bloquesListe').addEventListener('click', e => {
 // Renvoie true si le changement a été fait
 async function basculerBlocage(uid, pseudo){
   if(!currentUser || uid === currentUser.id) return false;
-  if(!moderationOk){ alert('Le blocage sera bientôt disponible. En attendant, écris à un administrateur.'); return false; }
+  if(!moderationOk){ toast('Le blocage sera bientôt disponible. En attendant, écris à un administrateur.'); return false; }
   const bloque = estBloque(uid);
-  if(!bloque && !confirm('Bloquer ' + pseudo + ' ?\n\nCe membre ne pourra plus t\'écrire, et tu ne verras plus ses messages, publications ni commentaires.')) return false;
+  if(!bloque && !await confirmer('Bloquer ' + pseudo + ' ?\n\nCe membre ne pourra plus t\'écrire, et tu ne verras plus ses messages, publications ni commentaires.', {ok: 'Bloquer', danger: true})) return false;
   const {error} = bloque
     ? await sb.from('blocages').delete().eq('bloqueur_id', currentUser.id).eq('bloque_id', uid)
     : await sb.from('blocages').insert({bloqueur_id: currentUser.id, bloque_id: uid});
-  if(error){ alert('❌ ' + error.message); return false; }
+  if(error){ toast('❌ ' + error.message); return false; }
   if(bloque) membresBloques.delete(String(uid)); else membresBloques.add(String(uid));
   afficherBloques();
   if(accueilEtat?.items?.length) renderAccueil();
@@ -14711,7 +14875,7 @@ async function remplirNotesVendeurs(conteneur){
 }
 
 async function ouvrirAvis(uid, pseudo, ouvrirFormulaire){
-  if(!avisOk){ alert('Les avis entre membres seront bientôt disponibles.'); return; }
+  if(!avisOk){ toast('Les avis entre membres seront bientôt disponibles.'); return; }
   avisCible = {uid:String(uid), pseudo: pseudo || 'Membre'};
   avisMien = null;
   document.getElementById('avisTitre').textContent = 'Avis sur ' + avisCible.pseudo;
@@ -14725,7 +14889,7 @@ async function ouvrirAvis(uid, pseudo, ouvrirFormulaire){
   const {data, error} = await sb.from('avis_membres').select('id,auteur_id,type,note,film,commentaire,created_at,updated_at')
     .eq('membre_id', avisCible.uid).order('created_at', {ascending:false});
   if(error){
-    if(objetAbsent(error)){ avisOk = false; document.getElementById('overlayAvis').classList.remove('open'); alert('Les avis entre membres seront bientôt disponibles.'); return; }
+    if(objetAbsent(error)){ avisOk = false; document.getElementById('overlayAvis').classList.remove('open'); toast('Les avis entre membres seront bientôt disponibles.'); return; }
     document.getElementById('avisListe').innerHTML = '<div class="hint">Avis indisponibles pour le moment.</div>';
     return;
   }
@@ -14820,9 +14984,9 @@ async function avisEnvoyer(){
   avisApresChangement();
 }
 async function avisRetirer(id){
-  if(!confirm('Retirer cet avis ?')) return;
+  if(!await confirmer('Retirer cet avis ?', {ok: 'Retirer', danger: true})) return;
   const {error} = await sb.from('avis_membres').delete().eq('id', id);
-  if(error){ alert('❌ ' + error.message); return; }
+  if(error){ toast('❌ ' + error.message); return; }
   avisApresChangement();
 }
 document.getElementById('avisEtoiles').addEventListener('click', e => {
@@ -15177,7 +15341,7 @@ async function sagasAjouterWantlist(btn){
   btn.disabled = true; btn.textContent = '…';
   const w = {id: uid(), title: f.titre, tmdbId: String(f.id), posterUrl: f.affiche ? f.affiche.replace('/w185/', '/w500/') : null, year: f.sortie.slice(0, 4), format: ''};
   const {error} = await sb.from('wantlist').insert({id: w.id, user_id: currentUser.id, title: w.title, tmdb_id: w.tmdbId, poster_url: w.posterUrl, year: w.year || null, format: null});
-  if(error){ btn.disabled = false; btn.textContent = '+ Wantlist'; alert('Ajout impossible : ' + error.message); return; }
+  if(error){ btn.disabled = false; btn.textContent = '+ Wantlist'; toast('Ajout impossible : ' + error.message); return; }
   wantlist.push({...w, createdAt: new Date().toISOString()});
   renderWantlist();
   sagasAfficher();
@@ -15872,7 +16036,7 @@ function ouvrirConversationAvec(uid, nom, texte){
 }
 
 // ════════ SCAN DES CODES-BARRES ════════
-// Bouton « 📷 Scanner » du rayon (et lien dans la fenêtre d'ajout) → #scanEcran.
+// Bouton « Scanner » du rayon (et lien dans la fenêtre d'ajout) → #scanEcran.
 // Chaque code lu (appareil photo, photo ou saisie) entre dans un panier (scanPanier, gardé sur
 // l'appareil) puis est cherché : 1) mémoire partagée codes_barres (votes des membres, script
 // 2026-12-01_17) ; 2) fonction « codes-barres » (annonces eBay France, puis UPCitemdb) et
@@ -16184,8 +16348,8 @@ document.getElementById('scanListe').addEventListener('click', e => {
   if(b) scanOuvrirFix(Number(b.closest('[data-i]').dataset.i));
 });
 panierExtrasEcouter('scanListe', () => scanPanier, scanSauver, scanRendre);
-document.getElementById('scanVider').addEventListener('click', () => {
-  if(scanPanier.length && !confirm('Vider la liste des codes scannés ?')) return;
+document.getElementById('scanVider').addEventListener('click', async () => {
+  if(scanPanier.length && !await confirmer('Vider la liste des codes scannés ?', {ok: 'Vider', danger: true})) return;
   scanPanier = []; scanSauver(); scanRendre();
 });
 
@@ -16239,7 +16403,7 @@ document.getElementById('scanFixRecherche').addEventListener('keydown', e => { i
 document.getElementById('scanFixOk').addEventListener('click', () => {
   const p = scanFixListe()[scanFixIdx];
   if(!p) return scanFermerFix();
-  if(!scanFixFilm){ alert('Choisis un film (ou cherche-le).'); return; }
+  if(!scanFixFilm){ toast('Choisis un film (ou cherche-le).'); return; }
   const change = !p.film || p.film.id !== scanFixFilm.id || p.film.type !== scanFixFilm.type;
   p.film = scanFixFilm;
   if(change) p.source = 'manuel';
@@ -16489,7 +16653,7 @@ document.getElementById('scanDepuisAjout').addEventListener('click', e => { e.pr
 document.getElementById('scanVersListe').addEventListener('click', async e => { e.preventDefault(); await scanFermer(); listeOuvrir(); });
 
 // ════════ AJOUTER PLUSIEURS FILMS (liste de titres) ════════
-// Bouton « 📝 Plusieurs films » du rayon (+ liens dans la fenêtre d'ajout et l'écran de scan) → #listeEcran.
+// Bouton « Plusieurs films » du rayon (+ liens dans la fenêtre d'ajout et l'écran de scan) → #listeEcran.
 // Une ligne = un film, avec l'année et le format facultatifs (« Alien 1979 4K »). Chaque ligne est
 // cherchée sur TMDB (listeTrouver) ; le membre coche, corrige (#overlayScanFix, mode « liste »)
 // puis « Ajouter à mon rayon » crée les films (saveItem), comme le scan.
@@ -16614,8 +16778,8 @@ document.getElementById('listeListe').addEventListener('click', e => {
   if(b) scanOuvrirFix(Number(b.closest('[data-i]').dataset.i), 'liste');
 });
 panierExtrasEcouter('listeListe', () => listePanier, listeSauver, listeRendre);
-document.getElementById('listeVider').addEventListener('click', () => {
-  if(listePanier.length && !confirm('Vider la liste des films à ajouter ?')) return;
+document.getElementById('listeVider').addEventListener('click', async () => {
+  if(listePanier.length && !await confirmer('Vider la liste des films à ajouter ?', {ok: 'Vider', danger: true})) return;
   listePanier = []; listeSauver(); listeRendre();
 });
 async function listeAjouterAuRayon(){
@@ -16704,7 +16868,7 @@ async function annonceAdminAppliquer(retirer){
       if(!isFinite(prix) || prix < 0 || prix > 100000){ msg.style.color = '#ff8080'; msg.textContent = 'Prix invalide.'; return; }
     }
   }
-  if(retirer && !confirm('Retirer « ' + it.title + ' » du Market ?\n\nLe film reste dans le rayon du membre.')) return;
+  if(retirer && !await confirmer('Retirer « ' + it.title + ' » du Market ?\n\nLe film reste dans le rayon du membre.', {ok: 'Retirer', danger: true})) return;
   msg.style.color = 'var(--muted)'; msg.textContent = 'Enregistrement...';
   const {error} = await sb.rpc('admin_modifier_annonce', {p_id: String(it.id), p_vente: vente, p_echange: echange, p_prix: prix});
   if(error){
@@ -16739,7 +16903,7 @@ document.getElementById('overlayAnnonceAdmin').addEventListener('click', e => { 
 
 // ── Signaler ──
 function signaler(cibleType, cibleId, membreId, quoi, extrait){
-  if(!moderationOk){ alert('Le signalement sera bientôt disponible. En attendant, écris à un administrateur.'); return; }
+  if(!moderationOk){ toast('Le signalement sera bientôt disponible. En attendant, écris à un administrateur.'); return; }
   signalementEnCours = {cible_type: cibleType, cible_id: String(cibleId), membre_id: membreId || null,
     extrait: extrait ? String(extrait).slice(0, 600) : null};
   document.getElementById('signalerQuoi').textContent = quoi || '';
@@ -16794,8 +16958,8 @@ async function avatarDefautAfficher(){
       + '<button type="button" id="adRetirerBtn">Retirer</button>'
     : '<span>Aucun avatar par défaut' + (count != null ? ' · ' + count + ' membre' + (count > 1 ? 's' : '') + ' sans photo' : '') + '.</span>';
   const retirer = document.getElementById('adRetirerBtn');
-  if(retirer) retirer.addEventListener('click', () => {
-    if(confirm('Retirer l\'avatar par défaut ? Les membres qui l\'ont repasseront à leur initiale.')) avatarDefautEnregistrer('');
+  if(retirer) retirer.addEventListener('click', async () => {
+    if(await confirmer('Retirer l\'avatar par défaut ? Les membres qui l\'ont repasseront à leur initiale.', {ok: 'Retirer', danger: true})) avatarDefautEnregistrer('');
   });
 }
 async function avatarDefautEnregistrer(url){
@@ -16904,17 +17068,17 @@ document.getElementById('modoListe').addEventListener('click', async e => {
   const st = e.target.closest('[data-modo-statut]');
   const sup = e.target.closest('[data-modo-suppr]');
   if(sup){
-    if(!confirm('Supprimer définitivement ce contenu ?')) return;
+    if(!await confirmer('Supprimer définitivement ce contenu ?', {ok: 'Supprimer', danger: true})) return;
     const table = sup.dataset.modoSuppr === 'post' ? 'posts' : 'commentaires';
     const {error} = await sb.from(table).delete().eq('id', sup.dataset.cible);
-    if(error){ alert('❌ ' + error.message); return; }
+    if(error){ toast('❌ ' + error.message); return; }
     await sb.from('signalements').update({statut:'traite'}).eq('id', item.dataset.sid);
     chargerSignalements();
     return;
   }
   if(st){
     const {error} = await sb.from('signalements').update({statut: st.dataset.modoStatut}).eq('id', item.dataset.sid);
-    if(error){ alert('❌ ' + error.message); return; }
+    if(error){ toast('❌ ' + error.message); return; }
     chargerSignalements();
   }
 });
@@ -16936,7 +17100,7 @@ document.getElementById('supprCompteBtn').addEventListener('click', async () => 
     msg.textContent = 'Tape exactement ton pseudo (« ' + pseudo + ' ») pour confirmer.';
     return;
   }
-  if(!confirm('Dernière confirmation : supprimer définitivement ton compte et toutes tes données ?')) return;
+  if(!await confirmer('Dernière confirmation : supprimer définitivement ton compte et toutes tes données ?', {ok: 'Supprimer mon compte', danger: true})) return;
   btn.disabled = true;
   msg.style.color = 'var(--muted)'; msg.textContent = 'Suppression en cours...';
   const {error} = await sb.rpc('supprimer_mon_compte');
@@ -16949,7 +17113,7 @@ document.getElementById('supprCompteBtn').addEventListener('click', async () => 
     return;
   }
   try{ await sb.auth.signOut(); }catch(e){}
-  alert('Ton compte a été supprimé. Merci d\'avoir fait partie de Ma Vidéothèque !');
+  await choisir({titre: 'Ton compte a été supprimé', texte: 'Merci d\'avoir fait partie de Ma Vidéothèque !', boutons: [{label: 'Fermer', valeur: true, style: 'principal'}]});
   location.reload();
 });
 
@@ -17069,7 +17233,7 @@ function bonsPlansWantlistDabord(plans){
 async function loadDeals(){
   chargerBonsPlansWeb();
   const list=document.getElementById('dealsList');
-  list.innerHTML='<p style="color:var(--muted);font-family:Inter,monospace;font-size:13px;padding:8px;">Chargement...</p>';
+  list.innerHTML=squelette('bloc', 4);
   const {data:deals,error}=await sb.from('deals').select('*').order('votes_hot',{ascending:false}).order('created_at',{ascending:false});
   if(deals) _dealsCache=deals;
   if(error||!deals||deals.length===0){
@@ -17127,7 +17291,7 @@ async function loadDeals(){
 }
 
 async function voteDeal(dealId, vote){
-  if(!currentUserId){ alert('Connecte-toi pour voter.'); return; }
+  if(!currentUserId){ toast('Connecte-toi pour voter.'); return; }
 
   // Lire le vote existant
   const {data:existing}=await sb.from('deal_votes').select('vote').eq('deal_id',dealId).eq('user_id',currentUserId).maybeSingle();
@@ -17139,7 +17303,7 @@ async function voteDeal(dealId, vote){
   if(existing){
     // Toujours supprimer l'ancien vote d'abord
     const {error:delErr}=await sb.from('deal_votes').delete().eq('deal_id',dealId).eq('user_id',currentUserId);
-    if(delErr){ alert('❌ Vote impossible : '+delErr.message); return; }
+    if(delErr){ toast('❌ Vote impossible : '+delErr.message); return; }
     // Décrémenter l'ancien compteur
     if(existing.vote==='hot') newHot=Math.max(0,newHot-1);
     else newDead=Math.max(0,newDead-1);
@@ -17147,25 +17311,25 @@ async function voteDeal(dealId, vote){
     if(existing.vote===vote){
       // Même vote → simple annulation, on ne réinsère pas
       const {error:updErr}=await sb.from('deals').update({votes_hot:newHot,votes_dead:newDead}).eq('id',dealId);
-      if(updErr){ alert('❌ Vote impossible : '+updErr.message); return; }
+      if(updErr){ toast('❌ Vote impossible : '+updErr.message); return; }
       loadDeals(); return;
     }
   }
 
   // Insérer le nouveau vote et incrémenter
   const {error:insErr}=await sb.from('deal_votes').insert({deal_id:dealId,user_id:currentUserId,vote});
-  if(insErr){ alert('❌ Vote impossible : '+insErr.message); return; }
+  if(insErr){ toast('❌ Vote impossible : '+insErr.message); return; }
   if(vote==='hot') newHot++;
   else newDead++;
   const {error:updErr2}=await sb.from('deals').update({votes_hot:newHot,votes_dead:newDead}).eq('id',dealId);
-  if(updErr2){ alert('❌ Vote impossible : '+updErr2.message); return; }
+  if(updErr2){ toast('❌ Vote impossible : '+updErr2.message); return; }
   loadDeals();
 }
 
 async function deleteDeal(id){
   const isAdmin=currentProfile?.is_admin||false;
   const msg=isAdmin?'Supprimer ce bon plan (action admin) ?':'Supprimer ce bon plan ?';
-  if(!confirm(msg)) return;
+  if(!await confirmer(msg, {ok: 'Supprimer', danger: true})) return;
   await sb.from('deal_votes').delete().eq('deal_id',id);
   await sb.from('deals').delete().eq('id',id);
   loadDeals();
@@ -17195,7 +17359,7 @@ function openEditDeal(id){
 
 // ── Modal ajout deal ──
 document.getElementById('addDealBtn').addEventListener('click',()=>{
-  if(!currentUserId){ alert('Connecte-toi pour signaler un bon plan.'); return; }
+  if(!currentUserId){ toast('Connecte-toi pour signaler un bon plan.'); return; }
   editingDealId=null; pendingDealPoster=null; pendingDealTmdbId=null;
   ['dealInputTitle','dealInputPrice','dealInputNormal','dealInputUrl'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('dealInputSteelbook').checked=false;
@@ -17221,7 +17385,7 @@ document.getElementById('dealPhotoInput').addEventListener('change',async e=>{
     pendingDealPoster=await envoyerPhoto(dataUrl); pendingDealTmdbId=null;
     document.getElementById('dealPosterPreview').innerHTML=`<img src="${dataUrl}" style="height:110px;border-radius:6px;">`;
     document.getElementById('dealSearchResults').innerHTML='';
-  }catch(err){ alert('Erreur photo.'); }
+  }catch(err){ toast('Erreur photo.'); }
 });
 
 async function searchDealPoster(){
@@ -17275,8 +17439,8 @@ async function loadDealAltPosters(tmdbId){
 document.getElementById('saveDealBtn').addEventListener('click', async()=>{
   const title=document.getElementById('dealInputTitle').value.trim();
   const price=parseFloat(document.getElementById('dealInputPrice').value);
-  if(!title){ alert('Donne un titre.'); return; }
-  if(!price||price<=0){ alert('Indique le prix du deal.'); return; }
+  if(!title){ toast('Donne un titre.'); return; }
+  if(!price||price<=0){ toast('Indique le prix du deal.'); return; }
   const payload={
     title,
     format:document.getElementById('dealInputFormat').value,
@@ -17310,7 +17474,7 @@ document.getElementById('saveDealBtn').addEventListener('click', async()=>{
       }
     }
   }
-  if(error){ alert('Erreur : '+error.message); return; }
+  if(error){ toast('Erreur : '+error.message); return; }
   editingDealId=null;
   document.getElementById('dealOverlay').style.display='none';
   document.body.classList.remove('modal-open');
@@ -19480,7 +19644,7 @@ const AIDE_FICHES = [
         return AIDE_D.aff(x, y, 46, 66, n) + (i === 3 ? AIDE_D.badge(x + 24, y + 56, '?', AIDE_C.jaune, 16) : AIDE_D.badge(x + 30, y + 56, '✓', AIDE_C.vert, 16));
       }).join('')),
     etapes: [
-      `Dans ${aideB('Mon Rayon')}, clique sur ${aideB('📝 Plusieurs films')}.`,
+      `Dans ${aideB('Mon Rayon')}, clique sur ${aideB('Plusieurs films')}.`,
       `Colle ta liste, <b>un titre par ligne</b>. Tu peux ajouter le format et l'année en fin de ligne : « Alien 1979 4K ».`,
       `Clique sur ${aideB('🔍 Chercher ces films')} : les films sûrs sont cochés ✓, les autres sont marqués <b>à vérifier</b> (clique dessus pour choisir le bon).`,
       `Pour chaque film, tu peux cocher 👁️ <b>Vu</b> et écrire une note perso.`,
@@ -19497,7 +19661,7 @@ const AIDE_FICHES = [
       AIDE_D.r(110, 126, 100, 34, {rx: 8, f: '#1c1c2b'}) + AIDE_D.aff(116, 130, 18, 26, 3) + AIDE_D.t(140, 141, 'Blade Runner', {t: 9}) + AIDE_D.t(140, 153, '✓ trouvé', {t: 8.5, c: AIDE_C.vert}) +
       AIDE_D.t(262, 60, 'BIP !', {a: 'middle', t: 16, g: 800, c: AIDE_C.jaune, l: true}) + AIDE_D.t(56, 60, '🔦', {a: 'middle', t: 22}) + AIDE_D.t(56, 84, 'lampe', {a: 'middle', t: 9, c: AIDE_C.gris})),
     etapes: [
-      `Dans ${aideB('Mon Rayon')}, clique sur ${aideB('📷 Scanner')} et autorise la caméra.`,
+      `Dans ${aideB('Mon Rayon')}, clique sur ${aideB('Scanner')} et autorise la caméra.`,
       `Vise le <b>code-barres</b> au dos du boîtier : un bip confirme la lecture. Utilise 🔦 la lampe ou le zoom si besoin.`,
       `Chaque film trouvé entre dans le panier. S'il n'est pas reconnu, choisis-le à la main.`,
       `Vérifie le panier, puis ajoute tout à ton rayon.`
@@ -19585,7 +19749,7 @@ const AIDE_FICHES = [
       'Un format vide ou non reconnu est enregistré en <b>VHS</b> : remplis bien la colonne B.',
       'Le site ne vérifie pas les doublons : n\'importe pas deux fois le même fichier.',
       'Les titres sont cherchés parmi les films : ajoute plutôt les séries à la main.',
-      'Tu veux vérifier chaque film avant de l\'ajouter ? Copie ta colonne de titres dans « 📝 Plusieurs films » : chaque film est contrôlé, et tu peux cocher « Vu ».'
+      'Tu veux vérifier chaque film avant de l\'ajouter ? Copie ta colonne de titres dans « Plusieurs films » : chaque film est contrôlé, et tu peux cocher « Vu ».'
     ],
     action: {label: '📄 Ouvrir le menu d\'import', fn: aideAller('sectionRayon', () => { const m = document.getElementById('moreMenu'); m.open = true; m.scrollIntoView({block: 'center'}); })}},
   {id: 'letterboxd', cat: 'rayon', titre: 'Importer tes notes et avis Letterboxd', resume: 'Tes étoiles, tes dates de visionnage et tes critiques, sur les films de ton rayon.',
@@ -19603,14 +19767,14 @@ const AIDE_FICHES = [
       AIDE_D.btn(196, 142, 100, 'Appliquer à 2 films', AIDE_C.rose, true)),
     etapes: [
       `Sur le <b>site</b> letterboxd.com (l'appli Letterboxd ne le permet pas), connecte-toi et va dans <b>Settings → Data → Export your data</b>. Letterboxd te donne un fichier <b>.zip</b> : inutile de l'ouvrir.`,
-      `Ici, dans ${aideB('Mon Rayon')} → ${aideB('• • •')} → ${aideB('🎬 Mes notes et visionnages')}, clique sur ${aideB('📂 Choisir le fichier d\'export')} et prends ce .zip.`,
+      `Ici, dans ${aideB('Mon Rayon')} → ${aideB('• • •')} → ${aideB('Mes notes et visionnages')}, clique sur ${aideB('📂 Choisir le fichier d\'export')} et prends ce .zip.`,
       `Le site retrouve tes films Letterboxd <b>qui sont dans ton rayon</b> (par titre et année, même quand le titre Letterboxd est en anglais) et les liste avec la ★ note, 👁️ la date de visionnage et 📝 la critique.`,
       `Choisis tes options : « Ne pas changer les notes que j'ai déjà mises sur le site » (coché d'office), et si tu veux « Mettre mes critiques dans Mon avis public » (seulement là où il est vide).`,
       `Vérifie la liste : les films marqués ⚠️ (plusieurs films possibles dans ton rayon) sont décochés, coche-les si c'est le bon. Puis clique sur ${aideB('Appliquer à … films')}.`
     ],
     astuces: [
       'Rien n\'est ajouté à ton rayon : seuls les films que tu possèdes déjà reçoivent tes notes. Les films vus sur Letterboxd mais absents de ton rayon sont listés en bas de la fenêtre.',
-      'Tu possèdes certains de ces films ? Ajoute-les (par exemple avec « 📝 Plusieurs films »), puis refais l\'import : les films déjà à jour sont ignorés.',
+      'Tu possèdes certains de ces films ? Ajoute-les (par exemple avec « Plusieurs films »), puis refais l\'import : les films déjà à jour sont ignorés.',
       'Les critiques mises dans « Mon avis public » sont visibles par tous et apparaissent dans l\'accueil.',
       'Une date de visionnage n\'est remplacée que si celle de Letterboxd est plus récente. Refais l\'import de temps en temps pour reprendre tes derniers films vus.'
     ],
