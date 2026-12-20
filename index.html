@@ -4800,6 +4800,7 @@ async function onLogin(user){
   updateMsgBadge((unread||[]).length);
 }
 function onLogout(){
+  rayonCacheVider(); // ordinateur partagé : les rayons gardés sur l'appareil partent avec la session
   document.getElementById("installBandeau")?.classList.remove("visible");
   document.getElementById("pleinEcranBandeau")?.classList.remove("visible");
   if(document.getElementById("scanEcran")?.classList.contains("ouvert")) scanFermer();
@@ -5199,9 +5200,70 @@ async function lireTout(requete, cle='id'){
   }
   return {data:tout,error:null};
 }
+// ===== Cache des rayons sur l'appareil (économie de trafic Supabase) =====
+// Chaque rayon lu (le mien, celui d'un membre) est gardé dans IndexedDB. À la lecture suivante, on ne demande
+// que « id + cache_le » de chaque film (~50 octets), puis seulement les films nouveaux ou modifiés.
+// La base met cache_le à jour à CHAQUE ajout ou modification (déclencheur) : script supabase/2026-12-20_44_cache_des_rayons.sql,
+// détecté par la fonction collection_cache_version(). Sans lui, lecture complète comme avant.
+// Changer RAYON_CACHE_VERSION (nouvelle colonne dans « collection »…) jette les anciennes copies.
+const RAYON_CACHE_VERSION = 1;
+let rayonCacheDb = null, rayonCacheActif = null;
+function rayonCacheOuvrir(){
+  if(!rayonCacheDb) rayonCacheDb = new Promise((ok, ko)=>{
+    const req = indexedDB.open('mavideotheque-cache', 1);
+    req.onupgradeneeded = ()=> req.result.createObjectStore('rayons');
+    req.onsuccess = ()=> ok(req.result);
+    req.onerror = ()=> ko(req.error);
+  }).catch(e=>{ rayonCacheDb = null; throw e; });
+  return rayonCacheDb;
+}
+function rayonCacheAction(mode, faire){
+  return rayonCacheOuvrir().then(db=>new Promise(ok=>{
+    const t = db.transaction('rayons', mode), r = faire(t.objectStore('rayons'));
+    t.oncomplete = ()=> ok(r.result ?? null); t.onerror = t.onabort = ()=> ok(null);
+  })).catch(()=>null);
+}
+const rayonCacheLire = cle => rayonCacheAction('readonly', s=>s.get(cle));
+const rayonCacheEcrire = (cle, val) => rayonCacheAction('readwrite', s=>s.put(val, cle));
+const rayonCacheVider = () => rayonCacheAction('readwrite', s=>s.clear());
+async function rayonCacheDisponible(){
+  if(rayonCacheActif !== null) return rayonCacheActif;
+  if(!window.indexedDB) return rayonCacheActif = false;
+  if(localStorage.getItem('rayonCacheOk') === '1') return rayonCacheActif = true;
+  const {data, error} = await sb.rpc('collection_cache_version');
+  rayonCacheActif = !error && data >= 1;
+  if(rayonCacheActif) try{ localStorage.setItem('rayonCacheOk', '1'); }catch(e){}
+  return rayonCacheActif;
+}
+// Tout le rayon d'un membre, comme lireTout(…select('*').eq('user_id', userId)) : {data, error}
+async function lireRayon(userId){
+  const complet = async cle => {
+    const r = await lireTout(()=>sb.from('collection').select('*').eq('user_id', userId));
+    if(cle && !r.error) rayonCacheEcrire(cle, {v: RAYON_CACHE_VERSION, lignes: r.data});
+    return r;
+  };
+  if(!currentUser || !(await rayonCacheDisponible().catch(()=>false))) return complet(null);
+  const cle = currentUser.id + ':' + userId;
+  const cache = await rayonCacheLire(cle);
+  if(!cache || cache.v !== RAYON_CACHE_VERSION || !Array.isArray(cache.lignes)) return complet(cle);
+  const {data:index, error} = await lireTout(()=>sb.from('collection').select('id,cache_le').eq('user_id', userId));
+  if(error) return complet(cle);
+  const anciens = new Map(cache.lignes.map(l=>[l.id, l]));
+  const aLire = index.filter(x=>{ const a = anciens.get(x.id); return !a || !x.cache_le || a.cache_le !== x.cache_le; }).map(x=>x.id);
+  if(aLire.length > 300 && aLire.length > index.length/2) return complet(cle); // presque tout a changé
+  const nouvelles = new Map();
+  for(let i=0; i<aLire.length; i+=100){
+    const {data, error:e} = await sb.from('collection').select('*').in('id', aLire.slice(i, i+100));
+    if(e) return complet(cle);
+    (data||[]).forEach(l=>nouvelles.set(l.id, l));
+  }
+  const lignes = index.map(x=>nouvelles.get(x.id) || anciens.get(x.id)).filter(Boolean);
+  if(aLire.length || lignes.length !== cache.lignes.length) rayonCacheEcrire(cle, {v: RAYON_CACHE_VERSION, lignes});
+  return {data: lignes, error: null};
+}
 async function loadCollection(){
   const [{data, error:colErr}, {data:prets, error:pretsErr}] = await Promise.all([
-    lireTout(()=>sb.from('collection').select('*').eq('user_id',currentUser.id)),
+    lireRayon(currentUser.id),
     lireTout(()=>sb.from('collection_prets').select('collection_id,loaned_to,loaned_at'), 'collection_id'),
     verifierVisionnage()
   ]);
@@ -12841,7 +12903,7 @@ async function openMemberCollection(userId, username, onClose){
   document.getElementById('memberCritiquesBtn').style.display = 'none';
   document.getElementById('memberLetterboxd').style.display = 'none';
 
-  const {data} = await lireTout(()=>sb.from('collection').select('*').eq('user_id',userId));
+  const {data} = await lireRayon(userId);
   if(jeton !== memberFicheJeton) return;
   const allItems=(data||[]).map(fromRow).sort((a,b)=>a.title.localeCompare(b.title));
   const nbVus = allItems.filter(i=>i.watched).length, nbMarche = allItems.filter(i=>i.forSale||i.forTrade).length;
@@ -16669,19 +16731,29 @@ document.querySelectorAll('.deals-filtre').forEach(b=>b.addEventListener('click'
   document.getElementById('sectionDeals').dataset.filtre=b.dataset.filtre;
 }));
 // ── Bons plans repérés sur le web (Dealabs, via la fonction relais « bons-plans-web ») ──
+// La fonction ne relit Dealabs que toutes les 30 min : la liste est gardée 30 min sur l'appareil
+// (localStorage bonsPlansWeb), d'une visite à l'autre, pour ne pas retélécharger ~400 bons plans.
+const BONS_PLANS_WEB_GARDE=30*60*1000;
 let bonsPlansWebCharges=0;
 async function chargerBonsPlansWeb(){
   const box=document.getElementById('dealsWeb');
   if(!box) return;
-  if(Date.now()-bonsPlansWebCharges<5*60*1000 && box.dataset.ok) return; // déjà à jour
-  box.innerHTML='<div class="deals-web-tete"><span class="deals-web-titre">🌐 Repérés sur le web</span><span class="deals-web-src">chargement…</span></div>';
-  let plans=null;
+  if(Date.now()-bonsPlansWebCharges<BONS_PLANS_WEB_GARDE && box.dataset.ok) return; // déjà à jour
+  let plans=null, chargesLe=Date.now();
   try{
-    const {data,error}=await sb.functions.invoke('bons-plans-web',{body:{}});
-    if(!error && data && Array.isArray(data.plans)) plans=data.plans;
+    const c=JSON.parse(localStorage.getItem('bonsPlansWeb')||'null');
+    if(c && Array.isArray(c.plans) && Date.now()-c.le<BONS_PLANS_WEB_GARDE){ plans=c.plans; chargesLe=c.le; }
   }catch(e){}
+  if(!plans){
+    box.innerHTML='<div class="deals-web-tete"><span class="deals-web-titre">🌐 Repérés sur le web</span><span class="deals-web-src">chargement…</span></div>';
+    try{
+      const {data,error}=await sb.functions.invoke('bons-plans-web',{body:{}});
+      if(!error && data && Array.isArray(data.plans)) plans=data.plans;
+    }catch(e){}
+    if(plans) try{ localStorage.setItem('bonsPlansWeb', JSON.stringify({le:chargesLe, plans})); }catch(e){} // appareil plein : tant pis
+  }
   if(!plans){ box.innerHTML=''; delete box.dataset.ok; return; } // fonction absente ou en panne : on n'affiche rien
-  bonsPlansWebCharges=Date.now(); box.dataset.ok='1';
+  bonsPlansWebCharges=chargesLe; box.dataset.ok='1';
   if(!plans.length){ box.innerHTML=''; return; }
   const ilYa=d=>{ const h=Math.floor((Date.now()-new Date(d).getTime())/3600000); if(isNaN(h)) return ''; if(h<1) return 'à l\'instant'; if(h<24) return 'il y a '+h+' h'; const j=Math.floor(h/24); return 'il y a '+j+' j'; };
   box.innerHTML='<div class="deals-web-tete"><span class="deals-web-titre">🌐 Repérés sur le web</span>'
