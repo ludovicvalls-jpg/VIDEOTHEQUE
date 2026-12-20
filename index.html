@@ -2382,6 +2382,88 @@ try{
     .pod-logo{width:72px;height:72px;}
     .pod-nom{font-size:23px;}
   }
+
+  /* ── AIDE (#sectionAide) : mode d'emploi illustré, construit par aideAfficher() ── */
+  .aide-wrap{max-width:1040px;margin:0 auto;padding:26px 16px 60px;font-family:'Inter',sans-serif;}
+  .aide-hero{text-align:center;margin-bottom:22px;}
+  .aide-hero h2{font-family:'Bebas Neue',sans-serif;font-size:44px;letter-spacing:3px;margin:0;color:#fff;
+    text-shadow:0 0 6px var(--pink),0 0 18px rgba(255,46,136,.6);}
+  .aide-hero p{color:var(--muted);font-size:14px;margin:4px 0 16px;}
+  .aide-recherche{position:relative;max-width:460px;margin:0 auto;}
+  .aide-recherche input{width:100%;box-sizing:border-box;background:var(--card);border:1px solid var(--card-border);border-radius:24px;
+    padding:12px 18px 12px 42px;color:var(--text);font-size:15px;font-family:inherit;outline:none;transition:border-color .15s,box-shadow .15s;}
+  .aide-recherche input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(46,230,255,.15);}
+  .aide-recherche svg{position:absolute;left:15px;top:50%;transform:translateY(-50%);width:17px;height:17px;stroke:var(--muted);fill:none;stroke-width:2;}
+  .aide-depart{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 26px;}
+  .aide-depart button{display:flex;gap:10px;align-items:center;text-align:left;background:linear-gradient(135deg,rgba(255,46,136,.12),rgba(46,230,255,.08));
+    border:1px solid var(--card-border);border-radius:12px;padding:12px;color:var(--text);cursor:pointer;font-family:inherit;transition:border-color .15s,transform .15s;}
+  .aide-depart button:hover{border-color:var(--pink);transform:translateY(-2px);}
+  .aide-depart b{flex-shrink:0;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    background:var(--pink);color:#0d0d14;font-size:15px;box-shadow:0 0 10px rgba(255,46,136,.6);}
+  .aide-depart span{font-size:13px;line-height:1.3;}
+  .aide-depart small{display:block;color:var(--muted);font-size:11px;margin-top:2px;}
+  .aide-depart-titre{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:1.5px;color:var(--cyan);margin:0 0 8px;}
+  .aide-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 24px;}
+  .aide-chips button{background:transparent;border:1px solid var(--card-border);color:var(--text);border-radius:18px;padding:7px 14px;
+    font-size:13px;cursor:pointer;font-family:inherit;transition:all .15s;}
+  .aide-chips button:hover{border-color:var(--a,var(--cyan));}
+  .aide-chips button.actif{background:var(--a,var(--cyan));border-color:var(--a,var(--cyan));color:#0d0d14;font-weight:700;box-shadow:0 0 12px var(--a,var(--cyan));}
+  .aide-cat{margin-bottom:30px;}
+  .aide-cat-titre{display:flex;align-items:center;gap:10px;font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:1.5px;margin:0 0 12px;color:var(--a);}
+  .aide-cat-titre::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--a),transparent);opacity:.5;}
+  .aide-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;}
+  .aide-carte{background:var(--card);border:1px solid var(--card-border);border-radius:14px;overflow:hidden;cursor:pointer;text-align:left;
+    padding:0;color:var(--text);font-family:inherit;display:flex;flex-direction:column;transition:border-color .18s,transform .18s,box-shadow .18s;}
+  .aide-carte:hover,.aide-carte:focus-visible{border-color:var(--a);transform:translateY(-3px);box-shadow:0 6px 22px -8px var(--a);outline:none;}
+  .aide-carte .aide-svg{display:block;width:100%;height:auto;border-bottom:1px solid var(--card-border);}
+  .aide-carte-texte{padding:11px 13px 14px;}
+  .aide-carte-texte b{display:block;font-size:14.5px;margin-bottom:3px;}
+  .aide-carte-texte span{font-size:12.5px;color:var(--muted);line-height:1.4;}
+  .aide-vide{text-align:center;color:var(--muted);padding:40px 0;font-size:14px;}
+  .aide-retour{background:none;border:none;color:var(--cyan);font-size:14px;cursor:pointer;padding:4px 0;margin-bottom:12px;font-family:inherit;}
+  .aide-retour:hover{text-decoration:underline;}
+  .aide-detail{background:var(--card);border:1px solid var(--card-border);border-radius:18px;padding:22px;box-shadow:0 0 0 1px rgba(255,255,255,.02),0 10px 40px -20px var(--a);}
+  .aide-tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--a);border:1px solid var(--a);border-radius:12px;padding:3px 10px;}
+  .aide-detail h3{font-family:'Bebas Neue',sans-serif;font-size:34px;letter-spacing:1.5px;margin:8px 0 2px;color:#fff;}
+  .aide-detail-resume{color:var(--muted);font-size:14px;margin:0 0 18px;line-height:1.5;}
+  .aide-detail-corps{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;align-items:start;}
+  .aide-detail-illus .aide-svg{width:100%;height:auto;border-radius:14px;border:1px solid var(--card-border);box-shadow:0 0 30px -12px var(--a);}
+  .aide-etapes{list-style:none;counter-reset:etape;margin:0;padding:0;}
+  .aide-etapes li{counter-increment:etape;position:relative;padding:2px 0 14px 42px;font-size:14px;line-height:1.55;}
+  .aide-etapes li::before{content:counter(etape);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;
+    background:var(--a);color:#0d0d14;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 10px var(--a);}
+  .aide-etapes li:not(:last-child)::after{content:'';position:absolute;left:13.5px;top:32px;bottom:4px;width:1px;background:var(--card-border);}
+  .aide-b{display:inline-block;background:#0d0d14;border:1px solid var(--card-border);border-radius:6px;padding:0 7px;font-weight:600;font-size:13px;white-space:nowrap;color:#fff;}
+  .aide-astuces{margin-top:18px;background:rgba(255,210,63,.06);border:1px dashed rgba(255,210,63,.4);border-radius:12px;padding:12px 14px;}
+  .aide-astuces p{margin:0 0 6px;font-size:13px;line-height:1.5;color:var(--text);}
+  .aide-astuces p:last-child{margin-bottom:0;}
+  .aide-astuces-titre{font-weight:700;color:#ffd23f;font-size:13px;margin-bottom:6px;}
+  .aide-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;}
+  .aide-aller{background:var(--a);color:#0d0d14;border:none;border-radius:22px;padding:11px 20px;font-weight:800;font-size:14px;cursor:pointer;
+    font-family:inherit;box-shadow:0 0 16px -2px var(--a);transition:transform .15s;}
+  .aide-aller:hover{transform:scale(1.04);}
+  .aide-nav{display:flex;justify-content:space-between;gap:10px;margin-top:18px;}
+  .aide-nav button{flex:1;max-width:48%;background:transparent;border:1px solid var(--card-border);border-radius:12px;padding:10px 12px;
+    color:var(--text);cursor:pointer;font-family:inherit;font-size:13px;text-align:left;transition:border-color .15s;}
+  .aide-nav button:hover{border-color:var(--a);}
+  .aide-nav button small{display:block;color:var(--muted);font-size:11px;}
+  .aide-nav .suivant{text-align:right;margin-left:auto;}
+  @media(max-width:760px){
+    .aide-detail-corps{grid-template-columns:1fr;gap:16px;}
+    .aide-depart{grid-template-columns:1fr 1fr;}
+  }
+  @media(max-width:599px){
+    .aide-wrap{padding:18px 12px 40px;}
+    .aide-hero h2{font-size:36px;}
+    .aide-grille{grid-template-columns:1fr 1fr;gap:10px;}
+    .aide-carte-texte{padding:9px 10px 11px;}
+    .aide-carte-texte b{font-size:13px;}
+    .aide-carte-texte span{font-size:11.5px;}
+    .aide-detail{padding:16px;border-radius:14px;}
+    .aide-detail h3{font-size:28px;}
+    .aide-chips{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;padding-bottom:4px;scrollbar-width:none;}
+    .aide-chips button{flex-shrink:0;}
+  }
 </style>
 </head>
 <body>
@@ -2494,6 +2576,7 @@ try{
         <div class="hamburger-item nav-mobile-item" data-section="sectionExtras">Les Extras<span class="flashback-point" title="Nouveau Flashback"></span></div>
         <div class="hamburger-item nav-mobile-item" data-section="sectionDeals">Bons Plans</div>
         <div class="hamburger-item nav-mobile-item" data-section="sectionAlbum">Album</div>
+        <div class="hamburger-item nav-mobile-item" data-section="sectionAide">❓ Aide</div>
         <div class="hamburger-item" id="menuProfil">Mon Profil</div>
         <div class="hamburger-item" id="menuStats">Mes Stats</div>
         <div class="hamburger-item" id="menuInstaller" style="display:none;">📲 Installer l'appli</div>
@@ -4311,13 +4394,29 @@ try{
 </div>
 
 
+<!-- SECTION AIDE : mode d'emploi illustré (contenu dans AIDE_FICHES, dessiné par aideAfficher) -->
+<div class="section" id="sectionAide">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <linearGradient id="aideFond" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b1b2c"/><stop offset="1" stop-color="#0d0d14"/></linearGradient>
+      <linearGradient id="aideAff1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff2e88"/><stop offset="1" stop-color="#5a1aa8"/></linearGradient>
+      <linearGradient id="aideAff2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2ee6ff"/><stop offset="1" stop-color="#1a3aa8"/></linearGradient>
+      <linearGradient id="aideAff3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd23f"/><stop offset="1" stop-color="#d1432b"/></linearGradient>
+      <linearGradient id="aideAff4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3ddc84"/><stop offset="1" stop-color="#0f6a7a"/></linearGradient>
+      <filter id="aideLueur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.2" result="f"/><feMerge><feMergeNode in="f"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    </defs>
+  </svg>
+  <div class="aide-wrap" id="aideWrap"></div>
+</div>
+
 <!-- FOOTER -->
 <footer class="site-footer">
   Ma Vidéothèque — Plateforme communautaire de collectionneurs &nbsp;·&nbsp;
   <a onclick="openCGU()">Conditions Générales d'Utilisation</a> &nbsp;·&nbsp;
   <a onclick="ouvrirPageLegale('confidOverlay')">Confidentialité</a> &nbsp;·&nbsp;
   <a onclick="ouvrirPageLegale('mentionsOverlay')">Mentions légales</a> &nbsp;·&nbsp;
-  <a href="https://www.instagram.com/mavideothequefr/" target="_blank" rel="noopener">📸 Instagram</a>
+  <a href="https://www.instagram.com/mavideothequefr/" target="_blank" rel="noopener">📸 Instagram</a> &nbsp;·&nbsp;
+  <a onclick="showSection('sectionAide')">❓ Aide</a>
   <div class="tmdb-mention">Données et images de films fournies par <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>. Ce site utilise l'API TMDB mais n'est ni approuvé ni certifié par TMDB.</div>
 </footer>
 
@@ -5528,6 +5627,7 @@ function showSection(section, pushHistory=true){
   if(section==='sectionDeals') loadDeals();
   if(section==='sectionAlbum') loadAlbum();
   if(section==='sectionActus') afficherActusExtras();
+  if(section==='sectionAide') aideEntrer();
   // MARKET s'ouvre toujours sur l'onglet Ventes (sauf retour arrière / retour depuis « Tous les titres »)
   if(section==='sectionWantlist' && pushHistory){ const b=document.querySelector('.market-subtab[data-markettab="sale"]'); if(b) b.click(); }
   if(pushHistory) history.pushState({section}, '', '#'+section);
@@ -13685,24 +13785,27 @@ function normalizeFormat(raw){
   if(v.includes('DVD')) return 'DVD';
   return 'VHS';
 }
-function parseCsvLine(line){
+function parseCsvLine(line, sep=','){
   const result=[]; let cur='',inQuotes=false;
   for(let i=0;i<line.length;i++){
     const c=line[i];
     if(c==='"') inQuotes=!inQuotes;
-    else if(c===','&&!inQuotes){ result.push(cur); cur=''; }
+    else if(c===sep&&!inQuotes){ result.push(cur); cur=''; }
     else cur+=c;
   }
   result.push(cur); return result.map(s=>s.trim().replace(/^"|"$/g,''));
 }
 function parseCsvText(text){
-  const lines=text.split(/\r?\n/).filter(l=>l.trim()!=='');
+  const lines=text.replace(/^\uFEFF/,'').split(/\r?\n/).filter(l=>l.trim()!=='');
   if(lines.length===0) return [];
+  // Séparateur : la virgule, sauf si la 1re ligne a plus de points-virgules (Excel en français) ou de tabulations
+  const compte=c=>lines[0].split(c).length-1;
+  const sep=[';','\t'].find(c=>compte(c)>compte(','))||',';
   let start=0;
-  const first=parseCsvLine(lines[0]).map(s=>s.toLowerCase());
+  const first=parseCsvLine(lines[0],sep).map(s=>s.toLowerCase());
   if(first[0]&&(first[0].includes('titre')||first[0].includes('title'))) start=1;
   const rows=[];
-  for(let i=start;i<lines.length;i++){ const cols=parseCsvLine(lines[i]),title=cols[0]?cols[0].trim():''; if(!title) continue; rows.push({title,format:normalizeFormat(cols[1])}); }
+  for(let i=start;i<lines.length;i++){ const cols=parseCsvLine(lines[i],sep),title=cols[0]?cols[0].trim():''; if(!title) continue; rows.push({title,format:normalizeFormat(cols[1])}); }
   return rows;
 }
 async function fetchFirstTmdbMatch(title){
@@ -18891,6 +18994,666 @@ function cardAdminModifier(card){
   cardAdminUpdatePreview();
   document.getElementById('cadmOnglets').scrollIntoView({behavior:'smooth', block:'start'});
 }
+
+// ══════════════════════════════════════════════════════════════════════════
+// AIDE (#sectionAide) : mode d'emploi illustré du site
+// ══════════════════════════════════════════════════════════════════════════
+// Une fiche = {id, cat, titre, resume, illus (dessin SVG), etapes, astuces, action}.
+// Les dessins sont faits à la main avec les petites briques AIDE_D.* (rien à charger, aucune
+// donnée de membre). Une fonction du site qui change de nom doit être changée dans « action ».
+// aideOuvrir('id') ouvre une fiche depuis n'importe où (ex. un futur bouton « ? »).
+const AIDE_C = {rose:'#ff2e88', cyan:'#2ee6ff', jaune:'#ffd23f', orange:'#ff8a3d', violet:'#b26bff', vert:'#3ddc84',
+  rouge:'#ff4757', blanc:'#f0eee6', gris:'#8a8a9a', fond:'#14141f', bord:'#2e2e3e', noir:'#0d0d14'};
+const AIDE_D = {
+  svg: c => `<svg class="aide-svg" viewBox="0 0 320 180" aria-hidden="true" focusable="false"><rect width="320" height="180" rx="14" fill="url(#aideFond)"/><g font-family="Inter,sans-serif">${c}</g></svg>`,
+  t: (x, y, s, o = {}) => `<text x="${x}" y="${y}" font-size="${o.t || 11}" fill="${o.c || AIDE_C.blanc}" font-weight="${o.g || 600}" text-anchor="${o.a || 'start'}"${o.l ? ' filter="url(#aideLueur)"' : ''}${o.op ? ` opacity="${o.op}"` : ''}>${s}</text>`,
+  r: (x, y, w, h, o = {}) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${o.rx ?? 6}" fill="${o.f || AIDE_C.fond}" stroke="${o.s || AIDE_C.bord}" stroke-width="${o.sw || 1.2}"${o.l ? ' filter="url(#aideLueur)"' : ''}${o.d ? ` stroke-dasharray="${o.d}"` : ''}${o.op ? ` opacity="${o.op}"` : ''}/>`,
+  aff: (x, y, w, h, n = 1) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="url(#aideAff${n})"/><rect x="${x + w * .15}" y="${y + h * .72}" width="${w * .7}" height="${Math.max(2, h * .05)}" rx="1" fill="#fff" opacity=".55"/><circle cx="${x + w / 2}" cy="${y + h * .38}" r="${w * .18}" fill="#fff" opacity=".18"/>`,
+  btn: (x, y, w, s, c, plein, h = 20) => AIDE_D.r(x, y, w, h, {rx: h / 2, f: plein ? c : 'none', s: c, l: true}) + AIDE_D.t(x + w / 2, y + h / 2 + (h < 16 ? 3 : 3.5), s, {a: 'middle', c: plein ? AIDE_C.noir : c, t: h < 16 ? 8 : 10, g: 700}),
+  lignes: (x, y, w, n, c = AIDE_C.bord, pas = 10) => Array.from({length: n}, (_, i) => `<rect x="${x}" y="${y + i * pas}" width="${w * (i === n - 1 ? .6 : 1 - (i % 3) * .1)}" height="5" rx="2.5" fill="${c}"/>`).join(''),
+  etoile: (cx, cy, r, c = AIDE_C.jaune, demi) => {
+    const p = Array.from({length: 10}, (_, i) => { const a = Math.PI / 5 * i - Math.PI / 2, k = i % 2 ? r * .45 : r; return (cx + k * Math.cos(a)).toFixed(1) + ',' + (cy + k * Math.sin(a)).toFixed(1); }).join(' ');
+    if(!demi) return `<polygon points="${p}" fill="${c}" filter="url(#aideLueur)"/>`;
+    return `<polygon points="${p}" fill="none" stroke="${c}" stroke-width="1"/><clipPath id="aideDemi${cx}"><rect x="${cx - r}" y="${cy - r}" width="${r}" height="${r * 2}"/></clipPath><polygon points="${p}" fill="${c}" clip-path="url(#aideDemi${cx})"/>`;
+  },
+  etoiles: (x, y, n, r = 7, c = AIDE_C.jaune) => Array.from({length: 5}, (_, i) => i < Math.floor(n) ? AIDE_D.etoile(x + i * r * 2.3, y, r, c)
+    : i < n ? AIDE_D.etoile(x + i * r * 2.3, y, r, c, true) : `<polygon points="${Array.from({length: 10}, (_, k) => { const a = Math.PI / 5 * k - Math.PI / 2, q = k % 2 ? r * .45 : r; return (x + i * r * 2.3 + q * Math.cos(a)).toFixed(1) + ',' + (y + q * Math.sin(a)).toFixed(1); }).join(' ')}" fill="none" stroke="${c}" stroke-width="1" opacity=".6"/>`).join(''),
+  curseur: (x, y) => `<circle cx="${x}" cy="${y}" r="9" fill="none" stroke="#fff" stroke-width="1" opacity=".5"/><circle cx="${x}" cy="${y}" r="15" fill="none" stroke="#fff" stroke-width=".8" opacity=".25"/><path d="M${x} ${y}l0 17 4.6-4.2 3.1 6.6 2.8-1.3-3.1-6.5 6.2-.4z" fill="#fff" stroke="${AIDE_C.noir}" stroke-width="1.2" stroke-linejoin="round"/>`,
+  cloche: (x, y, c = AIDE_C.cyan, nb) => `<path d="M${x - 12} ${y + 8}v-9a12 12 0 0 1 24 0v9l3 4h-30z" fill="none" stroke="${c}" stroke-width="2.2" stroke-linejoin="round" filter="url(#aideLueur)"/><path d="M${x - 4} ${y + 15}a4 4 0 0 0 8 0" fill="none" stroke="${c}" stroke-width="2.2"/>` + (nb ? `<circle cx="${x + 12}" cy="${y - 12}" r="8" fill="${AIDE_C.rose}" filter="url(#aideLueur)"/>` + AIDE_D.t(x + 12, y - 8.5, nb, {a: 'middle', t: 10, g: 800, c: '#fff'}) : ''),
+  tel: (x, y, w, h) => AIDE_D.r(x, y, w, h, {rx: 14, f: '#0f0f18', s: '#41415a', sw: 2}) + `<rect x="${x + w / 2 - 12}" y="${y + 5}" width="24" height="4" rx="2" fill="#41415a"/>`,
+  num: (x, y, n, c) => `<circle cx="${x}" cy="${y}" r="8" fill="${c}" filter="url(#aideLueur)"/>` + AIDE_D.t(x, y + 3.5, n, {a: 'middle', t: 10, g: 800, c: AIDE_C.noir}),
+  badge: (x, y, s, c, w) => AIDE_D.r(x, y, w || s.length * 6 + 10, 14, {rx: 4, f: c, s: c}) + AIDE_D.t(x + (w || s.length * 6 + 10) / 2, y + 10, s, {a: 'middle', t: 8.5, g: 800, c: AIDE_C.noir}),
+  rond: (x, y, r, c, s) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"${s ? ` stroke="${s}" stroke-width="1.5"` : ''}/>`,
+  bulle: (x, y, w, h, c, droite) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="9" fill="${c}" opacity=".9"/><path d="${droite ? `M${x + w - 14} ${y + h - 1}l10 7-2-7z` : `M${x + 4} ${y + h - 1}l-2 7 10-7z`}" fill="${c}" opacity=".9"/>`,
+  fleche: (x1, y1, x2, y2, c = AIDE_C.gris) => `<path d="M${x1} ${y1}Q${(x1 + x2) / 2} ${Math.min(y1, y2) - 18} ${x2} ${y2}" fill="none" stroke="${c}" stroke-width="1.6" stroke-dasharray="4 3"/><circle cx="${x2}" cy="${y2}" r="2.6" fill="${c}"/>`,
+  coeur: (x, y, s, c = AIDE_C.rose) => `<path d="M${x} ${y + s * .9}C${x - s * 1.4} ${y}, ${x - s * .7} ${y - s * .9}, ${x} ${y - s * .2}C${x + s * .7} ${y - s * .9}, ${x + s * 1.4} ${y}, ${x} ${y + s * .9}z" fill="${c}" filter="url(#aideLueur)"/>`
+};
+const AIDE_CATS = [
+  {id: 'debut', nom: '🚀 Bien démarrer', c: AIDE_C.cyan},
+  {id: 'rayon', nom: '🎞️ Mon rayon', c: AIDE_C.rose},
+  {id: 'market', nom: '💰 Market & wantlist', c: AIDE_C.jaune},
+  {id: 'deals', nom: '🔥 Bons plans', c: AIDE_C.orange},
+  {id: 'commu', nom: '💬 Communauté', c: AIDE_C.violet},
+  {id: 'extras', nom: '🎁 Les Extras', c: AIDE_C.vert}
+];
+const aideB = s => `<span class="aide-b">${s}</span>`;           // libellé d'un bouton du site
+const aideAller = (section, puis) => () => { showSection(section); if(puis) setTimeout(puis, 60); };
+const aideExtras = id => () => { showSection('sectionExtras'); showExtrasSection(id); };
+const AIDE_FICHES = [
+  // ───────── BIEN DÉMARRER ─────────
+  {id: 'reperer', cat: 'debut', titre: 'Se repérer sur le site', resume: 'Les menus, les icônes du haut et la barre du bas sur téléphone.',
+    illus: () => AIDE_D.svg(
+      AIDE_D.r(14, 22, 176, 132, {rx: 8}) + AIDE_D.r(14, 22, 176, 18, {rx: 8, f: '#1c1c2b'}) +
+      AIDE_D.btn(20, 25, 40, 'Accueil', AIDE_C.rose, true, 12) +
+      [['Rayon', 64], ['Market', 98], ['Extras', 136]].map(([s, x]) => AIDE_D.t(x, 34, s, {t: 8, c: AIDE_C.gris})).join('') +
+      [0, 1, 2, 3, 4].map(i => AIDE_D.aff(24 + i * 32, 50, 26, 38, i % 4 + 1)).join('') +
+      [0, 1, 2, 3, 4].map(i => AIDE_D.aff(24 + i * 32, 96, 26, 38, (i + 2) % 4 + 1)).join('') +
+      AIDE_D.t(102, 168, 'Ordinateur : menu en haut', {a: 'middle', t: 9.5, c: AIDE_C.gris}) +
+      AIDE_D.tel(214, 12, 92, 156) + AIDE_D.lignes(224, 30, 72, 2, AIDE_C.bord) +
+      [0, 1].map(i => AIDE_D.aff(224 + i * 38, 54, 32, 46, i + 1)).join('') +
+      AIDE_D.r(218, 138, 84, 24, {rx: 6, f: '#1c1c2b'}) +
+      ['⌂', '▥', '✎', '★', '☰'].map((s, i) => AIDE_D.t(228 + i * 16, 154, s, {a: 'middle', t: 11, c: i === 4 ? AIDE_C.cyan : AIDE_C.gris, l: i === 4})).join('') +
+      AIDE_D.curseur(292, 150)),
+    etapes: [
+      `<b>Sur ordinateur</b>, les rubriques sont dans le menu en haut : ${aideB('Accueil')} ${aideB('Actus')} ${aideB('Mon Rayon')} ${aideB('Market')} ${aideB('Membres')}…`,
+      `<b>Sur téléphone</b>, la barre du bas donne ${aideB('Accueil')} ${aideB('Rayon')} ${aideB('Actus')} ${aideB('Extras')}, et ${aideB('Plus')} ouvre le menu ☰ avec toutes les autres rubriques.`,
+      `En haut à droite : 🔔 tes notifications, ✉️ tes messages, 🎧 le podcast, et ton avatar ☰ (Mon Profil, Mes Stats, Aide, Déconnexion).`,
+      `Le logo <b>MA VIDÉOTHÈQUE</b> te ramène toujours à l'accueil. Sur téléphone, la flèche retour ferme la dernière fenêtre ouverte.`
+    ],
+    astuces: ['Un pseudo écrit en couleur est cliquable : il ouvre la fiche du membre.']},
+  {id: 'installer', cat: 'debut', titre: 'Installer l\'appli sur ton téléphone', resume: 'Une icône MV sur ton écran d\'accueil, en plein écran comme une vraie appli.',
+    illus: () => AIDE_D.svg(
+      AIDE_D.tel(110, 10, 100, 162) +
+      Array.from({length: 12}, (_, i) => i === 5 ? '' : AIDE_D.r(122 + (i % 4) * 20, 28 + Math.floor(i / 4) * 24, 14, 14, {rx: 4, f: '#22223a', s: '#22223a'})).join('') +
+      AIDE_D.r(142, 52, 14, 14, {rx: 4, f: AIDE_C.noir, s: AIDE_C.rose, sw: 1.6, l: true}) + AIDE_D.t(149, 62, 'MV', {a: 'middle', t: 6.5, g: 800, c: AIDE_C.rose}) +
+      AIDE_D.r(118, 112, 84, 48, {rx: 8, f: '#1c1c2b'}) + AIDE_D.t(160, 126, 'Sur l\'écran', {a: 'middle', t: 8.5}) + AIDE_D.t(160, 137, 'd\'accueil', {a: 'middle', t: 8.5}) +
+      AIDE_D.btn(132, 141, 56, 'Ajouter', AIDE_C.cyan, true, 14) +
+      AIDE_D.curseur(176, 150) +
+      AIDE_D.t(42, 60, '📲', {a: 'middle', t: 30}) + AIDE_D.t(42, 92, 'Android', {a: 'middle', t: 10, c: AIDE_C.gris}) +
+      AIDE_D.t(278, 60, '⬆', {a: 'middle', t: 28, c: AIDE_C.cyan}) + AIDE_D.t(278, 92, 'iPhone', {a: 'middle', t: 10, c: AIDE_C.gris})),
+    etapes: [
+      `<b>Sur Android</b> : touche ${aideB('Installer')} dans le bandeau qui s'affiche, ou ouvre le menu ☰ → ${aideB('📲 Installer l\'appli')}.`,
+      `<b>Sur iPhone</b> : ouvre le site dans <b>Safari</b>, touche le bouton <b>Partager</b> (carré avec une flèche ⬆), puis ${aideB('Sur l\'écran d\'accueil')} → ${aideB('Ajouter')}.`,
+      `L'icône <b>MV</b> apparaît avec tes autres applis : le site s'ouvre en plein écran, sans la barre du navigateur.`
+    ],
+    astuces: ['Sur iPhone, les notifications sur le téléphone ne marchent qu\'une fois l\'appli installée.'],
+    action: {label: '📲 Installer maintenant', si: () => window.matchMedia('(pointer:coarse)').matches && !estAppInstallee(), fn: () => lancerInstallation()}},
+  {id: 'notifs', cat: 'debut', titre: 'Les notifications', resume: 'Être prévenu des réactions, messages, ventes et promos, même site fermé.',
+    illus: () => AIDE_D.svg(
+      AIDE_D.cloche(60, 82, AIDE_C.cyan, '3') +
+      AIDE_D.r(110, 24, 194, 132, {rx: 10}) + AIDE_D.t(122, 42, 'Notifications', {t: 11, g: 700}) +
+      [[AIDE_C.rose, '❤️ Léa aime ton avis', 54], [AIDE_C.jaune, '🎯 Alien est en vente', 86], [AIDE_C.orange, '🔥 Heat en promo : 9,99 €', 118]].map(([c, s, y]) =>
+        AIDE_D.r(120, y, 174, 26, {rx: 6, f: '#1c1c2b', s: '#1c1c2b'}) + AIDE_D.rond(130, y + 13, 3.5, c) + AIDE_D.t(140, y + 17, s, {t: 9.5})).join('') +
+      AIDE_D.r(20, 132, 80, 24, {rx: 6, f: '#1c1c2b', s: AIDE_C.vert}) + AIDE_D.t(60, 148, 'Activer ✓', {a: 'middle', t: 10, c: AIDE_C.vert, g: 700})),
+    etapes: [
+      `Clique sur la cloche 🔔 en haut : le chiffre rose indique ce que tu n'as pas encore vu. Un clic sur une notification t'emmène au bon endroit.`,
+      `Pour être prévenu <b>sur ton téléphone</b> (même site fermé), touche ${aideB('Activer')} en haut de la cloche et accepte la demande du téléphone.`,
+      `Tu reçois notamment : les @mentions, les réactions ❤️ et commentaires, un film de ta wantlist mis en vente ou en promo, et le rappel du quiz du jour.`,
+      `Pour choisir ce que tu reçois : menu ☰ → ${aideB('Mon Profil')} → <b>🔔 Notifications</b>.`
+    ],
+    astuces: ['« Tout marquer comme lu » vide le compteur d\'un coup.', 'Sur iPhone, installe d\'abord l\'appli (fiche « Installer l\'appli »).'],
+    action: {label: '🔔 Ouvrir mes notifications', fn: () => { window.scrollTo({top: 0, behavior: 'smooth'}); document.getElementById('notifBellBtn').click(); }}},
+  {id: 'profil', cat: 'debut', titre: 'Personnaliser ton profil', resume: 'Avatar, bannière, tes 3 coups de cœur et ta ville.',
+    illus: () => AIDE_D.svg(
+      `<rect x="20" y="16" width="280" height="56" rx="10" fill="url(#aideAff2)" opacity=".7"/>` +
+      AIDE_D.rond(62, 74, 24, AIDE_C.noir, AIDE_C.rose) + AIDE_D.rond(62, 74, 19, 'url(#aideAff1)') +
+      AIDE_D.t(96, 92, 'CinéphileDu69', {t: 14, g: 800}) + AIDE_D.t(96, 106, '📍 Lyon · 🎬 Conseiller', {t: 9.5, c: AIDE_C.gris}) +
+      AIDE_D.t(20, 130, 'Mes 3 coups de cœur', {t: 9.5, c: AIDE_C.rose, g: 700}) +
+      [0, 1, 2].map(i => AIDE_D.aff(200 + i * 34, 114, 28, 42, i + 1) + AIDE_D.coeur(214 + i * 34, 116, 5)).join('') +
+      AIDE_D.btn(20, 140, 110, 'Enregistrer le profil', AIDE_C.cyan, true)),
+    etapes: [
+      `Ouvre le menu ☰ (ton avatar en haut à droite) → ${aideB('Mon Profil')}.`,
+      `Choisis ta photo et une bannière : ${aideB('Choisir un fond de film')} te propose les images d'un film.`,
+      `Ajoute <b>Mes 3 Coups de cœur</b> : ils s'affichent sur ta fiche, et peuvent être mis en avant sur l'accueil.`,
+      `Indique <b>Ma ville</b> puis ${aideB('📍 Localiser')} pour apparaître sur la carte des membres (facultatif).`,
+      `Termine par ${aideB('Enregistrer le profil')}. ${aideB('👁️ Voir mon profil public')} te montre ce que voient les autres.`
+    ],
+    astuces: ['Ton pseudo : 3 à 30 lettres, chiffres ou « _ ».', 'Ton e-mail n\'est jamais montré aux autres membres.'],
+    action: {label: '👤 Ouvrir Mon Profil', fn: () => document.getElementById('menuProfil').click()}},
+
+  // ───────── MON RAYON ─────────
+  {id: 'ajouter', cat: 'rayon', titre: 'Ajouter un film ou une série', resume: 'Tape le titre : l\'affiche, l\'année et le casting se remplissent tout seuls.',
+    illus: () => AIDE_D.svg(
+      AIDE_D.btn(10, 16, 108, '+ Ajouter un titre', AIDE_C.rose, true) + AIDE_D.curseur(100, 50) +
+      AIDE_D.r(124, 12, 182, 158, {rx: 10}) +
+      [[1, 'Le film', AIDE_C.rose], [2, 'Mon exemplaire', AIDE_C.cyan], [3, 'Vente, échange & prêt', AIDE_C.jaune], [4, 'Mon avis public', AIDE_C.vert]].map(([n, s, c], i) =>
+        AIDE_D.r(134, 22 + i * 30, 162, 24, {rx: 6, f: '#1c1c2b', s: c, op: .9}) + AIDE_D.num(146, 34 + i * 30, n, c) + AIDE_D.t(160, 38 + i * 30, s, {t: 9.5})).join('') +
+      AIDE_D.btn(232, 144, 64, 'Enregistrer', AIDE_C.cyan, true) +
+      AIDE_D.aff(30, 62, 58, 86, 1) + AIDE_D.t(59, 166, 'Terminator · 1984', {a: 'middle', t: 8.5, c: AIDE_C.gris})),
+    etapes: [
+      `Dans ${aideB('Mon Rayon')}, clique sur ${aideB('+ Ajouter un titre')}. Choisis ${aideB('🎬 Film')} ou ${aideB('📺 Série')}.`,
+      `<b>① Le film</b> : tape le titre puis ${aideB('🔍 Chercher')} et choisis le bon dans la liste. Indique le <b>format</b> (VHS, DVD, Blu-ray, 4K, Laser Disc).`,
+      `<b>② Mon exemplaire</b> : coche 👁️ <b>Déjà vu</b>, et si tu veux l'emplacement, la valeur, des notes perso (« jaquette abîmée »…).`,
+      `<b>③ Vente, échange & prêt</b> et <b>④ Mon avis public</b> sont facultatifs (voir leurs fiches).`,
+      `Clique sur ${aideB('Enregistrer')} : le film rejoint ton rayon.`
+    ],
+    astuces: ['Pas trouvé ? Essaie le titre original, ou « 🎬 Chercher par réalisateur ».', 'Pas d\'affiche ? « 📷 Photo » de ta jaquette, ou « 🔗 Lien d\'image ».', 'Clique un film de ton rayon pour le modifier ou le retirer.'],
+    action: {label: '+ Ajouter un titre', fn: aideAller('sectionRayon', () => document.getElementById('addBtn').click())}},
+  {id: 'liste', cat: 'rayon', titre: 'Ajouter plein de films d\'un coup', resume: 'Colle une liste de titres : le site retrouve chaque film.',
+    illus: () => AIDE_D.svg(
+      AIDE_D.r(16, 18, 120, 144, {rx: 8, f: '#f0eee6', s: '#f0eee6'}) +
+      [['Alien 1979', 40], ['Heat 4K', 62], ['Akira', 84], ['Drive', 106], ['Le Mépris DVD', 128]].map(([s, y]) => AIDE_D.t(28, y, '• ' + s, {t: 11, c: '#22223a', g: 600})).join('') +
+      AIDE_D.fleche(142, 90, 176, 88, AIDE_C.rose) +
+      [[1, 0], [2, 1], [3, 2], [4, 3]].map(([n, i]) => {
+        const x = 186 + (i % 2) * 62, y = 18 + Math.floor(i / 2) * 78;
+        return AIDE_D.aff(x, y, 46, 66, n) + (i === 3 ? AIDE_D.badge(x + 24, y + 56, '?', AIDE_C.jaune, 16) : AIDE_D.badge(x + 30, y + 56, '✓', AIDE_C.vert, 16));
+      }).join('')),
+    etapes: [
+      `Dans ${aideB('Mon Rayon')}, clique sur ${aideB('📝 Plusieurs films')}.`,
+      `Colle ta liste, <b>un titre par ligne</b>. Tu peux ajouter le format et l'année en fin de ligne : « Alien 1979 4K ».`,
+      `Clique sur ${aideB('🔍 Chercher ces films')} : les films sûrs sont cochés ✓, les autres sont marqués <b>à vérifier</b> (clique dessus pour choisir le bon).`,
+      `Pour chaque film, tu peux cocher 👁️ <b>Vu</b> et écrire une note perso.`,
+      `Termine par ${aideB('Ajouter à mon rayon')}.`
+    ],
+    astuces: ['Ta liste est gardée si tu fermes la page : tu peux la reprendre plus tard.', 'Les puces et numéros (« 1. », « - ») sont retirés tout seuls.'],
+    action: {label: '📝 Coller une liste', fn: aideAller('sectionRayon', () => listeOuvrir())}},
+  {id: 'scan', cat: 'rayon', titre: 'Scanner tes boîtiers (bêta)', resume: 'Vise le code-barres au dos : le film est trouvé et ajouté au panier.',
+    illus: () => AIDE_D.svg(
+      AIDE_D.tel(96, 10, 128, 162) + AIDE_D.r(106, 26, 108, 92, {rx: 8, f: '#0a0a10', s: '#0a0a10'}) +
+      Array.from({length: 22}, (_, i) => `<rect x="${124 + i * 3.4}" y="48" width="${[1.2, 2.4, 1, 1.8][i % 4]}" height="44" fill="#f0eee6"/>`).join('') +
+      `<rect x="112" y="68" width="96" height="2" fill="${AIDE_C.rouge}" filter="url(#aideLueur)"/>` +
+      [[110, 30], [210, 30], [110, 114], [210, 114]].map(([x, y], i) => `<path d="M${x} ${y + (i < 2 ? 10 : -10)}v${i < 2 ? -10 : 10}h${i % 2 ? -10 : 10}" stroke="${AIDE_C.cyan}" stroke-width="2.4" fill="none" filter="url(#aideLueur)"/>`).join('') +
+      AIDE_D.r(110, 126, 100, 34, {rx: 8, f: '#1c1c2b'}) + AIDE_D.aff(116, 130, 18, 26, 3) + AIDE_D.t(140, 141, 'Blade Runner', {t: 9}) + AIDE_D.t(140, 153, '✓ trouvé', {t: 8.5, c: AIDE_C.vert}) +
+      AIDE_D.t(262, 60, 'BIP !', {a: 'middle', t: 16, g: 800, c: AIDE_C.jaune, l: true}) + AIDE_D.t(56, 60, '🔦', {a: 'middle', t: 22}) + AIDE_D.t(56, 84, 'lampe', {a: 'middle', t: 9, c: AIDE_C.gris})),
+    etapes: [
+      `Dans ${aideB('Mon Rayon')}, clique sur ${aideB('📷 Scanner')} et autorise la caméra.`,
+      `Vise le <b>code-barres</b> au dos du boîtier : un bip confirme la lecture. Utilise 🔦 la lampe ou le zoom si besoin.`,
+      `Chaque film trouvé entre dans le panier. S'il n'est pas reconnu, choisis-le à la main.`,
+      `Vérifie le panier, puis ajoute tout à ton rayon.`
+    ],
+    astuces: ['C\'est une fonction en bêta : beaucoup de codes ne sont pas encore connus. Pour beaucoup de films, la liste de titres est plus rapide.', 'Chaque film que tu confirmes aide les autres membres : le site s\'en souviendra pour ce code-barres.'],
+    action: {label: '📷 Ouvrir le scanner', fn: aideAller('sectionRayon', () => scanOuvrir())}},
+  {id: 'noter', cat: 'rayon', titre: 'Noter tes films et donner ton avis', resume: 'Étoiles, date de visionnage et avis public partagé avec la communauté.',
+    illus: () => AIDE_D.svg(
+      AIDE_D.aff(24, 18, 96, 144, 1) +
+      AIDE_D.t(140, 44, 'Ma note', {t: 10, c: AIDE_C.gris}) + AIDE_D.etoiles(150, 64, 3.5, 11) +
+      AIDE_D.t(140, 98, 'Vu le', {t: 10, c: AIDE_C.gris}) + AIDE_D.r(140, 106, 92, 22, {rx: 6, f: '#1c1c2b'}) + AIDE_D.t(150, 121, '📅 14/12/2026', {t: 10}) +
+      AIDE_D.btn(238, 107, 66, 'Aujourd\'hui', AIDE_C.cyan) +
+      AIDE_D.r(140, 136, 164, 30, {rx: 8, f: '#1c1c2b', s: AIDE_C.vert}) + AIDE_D.t(150, 155, '« Un chef-d\'œuvre absolu… »', {t: 9.5, c: AIDE_C.vert})),
+    etapes: [
+      `Ouvre un film de ton rayon, puis va au bloc <b>④ Mon avis public</b>.`,
+      `Clique sur les étoiles : la <b>moitié gauche</b> d'une étoile donne une demi-étoile, recliquer efface.`,
+      `Indique <b>Vu le</b> (ou ${aideB('Aujourd\'hui')}) : le film est coché « Déjà vu ».`,
+      `Écris un avis public si tu veux : il apparaît sur l'accueil, les autres peuvent réagir et en discuter.`
+    ],
+    astuces: ['Tri « ⭐ Ma note » ou « 👁️ Vus récemment » dans ton rayon.', 'Tu viens de Letterboxd ? Importe tes notes et tes dates de visionnage : fiche « Importer tes notes et avis Letterboxd ».']},
+  {id: 'trier', cat: 'rayon', titre: 'Chercher, trier et filtrer ton rayon', resume: 'Retrouver un film par titre, acteur, réalisateur ou genre en un instant.',
+    illus: () => AIDE_D.svg(
+      AIDE_D.r(16, 14, 200, 26, {rx: 13, f: '#1c1c2b', s: AIDE_C.cyan}) + `<circle cx="32" cy="27" r="5" fill="none" stroke="${AIDE_C.cyan}" stroke-width="1.8"/><path d="M36 31l4 4" stroke="${AIDE_C.cyan}" stroke-width="1.8"/>` + AIDE_D.t(46, 31, 'Tarantino', {t: 11}) +
+      [['Blu-ray', 224, AIDE_C.rose], ['Déjà vus', 270, AIDE_C.vert]].map(([s, x, c]) => AIDE_D.badge(x, 20, s, c, 42)).join('') +
+      AIDE_D.r(220, 48, 84, 22, {rx: 6, f: '#1c1c2b'}) + [0, 1, 2, 3].map(i => AIDE_D.r(226 + i * 19, 53, 12, 12, {rx: 2, f: i === 1 ? AIDE_C.rose : 'none', s: i === 1 ? AIDE_C.rose : AIDE_C.gris})).join('') +
+      Array.from({length: 12}, (_, i) => AIDE_D.aff(18 + (i % 6) * 34, 50 + Math.floor(i / 6) * 60, 28, 52, i % 4 + 1)).join('') +
+      AIDE_D.t(262, 100, 'A → Z', {a: 'middle', t: 13, g: 800, c: AIDE_C.jaune}) + AIDE_D.t(262, 122, '★ TMDB', {a: 'middle', t: 11, c: AIDE_C.jaune}) + AIDE_D.t(262, 142, '€ prix', {a: 'middle', t: 11, c: AIDE_C.jaune})),
+    etapes: [
+      `Tape dans la <b>barre de recherche</b> du rayon : un titre, un acteur, un réalisateur ou un genre.`,
+      `Les menus à côté filtrent par <b>format</b>, par films vus / à voir, ou par critère (à l'échange, prêtés, sans prix, séries…).`,
+      `Le menu de tri range par date d'ajout, ordre alphabétique, prix, ⭐ ta note ou ★ la note TMDB.`,
+      `Les 4 petits carrés au-dessus du rayon changent la <b>taille des affiches</b> (grande, moyenne, petite, liste).`
+    ],
+    astuces: ['Menu « • • • » → « Sélectionner plusieurs » pour agir sur plusieurs films à la fois.'],
+    action: {label: '🎞️ Aller à mon rayon', fn: aideAller('sectionRayon')}},
+  {id: 'pret', cat: 'rayon', titre: 'Prêter un film sans l\'oublier', resume: 'Note à qui tu l\'as prêté : le site te le rappelle après 30 jours.',
+    illus: () => AIDE_D.svg(
+      AIDE_D.aff(30, 20, 90, 136, 2) + AIDE_D.badge(38, 28, 'PRÊTÉ', AIDE_C.rouge, 46) +
+      AIDE_D.r(140, 26, 164, 30, {rx: 8, f: 'rgba(255,71,87,.15)', s: AIDE_C.rouge}) + AIDE_D.t(150, 45, '⏰ Prêté à Julien depuis 32 j', {t: 9.5, c: '#ff8f9a'}) +
+      AIDE_D.t(140, 82, '📼 Prêté à', {t: 10, c: AIDE_C.gris}) + AIDE_D.r(140, 90, 164, 24, {rx: 6, f: '#1c1c2b'}) + AIDE_D.t(150, 106, 'Julien', {t: 11}) +
+      AIDE_D.t(140, 138, 'Me le rappeler dans', {t: 9.5, c: AIDE_C.gris}) + ['5 j', '10 j', '30 j'].map((s, i) => AIDE_D.btn(140 + i * 50, 146, 44, s, AIDE_C.cyan)).join('')),
+    etapes: [
+      `Ouvre le film dans ton rayon, bloc <b>③ Vente, échange & prêt</b>.`,
+      `Écris le nom de la personne dans ${aideB('📼 Prêté à')} puis ${aideB('Enregistrer')} : un badge <b>PRÊTÉ</b> s'affiche sur l'affiche.`,
+      `Après <b>30 jours</b>, le badge passe au rouge et un bandeau te le rappelle (tu peux le repousser de 5 à 30 jours).`,
+      `Quand on te le rend, efface simplement le nom.`
+    ],
+    astuces: ['Le nom de l\'emprunteur est privé : toi seul le vois.', 'Filtre « Prêtés » pour voir tous tes films prêtés.']},
+  {id: 'valeur', cat: 'rayon', titre: 'Estimer la valeur de ta collection', resume: 'Les prix eBay et ceux des membres, puis tes statistiques.',
+    illus: () => AIDE_D.svg(
+      AIDE_D.aff(22, 24, 74, 110, 3) +
+      `<path d="M104 52h62l16 16-16 16h-62z" fill="${AIDE_C.jaune}" filter="url(#aideLueur)"/>` + AIDE_D.t(136, 73, '12,50 €', {a: 'middle', t: 12, g: 800, c: AIDE_C.noir}) +
+      AIDE_D.btn(104, 100, 70, '🔍 Prix', AIDE_C.jaune) +
+      AIDE_D.r(196, 20, 110, 140, {rx: 10}) + AIDE_D.t(206, 38, 'Mes Stats', {t: 10, g: 700, c: AIDE_C.cyan}) +
+      [[46, AIDE_C.rose], [78, AIDE_C.cyan], [30, AIDE_C.jaune], [62, AIDE_C.vert]].map(([h, c], i) => `<rect x="${212 + i * 22}" y="${138 - h}" width="14" height="${h}" rx="3" fill="${c}" opacity=".85"/>`).join('') +
+      AIDE_D.t(251, 154, 'VHS DVD BR 4K', {a: 'middle', t: 7.5, c: AIDE_C.gris})),
+    etapes: [
+      `Dans la fiche d'un film, bloc <b>② Mon exemplaire</b>, clique sur ${aideB('🔍 Prix')} à côté de « Valeur estimée ».`,
+      `Le site cherche les annonces <b>eBay France</b> et les prix donnés par les membres pour ce film et ce format. ${aideB('Appliquer')} prend le prix le plus bas.`,
+      `Pour tout ton rayon d'un coup : menu ${aideB('• • •')} → ${aideB('Estimer les prix manquants')} (ne touche jamais aux prix que tu as déjà saisis).`,
+      `Menu ☰ → ${aideB('Mes Stats')} : la valeur totale estimée de ton rayon, et ta collection par format et par genre.`
+    ],
+    action: {label: '📊 Voir Mes Stats', fn: () => openStats()}},
+  {id: 'csv', cat: 'rayon', titre: 'Importer ta collection depuis un tableur (CSV)', resume: 'Ta liste est déjà dans Excel ou Google Sheets ? Importe-la en une fois.',
+    illus: () => AIDE_D.svg(
+      AIDE_D.r(14, 16, 150, 148, {rx: 8, f: '#f0eee6', s: '#f0eee6'}) +
+      `<rect x="14" y="16" width="150" height="24" rx="8" fill="#3ddc84"/><rect x="14" y="30" width="150" height="10" fill="#3ddc84"/>` +
+      AIDE_D.t(24, 33, 'A  titre', {t: 10, g: 800, c: AIDE_C.noir}) + AIDE_D.t(106, 33, 'B  format', {t: 10, g: 800, c: AIDE_C.noir}) +
+      `<line x1="98" y1="16" x2="98" y2="164" stroke="#c9c7bf"/>` +
+      [['Alien', 'Blu-ray'], ['Heat', 'DVD'], ['Akira', '4K'], ['Drive', 'Blu-ray'], ['Tron', 'VHS']].map(([a, b], i) =>
+        `<line x1="14" y1="${62 + i * 21}" x2="164" y2="${62 + i * 21}" stroke="#d9d7cf"/>` + AIDE_D.t(24, 56 + i * 21, a, {t: 10, c: '#22223a'}) + AIDE_D.t(106, 56 + i * 21, b, {t: 10, c: '#22223a'})).join('') +
+      AIDE_D.fleche(170, 80, 196, 78, AIDE_C.rose) +
+      AIDE_D.r(200, 18, 106, 22, {rx: 11, f: '#1c1c2b', s: AIDE_C.rose}) + AIDE_D.t(253, 33, 'Importer un CSV', {a: 'middle', t: 9.5, c: AIDE_C.rose, g: 700}) +
+      [0, 1, 2, 3].map(i => AIDE_D.aff(204 + (i % 2) * 52, 50 + Math.floor(i / 2) * 50, 40, 44, i + 1)).join('') +
+      AIDE_D.r(200, 154, 106, 8, {rx: 4, f: '#24243a', s: '#24243a'}) + `<rect x="200" y="154" width="70" height="8" rx="4" fill="${AIDE_C.rose}" filter="url(#aideLueur)"/>`),
+    etapes: [
+      `Prépare ton tableau avec <b>2 colonnes</b> : en A le <b>titre</b>, en B le <b>format</b> (VHS, DVD, Blu-ray, 4K ou Laser Disc), une ligne par film. La 1re ligne peut être un en-tête « titre / format ». Pour partir d'un modèle : ${aideB('Mon Rayon')} → ${aideB('• • •')} → ${aideB('Exemple de CSV')}.`,
+      `Enregistre-le au format <b>CSV</b> : <b>Google Sheets</b> → Fichier → Télécharger → « Valeurs séparées par des virgules (.csv) » ; <b>Excel</b> → Enregistrer sous → « CSV UTF-8 » ; <b>LibreOffice</b> → Enregistrer sous → « Texte CSV ».`,
+      `Dans ${aideB('Mon Rayon')}, ouvre ${aideB('• • •')} → ${aideB('Importer un CSV')}, choisis ton fichier et confirme.`,
+      `Pour chaque ligne, le site cherche le film sur TMDB et prend le premier résultat qui a une affiche : l'affiche et l'année se remplissent toutes seules. Une barre montre l'avancement : <b>laisse la page ouverte</b> jusqu'au message « Import terminé ».`,
+      `Parcours ensuite ton rayon : si une affiche n'est pas la bonne (remake, film du même nom), ouvre le film et refais ${aideB('🔍 Chercher')} pour choisir le bon.`
+    ],
+    astuces: [
+      'Seules les colonnes <b>titre</b> et <b>format</b> sont lues : « vu », prix, emplacement ou notes se complètent ensuite dans chaque fiche.',
+      'Un format vide ou non reconnu est enregistré en <b>VHS</b> : remplis bien la colonne B.',
+      'Le site ne vérifie pas les doublons : n\'importe pas deux fois le même fichier.',
+      'Les titres sont cherchés parmi les films : ajoute plutôt les séries à la main.',
+      'Tu veux vérifier chaque film avant de l\'ajouter ? Copie ta colonne de titres dans « 📝 Plusieurs films » : chaque film est contrôlé, et tu peux cocher « Vu ».'
+    ],
+    action: {label: '📄 Ouvrir le menu d\'import', fn: aideAller('sectionRayon', () => { const m = document.getElementById('moreMenu'); m.open = true; m.scrollIntoView({block: 'center'}); })}},
+  {id: 'letterboxd', cat: 'rayon', titre: 'Importer tes notes et avis Letterboxd', resume: 'Tes étoiles, tes dates de visionnage et tes critiques, sur les films de ton rayon.',
+    illus: () => AIDE_D.svg(
+      [AIDE_C.orange, AIDE_C.vert, AIDE_C.cyan].map((c, i) => AIDE_D.rond(30 + i * 15, 34, 9, c)).join('') + AIDE_D.t(45, 62, 'Letterboxd', {a: 'middle', t: 9.5, c: AIDE_C.gris}) +
+      `<path d="M24 82h30l10 10v40H24z" fill="#1c1c2b" stroke="${AIDE_C.jaune}" stroke-width="1.6"/><path d="M54 82v10h10" fill="none" stroke="${AIDE_C.jaune}" stroke-width="1.6"/>` +
+      AIDE_D.t(44, 116, '.zip', {a: 'middle', t: 10, g: 800, c: AIDE_C.jaune}) + AIDE_D.t(44, 150, 'Export', {a: 'middle', t: 9, c: AIDE_C.gris}) +
+      AIDE_D.fleche(70, 100, 98, 96, AIDE_C.rose) +
+      AIDE_D.r(102, 12, 204, 156, {rx: 10}) +
+      [[1, 4.5, '👁️ 12/11', true], [2, 3, '👁️ 03/10 📝', true], [3, 4, '⚠️ 2 films possibles', false]].map(([n, note, info, coche], i) => {
+        const y = 22 + i * 40;
+        return AIDE_D.r(112, y, 14, 14, {rx: 3, f: coche ? AIDE_C.vert : 'none', s: coche ? AIDE_C.vert : AIDE_C.gris}) + (coche ? AIDE_D.t(119, y + 11, '✓', {a: 'middle', t: 10, g: 800, c: AIDE_C.noir}) : '') +
+          AIDE_D.aff(132, y - 2, 22, 32, n) + AIDE_D.etoiles(166, y + 6, note, 5) + AIDE_D.t(160, y + 26, info, {t: 8.5, c: coche ? AIDE_C.gris : AIDE_C.jaune});
+      }).join('') +
+      AIDE_D.btn(196, 142, 100, 'Appliquer à 2 films', AIDE_C.rose, true)),
+    etapes: [
+      `Sur le <b>site</b> letterboxd.com (l'appli Letterboxd ne le permet pas), connecte-toi et va dans <b>Settings → Data → Export your data</b>. Letterboxd te donne un fichier <b>.zip</b> : inutile de l'ouvrir.`,
+      `Ici, dans ${aideB('Mon Rayon')} → ${aideB('• • •')} → ${aideB('🎬 Mes notes et visionnages')}, clique sur ${aideB('📂 Choisir le fichier d\'export')} et prends ce .zip.`,
+      `Le site retrouve tes films Letterboxd <b>qui sont dans ton rayon</b> (par titre et année, même quand le titre Letterboxd est en anglais) et les liste avec la ★ note, 👁️ la date de visionnage et 📝 la critique.`,
+      `Choisis tes options : « Ne pas changer les notes que j'ai déjà mises sur le site » (coché d'office), et si tu veux « Mettre mes critiques dans Mon avis public » (seulement là où il est vide).`,
+      `Vérifie la liste : les films marqués ⚠️ (plusieurs films possibles dans ton rayon) sont décochés, coche-les si c'est le bon. Puis clique sur ${aideB('Appliquer à … films')}.`
+    ],
+    astuces: [
+      'Rien n\'est ajouté à ton rayon : seuls les films que tu possèdes déjà reçoivent tes notes. Les films vus sur Letterboxd mais absents de ton rayon sont listés en bas de la fenêtre.',
+      'Tu possèdes certains de ces films ? Ajoute-les (par exemple avec « 📝 Plusieurs films »), puis refais l\'import : les films déjà à jour sont ignorés.',
+      'Les critiques mises dans « Mon avis public » sont visibles par tous et apparaissent dans l\'accueil.',
+      'Une date de visionnage n\'est remplacée que si celle de Letterboxd est plus récente. Refais l\'import de temps en temps pour reprendre tes derniers films vus.'
+    ],
+    action: {label: '🎬 Importer mon export Letterboxd', fn: aideAller('sectionRayon', () => lbOuvrir())}},
+  {id: 'sauvegarde', cat: 'rayon', titre: 'Sauvegarder et restaurer ton rayon', resume: 'Garder une copie de toute ta collection, et la remettre si besoin.',
+    illus: () => AIDE_D.svg(
+      [0, 1, 2, 3, 4, 5].map(i => AIDE_D.aff(18 + (i % 3) * 30, 24 + Math.floor(i / 3) * 50, 24, 42, i % 4 + 1)).join('') +
+      AIDE_D.fleche(112, 60, 150, 56, AIDE_C.cyan) +
+      `<path d="M158 30h38l14 14v56h-52z" fill="#1c1c2b" stroke="${AIDE_C.cyan}" stroke-width="1.8" filter="url(#aideLueur)"/><path d="M196 30v14h14" fill="none" stroke="${AIDE_C.cyan}" stroke-width="1.8"/>` +
+      AIDE_D.t(184, 76, '.json', {a: 'middle', t: 11, g: 800, c: AIDE_C.cyan}) +
+      `<path d="M240 40v30M230 60l10 10 10-10M226 78h28" fill="none" stroke="${AIDE_C.cyan}" stroke-width="2.4" stroke-linecap="round"/>` +
+      AIDE_D.r(18, 124, 286, 42, {rx: 10, f: 'rgba(255,210,63,.08)', s: AIDE_C.jaune}) +
+      AIDE_D.t(30, 141, '⚠️ Importer mon rayon :', {t: 9.5, g: 700, c: AIDE_C.jaune}) +
+      AIDE_D.btn(30, 146, 120, 'OK = remplacer', AIDE_C.rouge, false, 14) + AIDE_D.btn(160, 146, 130, 'Annuler = ajouter', AIDE_C.vert, false, 14)),
+    etapes: [
+      `Dans ${aideB('Mon Rayon')} → ${aideB('• • •')} → ${aideB('Exporter mon rayon')} : un fichier <b>videotheque-(date).json</b> est téléchargé avec tous tes films et leurs infos. Range-le en lieu sûr.`,
+      `Pour le remettre : ${aideB('• • •')} → ${aideB('Importer mon rayon')} et choisis ce fichier.`,
+      `Le site te pose alors une question. <b>OK = remplacer</b> : ton rayon actuel est <b>effacé</b>, puis remplacé par le fichier. <b>Annuler = ajouter</b> : les films du fichier s'ajoutent à ceux déjà présents.`,
+      `${aideB('Exporter en CSV')} donne un tableau à ouvrir dans Excel ou Google Sheets (titre, format, année, vu, emplacement, notes, échange, vente, prix) : pratique pour imprimer ou envoyer ta liste.`
+    ],
+    astuces: [
+      '⚠️ Lis bien la question avant de cliquer : « OK » efface ton rayon actuel. Dans le doute, exporte d\'abord ton rayon tel qu\'il est.',
+      'Le fichier .json ne se lit qu\'avec Ma Vidéothèque. Pour un tableur, prends « Exporter en CSV ».'
+    ],
+    action: {label: '💾 Ouvrir le menu de sauvegarde', fn: aideAller('sectionRayon', () => { const m = document.getElementById('moreMenu'); m.open = true; m.scrollIntoView({block: 'center'}); })}},
+
+  // ───────── MARKET & WANTLIST ─────────
+  {id: 'vendre', cat: 'market', titre: 'Vendre ou échanger un film', resume: 'Mets-le en vente ou à l\'échange : il apparaît dans le Market.',
+    illus: () => AIDE_D.svg(
+      AIDE_D.aff(24, 22, 86, 128, 4) + AIDE_D.badge(30, 30, 'À VENDRE 12 €', AIDE_C.jaune, 74) + AIDE_D.badge(30, 48, 'ÉCHANGE', AIDE_C.cyan, 50) +
+      AIDE_D.fleche(120, 80, 176, 60, AIDE_C.jaune) +
+      AIDE_D.rond(200, 52, 16, 'url(#aideAff1)', AIDE_C.blanc) + AIDE_D.bulle(224, 30, 82, 34, '#2a2a40') + AIDE_D.t(232, 51, 'Toujours dispo ?', {t: 9}) +
+      AIDE_D.rond(200, 122, 16, 'url(#aideAff2)', AIDE_C.blanc) + AIDE_D.bulle(224, 104, 82, 34, AIDE_C.rose, true) + AIDE_D.t(232, 125, 'Oui ! 🙂', {t: 9, c: AIDE_C.noir, g: 700})),
+    etapes: [
+      `Ouvre le film dans ton rayon, bloc <b>③ Vente, échange & prêt</b>.`,
+      `Coche ${aideB('💶 À vendre')} et indique un prix, et/ou ${aideB('🔄 À l\'échange')}. ${aideB('Enregistrer')}.`,
+      `Le film apparaît dans ${aideB('Market')} → ${aideB('💰 Ventes')} ou ${aideB('🔄 Échanger')}, et les membres qui l'ont dans leur wantlist sont prévenus.`,
+      `Les intéressés t'écrivent par message. Une fois la vente faite, décoche la case ou retire le film de ton rayon.`
+    ],
+    action: {label: '💰 Ouvrir le Market', fn: aideAller('sectionWantlist')}},
+  {id: 'wantlist', cat: 'market', titre: 'Ta wantlist : les films que tu cherches', resume: 'Sois prévenu dès qu\'un membre le vend ou qu\'il passe en promo.',
+    illus: () => AIDE_D.svg(
+      [32, 24, 16, 8].map((r, i) => AIDE_D.rond(70, 88, r, 'none', i % 2 ? AIDE_C.blanc : AIDE_C.rose)).join('') + AIDE_D.rond(70, 88, 4, AIDE_C.rose) +
+      AIDE_D.r(124, 18, 180, 92, {rx: 10}) + AIDE_D.t(136, 36, '🔎 Ma wantlist', {t: 10, g: 700, c: AIDE_C.jaune}) +
+      [['Suspiria', 'Blu-ray'], ['The Thing', '4K'], ['Paprika', '']].map(([s, f], i) => AIDE_D.t(136, 56 + i * 18, '• ' + s, {t: 10}) + (f ? AIDE_D.badge(250, 46 + i * 18, f, AIDE_C.rose, 44) : '')).join('') +
+      AIDE_D.cloche(150, 140, AIDE_C.jaune) + AIDE_D.r(174, 124, 130, 30, {rx: 8, f: '#1c1c2b', s: AIDE_C.jaune}) + AIDE_D.t(184, 143, '🎯 The Thing en vente !', {t: 9.5, c: AIDE_C.jaune})),
+    etapes: [
+      `Va dans ${aideB('Market')} → ${aideB('🔎 Wantlist')} → ${aideB('+ Ajouter à ma wantlist')}, cherche le film et choisis un format si tu en veux un précis.`,
+      `Dès qu'un membre met ce film <b>en vente ou à l'échange</b>, tu reçois une notification 🔔.`,
+      `Tu es aussi prévenu quand ce film apparaît dans les <b>bons plans du web</b> (promos Dealabs). Dans ${aideB('Bons Plans')}, il est mis en tête avec l'étiquette « 🎯 Dans ta wantlist ».`,
+      `${aideB('Voir toutes les wantlists')} montre ce que cherchent les autres : peut-être l'as-tu en double ?`
+    ],
+    action: {label: '🔎 Ouvrir ma wantlist', fn: aideAller('sectionWantlist', () => { const b = document.querySelector('.market-subtab[data-markettab="wantlist"]'); if(b) b.click(); })}},
+  {id: 'confiance', cat: 'market', titre: 'Acheter et vendre en confiance', resume: 'Les avis entre membres et les bons réflexes anti-arnaque.',
+    illus: () => AIDE_D.svg(
+      `<path d="M80 20l46 16v36c0 34-22 58-46 70-24-12-46-36-46-70V36z" fill="none" stroke="${AIDE_C.vert}" stroke-width="3" filter="url(#aideLueur)"/><path d="M60 84l14 14 28-30" fill="none" stroke="${AIDE_C.vert}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>` +
+      AIDE_D.r(160, 26, 144, 50, {rx: 10}) + AIDE_D.etoiles(176, 44, 5, 6.5) + AIDE_D.t(172, 66, '4,8 · 12 avis', {t: 10, g: 700}) +
+      AIDE_D.r(160, 90, 144, 70, {rx: 10, f: '#1c1c2b', s: AIDE_C.jaune}) + AIDE_D.t(170, 108, '🛡️ Conseils anti-arnaque', {t: 9.5, c: AIDE_C.jaune, g: 700}) + AIDE_D.lignes(170, 118, 120, 3, '#33334a')),
+    etapes: [
+      `Les ventes se font <b>directement entre membres</b> : le site ne sert pas d'intermédiaire et ne gère pas les paiements.`,
+      `Avant d'acheter, regarde la note du vendeur (★ sur sa fiche et ses annonces) et lis ${aideB('🛡️ Conseils anti-arnaque')} dans le Market.`,
+      `Après un échange, laisse un avis : dans votre conversation, ${aideB('⭐ Noter')} (possible dès que vous vous êtes écrit tous les deux).`,
+      `Un comportement louche ? ${aideB('🚩 Signaler')} prévient les administrateurs.`
+    ],
+    astuces: ['Préfère la remise en main propre ou un paiement avec protection acheteur.'],
+    action: {label: '🛡️ Lire les conseils', fn: () => ouvrirConseils()}},
+
+  // ───────── BONS PLANS ─────────
+  {id: 'bonsplans-web', cat: 'deals', titre: 'Les bons plans repérés sur le web', resume: 'Les promos Blu-ray, 4K et DVD de Dealabs des 3 dernières semaines.',
+    illus: () => AIDE_D.svg(
+      AIDE_D.r(20, 16, 132, 148, {rx: 10, s: AIDE_C.rose, sw: 2, l: true}) + AIDE_D.aff(30, 26, 112, 70, 3) +
+      AIDE_D.badge(30, 102, '🎯 Dans ta wantlist', AIDE_C.rose, 112) + AIDE_D.t(30, 132, 'Alien 4K Steelbook', {t: 10, g: 700}) +
+      AIDE_D.t(30, 152, '9,99 €', {t: 13, g: 800, c: AIDE_C.orange}) + AIDE_D.t(80, 152, '24,99 €', {t: 9.5, c: AIDE_C.gris}) + `<line x1="79" y1="149" x2="118" y2="149" stroke="${AIDE_C.gris}"/>` +
+      AIDE_D.r(168, 16, 132, 148, {rx: 10}) + AIDE_D.aff(178, 26, 112, 70, 2) + AIDE_D.t(178, 116, 'Akira Blu-ray', {t: 10, g: 700}) +
+      AIDE_D.t(178, 136, '7,49 €', {t: 13, g: 800, c: AIDE_C.orange}) + AIDE_D.t(178, 154, 'chez Fnac', {t: 9, c: AIDE_C.gris})),
+    etapes: [
+      `Ouvre ${aideB('Bons Plans')} : le bloc <b>🌐 Repérés sur le web</b> rassemble les promos Dealabs (Blu-ray, 4K, DVD) des 3 dernières semaines.`,
+      `Les filtres ${aideB('Tous')} ${aideB('👥 De la commu')} ${aideB('🌐 Du web')} trient l'affichage.`,
+      `Clique sur un bon plan pour l'ouvrir sur Dealabs, avec le lien vers la boutique.`,
+      `Les promos d'un film de <b>ta wantlist</b> passent en tête avec un cadre rose, et tu reçois une notification 🔔.`
+    ],
+    action: {label: '🔥 Voir les bons plans', fn: aideAller('sectionDeals')}},
+  {id: 'bonsplans-commu', cat: 'deals', titre: 'Partager et voter pour un bon plan', resume: 'Tu as vu une promo ? Partage-la et vote pour les meilleures.',
+    illus: () => AIDE_D.svg(
+      AIDE_D.r(20, 16, 170, 148, {rx: 10}) + AIDE_D.t(32, 36, '🔥 Signaler un bon plan', {t: 10.5, g: 700, c: AIDE_C.orange}) +
+      [['Titre', 'Heat', 48], ['Prix', '8,99 €', 80], ['Lien', 'https://…', 112]].map(([l, v, y]) => AIDE_D.t(32, y + 4, l, {t: 8.5, c: AIDE_C.gris}) + AIDE_D.r(32, y + 8, 146, 18, {rx: 5, f: '#1c1c2b'}) + AIDE_D.t(40, y + 21, v, {t: 9.5})).join('') +
+      AIDE_D.btn(32, 140, 120, 'Publier le bon plan', AIDE_C.orange, true) +
+      AIDE_D.r(210, 46, 92, 36, {rx: 10, f: 'rgba(255,107,43,.2)', s: '#ff6b2b'}) + AIDE_D.t(256, 70, '🔥 24', {a: 'middle', t: 15, g: 800}) +
+      AIDE_D.r(210, 96, 92, 36, {rx: 10, f: '#1c1c2b'}) + AIDE_D.t(256, 120, '💀 2', {a: 'middle', t: 15, g: 800, c: AIDE_C.gris})),
+    etapes: [
+      `Dans ${aideB('Bons Plans')}, clique sur ${aideB('+ Signaler un bon plan')}.`,
+      `Cherche le film (${aideB('🔍 Chercher')}) ou ${aideB('📷 Photo du deal à la place')}, puis indique le format, le prix, le prix habituel, le site et le lien.`,
+      `Clique sur ${aideB('Publier le bon plan')} : il apparaît pour tous, et sur l'accueil.`,
+      `Vote sur les bons plans des autres : 🔥 s'il est bon, 💀 s'il est expiré.`
+    ],
+    action: {label: '+ Signaler un bon plan', fn: aideAller('sectionDeals')}},
+
+  // ───────── COMMUNAUTÉ ─────────
+  {id: 'accueil', cat: 'commu', titre: 'Le fil d\'accueil', resume: 'Tout ce que font les membres : ajouts, avis, bons plans, séances…',
+    illus: () => AIDE_D.svg(
+      [0, 1].map(k => {
+        const y = 14 + k * 82;
+        return AIDE_D.r(16, y, 288, 72, {rx: 10}) + AIDE_D.rond(36, y + 18, 10, `url(#aideAff${k + 1})`) +
+          AIDE_D.t(52, y + 22, k ? 'Max a donné son avis' : 'Léa a ajouté 8 films', {t: 10, g: 700}) +
+          [0, 1, 2, 3, 4, 5].map(i => AIDE_D.aff(52 + i * 24, y + 30, 19, 28, (i + k) % 4 + 1)).join('') +
+          AIDE_D.coeur(214, y + 46, 6) + AIDE_D.t(226, y + 50, k ? '12' : '5', {t: 10}) + AIDE_D.t(250, y + 50, '💬 ' + (k ? '4' : '2'), {t: 10});
+      }).join('') + AIDE_D.curseur(214, 60)),
+    etapes: [
+      `L'${aideB('Accueil')} montre l'activité des 30 derniers jours : nouveaux films, avis, publications, bons plans, séances…`,
+      `Touche ❤️ pour réagir (l'auteur est prévenu) et 💬 pour commenter. Tu peux ajouter un <b>GIF</b> avec le bouton à côté d'« Envoyer ».`,
+      `Clique sur une affiche pour ouvrir la fiche du film, ou sur un pseudo pour voir le profil du membre.`,
+      `En haut : « Les nouveautés des membres », les actus du jour et les encarts du jour (top d'un membre, d'un réalisateur).`
+    ],
+    action: {label: '🏠 Aller à l\'accueil', fn: aideAller('sectionAccueil')}},
+  {id: 'mur', cat: 'commu', titre: 'Publier sur Le Mur', resume: 'Discuter avec tout le monde, mentionner un membre, partager une image.',
+    illus: () => AIDE_D.svg(
+      AIDE_D.r(16, 14, 288, 70, {rx: 10}) + AIDE_D.t(28, 36, 'Qui a vu le dernier Carpenter ?', {t: 10.5}) +
+      AIDE_D.t(28, 54, '@', {t: 11, c: AIDE_C.cyan, g: 800}) + AIDE_D.t(40, 54, 'CinéphileDu69 tu en penses quoi ?', {t: 10.5, c: AIDE_C.cyan}) +
+      AIDE_D.btn(28, 60, 56, '🖼️ Image', AIDE_C.gris) + AIDE_D.btn(90, 60, 36, 'GIF', AIDE_C.gris) + AIDE_D.btn(234, 60, 60, 'Publier', AIDE_C.violet, true) +
+      AIDE_D.r(16, 96, 288, 70, {rx: 10}) + AIDE_D.rond(36, 114, 10, 'url(#aideAff3)') + AIDE_D.t(52, 118, 'Sam', {t: 10, g: 700}) +
+      `<rect x="52" y="126" width="110" height="32" rx="6" fill="url(#aideAff2)" opacity=".7"/>` + AIDE_D.coeur(190, 146, 6) + AIDE_D.t(202, 150, '7', {t: 10}) + AIDE_D.t(222, 150, '💬 Commenter', {t: 9.5, c: AIDE_C.gris})),
+    etapes: [
+      `Ouvre ${aideB('Le Mur')} et écris ton message dans la zone en haut.`,
+      `Tape <b>@</b> suivi d'un pseudo pour <b>mentionner</b> un membre : il reçoit une notification.`,
+      `Ajoute une image (${aideB('🖼️ Image')}, avec un lien) ou un ${aideB('GIF')}, puis ${aideB('Publier')}.`,
+      `Sous chaque publication : ❤️ pour aimer, ${aideB('💬 Commenter')} pour répondre.`
+    ],
+    action: {label: '🧱 Ouvrir Le Mur', fn: aideAller('sectionForum')}},
+  {id: 'messages', cat: 'commu', titre: 'Les messages privés', resume: 'Écrire à un membre, en tête à tête.',
+    illus: () => AIDE_D.svg(
+      AIDE_D.tel(100, 8, 120, 166) + AIDE_D.rond(122, 30, 8, 'url(#aideAff1)') + AIDE_D.t(136, 34, 'Léa', {t: 10, g: 700}) + AIDE_D.t(200, 34, '⭐', {t: 10}) +
+      AIDE_D.bulle(110, 46, 84, 30, '#2a2a40') + AIDE_D.t(118, 65, 'Tu as Suspiria ?', {t: 9}) +
+      AIDE_D.bulle(126, 84, 86, 30, AIDE_C.rose, true) + AIDE_D.t(134, 103, 'Oui, en 4K !', {t: 9, c: AIDE_C.noir, g: 700}) +
+      AIDE_D.t(206, 124, 'Vu ✓', {a: 'end', t: 8, c: AIDE_C.gris}) +
+      AIDE_D.r(108, 140, 104, 22, {rx: 11, f: '#1c1c2b'}) + AIDE_D.t(118, 155, 'Écris…', {t: 9, c: AIDE_C.gris}) + AIDE_D.rond(200, 151, 7, AIDE_C.cyan) +
+      AIDE_D.t(48, 70, '✉️', {a: 'middle', t: 30}) + AIDE_D.t(272, 70, '🔔', {a: 'middle', t: 26})),
+    etapes: [
+      `Pour écrire à quelqu'un : ouvre son profil (clique sur son pseudo) → ${aideB('✉️ Message')}.`,
+      `Tes conversations sont dans ${aideB('Messages')}, ou l'enveloppe ✉️ en haut de l'écran (le chiffre = messages non lus).`,
+      `« Vu » apparaît quand ton message a été lu.`,
+      `Dans l'en-tête de la conversation : ${aideB('⭐ Noter')} après un échange, et 🚩 pour signaler un problème.`
+    ],
+    action: {label: '✉️ Mes messages', fn: aideAller('sectionMessages')}},
+  {id: 'membres', cat: 'commu', titre: 'Découvrir les membres', resume: 'La liste, la carte de France et la fiche de chaque collectionneur.',
+    illus: () => AIDE_D.svg(
+      `<path d="M60 22l28 6 22 18-4 26 14 22-12 30-30 14-26-6-22-18 6-26-10-22 12-26z" fill="#1c1c2b" stroke="${AIDE_C.violet}" stroke-width="1.6" filter="url(#aideLueur)"/>` +
+      [[70, 60], [98, 92], [52, 110], [88, 132], [40, 76]].map(([x, y]) => AIDE_D.rond(x, y, 4.5, AIDE_C.rose, '#fff')).join('') +
+      [0, 1, 2].map(i => AIDE_D.r(160, 20 + i * 48, 144, 40, {rx: 8}) + AIDE_D.rond(180, 40 + i * 48, 11, `url(#aideAff${i + 1})`) +
+        AIDE_D.t(198, 37 + i * 48, ['Léa', 'Max', 'Sam'][i], {t: 10, g: 700}) + AIDE_D.t(198, 51 + i * 48, ['842 films · Lyon', '311 films · Lille', '1 204 films · Nantes'][i], {t: 8.5, c: AIDE_C.gris})).join('')),
+    etapes: [
+      `Ouvre ${aideB('Membres')} : cherche un membre par son pseudo, ou parcours la liste.`,
+      `${aideB('🗺️ Carte des membres')} montre les collectionneurs près de chez toi (ceux qui ont indiqué leur ville).`,
+      `La fiche d'un membre : sa collection, ses ventes et échanges, son top 3, ses avis, et ${aideB('⚙️ Filtres')} pour fouiller son rayon.`,
+      `${aideB('Derniers Ajouts')} liste les films ajoutés récemment par tout le monde.`
+    ],
+    action: {label: '👥 Voir les membres', fn: aideAller('sectionMembers')}},
+  {id: 'discuter', cat: 'commu', titre: 'Discuter d\'un film', resume: 'Laisser un mot sur le film d\'un membre et voir la fiche détaillée.',
+    illus: () => AIDE_D.svg(
+      AIDE_D.aff(20, 18, 88, 132, 1) + AIDE_D.btn(20, 156, 88, '🎬 Fiche détaillée', AIDE_C.rose, true) +
+      AIDE_D.r(122, 18, 182, 40, {rx: 8, f: '#1c1c2b'}) + AIDE_D.rond(138, 38, 8, 'url(#aideAff2)') + AIDE_D.t(152, 36, 'Max', {t: 9, g: 700}) + AIDE_D.t(152, 49, 'La scène finale ! 😱', {t: 9}) +
+      AIDE_D.r(122, 66, 182, 40, {rx: 8, f: '#1c1c2b'}) + AIDE_D.rond(138, 86, 8, 'url(#aideAff4)') + AIDE_D.t(152, 84, 'Léa', {t: 9, g: 700}) + AIDE_D.t(152, 97, 'Quelle édition tu as ?', {t: 9}) +
+      AIDE_D.r(122, 116, 182, 26, {rx: 13, f: '#1c1c2b', s: AIDE_C.violet}) + AIDE_D.t(134, 133, 'Écris un mot…', {t: 9.5, c: AIDE_C.gris})),
+    etapes: [
+      `Ouvre un film dans le rayon d'un membre (ou depuis l'accueil).`,
+      `Sous la fiche, écris un mot : tout le monde peut participer, même sans avis public du propriétaire. Tu peux modifier ou supprimer tes messages.`,
+      `Clique sur l'affiche pour l'agrandir, et sur ${aideB('🎬 Fiche détaillée')} pour voir le casting, la bande-annonce et les membres qui ont ce film.`
+    ]},
+  {id: 'conseillers', cat: 'commu', titre: 'Les conseillers du vidéoclub', resume: 'Des membres disponibles en direct pour te conseiller un film.',
+    illus: () => AIDE_D.svg(
+      AIDE_D.r(16, 14, 288, 152, {rx: 10, f: '#12121b'}) + AIDE_D.lignes(30, 30, 160, 5, '#24243a', 14) +
+      AIDE_D.r(150, 76, 144, 54, {rx: 10}) + AIDE_D.rond(166, 94, 7, 'url(#aideAff3)') + AIDE_D.t(178, 98, 'Sam · Horreur, SF', {t: 8.5}) + AIDE_D.btn(232, 104, 54, 'Demander', AIDE_C.vert, true, 18) +
+      AIDE_D.r(196, 138, 98, 22, {rx: 11, f: AIDE_C.vert, s: AIDE_C.vert, l: true}) + AIDE_D.rond(210, 149, 4, '#fff') + AIDE_D.t(252, 153, '2 conseillers', {a: 'middle', t: 9.5, g: 800, c: AIDE_C.noir}) +
+      AIDE_D.curseur(276, 152)),
+    etapes: [
+      `Quand un conseiller est en ligne, un bouton vert apparaît <b>en bas à droite</b> de l'écran.`,
+      `Clique dessus pour voir qui est là et ses spécialités, puis ${aideB('Demander')} : une conversation s'ouvre avec un premier message prêt.`,
+      `Tu veux conseiller les autres ? Menu ☰ → ${aideB('Mon Profil')} → <b>🎬 Conseiller du vidéoclub</b> : coche la case, choisis tes spécialités, enregistre.`
+    ],
+    action: {label: '🎬 Devenir conseiller', fn: () => document.getElementById('menuProfil').click()}},
+  {id: 'moderation', cat: 'commu', titre: 'Signaler ou bloquer quelqu\'un', resume: 'Garder une communauté agréable.',
+    illus: () => AIDE_D.svg(
+      `<path d="M78 30v120" stroke="${AIDE_C.blanc}" stroke-width="3"/><path d="M80 32h60l-12 20 12 20h-60z" fill="${AIDE_C.rouge}" filter="url(#aideLueur)"/>` +
+      AIDE_D.t(110, 168, 'Signaler', {a: 'middle', t: 10, c: AIDE_C.gris}) +
+      `<circle cx="230" cy="84" r="44" fill="none" stroke="${AIDE_C.rouge}" stroke-width="6" filter="url(#aideLueur)"/><path d="M199 115l62-62" stroke="${AIDE_C.rouge}" stroke-width="6"/>` +
+      AIDE_D.rond(230, 76, 12, AIDE_C.gris) + `<path d="M210 108a20 16 0 0 1 40 0" fill="${AIDE_C.gris}"/>` + AIDE_D.t(230, 168, 'Bloquer', {a: 'middle', t: 10, c: AIDE_C.gris})),
+    etapes: [
+      `<b>🚩 Signaler</b> : sur la fiche d'un membre (menu ⋯), dans une conversation, sur une publication ou un commentaire. Les administrateurs examinent chaque signalement.`,
+      `<b>🚫 Bloquer</b> : depuis le menu ⋯ de sa fiche. Tu ne vois plus ses messages, publications ni commentaires, et il ne peut plus t'écrire.`,
+      `Pour débloquer : ${aideB('Mon Profil')} → <b>Membres bloqués</b>.`
+    ]},
+
+  // ───────── LES EXTRAS ─────────
+  {id: 'quiz', cat: 'extras', titre: 'Le quiz du jour', resume: 'Un film mystère par jour, le même pour tous : séries, points et classements.',
+    illus: () => AIDE_D.svg(
+      `<circle cx="70" cy="70" r="40" fill="none" stroke="#24243a" stroke-width="8"/><path d="M70 30a40 40 0 1 1-38 52" fill="none" stroke="${AIDE_C.vert}" stroke-width="8" stroke-linecap="round" filter="url(#aideLueur)"/>` +
+      AIDE_D.t(70, 78, '52 s', {a: 'middle', t: 20, g: 800}) +
+      AIDE_D.t(32, 140, '🔥 12 jours', {t: 11, g: 700, c: AIDE_C.orange}) + AIDE_D.t(32, 158, '🎯 5 trouvés', {t: 11, g: 700, c: AIDE_C.rose}) +
+      AIDE_D.r(132, 16, 172, 84, {rx: 10}) + AIDE_D.t(144, 34, 'Synopsis', {t: 9, c: AIDE_C.gris, g: 700}) + AIDE_D.lignes(144, 42, 148, 5, '#34344c') +
+      AIDE_D.r(132, 110, 172, 24, {rx: 12, f: '#1c1c2b', s: AIDE_C.vert}) + AIDE_D.t(144, 126, 'The Th…', {t: 10}) +
+      AIDE_D.btn(132, 142, 80, '💡 Indice', AIDE_C.jaune) + AIDE_D.btn(220, 142, 84, 'Valider', AIDE_C.vert, true)),
+    etapes: [
+      `Ouvre ${aideB('Les Extras')} → <b>Quiz du jour</b>, puis ${aideB('▶ Afficher le synopsis')} : le chrono de <b>70 secondes</b> démarre.`,
+      `Tape le titre du film, choisis-le dans la liste, puis valide. ${aideB('💡 Indice')} donne la première lettre et la longueur, mais divise tes points par deux.`,
+      `<b>Attention</b> : quitter la page pendant le chrono compte comme une mauvaise réponse. ${aideB('🏳️ Je ne trouve pas : abandonner')} donne 0 point sans casser ta série.`,
+      `Une bonne réponse rapporte 10 points, +1 par jour de série 🔥 (jusqu'à +5). 🎯 compte tes bonnes réponses d'affilée.`,
+      `Le classement du mois repart à zéro le 1er : vise le podium de la saison ! Certains mois, c'est la saison <b>Affiche mystère</b> : l'affiche se dévoile case par case, plus tu réponds tôt, plus tu gagnes.`
+    ],
+    astuces: ['Un bouton 🎯 en bas à gauche te rappelle le quiz tant que tu n\'as pas joué.', 'Le rappel sur ton téléphone se règle dans le quiz.'],
+    action: {label: '🎯 Jouer au quiz', fn: () => quizOuvrir()}},
+  {id: 'cineclub', cat: 'extras', titre: 'Le Ciné-Club', resume: 'Organiser une séance, voter pour le film et en parler ensemble.',
+    illus: () => AIDE_D.svg(
+      `<path d="M20 30h130v30a12 12 0 0 0 0 24v30H20V84a12 12 0 0 0 0-24z" fill="#1c1c2b" stroke="${AIDE_C.vert}" stroke-width="1.6" filter="url(#aideLueur)"/>` +
+      AIDE_D.t(85, 54, 'SÉANCE', {a: 'middle', t: 15, g: 800, c: AIDE_C.vert}) + AIDE_D.t(85, 76, 'Ven. 20 h · visio', {a: 'middle', t: 10}) + AIDE_D.t(85, 98, '✓ Je viens', {a: 'middle', t: 10, c: AIDE_C.cyan}) +
+      [[1, 70], [2, 40], [3, 22]].map(([n, p], i) => AIDE_D.aff(172 + i * 46, 20, 36, 54, n) + `<rect x="${172 + i * 46}" y="${142 - p}" width="36" height="${p}" rx="4" fill="${i ? '#34344c' : AIDE_C.vert}"/>` + AIDE_D.t(190 + i * 46, 156 + 0, (i ? [5, 3][i - 1] : 9) + ' votes', {a: 'middle', t: 8, c: AIDE_C.gris})).join('')),
+    etapes: [
+      `${aideB('Les Extras')} → <b>Ciné-Club</b> → ${aideB('Organiser une séance')} : un titre, une date, en visio, dans un lieu ou chacun chez soi, et les films proposés.`,
+      `Les membres ${aideB('Voter')} pour leur film préféré jusqu'à la fin du vote ; le film élu est annoncé.`,
+      `Indique si tu participes (${aideB('Je viens')} ou ${aideB('Peut-être')}), et discute de la séance en dessous.`,
+      `Après la séance, note le film : la note du club s'affiche.`
+    ],
+    action: {label: '🎟️ Ouvrir le Ciné-Club', fn: aideExtras('extrasSondage')}},
+  {id: 'album', cat: 'extras', titre: 'L\'album de cartes', resume: 'Des cartes à collectionner gagnées grâce aux films de ton rayon.',
+    illus: () => AIDE_D.svg(
+      AIDE_D.r(16, 14, 196, 152, {rx: 10, f: '#16162a'}) + `<line x1="114" y1="20" x2="114" y2="160" stroke="#2e2e3e" stroke-width="2"/>` +
+      Array.from({length: 6}, (_, i) => {
+        const x = 26 + (i % 3) * 30 + (i % 3 > 0 ? 0 : 0) + (i >= 3 ? 0 : 0), y = 24 + Math.floor(i / 3) * 70;
+        return i === 4 ? AIDE_D.r(x, y, 24, 60, {rx: 3, f: '#1c1c2b', s: '#3a3a4e', d: '3 2'}) + AIDE_D.t(x + 12, y + 35, '?', {a: 'middle', t: 14, c: AIDE_C.gris})
+          : AIDE_D.aff(x, y, 24, 60, i % 4 + 1);
+      }).join('') +
+      AIDE_D.r(130, 26, 70, 110, {rx: 6, f: '#1c1c2b', s: AIDE_C.jaune, sw: 2.4, l: true}) + `<rect x="138" y="34" width="54" height="64" rx="3" fill="url(#aideAff3)"/>` + AIDE_D.t(165, 116, 'LÉGENDAIRE', {a: 'middle', t: 7.5, g: 800, c: AIDE_C.jaune}) +
+      `<path d="M240 40h54l-6 110h-42z" fill="url(#aideAff1)" filter="url(#aideLueur)"/>` + AIDE_D.t(267, 96, 'BOOSTER', {a: 'middle', t: 9, g: 800, c: '#fff'}) + AIDE_D.t(267, 168, '✨ nouvelles cartes', {a: 'middle', t: 8.5, c: AIDE_C.gris})),
+    etapes: [
+      `<b>Cartes de films</b> : tu les gagnes en ayant le film dans ton rayon.`,
+      `<b>Cartes d'acteurs et de réalisateurs</b> : il faut <b>3 de leurs films</b> dans ton rayon.`,
+      `Quand tu gagnes des cartes, un <b>booster</b> s'ouvre à ta connexion. Les <b>cartes spéciales</b> sont des cadeaux offerts par l'équipe.`,
+      `Ouvre ${aideB('Album')} pour feuilleter ton classeur, un onglet par type. Les cartes ont une rareté : commune, rare ou légendaire.`,
+      `Sur la fiche d'un membre, le bouton <b>Album</b> te montre sa collection.`
+    ],
+    action: {label: '🃏 Ouvrir mon album', fn: aideAller('sectionAlbum')}},
+  {id: 'livres', cat: 'extras', titre: 'La bibliothèque ciné', resume: 'Les livres sur le cinéma : BD, beaux livres, making-of, biographies…',
+    illus: () => AIDE_D.svg(
+      `<rect x="16" y="138" width="200" height="6" rx="2" fill="#41415a"/>` +
+      [[AIDE_C.rose, 22, 96], [AIDE_C.cyan, 18, 110], [AIDE_C.jaune, 26, 88], [AIDE_C.vert, 16, 118], [AIDE_C.violet, 24, 100], [AIDE_C.orange, 20, 92], [AIDE_C.rose, 18, 106]].reduce((acc, [c, w, h]) => {
+        acc.s += `<rect x="${acc.x}" y="${138 - h}" width="${w}" height="${h}" rx="2" fill="${c}" opacity=".85"/><rect x="${acc.x + 3}" y="${138 - h + 10}" width="${w - 6}" height="2" fill="#fff" opacity=".5"/>`;
+        acc.x += w + 4; return acc; }, {x: 26, s: ''}).s +
+      AIDE_D.r(230, 22, 76, 110, {rx: 4, f: 'url(#aideAff2)', s: AIDE_C.cyan}) + AIDE_D.t(268, 70, 'CINÉMA', {a: 'middle', t: 11, g: 800, c: '#fff'}) +
+      AIDE_D.btn(230, 144, 76, '✓ Je l\'ai', AIDE_C.vert, true)),
+    etapes: [
+      `${aideB('Les Extras')} → <b>Bibliothèque ciné</b> : un catalogue commun, rempli par tous les membres.`,
+      `Filtre par thème (BD, fanzine, beau livre, roman, biographie, making-of…) ou cherche un titre.`,
+      `Tu as un livre ? Ouvre sa fiche et ${aideB('Je l\'ai')}. Il manque ? ${aideB('Ajouter un livre')} : les infos viennent du catalogue de la BnF.`,
+      `Dans ${aideB('Mon Rayon')}, le bouton ${aideB('📚 Livres ciné')} affiche tes livres.`
+    ],
+    action: {label: '📚 Ouvrir la bibliothèque', fn: aideExtras('extrasLivres')}},
+  {id: 'films-preferes', cat: 'extras', titre: 'Les films préférés des personnalités', resume: 'Les films favoris de grands réalisateurs et acteurs.',
+    illus: () => AIDE_D.svg(
+      AIDE_D.rond(70, 74, 40, 'url(#aideAff2)', AIDE_C.vert) + AIDE_D.rond(70, 64, 14, '#0d0d14') + `<path d="M44 106a26 20 0 0 1 52 0" fill="#0d0d14"/>` +
+      AIDE_D.t(70, 140, 'Réalisatrice', {a: 'middle', t: 10, c: AIDE_C.gris}) + AIDE_D.t(70, 156, 'Top 4', {a: 'middle', t: 12, g: 800, c: AIDE_C.vert}) +
+      [1, 2, 3, 4].map((n, i) => AIDE_D.aff(136 + i * 42, 40, 36, 56, n) + AIDE_D.t(154 + i * 42, 114, '#' + n, {a: 'middle', t: 11, g: 800, c: AIDE_C.vert})).join('')),
+    etapes: [
+      `${aideB('Les Extras')} → <b>Films préférés</b> : les listes de réalisateurs, acteurs et personnalités du cinéma.`,
+      `Clique sur une personnalité pour voir ses films, et sur un film pour sa fiche.`,
+      `Chaque jour, l'accueil met en avant le top d'un réalisateur et celui d'un membre.`
+    ],
+    action: {label: '🎬 Voir les listes', fn: aideExtras('extrasFilms')}},
+  {id: 'actus', cat: 'extras', titre: 'Actus ciné et podcast', resume: 'Les dernières news du cinéma et Le Podcast sans visage.',
+    illus: () => AIDE_D.svg(
+      [0, 1, 2].map(i => AIDE_D.r(16, 14 + i * 52, 180, 44, {rx: 8}) + AIDE_D.aff(24, 20 + i * 52, 26, 32, i + 1) + AIDE_D.lignes(58, 24 + i * 52, 126, 2, '#34344c', 11) +
+        (i === 1 ? AIDE_D.badge(58, 44 + i * 52, '🩸 Horreur', AIDE_C.rouge, 60) : AIDE_D.t(58, 54 + i * 52, ['Écran Large', '', 'Première'][i], {t: 8, c: AIDE_C.gris}))).join('') +
+      `<path d="M222 104v-18a38 38 0 0 1 76 0v18" fill="none" stroke="${AIDE_C.vert}" stroke-width="5" filter="url(#aideLueur)"/>` +
+      AIDE_D.r(214, 98, 20, 34, {rx: 6, f: AIDE_C.vert, s: AIDE_C.vert}) + AIDE_D.r(286, 98, 20, 34, {rx: 6, f: AIDE_C.vert, s: AIDE_C.vert}) +
+      AIDE_D.t(260, 158, '▶ Podcast', {a: 'middle', t: 11, g: 700, c: AIDE_C.vert})),
+    etapes: [
+      `${aideB('Actus')} rassemble les articles d'Écran Large, AlloCiné et Première, avec un filtre 🩸 <b>Horreur</b>. Un clic ouvre l'article sur le site d'origine.`,
+      `Le casque 🎧 en haut de l'écran ouvre <b>Le Podcast sans visage</b>.`,
+      `Le lecteur reste affiché quand tu changes de page, et reprend là où tu t'étais arrêté.`
+    ],
+    action: {label: '📰 Lire les actus', fn: aideAller('sectionActus')}},
+  {id: 'wrap', cat: 'extras', titre: 'Ton Wrap de l\'année', resume: 'Ton bilan ciné en story, à partager sur Instagram.',
+    illus: () => AIDE_D.svg(
+      AIDE_D.tel(110, 8, 100, 166) + `<rect x="116" y="18" width="88" height="148" rx="10" fill="url(#aideAff1)" opacity=".85"/>` +
+      [0, 1, 2, 3].map(i => `<rect x="${120 + i * 21}" y="24" width="18" height="3" rx="1.5" fill="#fff" opacity="${i < 2 ? 1 : .35}"/>`).join('') +
+      AIDE_D.t(160, 76, '2026', {a: 'middle', t: 26, g: 800, c: '#fff'}) + AIDE_D.t(160, 100, '214 films', {a: 'middle', t: 12, g: 700, c: '#fff'}) + AIDE_D.t(160, 118, 'ajoutés cette année', {a: 'middle', t: 8.5, c: '#fff'}) +
+      AIDE_D.t(160, 150, '🎞️ Ton jumeau ciné', {a: 'middle', t: 9, c: '#fff'}) +
+      AIDE_D.t(56, 90, '📸', {a: 'middle', t: 30}) + AIDE_D.t(264, 90, '✨', {a: 'middle', t: 30})),
+    etapes: [
+      `En <b>décembre et janvier</b>, un bandeau en haut de l'accueil (et une carte dans ${aideB('Les Extras')}) te propose ton <b>Wrap</b>.`,
+      `Il défile comme une story : touche à droite pour avancer, à gauche pour revenir.`,
+      `Tu y découvres tes formats, tes réalisateurs, tes trésors et ton <b>jumeau ciné</b> (le membre qui a les goûts les plus proches).`,
+      `À la fin, enregistre ta carte ou partage-la en story Instagram.`
+    ],
+    action: {label: '🎞️ Voir mon Wrap', si: () => typeof wrappedDisponible === 'function' && wrappedDisponible(), fn: () => ouvrirWrapped()}}
+];
+const AIDE_DEPART = [['ajouter', 'Remplis ton rayon', 'Ajoute tes premiers films'], ['profil', 'Crée ton profil', 'Photo, top 3, ville'],
+  ['notifs', 'Active les notifications', 'Ne rate rien'], ['quiz', 'Joue au quiz du jour', 'Un film mystère par jour']];
+let aideEtat = {cat: 'tout', q: '', ouvert: null};
+const aideNormal = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const aideTexte = f => aideNormal([f.titre, f.resume, ...(f.etapes || []), ...(f.astuces || [])].join(' ').replace(/<[^>]+>/g, ' '));
+function aideCouleur(cat){ return (AIDE_CATS.find(c => c.id === cat) || AIDE_CATS[0]).c; }
+function aideCarteHtml(f){
+  return `<button type="button" class="aide-carte" data-aide="${f.id}" style="--a:${aideCouleur(f.cat)}">${f.illus()}<div class="aide-carte-texte"><b>${f.titre}</b><span>${f.resume}</span></div></button>`;
+}
+function aideAfficher(){
+  const wrap = document.getElementById('aideWrap');
+  if(!wrap) return;
+  if(aideEtat.ouvert){ aideAfficherFiche(aideEtat.ouvert); return; }
+  const q = aideNormal(aideEtat.q).trim();
+  const fiches = AIDE_FICHES.filter(f => (aideEtat.cat === 'tout' || f.cat === aideEtat.cat) && (!q || q.split(/\s+/).every(m => aideTexte(f).includes(m))));
+  const groupes = AIDE_CATS.map(c => ({c, fiches: fiches.filter(f => f.cat === c.id)})).filter(g => g.fiches.length);
+  const garderSaisie = document.activeElement && document.activeElement.id === 'aideRecherche';
+  wrap.innerHTML = `
+    <div class="aide-hero">
+      <h2>❓ Aide & mode d'emploi</h2>
+      <p>Tout ce que tu peux faire sur Ma Vidéothèque, expliqué pas à pas.</p>
+      <div class="aide-recherche"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
+        <input type="search" id="aideRecherche" placeholder="Que veux-tu faire ? (vendre, quiz…)" value="${escHtml(aideEtat.q)}" autocomplete="off"></div>
+    </div>
+    ${!q && aideEtat.cat === 'tout' ? `<div class="aide-depart-titre">✨ Pour bien commencer</div><div class="aide-depart">${AIDE_DEPART.map(([id, t, s], i) =>
+      `<button type="button" data-aide="${id}"><b>${i + 1}</b><span>${t}<small>${s}</small></span></button>`).join('')}</div>` : ''}
+    <div class="aide-chips">
+      <button type="button" data-aide-cat="tout" class="${aideEtat.cat === 'tout' ? 'actif' : ''}" style="--a:${AIDE_C.cyan}">Tout</button>
+      ${AIDE_CATS.map(c => `<button type="button" data-aide-cat="${c.id}" class="${aideEtat.cat === c.id ? 'actif' : ''}" style="--a:${c.c}">${c.nom}</button>`).join('')}
+    </div>
+    ${groupes.length ? groupes.map(g => `<div class="aide-cat" style="--a:${g.c.c}"><div class="aide-cat-titre">${g.c.nom}</div>
+      <div class="aide-grille">${g.fiches.map(aideCarteHtml).join('')}</div></div>`).join('')
+      : `<div class="aide-vide">Rien trouvé pour « ${escHtml(aideEtat.q)} ».<br>Essaie un autre mot, ou parcours les rubriques.</div>`}`;
+  if(garderSaisie){ const i = document.getElementById('aideRecherche'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
+}
+function aideAfficherFiche(id){
+  const wrap = document.getElementById('aideWrap');
+  const i = AIDE_FICHES.findIndex(f => f.id === id);
+  if(i < 0){ aideEtat.ouvert = null; aideAfficher(); return; }
+  const f = AIDE_FICHES[i], cat = AIDE_CATS.find(c => c.id === f.cat);
+  const avant = AIDE_FICHES[i - 1], apres = AIDE_FICHES[i + 1];
+  let action = '';
+  try{ if(f.action && (!f.action.si || f.action.si())) action = `<div class="aide-actions"><button type="button" class="aide-aller" data-aide-action="${f.id}">${f.action.label} →</button></div>`; }catch(e){}
+  wrap.innerHTML = `
+    <button type="button" class="aide-retour" data-aide-retour>← Toute l'aide</button>
+    <article class="aide-detail" style="--a:${cat.c}">
+      <span class="aide-tag">${cat.nom}</span>
+      <h3>${f.titre}</h3>
+      <p class="aide-detail-resume">${f.resume}</p>
+      <div class="aide-detail-corps">
+        <div class="aide-detail-illus">${f.illus()}</div>
+        <div><ol class="aide-etapes">${f.etapes.map(e => `<li>${e}</li>`).join('')}</ol>
+          ${f.astuces && f.astuces.length ? `<div class="aide-astuces"><div class="aide-astuces-titre">💡 Bon à savoir</div>${f.astuces.map(a => `<p>${a}</p>`).join('')}</div>` : ''}
+          ${action}</div>
+      </div>
+      <div class="aide-nav">
+        ${avant ? `<button type="button" data-aide="${avant.id}"><small>← Précédent</small>${avant.titre}</button>` : '<span></span>'}
+        ${apres ? `<button type="button" class="suivant" data-aide="${apres.id}"><small>Suivant →</small>${apres.titre}</button>` : ''}
+      </div>
+    </article>`;
+}
+// Entrée dans la section (menu ☰, pied de page, retour) : toujours le sommaire, sauf si aideOuvrir demande une fiche
+let aideGarderFiche = false;
+function aideEntrer(){
+  if(!aideGarderFiche) aideEtat.ouvert = null;
+  aideGarderFiche = false;
+  aideAfficher();
+}
+function aideOuvrir(id){
+  aideEtat.ouvert = id || null;
+  if(!document.getElementById('sectionAide').classList.contains('active')){ aideGarderFiche = true; showSection('sectionAide'); }
+  else aideAfficher();
+  window.scrollTo({top: 0});
+}
+document.getElementById('aideWrap').addEventListener('click', e => {
+  const carte = e.target.closest('[data-aide]');
+  if(carte){ aideOuvrir(carte.dataset.aide); return; }
+  const cat = e.target.closest('[data-aide-cat]');
+  if(cat){ aideEtat.cat = cat.dataset.aideCat; aideAfficher(); return; }
+  if(e.target.closest('[data-aide-retour]')){ aideOuvrir(null); return; }
+  const act = e.target.closest('[data-aide-action]');
+  if(act){
+    const f = AIDE_FICHES.find(x => x.id === act.dataset.aideAction);
+    try{ f.action.fn(); }catch(err){ console.warn('Aide : action impossible', err); }
+  }
+});
+document.getElementById('aideWrap').addEventListener('input', e => {
+  if(e.target.id !== 'aideRecherche') return;
+  aideEtat.q = e.target.value;
+  aideAfficher();
+});
 </script>
 </body>
 </html>
