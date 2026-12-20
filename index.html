@@ -136,7 +136,6 @@ try{
   .btn-moderation:hover{color:#ff8080;border-color:#793535;}
   .post-signaler{background:none;border:none;color:var(--muted);font-size:12px;cursor:pointer;padding:2px 4px;opacity:.6;}
   .post-signaler:hover{opacity:1;color:#ff8080;}
-  body.modo-a-traiter #menuProfil::after{content:'🚩';margin-left:6px;font-size:12px;}
   .zone-danger{border:1px solid #793535;border-radius:8px;padding:16px;margin-top:24px;}
   .zone-danger h3{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:1px;color:#ff8080;margin:0 0 8px;}
   .modo-item{border:1px solid var(--card-border);border-radius:6px;padding:10px 12px;margin-bottom:8px;font-size:13px;}
@@ -854,13 +853,32 @@ try{
   .hamburger-menu.open{display:block;}
   /* Le menu ne doit jamais dépasser de l'écran : il défile s'il est trop long (sinon « Déconnexion » est inaccessible) */
   .hamburger-menu{max-height:calc(100vh - 80px);max-height:calc(100dvh - 80px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;}
-  .hamburger-header{padding:14px 16px;border-bottom:1px solid var(--card-border);font-family:'Inter',monospace;font-size:13px;color:var(--muted);}
-  .hamburger-header strong{display:block;font-size:16px;color:var(--cyan);font-family:'Bebas Neue',sans-serif;letter-spacing:1px;margin-bottom:2px;}
-  .hamburger-item{padding:12px 16px;cursor:pointer;font-family:'Inter',monospace;font-size:14px;color:var(--text);transition:background .15s;border-bottom:1px solid var(--card-border);}
-  .hamburger-item:last-child{border-bottom:none;}
-  .hamburger-item:hover{background:var(--card-border);}
-  .hamburger-danger{color:#ff8080;}
-  .hamburger-danger:hover{background:#3a1414;}
+  /* Menu ☰ : groupes titrés, icônes fines au trait (même dessin que la barre du bas), texte à gauche, sans emoji */
+  .hamburger-menu{min-width:250px;padding:0 6px 6px;text-align:left;font-family:'Inter',sans-serif;background:#12121a;border-color:rgba(255,255,255,.08);border-radius:12px;}
+  .hamburger-header{display:flex;align-items:center;gap:12px;margin:0 -6px 2px;padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.07);cursor:pointer;transition:background .15s;}
+  .hamburger-header:hover{background:rgba(255,255,255,.04);}
+  .hm-avatar{position:relative;flex-shrink:0;width:38px;height:38px;border-radius:50%;overflow:hidden;background:#26263a;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;color:#c9c9d6;}
+  .hm-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+  .hm-qui{flex:1;min-width:0;}
+  .hm-qui strong{display:block;font-size:15px;font-weight:600;color:#f2f2f6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .hm-profil-lien{font-size:12px;color:#8b8ba0;}
+  body.modo-a-traiter .hm-profil-lien::after{content:'';display:inline-block;width:7px;height:7px;margin-left:7px;border-radius:50%;background:#ff5a5a;vertical-align:1px;}
+  .hm-groupe{padding:8px 0 2px;}
+  .hm-titre{padding:6px 10px 4px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#6f6f86;}
+  .hamburger-item{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:8px;cursor:pointer;font-family:'Inter',sans-serif;font-size:14px;color:#d6d6e0;transition:background .15s,color .15s;}
+  a.hamburger-item{text-decoration:none;}
+  .hamburger-item:hover{background:rgba(255,255,255,.06);color:#fff;}
+  .hm-ico{flex-shrink:0;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;color:#8b8ba0;}
+  .hamburger-item:hover .hm-ico{color:#d6d6e0;}
+  .hm-chevron{color:#5e5e74;}
+  .hamburger-item.actif{background:rgba(255,46,136,.09);color:#fff;box-shadow:inset 2px 0 0 var(--pink);border-radius:0 8px 8px 0;}
+  .hamburger-item.actif .hm-ico{color:var(--pink);}
+  .hm-badge{margin-left:auto;min-width:18px;padding:1px 6px;border-radius:999px;background:var(--pink);color:#fff;font-size:11px;font-weight:600;text-align:center;line-height:16px;}
+  .hamburger-item .flashback-point{margin-left:auto;}
+  .hm-pied{margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,.07);}
+  .hm-pied .hamburger-item{padding:7px 10px;font-size:13px;color:#a9a9ba;}
+  .hamburger-danger,.hamburger-danger .hm-ico{color:#ff8a8a !important;}
+  .hamburger-danger:hover{background:rgba(255,90,90,.1);}
 
   /* NOTIFICATIONS */
   .notif-wrap{position:relative;}
@@ -2295,7 +2313,6 @@ try{
   .insta-suivre a{color:var(--pink);font-weight:700;text-decoration:none;white-space:nowrap;}
   .insta-suivre span{flex:1;min-width:0;}
   .insta-suivre button{background:none;border:none;color:var(--muted);padding:2px 6px;margin:0;font-size:14px;cursor:pointer;}
-  a.hamburger-item{display:block;text-decoration:none;}
 
   /* ════════ LE PODCAST SANS VISAGE ════════ */
   /* Bloc de l'accueil (#accueilPodcast) : logo, bouton écouter / reprendre, liste des épisodes dépliable */
@@ -2564,25 +2581,40 @@ try{
         <span style="color:var(--muted);font-size:16px;">☰</span>
       </button>
       <div class="hamburger-menu" id="hamburgerMenu">
-        <div class="hamburger-header" id="hamburgerHeader"></div>
-        <div class="hamburger-item nav-mobile-item" data-section="sectionAccueil">Accueil</div>
-        <div class="hamburger-item nav-mobile-item" data-section="sectionActus">📰 Actus ciné</div>
-        <div class="hamburger-item nav-mobile-item" data-section="sectionRayon">Mon Rayon</div>
-        <div class="hamburger-item nav-mobile-item" data-section="sectionWantlist">Market</div>
-        <div class="hamburger-item nav-mobile-item" data-section="sectionMembers">Membres</div>
-        <div class="hamburger-item nav-mobile-item" data-section="sectionMessages">Messages <span id="msgBadgeMenu" style="background:var(--cyan);color:#0d0d14;font-size:12px;padding:1px 6px;border-radius:10px;margin-left:4px;font-weight:700;display:none;"></span></div>
-        <div class="hamburger-item nav-mobile-item" data-section="sectionActivity">Derniers Ajouts</div>
-        <div class="hamburger-item nav-mobile-item" data-section="sectionForum">Le Mur</div>
-        <div class="hamburger-item nav-mobile-item" data-section="sectionExtras">Les Extras<span class="flashback-point" title="Nouveau Flashback"></span></div>
-        <div class="hamburger-item nav-mobile-item" data-section="sectionDeals">Bons Plans</div>
-        <div class="hamburger-item nav-mobile-item" data-section="sectionAlbum">Album</div>
-        <div class="hamburger-item nav-mobile-item" data-section="sectionAide">❓ Aide</div>
-        <div class="hamburger-item" id="menuProfil">Mon Profil</div>
-        <div class="hamburger-item" id="menuStats">Mes Stats</div>
-        <div class="hamburger-item" id="menuInstaller" style="display:none;">📲 Installer l'appli</div>
-        <a class="hamburger-item" id="menuInstagram" href="https://www.instagram.com/mavideothequefr/" target="_blank" rel="noopener">📸 Suis-nous sur Instagram</a>
-        <div class="hamburger-item" id="menuPleinEcran">Plein écran</div>
-        <div class="hamburger-item hamburger-danger" id="menuLogout">Déconnexion</div>
+        <div class="hamburger-header" id="menuProfil" role="button" tabindex="0" title="Mon Profil">
+          <div class="hm-avatar" id="hamburgerHeaderAvatar"></div>
+          <div class="hm-qui"><strong id="hamburgerHeader"></strong><span class="hm-profil-lien">Voir mon profil</span></div>
+          <svg class="hm-ico hm-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+        </div>
+        <div class="hm-groupe">
+          <div class="hamburger-item nav-mobile-item" data-section="sectionAccueil"><svg class="hm-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Accueil</div>
+        </div>
+        <div class="hm-groupe"><div class="hm-titre">Ma collection</div>
+          <div class="hamburger-item nav-mobile-item" data-section="sectionRayon"><svg class="hm-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="4" height="16" rx="1"/><rect x="10" y="4" width="4" height="16" rx="1"/><path d="M17.5 5.2l3.3.9-3.6 14.2-3.3-.9z"/></svg>Mon Rayon</div>
+          <div class="hamburger-item nav-mobile-item" data-section="sectionAlbum"><svg class="hm-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="12" height="14" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v12"/></svg>Album</div>
+          <div class="hamburger-item" id="menuStats"><svg class="hm-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 20v-8M12 20V5M18 20v-5M3 20h18"/></svg>Mes Stats</div>
+        </div>
+        <div class="hm-groupe"><div class="hm-titre">Acheter et échanger</div>
+          <div class="hamburger-item nav-mobile-item" data-section="sectionWantlist"><svg class="hm-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l2-5h14l2 5M3 9h18M5 9v11h14V9M10 20v-5h4v5"/></svg>Market</div>
+          <div class="hamburger-item nav-mobile-item" data-section="sectionDeals"><svg class="hm-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/></svg>Bons Plans</div>
+        </div>
+        <div class="hm-groupe"><div class="hm-titre">Communauté</div>
+          <div class="hamburger-item nav-mobile-item" data-section="sectionMembers"><svg class="hm-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.7a3.5 3.5 0 0 1 0 6.6M18 14.6a6.5 6.5 0 0 1 3.5 5.4"/></svg>Membres</div>
+          <div class="hamburger-item nav-mobile-item" data-section="sectionMessages"><svg class="hm-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Messages<span id="msgBadgeMenu" class="hm-badge" style="display:none;"></span></div>
+          <div class="hamburger-item nav-mobile-item" data-section="sectionForum"><svg class="hm-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>Le Mur<span id="notifBadge" class="hm-badge" style="display:none;"></span></div>
+          <div class="hamburger-item nav-mobile-item" data-section="sectionActivity"><svg class="hm-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Derniers Ajouts</div>
+        </div>
+        <div class="hm-groupe"><div class="hm-titre">Découvrir</div>
+          <div class="hamburger-item nav-mobile-item" data-section="sectionActus"><svg class="hm-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2h-1M7 9h7M7 12h7M7 15h4"/></svg>Actus ciné</div>
+          <div class="hamburger-item nav-mobile-item" data-section="sectionExtras"><svg class="hm-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg>Les Extras<span class="flashback-point" title="Nouveau Flashback"></span></div>
+        </div>
+        <div class="hm-pied">
+          <div class="hamburger-item nav-mobile-item" data-section="sectionAide"><svg class="hm-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .9-1 1.6v.4M12 17.3v.2"/></svg>Aide</div>
+          <div class="hamburger-item" id="menuInstaller" style="display:none;"><svg class="hm-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg>Installer l'appli</div>
+          <a class="hamburger-item" id="menuInstagram" href="https://www.instagram.com/mavideothequefr/" target="_blank" rel="noopener"><svg class="hm-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5v.01"/></svg>Instagram</a>
+          <div class="hamburger-item" id="menuPleinEcran"><svg class="hm-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>Plein écran</div>
+          <div class="hamburger-item hamburger-danger" id="menuLogout"><svg class="hm-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 8l-4 4 4 4M6 12h10"/></svg>Déconnexion</div>
+        </div>
       </div>
     </div>
   </div>
@@ -2591,16 +2623,10 @@ try{
 <!-- NAV -->
 <div class="nav-tabs">
   <button class="nav-tab active" data-section="sectionAccueil">Accueil</button>
-  <button class="nav-tab" data-section="sectionActus">Actus</button>
   <button class="nav-tab" data-section="sectionRayon">Mon Rayon</button>
   <button class="nav-tab" data-section="sectionWantlist">Market</button>
   <button class="nav-tab" data-section="sectionMembers">Membres</button>
   <button class="nav-tab" data-section="sectionMessages">Messages <span id="msgBadge" style="display:none;background:#0d0d14;color:var(--cyan);font-size:12px;padding:1px 6px;border-radius:10px;margin-left:4px;font-weight:700;"></span></button>
-  <button class="nav-tab" data-section="sectionActivity">Derniers Ajouts</button>
-  <button class="nav-tab" data-section="sectionForum">Le Mur <span id="notifBadge" style="display:none;background:#0d0d14;color:var(--pink);font-size:12px;padding:1px 6px;border-radius:10px;margin-left:4px;"></span></button>
-  <button class="nav-tab" data-section="sectionExtras">Les Extras<span class="flashback-point" title="Nouveau Flashback"></span></button>
-  <button class="nav-tab" data-section="sectionDeals">Bons Plans</button>
-  <button class="nav-tab" data-section="sectionAlbum">Album</button>
 </div>
 
 <!-- LECTEUR DU PODCAST : reste affiché d'une page à l'autre (fonctions pod… du script) -->
@@ -5674,6 +5700,7 @@ function showSection(section, pushHistory=true){
   document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
   document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
   // Onglet actif dans le menu du haut et dans la barre du bas (mobile) ; sur mobile, l'onglet est ramené dans la zone visible
+  document.querySelectorAll('.hamburger-item[data-section]').forEach(t=>t.classList.toggle('actif', t.dataset.section===section));
   document.querySelectorAll(`.nav-tab[data-section="${section}"]`).forEach(t=>{
     t.classList.add('active');
     if(t.parentElement.classList.contains('nav-tabs') && window.matchMedia('(max-width:599px)').matches)
@@ -5825,13 +5852,19 @@ document.querySelectorAll('.nav-mobile-item').forEach(item=>{
     e.stopPropagation();
     const section = item.dataset.section;
     document.getElementById('hamburgerMenu').classList.remove('open');
+    if(section==='sectionExtras') showExtrasSection(null); // comme l'onglet : toujours l'accueil des Extras
     showSection(section);
   });
+});
+// En-tête du menu (photo + pseudo) = Mon Profil, aussi au clavier
+document.getElementById('menuProfil').addEventListener('keydown', e=>{
+  if(e.key==='Enter' || e.key===' '){ e.preventDefault(); e.currentTarget.click(); }
 });
 
 document.getElementById('menuProfil').addEventListener('click', ()=>{
   document.getElementById('hamburgerMenu').classList.remove('open');
   document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.hamburger-item.actif').forEach(t=>t.classList.remove('actif'));
   document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
   document.getElementById('sectionProfile').classList.add('active');
   if(currentProfile?.is_admin) chargerSignalements(); // liste à jour à chaque ouverture
@@ -5852,13 +5885,14 @@ function updateHamburger(profile){
   const username = document.getElementById('hamburgerUsername');
   const header = document.getElementById('hamburgerHeader');
   username.textContent = profile.username || '';
-  header.innerHTML = `<strong>${escHtml(profile.username||'Membre')}</strong>${escHtml(currentUser.email)}`;
+  header.textContent = profile.username || 'Membre';
   if(profile.avatar_url){
     const pos = profile.avatar_position || '50% 25%';
     avatar.innerHTML = `<img src="${safeUrl(profile.avatar_url)}" style="object-position:${escHtml(pos)};">`;
   } else {
-    avatar.innerHTML = `<span>${(profile.username||'?').slice(0,1).toUpperCase()}</span>`;
+    avatar.innerHTML = `<span>${escHtml((profile.username||'?').slice(0,1).toUpperCase())}</span>`;
   }
+  document.getElementById('hamburgerHeaderAvatar').innerHTML = avatar.innerHTML; // même photo en tête du menu
 }
 
 function openStats(){
@@ -19127,9 +19161,9 @@ const AIDE_FICHES = [
       ['⌂', '▥', '✎', '★', '☰'].map((s, i) => AIDE_D.t(228 + i * 16, 154, s, {a: 'middle', t: 11, c: i === 4 ? AIDE_C.cyan : AIDE_C.gris, l: i === 4})).join('') +
       AIDE_D.curseur(292, 150)),
     etapes: [
-      `<b>Sur ordinateur</b>, les rubriques sont dans le menu en haut : ${aideB('Accueil')} ${aideB('Actus')} ${aideB('Mon Rayon')} ${aideB('Market')} ${aideB('Membres')}…`,
+      `<b>Sur ordinateur</b>, la barre du haut donne les rubriques principales : ${aideB('Accueil')} ${aideB('Mon Rayon')} ${aideB('Market')} ${aideB('Membres')} ${aideB('Messages')}. Toutes les autres (Actus, Le Mur, Les Extras, Bons Plans, Album…) sont dans le menu ☰ (ton avatar en haut à droite), rangées par thème : Ma collection, Acheter et échanger, Communauté, Découvrir.`,
       `<b>Sur téléphone</b>, la barre du bas donne ${aideB('Accueil')} ${aideB('Rayon')} ${aideB('Actus')} ${aideB('Extras')}, et ${aideB('Plus')} ouvre le menu ☰ avec toutes les autres rubriques.`,
-      `En haut à droite : 🔔 tes notifications, ✉️ tes messages, 🎧 le podcast, et ton avatar ☰ (Mon Profil, Mes Stats, Aide, Déconnexion).`,
+      `En haut à droite : 🔔 tes notifications, ✉️ tes messages, 🎧 le podcast, et ton avatar ☰. En tête du menu, ton pseudo ouvre ton profil ; tout en bas : Aide, Installer l'appli, Plein écran, Déconnexion.`,
       `Le logo <b>MA VIDÉOTHÈQUE</b> te ramène toujours à l'accueil. Sur téléphone, la flèche retour ferme la dernière fenêtre ouverte.`
     ],
     astuces: ['Un pseudo écrit en couleur est cliquable : il ouvre la fiche du membre.']},
@@ -19144,7 +19178,7 @@ const AIDE_FICHES = [
       AIDE_D.t(42, 60, '📲', {a: 'middle', t: 30}) + AIDE_D.t(42, 92, 'Android', {a: 'middle', t: 10, c: AIDE_C.gris}) +
       AIDE_D.t(278, 60, '⬆', {a: 'middle', t: 28, c: AIDE_C.cyan}) + AIDE_D.t(278, 92, 'iPhone', {a: 'middle', t: 10, c: AIDE_C.gris})),
     etapes: [
-      `<b>Sur Android</b> : touche ${aideB('Installer')} dans le bandeau qui s'affiche, ou ouvre le menu ☰ → ${aideB('📲 Installer l\'appli')}.`,
+      `<b>Sur Android</b> : touche ${aideB('Installer')} dans le bandeau qui s'affiche, ou ouvre le menu ☰ → ${aideB('Installer l\'appli')}.`,
       `<b>Sur iPhone</b> : ouvre le site dans <b>Safari</b>, touche le bouton <b>Partager</b> (carré avec une flèche ⬆), puis ${aideB('Sur l\'écran d\'accueil')} → ${aideB('Ajouter')}.`,
       `L'icône <b>MV</b> apparaît avec tes autres applis : le site s'ouvre en plein écran, sans la barre du navigateur.`
     ],
@@ -19161,7 +19195,7 @@ const AIDE_FICHES = [
       `Clique sur la cloche 🔔 en haut : le chiffre rose indique ce que tu n'as pas encore vu. Un clic sur une notification t'emmène au bon endroit.`,
       `Pour être prévenu <b>sur ton téléphone</b> (même site fermé), touche ${aideB('Activer')} en haut de la cloche et accepte la demande du téléphone.`,
       `Tu reçois notamment : les @mentions, les réactions ❤️ et commentaires, un film de ta wantlist mis en vente ou en promo, et le rappel du quiz du jour.`,
-      `Pour choisir ce que tu reçois : menu ☰ → ${aideB('Mon Profil')} → <b>🔔 Notifications</b>.`
+      `Pour choisir ce que tu reçois : menu ☰ → ton pseudo (${aideB('Voir mon profil')}) → <b>🔔 Notifications</b>.`
     ],
     astuces: ['« Tout marquer comme lu » vide le compteur d\'un coup.', 'Sur iPhone, installe d\'abord l\'appli (fiche « Installer l\'appli »).'],
     action: {label: '🔔 Ouvrir mes notifications', fn: () => { window.scrollTo({top: 0, behavior: 'smooth'}); document.getElementById('notifBellBtn').click(); }}},
@@ -19174,7 +19208,7 @@ const AIDE_FICHES = [
       [0, 1, 2].map(i => AIDE_D.aff(200 + i * 34, 114, 28, 42, i + 1) + AIDE_D.coeur(214 + i * 34, 116, 5)).join('') +
       AIDE_D.btn(20, 140, 110, 'Enregistrer le profil', AIDE_C.cyan, true)),
     etapes: [
-      `Ouvre le menu ☰ (ton avatar en haut à droite) → ${aideB('Mon Profil')}.`,
+      `Ouvre le menu ☰ (ton avatar en haut à droite) et touche ton pseudo, tout en haut : ${aideB('Voir mon profil')}.`,
       `Choisis ta photo et une bannière : ${aideB('Choisir un fond de film')} te propose les images d'un film.`,
       `Ajoute <b>Mes 3 Coups de cœur</b> : ils s'affichent sur ta fiche, et peuvent être mis en avant sur l'accueil.`,
       `Indique <b>Ma ville</b> puis ${aideB('📍 Localiser')} pour apparaître sur la carte des membres (facultatif).`,
@@ -19518,7 +19552,7 @@ const AIDE_FICHES = [
     etapes: [
       `Quand un conseiller est en ligne, un bouton vert apparaît <b>en bas à droite</b> de l'écran.`,
       `Clique dessus pour voir qui est là et ses spécialités, puis ${aideB('Demander')} : une conversation s'ouvre avec un premier message prêt.`,
-      `Tu veux conseiller les autres ? Menu ☰ → ${aideB('Mon Profil')} → <b>🎬 Conseiller du vidéoclub</b> : coche la case, choisis tes spécialités, enregistre.`
+      `Tu veux conseiller les autres ? Menu ☰ → ton pseudo (${aideB('Voir mon profil')}) → <b>🎬 Conseiller du vidéoclub</b> : coche la case, choisis tes spécialités, enregistre.`
     ],
     action: {label: '🎬 Devenir conseiller', fn: () => document.getElementById('menuProfil').click()}},
   {id: 'moderation', cat: 'commu', titre: 'Signaler ou bloquer quelqu\'un', resume: 'Garder une communauté agréable.',
@@ -19530,7 +19564,7 @@ const AIDE_FICHES = [
     etapes: [
       `<b>🚩 Signaler</b> : sur la fiche d'un membre (menu ⋯), dans une conversation, sur une publication ou un commentaire. Les administrateurs examinent chaque signalement.`,
       `<b>🚫 Bloquer</b> : depuis le menu ⋯ de sa fiche. Tu ne vois plus ses messages, publications ni commentaires, et il ne peut plus t'écrire.`,
-      `Pour débloquer : ${aideB('Mon Profil')} → <b>Membres bloqués</b>.`
+      `Pour débloquer : menu ☰ → ton pseudo (${aideB('Voir mon profil')}) → <b>Membres bloqués</b>.`
     ]},
 
   // ───────── LES EXTRAS ─────────
