@@ -2511,6 +2511,24 @@ try{
   .saga-dans-wl{font-size:11px;color:var(--cyan);}
   .sagas-vide{color:var(--muted);font-size:14px;padding:18px 0;text-align:center;}
   @media(max-width:599px){#sagasOuvrirBtn{display:none;}}
+  /* Accueil : « Le Podcast sans visage » et « Sur Ma Vidéothèque » côte à côte sur ordinateur */
+  .accueil-duo{display:flex;flex-direction:column;gap:16px;margin:24px 0 8px;}
+  .accueil-duo > *{min-width:0;}
+  .accueil-duo > .pod-accueil{margin:0;}
+  @media(min-width:900px){
+    .accueil-duo{flex-direction:row;align-items:stretch;}
+    .accueil-duo > *{flex:1 1 0;}
+    .accueil-duo .pod-carte,.accueil-duo .astuce-carte{height:100%;box-sizing:border-box;}
+  }
+  .astuce-carte{display:flex;gap:16px;align-items:center;background:linear-gradient(135deg,rgba(0,229,255,.10) 0%,var(--card) 55%);border:1px solid var(--card-border);border-radius:14px;padding:14px;font-family:'Inter',sans-serif;}
+  .astuce-illus{flex:0 0 40%;max-width:240px;cursor:pointer;}
+  .astuce-illus svg{display:block;width:100%;height:auto;border-radius:10px;}
+  .astuce-texte{flex:1;min-width:0;}
+  .astuce-sur{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--cyan);}
+  .astuce-titre{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:1px;line-height:1.05;color:var(--text);margin:3px 0 5px;}
+  .astuce-resume{font-size:13px;line-height:1.45;color:var(--muted);}
+  .astuce-boutons{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;}
+  @media(max-width:520px){.astuce-carte{flex-direction:column;align-items:stretch;}.astuce-illus{flex:none;max-width:none;}}
 </style>
 </head>
 <body>
@@ -3142,7 +3160,10 @@ try{
       <button type="button" class="nouveautes-fleche droite" data-defile="1" aria-label="Films suivants">›</button>
     </div>
     <div id="accueilActus" class="accueil-actus" style="display:none;"></div>
-    <div id="accueilPodcast" class="pod-accueil" style="display:none;"></div>
+    <div class="accueil-duo">
+      <div id="accueilPodcast" class="pod-accueil" style="display:none;"></div>
+      <div id="accueilAstuce" class="astuce-accueil" style="display:none;"></div>
+    </div>
     <div id="accueilPush"></div>
     <div id="accueilInsta"></div>
     <div id="accueilFlashback"></div>
@@ -12210,6 +12231,7 @@ async function loadAccueil(){
   afficherActusAccueil(); // « À la une » : indépendant du fil, ne bloque jamais l'accueil
   afficherInaDuJour();   // « L'archive INA du jour » : idem
   try{ podAfficherAccueil(); }catch(e){ console.warn('Podcast :', e); } // « Le Podcast sans visage » : idem
+  try{ astuceAfficherAccueil(); }catch(e){ console.warn('Astuce du jour :', e); } // « Sur Ma Vidéothèque » : idem
 
   // 2. Avis publics
   (notes.data||[]).forEach(n=>{
@@ -19975,6 +19997,49 @@ function aideOuvrir(id){
   else aideAfficher();
   window.scrollTo({top: 0});
 }
+
+// ── « Sur Ma Vidéothèque » : une fonction du site par jour sur l'accueil (#accueilAstuce, à côté du podcast) ──
+// Réutilise les fiches de l'aide (dessin, titre, résumé) : rien à maintenir en double. Même astuce pour tous
+// ce jour-là (heure de Paris, quizJourCle). L'import Letterboxd revient un jour sur quatre (ASTUCES_JOUR).
+// « Autre astuce » passe à la suivante sans rien garder. Fiche absente ou action indisponible ici (si) : suivante.
+const ASTUCES_AUTRES = ['sagas', 'scan', 'liste', 'csv', 'wantlist', 'pret', 'valeur', 'quiz', 'cineclub', 'album', 'conseillers',
+  'notifs', 'vendre', 'bonsplans-web', 'livres', 'films-preferes', 'installer', 'noter', 'trier', 'confiance', 'mur', 'actus'];
+const ASTUCES_JOUR = ASTUCES_AUTRES.flatMap((id, i) => i % 3 === 0 ? ['letterboxd', id] : [id]);
+let astuceDecalage = 0;
+function astuceDuJour(){
+  const jour = Math.floor(Date.parse(quizJourCle() + 'T00:00:00Z') / 86400000);
+  for(let essai = 0; essai < ASTUCES_JOUR.length; essai++){
+    const id = ASTUCES_JOUR[(((jour + astuceDecalage + essai) % ASTUCES_JOUR.length) + ASTUCES_JOUR.length) % ASTUCES_JOUR.length];
+    const fiche = AIDE_FICHES.find(x => x.id === id);
+    if(!fiche || (fiche.action && fiche.action.si && !fiche.action.si())) continue;
+    astuceDecalage += essai; // pour que « Autre astuce » reparte de celle affichée
+    return fiche;
+  }
+  return null;
+}
+function astuceAfficherAccueil(){
+  const bloc = document.getElementById('accueilAstuce');
+  if(!bloc) return;
+  const fiche = astuceDuJour();
+  if(!fiche){ bloc.style.display = 'none'; return; }
+  bloc.innerHTML = '<div class="astuce-carte">'
+    + '<div class="astuce-illus" data-astuce-voir="' + escHtml(fiche.id) + '" title="Voir comment faire">' + fiche.illus() + '</div>'
+    + '<div class="astuce-texte"><div class="astuce-sur">Sur Ma Vidéothèque</div>'
+    + '<div class="astuce-titre">' + escHtml(fiche.titre) + '</div>'
+    + '<div class="astuce-resume">' + escHtml(fiche.resume) + '</div>'
+    + '<div class="astuce-boutons"><button type="button" class="pod-btn" data-astuce-voir="' + escHtml(fiche.id) + '"><span>Voir comment faire</span></button>'
+    + '<button type="button" class="pod-btn secondaire" data-astuce-autre><span>Autre astuce</span></button></div>'
+    + '</div></div>';
+  bloc.style.display = '';
+}
+document.getElementById('accueilAstuce').addEventListener('click', e => {
+  const voir = e.target.closest('[data-astuce-voir]');
+  if(voir){ aideOuvrir(voir.dataset.astuceVoir); return; }
+  if(e.target.closest('[data-astuce-autre]')){ astuceDecalage++; astuceAfficherAccueil(); }
+});
+// Les dégradés des dessins de l'aide (#aideAff1…) sont définis dans la section Aide : sortis dans <body>
+// pour s'afficher aussi quand la section est masquée (un <svg> sous display:none ne prête pas ses dégradés).
+(() => { const defs = document.querySelector('#sectionAide > svg'); if(defs) document.body.appendChild(defs); })();
 document.getElementById('aideWrap').addEventListener('click', e => {
   const carte = e.target.closest('[data-aide]');
   if(carte){ aideOuvrir(carte.dataset.aide); return; }
