@@ -2592,6 +2592,73 @@ try{
   @keyframes tapeArrive{0%{opacity:0;transform:scale(.7);}60%{opacity:1;transform:scale(1.06);}100%{transform:scale(1);}}
   @keyframes tapeHalo{0%,30%{opacity:1;}100%{opacity:0;}}
   @media(prefers-reduced-motion:reduce){.sq{animation:none;}.section.active,.tape.vient-arrive,.tape.vient-arrive::after{animation:none;}}
+  /* Vue « étagère » du rayon : les films en tranches de boîtiers, rangés sur des planches (classe taille-etagere sur #grid) */
+  .grid.taille-etagere{display:flex;flex-wrap:wrap;align-items:flex-end;gap:24px 3px;padding:14px 12px 22px;}
+  .grid.taille-etagere .tape{--h:196px;--w:24px;flex:0 0 var(--w);width:var(--w);height:var(--h);border-radius:2px 2px 1px 1px;overflow:visible;background:#15151c;box-shadow:inset 1px 0 0 rgba(255,255,255,.08),inset -1px 0 0 rgba(0,0,0,.6);transition:transform .18s ease;}
+  .grid.taille-etagere .tape[data-format="VHS"]{--h:204px;--w:32px;}
+  .grid.taille-etagere .tape[data-format="DVD"]{--h:196px;--w:22px;}
+  .grid.taille-etagere .tape[data-format="BLURAY"],.grid.taille-etagere .tape[data-format="BLURAY4K"]{--h:172px;--w:19px;}
+  .grid.taille-etagere .tape[data-format="LASERDISC"]{--h:250px;--w:12px;}
+  .grid.taille-etagere .tape:hover{transform:translateY(-10px);z-index:2;box-shadow:inset 1px 0 0 rgba(255,255,255,.08),0 6px 14px rgba(0,0,0,.6);}
+  /* La planche : chaque tranche pose sa part, elles se rejoignent sur la rangée */
+  .grid.taille-etagere .tape::after{content:'';position:absolute;left:-2px;right:-2px;bottom:-9px;height:9px;background:linear-gradient(180deg,#3a2c22,#21180f);box-shadow:0 4px 8px rgba(0,0,0,.55);pointer-events:none;}
+  .grid.taille-etagere .tape:hover::after{transform:translateY(10px);}
+  .grid.taille-etagere .poster-wrap{position:absolute;inset:0;aspect-ratio:auto;height:100%;border-radius:inherit;overflow:hidden;}
+  .grid.taille-etagere .poster-wrap img{width:100%;height:100%;object-fit:cover;filter:brightness(.68) saturate(1.2);}
+  .grid.taille-etagere .poster-wrap::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.55),rgba(0,0,0,.15) 45%,rgba(0,0,0,.55));pointer-events:none;}
+  .grid.taille-etagere .poster-placeholder{font-size:0;position:absolute;inset:0;height:auto;aspect-ratio:auto;padding:0;background:linear-gradient(90deg,hsl(var(--teinte,240) 30% 14%),hsl(var(--teinte,240) 38% 24%) 50%,hsl(var(--teinte,240) 30% 14%));}
+  .grid.taille-etagere .fmt-banner{height:20px;font-size:0;gap:0;}
+  .grid.taille-etagere .fmt-banner svg{width:10px;height:10px;}
+  .grid.taille-etagere .tape[data-format="LASERDISC"] .fmt-banner svg{display:none;}
+  .grid.taille-etagere .tape-info{position:absolute;left:0;right:0;top:24px;bottom:6px;padding:0;display:flex;justify-content:center;pointer-events:none;z-index:2;}
+  .grid.taille-etagere .tape-title{writing-mode:vertical-rl;transform:rotate(180deg);margin:0;max-height:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:11px;font-weight:600;line-height:1;color:#f2f2f6;text-shadow:0 1px 2px #000;}
+  .grid.taille-etagere .tape[data-format="LASERDISC"] .tape-title{font-size:9px;}
+  .grid.taille-etagere .tape-year,.grid.taille-etagere .tape-note-flag,.grid.taille-etagere .tape-bottom,.grid.taille-etagere .photo-badge,
+  .grid.taille-etagere .tape.steelbook .poster-wrap::before,.grid.taille-etagere .tape.steelbook .poster-wrap::after{display:none;}
+  .grid.taille-etagere .tape.steelbook{background:linear-gradient(90deg,#8d939c,#d9dde3 45%,#7c828b);}
+  .grid.taille-etagere .tape.steelbook .poster-wrap img{opacity:.55;mix-blend-mode:multiply;}
+  .grid.taille-etagere .select-mark{top:auto;bottom:4px;left:50%;transform:translateX(-50%);width:16px;height:16px;font-size:10px;}
+  .grid.taille-etagere .tape.selected{outline:2px solid var(--cyan);outline-offset:1px;}
+  .grid.taille-etagere .tape.vient-arrive{animation:trancheArrive .6s cubic-bezier(.2,.9,.3,1.25);}
+  @keyframes trancheArrive{0%{opacity:0;transform:translateY(-30px);}70%{opacity:1;transform:translateY(3px);}100%{transform:none;}}
+  @media(max-width:599px){
+    .grid.taille-etagere{gap:20px 2px;padding:12px 8px 20px;}
+    .grid.taille-etagere .tape{--h:160px;--w:20px;}
+    .grid.taille-etagere .tape[data-format="VHS"]{--h:166px;--w:26px;}
+    .grid.taille-etagere .tape[data-format="DVD"]{--h:160px;--w:19px;}
+    .grid.taille-etagere .tape[data-format="BLURAY"],.grid.taille-etagere .tape[data-format="BLURAY4K"]{--h:140px;--w:17px;}
+    .grid.taille-etagere .tape[data-format="LASERDISC"]{--h:200px;--w:11px;}
+    .grid.taille-etagere .tape-title{font-size:10px;}
+  }
+  @media(hover:none){.grid.taille-etagere .tape:hover{transform:none;}.grid.taille-etagere .tape:hover::after{transform:none;}}
+  /* Objectifs de Mes Stats */
+  .objectifs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:10px;margin-bottom:6px;}
+  .objectif{background:#1a1a23;border:1px solid var(--card-border);border-radius:12px;padding:13px 14px 12px;display:flex;flex-direction:column;gap:7px;}
+  .objectif.fini{border-color:rgba(61,220,132,.35);}
+  .objectif-haut{display:flex;justify-content:space-between;align-items:baseline;gap:10px;}
+  .objectif-nom{font-size:12px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:var(--muted);}
+  .objectif-val{font-size:13px;font-weight:700;color:var(--text);white-space:nowrap;}
+  .objectif-titre{font-size:15px;font-weight:600;color:#f2f2f6;line-height:1.3;}
+  .objectif-barre{height:7px;border-radius:4px;background:rgba(255,255,255,.07);overflow:hidden;}
+  .objectif-barre span{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--pink),#ff7ab8);transform-origin:left;animation:objectifRemplit .9s cubic-bezier(.2,.8,.2,1);}
+  .objectif.c-cyan .objectif-barre span{background:linear-gradient(90deg,#16b8d4,var(--cyan));}
+  .objectif.c-jaune .objectif-barre span{background:linear-gradient(90deg,#e0a91f,#ffd23f);}
+  .objectif.c-vert .objectif-barre span,.objectif.fini .objectif-barre span{background:linear-gradient(90deg,#24b866,#3ddc84);}
+  .objectif-aide{font-size:12.5px;line-height:1.45;color:var(--muted);}
+  .objectif-aide button{margin:0;padding:0;background:none;border:none;color:var(--cyan);font:inherit;text-decoration:underline;cursor:pointer;}
+  @keyframes objectifRemplit{from{transform:scaleX(0);}}
+  /* Petite fête : palier, nouveau rang, saga complète */
+  .fete{position:fixed;inset:0;z-index:200002;display:flex;align-items:center;justify-content:center;background:rgba(5,5,10,.55);animation:dialogueFond .25s ease;cursor:pointer;overflow:hidden;}
+  .fete.sort{animation:dialogueFondSort .3s ease forwards;}
+  .fete-carte{position:relative;text-align:center;padding:26px 30px 22px;max-width:min(420px,calc(100vw - 32px));background:#14141c;border:1px solid rgba(255,46,136,.4);border-radius:18px;box-shadow:0 0 40px rgba(255,46,136,.25),0 20px 60px rgba(0,0,0,.6);animation:feteEntre .5s cubic-bezier(.2,.9,.3,1.3);}
+  .fete-sur{font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--cyan);}
+  .fete-titre{font-family:'Bebas Neue',sans-serif;font-size:44px;line-height:1;letter-spacing:1px;color:#fff;margin:8px 0 6px;text-shadow:0 0 18px rgba(255,46,136,.6);overflow-wrap:anywhere;}
+  .fete-texte{font-size:14.5px;color:#c9c9d6;line-height:1.45;}
+  .fete-suite{margin-top:14px;font-size:12px;color:#6f6f84;}
+  .fete-confetti{position:absolute;top:-12px;width:8px;height:13px;border-radius:2px;opacity:.95;animation:feteTombe var(--d) cubic-bezier(.25,.6,.45,1) var(--r) forwards;pointer-events:none;}
+  @keyframes feteEntre{from{opacity:0;transform:scale(.8) translateY(14px);}}
+  @keyframes feteTombe{to{transform:translate(var(--x),105vh) rotate(var(--t));opacity:.8;}}
+  @media(prefers-reduced-motion:reduce){.fete-confetti{display:none;}.fete-carte,.objectif-barre span{animation:none;}}
 </style>
 </head>
 <body>
@@ -3324,6 +3391,7 @@ try{
       <button type="button" data-taille="moyenne" title="Affiches moyennes"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="5.5" height="16" rx="1"/><rect x="9.25" y="4" width="5.5" height="16" rx="1"/><rect x="16.5" y="4" width="5.5" height="16" rx="1"/></svg></button>
       <button type="button" data-taille="petite" title="Petites affiches"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="4" height="8" rx=".8"/><rect x="7.33" y="3" width="4" height="8" rx=".8"/><rect x="12.67" y="3" width="4" height="8" rx=".8"/><rect x="18" y="3" width="4" height="8" rx=".8"/><rect x="2" y="13" width="4" height="8" rx=".8"/><rect x="7.33" y="13" width="4" height="8" rx=".8"/><rect x="12.67" y="13" width="4" height="8" rx=".8"/><rect x="18" y="13" width="4" height="8" rx=".8"/></svg></button>
       <button type="button" data-taille="liste" title="Liste"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="4" height="5" rx=".8"/><rect x="3" y="15" width="4" height="5" rx=".8"/><path d="M10 6.5h11M10 17.5h11"/></svg></button>
+      <button type="button" data-taille="etagere" title="Étagère : les tranches des boîtiers"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="3.2" height="14" rx=".5"/><rect x="7.6" y="3" width="3.2" height="16" rx=".5"/><rect x="12.2" y="6" width="2.6" height="13" rx=".5"/><path d="M16.6 7.4l3-.8 3.2 12-3 .8z"/><path d="M1.5 21h21"/></svg></button>
     </div>
   </div>
   <div class="grid" id="grid"></div>
@@ -5046,6 +5114,7 @@ async function onLogin(user){
   updateMsgBadge((unread||[]).length);
 }
 function onLogout(){
+  progresDerniersIds = null;
   rayonCacheVider(); // ordinateur partagé : les rayons gardés sur l'appareil partent avec la session
   document.getElementById("installBandeau")?.classList.remove("visible");
   document.getElementById("pleinEcranBandeau")?.classList.remove("visible");
@@ -5525,6 +5594,7 @@ async function loadCollection(){
     return it;
   });
   render();
+  progresVerifier();
   // Titres « undefined » réparés d'abord (le type série peut changer), puis casting, genres et réalisateur, en arrière-plan
   reparerTitresUndefined().catch(()=>{}).finally(completerCastings);
 }
@@ -5615,11 +5685,13 @@ document.getElementById('hamburgerBtn').addEventListener('click', e=>{
 });
 document.addEventListener('click', ()=> document.getElementById('hamburgerMenu').classList.remove('open'));
 // Bouton « Plus » de la barre du bas (mobile) : ouvre le même menu que ☰
-// Taille des affiches du rayon : grande / moyenne / petite / liste (classe taille-… sur #grid)
+// Teinte (0-359) tirée du titre : couleur des tranches sans affiche dans la vue étagère, toujours la même pour un film
+function teinteDuTitre(t){ let h = 0; for(const ch of String(t || '')) h = (h * 31 + ch.charCodeAt(0)) % 360; return h; }
+// Taille des affiches du rayon : grande / moyenne / petite / liste / étagère (tranches des boîtiers) (classe taille-… sur #grid)
 function appliquerTailleRayon(taille){
-  if(!['grande','moyenne','petite','liste'].includes(taille)) taille = 'moyenne';
+  if(!['grande','moyenne','petite','liste','etagere'].includes(taille)) taille = 'moyenne';
   const grid = document.getElementById('grid');
-  grid.classList.remove('taille-grande','taille-moyenne','taille-petite','taille-liste');
+  grid.classList.remove('taille-grande','taille-moyenne','taille-petite','taille-liste','taille-etagere');
   grid.classList.add('taille-'+taille);
   document.querySelectorAll('.taille-choix button').forEach(b=>b.classList.toggle('active', b.dataset.taille===taille));
   try{ localStorage.setItem('tailleRayon', taille); }catch(e){}
@@ -6187,6 +6259,9 @@ function renderStats(){
   const nextBadge = BADGES[currentBadgeIdx+1];
 
   document.getElementById('statsContent').innerHTML = `
+    <div class="stats-section-title" style="margin-top:4px;">Tes objectifs</div>
+    ${objectifsHtml(c)}
+
     <div class="stats-grid">
       <div class="stat-card"><div class="stat-card-num">${c.length}</div><div class="stat-card-label">Titres au total</div></div>
       <div class="stat-card"><div class="stat-card-num">${totalValue>0?totalValue.toFixed(0)+'€':'—'}</div><div class="stat-card-label">Valeur estimée totale</div></div>
@@ -6244,12 +6319,6 @@ function renderStats(){
         <div style="font-family:'Inter',monospace;font-size:10px;color:var(--muted);white-space:nowrap;">${b.label}</div>
       </div>`).join('')}
     </div>
-
-    <div class="stats-section-title">Progression vers le prochain badge</div>
-    ${nextBadge?`
-    <div style="font-family:'Inter',monospace;font-size:13px;color:var(--muted);margin-bottom:6px;">${currentBadge.name} → <span style="color:var(--pink);">${nextBadge.name}</span> (encore ${nextBadge.min-c.length} titre${(nextBadge.min-c.length)>1?'s':''})</div>
-    <div class="stats-bar-track"><div class="stats-bar-fill" style="width:${Math.min(100,Math.round((c.length-currentBadge.min)/(nextBadge.min-currentBadge.min)*100))}%;background:var(--pink);"></div></div>
-    `:`<p style="font-family:'Inter',monospace;font-size:13px;color:var(--pink);">🏆 ${currentBadge.name} — le badge le plus haut, bravo !</p>`}
 
     ${mostExpensive?`<div class="stats-section-title">Le plus précieux</div>
     <div style="background:#1c1c26;border:1px solid var(--card-border);border-radius:6px;padding:12px;display:flex;gap:12px;align-items:center;">
@@ -11173,7 +11242,7 @@ function render(){
       it.isSeries?'<span class="series-badge">SÉRIE</span>':''
     ].filter(Boolean).join('');
     const seasonsHtml=(it.isSeries&&it.seasons)?'<div style="font-family:Inter,monospace;font-size:11px;color:var(--muted);padding:0 0 4px;">'+it.seasons+(it.episodes?' · '+it.episodes+' ép.':'')+'</div>':'';
-    return '<div class="tape '+(selectionMode?'selectable':'')+' '+(isSelected?'selected':'')+' '+(isSteelbook?'steelbook':'')+'" data-key="'+g.key+'">'
+    return '<div class="tape '+(selectionMode?'selectable':'')+' '+(isSelected?'selected':'')+' '+(isSteelbook?'steelbook':'')+'" data-key="'+g.key+'" style="--teinte:'+teinteDuTitre(it.title)+'" data-format="'+escHtml(it.format||'')+'" title="'+escHtml(it.title+(it.year?' ('+it.year+')':''))+'">'
       +'<div class="poster-wrap">'
       +fmtBannerHtml(it.format)
       +(selectionMode?'<div class="select-mark">&#x2713;</div>':'')
@@ -13971,6 +14040,7 @@ async function rechargerFilm(local){
   const i = collection.findIndex(c=>c.id===r.id);
   if(i >= 0) collection[i] = it; else collection.push(it);
   render();
+  progresVerifier();
   completerCastings().catch(()=>{});
 }
 async function handlePhotoUpload(file){
@@ -14053,6 +14123,143 @@ function filmArriveDansLeRayon(it){
   if(r.top < 0 || r.bottom > innerHeight) el.scrollIntoView({block: 'center', behavior: 'smooth'});
   setTimeout(() => el.classList.remove('vient-arrive'), 2000);
 }
+// ── PROGRÈS DU RAYON ET PETITES FÊTES ──
+// progresVerifier() (après loadCollection, rechargerFilm, import CSV) compare le rayon à la vérification d'avant :
+// palier franchi (PALIERS_RAYON), nouveau rang (BADGES) ou saga complétée par un film qui vient d'arriver → feter().
+// La 1re vérification de la visite ne fête rien (pas de fête pour un ajout fait sur un autre appareil).
+// Mémoire par appareil : localStorage progres_<id> = {max : plus grand nombre de films déjà vu, sagas : ids déjà fêtées}.
+// Les sagas ne demandent rien à TMDB : seulement celles déjà en mémoire (fenêtre « Sagas à compléter » ouverte un jour).
+const PALIERS_RAYON = [10, 25, 50, 100, 200, 250, 500, 750, 1000, 1500, 2000, 3000, 5000];
+let progresDerniersIds = null;
+function progresIdsPossedes(){ return new Set(collection.filter(i => i.tmdbId && !i.isSeries).map(i => String(i.tmdbId))); }
+// Sagas dont j'ai tous les films sortis (au moins 2) : [{id, nom, nb}]
+function sagasCompletes(ids){
+  const aujourdhui = new Date().toISOString().slice(0, 10), res = [];
+  Object.entries(sagasCollections || {}).forEach(([sid, s]) => {
+    if(!s || !s.nom || !Array.isArray(s.films)) return;
+    const films = s.films.filter(f => f.sortie && f.sortie <= aujourdhui);
+    if(films.length >= 2 && films.every(f => ids.has(String(f.id)))) res.push({id: sid, nom: s.nom, nb: films.length});
+  });
+  return res;
+}
+function progresVerifier(){
+  if(!currentUser) return;
+  const cle = 'progres_' + currentUser.id;
+  const ids = progresIdsPossedes(), n = collection.length;
+  let st = null; try{ st = JSON.parse(localStorage.getItem(cle) || 'null'); }catch(e){}
+  const avant = progresDerniersIds;
+  progresDerniersIds = ids;
+  const ecrire = v => { try{ localStorage.setItem(cle, JSON.stringify(v)); }catch(e){} };
+  if(!st || !avant){ ecrire({max: Math.max(n, (st && st.max) || 0), sagas: (st && st.sagas) || []}); return; }
+  const fetes = [];
+  if(n > st.max){
+    const rang = BADGES.filter(b => b.min > st.max && b.min <= n).pop();
+    const palier = PALIERS_RAYON.filter(p => p > st.max && p <= n).pop();
+    if(palier) fetes.push({sur: 'Ton rayon', titre: palier + ' films', texte: rang ? 'Nouveau rang : ' + rang.name + '.' : 'Un nouveau palier pour ta collection.'});
+    else if(rang) fetes.push({sur: 'Nouveau rang', titre: rang.name, texte: n + ' films dans ton rayon.'});
+    st.max = n;
+  }
+  const nouveaux = new Set([...ids].filter(id => !avant.has(id)));
+  if(nouveaux.size){
+    const fetees = new Set((st.sagas || []).map(String));
+    sagasCompletes(ids).forEach(s => {
+      if(fetees.has(s.id) || !sagasCollections[s.id].films.some(f => nouveaux.has(String(f.id)))) return;
+      fetees.add(s.id);
+      fetes.push({sur: 'Saga complète', titre: s.nom, texte: 'Tu as maintenant les ' + s.nb + ' films de la saga.'});
+    });
+    st.sagas = [...fetees].slice(-500);
+  }
+  ecrire(st);
+  if(fetes.length) feter(fetes);
+}
+// Carte de fête plein écran (confettis), une après l'autre ; un clic, Échap ou 5 s passent à la suivante.
+function feter(liste){
+  if(!liste || !liste.length) return;
+  const f = liste[0], reste = liste.slice(1);
+  const fond = document.createElement('div');
+  fond.className = 'fete'; fond.setAttribute('role', 'dialog'); fond.setAttribute('aria-label', f.titre);
+  const couleurs = ['#ff2e88', '#2ee6ff', '#ffd23f', '#9b5cff', '#3ddc84'];
+  let confettis = '';
+  for(let i = 0; i < 46; i++){
+    confettis += '<span class="fete-confetti" style="left:' + (Math.random() * 100).toFixed(1) + '%;background:' + couleurs[i % couleurs.length]
+      + ';--d:' + (1.8 + Math.random() * 1.6).toFixed(2) + 's;--r:' + (Math.random() * .5).toFixed(2) + 's;--x:' + Math.round(Math.random() * 160 - 80) + 'px;--t:' + Math.round(Math.random() * 720 - 360) + 'deg"></span>';
+  }
+  fond.innerHTML = confettis + '<div class="fete-carte"><div class="fete-sur"></div><div class="fete-titre"></div><div class="fete-texte"></div><div class="fete-suite"></div></div>';
+  fond.querySelector('.fete-sur').textContent = f.sur;
+  fond.querySelector('.fete-titre').textContent = f.titre;
+  fond.querySelector('.fete-texte').textContent = f.texte;
+  fond.querySelector('.fete-suite').textContent = reste.length ? 'Touche pour la suite' : 'Touche pour fermer';
+  let fini = false;
+  const clavier = e => { if(e.key === 'Escape' || e.key === 'Enter'){ e.preventDefault(); fermer(); } };
+  function fermer(){
+    if(fini) return; fini = true;
+    document.removeEventListener('keydown', clavier, true);
+    fond.classList.add('sort'); setTimeout(() => { fond.remove(); feter(reste); }, 280);
+  }
+  fond.addEventListener('click', fermer);
+  document.addEventListener('keydown', clavier, true);
+  document.body.appendChild(fond);
+  setTimeout(fermer, 5000);
+}
+// Objectifs de Mes Stats : rang, palier, films vus, décennies, formats, sagas (rien n'est demandé à la base)
+function objectifsHtml(c){
+  const n = c.length, objs = [];
+  const carte = (o) => '<div class="objectif ' + (o.couleur || '') + (o.pct >= 100 ? ' fini' : '') + '">'
+    + '<div class="objectif-haut"><span class="objectif-nom">' + o.nom + '</span><span class="objectif-val">' + o.val + '</span></div>'
+    + '<div class="objectif-titre">' + o.titre + '</div>'
+    + '<div class="objectif-barre"><span style="width:' + Math.max(2, Math.min(100, Math.round(o.pct))) + '%"></span></div>'
+    + (o.aide ? '<div class="objectif-aide">' + o.aide + '</div>' : '') + '</div>';
+  // Rang
+  const iRang = BADGES.findIndex(b => n >= b.min && n <= b.max), rang = BADGES[iRang] || BADGES[0], suivant = BADGES[iRang + 1];
+  objs.push(suivant
+    ? {nom: 'Rang', val: n + ' / ' + suivant.min, titre: escHtml(rang.name), pct: (n - rang.min) / (suivant.min - rang.min) * 100,
+       aide: 'Encore <b>' + (suivant.min - n) + '</b> film' + (suivant.min - n > 1 ? 's' : '') + ' pour devenir « ' + escHtml(suivant.name) + ' ».'}
+    : {nom: 'Rang', val: n + ' films', titre: escHtml(rang.name), pct: 100, aide: 'Le rang le plus haut. Respect.'});
+  // Palier
+  const palier = PALIERS_RAYON.find(p => p > n), avant = [...PALIERS_RAYON].reverse().find(p => p <= n) || 0;
+  if(palier) objs.push({nom: 'Prochain palier', val: n + ' / ' + palier, titre: palier + ' films dans ton rayon', couleur: 'c-cyan',
+    pct: (n - avant) / (palier - avant) * 100, aide: 'Encore <b>' + (palier - n) + '</b> film' + (palier - n > 1 ? 's' : '') + '.'});
+  // Films vus
+  const vus = c.filter(i => i.watched).length, pctVus = n ? vus / n * 100 : 0;
+  const cible = [25, 50, 75, 100].find(p => p > pctVus + 1e-9);
+  objs.push({nom: 'Films vus', val: Math.floor(pctVus) + ' %', couleur: 'c-vert', pct: pctVus,
+    titre: cible ? 'Objectif : ' + cible + ' % de ton rayon vu' : 'Tu as tout vu',
+    aide: cible ? 'Encore <b>' + Math.max(1, Math.ceil(cible / 100 * n) - vus) + '</b> film' + (Math.ceil(cible / 100 * n) - vus > 1 ? 's' : '') + ' à voir (coche « Déjà vu » sur leur fiche).' : vus + ' films vus sur ' + n + '.'});
+  // Décennies (1920 à aujourd'hui)
+  const decAuj = Math.floor(new Date().getFullYear() / 10) * 10, decs = [];
+  for(let d = 1920; d <= decAuj; d += 10) decs.push(d);
+  const presentes = new Set(c.map(i => Math.floor(parseInt(i.year) / 10) * 10).filter(d => d >= 1920));
+  const manquent = decs.filter(d => !presentes.has(d));
+  objs.push({nom: 'Voyage dans le temps', val: (decs.length - manquent.length) + ' / ' + decs.length, couleur: 'c-jaune',
+    titre: 'Un film de chaque décennie depuis 1920', pct: (decs.length - manquent.length) / decs.length * 100,
+    aide: manquent.length ? 'Il te manque : ' + manquent.slice(0, 4).map(d => 'années ' + d).join(', ') + (manquent.length > 4 ? '…' : '') + '.' : 'Toutes les décennies sont dans ton rayon.'});
+  // Formats
+  const noms = {VHS: 'VHS', DVD: 'DVD', BLURAY: 'Blu-ray', BLURAY4K: '4K', LASERDISC: 'Laser Disc'};
+  const fmts = Object.keys(noms), manquentF = fmts.filter(f => !c.some(i => i.format === f));
+  objs.push({nom: 'Tous les supports', val: (fmts.length - manquentF.length) + ' / ' + fmts.length, couleur: 'c-cyan',
+    titre: 'Au moins un film dans chaque format', pct: (fmts.length - manquentF.length) / fmts.length * 100,
+    aide: manquentF.length ? 'Il te manque : ' + manquentF.map(f => noms[f]).join(', ') + '.' : 'VHS, DVD, Blu-ray, 4K et Laser Disc : la totale.'});
+  // Sagas (seulement d'après la mémoire de la fenêtre « Sagas à compléter »)
+  if(Object.keys(sagasCollections || {}).length){
+    const ids = progresIdsPossedes(), completes = sagasCompletes(ids), enCours = sagasIncompletes();
+    const proche = enCours.sort((a, b) => a.manquants - b.manquants || b.possedes - a.possedes)[0];
+    const total = completes.length + enCours.length;
+    objs.push({nom: 'Sagas complètes', val: completes.length + ' / ' + total, titre: completes.length ? completes.length + ' saga' + (completes.length > 1 ? 's' : '') + ' au complet' : 'Complète ta première saga',
+      pct: total ? completes.length / total * 100 : 0,
+      aide: proche ? 'La plus proche : <b>' + escHtml(proche.nom) + '</b> (il manque ' + proche.manquants + ' film' + (proche.manquants > 1 ? 's' : '') + '). <button type="button" data-objectif-sagas>Voir</button>' : ''});
+  } else if(c.some(i => i.tmdbId && !i.isSeries)){
+    objs.push({nom: 'Sagas complètes', val: '?', titre: 'Combien de sagas as-tu au complet ?', pct: 0,
+      aide: '<button type="button" data-objectif-sagas>Ouvre « Sagas à compléter »</button> une fois pour les compter.'});
+  }
+  return '<div class="objectifs">' + objs.map(carte).join('') + '</div>';
+}
+document.addEventListener('click', e => {
+  if(!e.target.closest('[data-objectif-sagas]')) return;
+  const ov = document.getElementById('overlayStats');
+  if(ov && ov.classList.contains('open')) document.getElementById('statsCloseBtn').click();
+  showSection('sectionRayon');
+  setTimeout(sagasOuvrir, 150);
+});
 async function deleteItemModal(){
   if(!editingId) return;
   if(!await confirmer('Retirer cet exemplaire ?', {ok: 'Retirer', danger: true})) return;
@@ -14162,6 +14369,7 @@ async function importCsvFile(file){
     collection.push(newIt); await saveItem(newIt); if(tmdb) withPoster++;
     await new Promise(r=>setTimeout(r,250));
   }
+  progresVerifier();
   render(); progress.style.display='none'; toast('Import terminé : '+rows.length+' ajout(s), '+withPoster+' avec affiche.');
 }
 function downloadCsvTemplate(){
@@ -19693,7 +19901,7 @@ const AIDE_FICHES = [
       `Tape dans la <b>barre de recherche</b> du rayon : un titre, un acteur, un réalisateur ou un genre.`,
       `Les menus à côté filtrent par <b>format</b>, par films vus / à voir, ou par critère (à l'échange, prêtés, sans prix, séries…).`,
       `Le menu de tri range par date d'ajout, ordre alphabétique, prix, ⭐ ta note ou ★ la note TMDB.`,
-      `Les 4 petits carrés au-dessus du rayon changent la <b>taille des affiches</b> (grande, moyenne, petite, liste).`
+      `Les 5 petits boutons au-dessus du rayon changent l'affichage : grande, moyenne, petite, liste ou <b>étagère</b> (les tranches des boîtiers rangées sur des planches, épaisseur et couleur selon le format).`
     ],
     astuces: ['Menu « • • • » → « Sélectionner plusieurs » pour agir sur plusieurs films à la fois.'],
     action: {label: '🎞️ Aller à mon rayon', fn: aideAller('sectionRayon')}},
@@ -19725,6 +19933,24 @@ const AIDE_FICHES = [
       `Menu ☰ → ${aideB('Mes Stats')} : la valeur totale estimée de ton rayon, et ta collection par format et par genre.`
     ],
     action: {label: '📊 Voir Mes Stats', fn: () => openStats()}},
+  {id: 'objectifs', cat: 'rayon', titre: 'Tes objectifs de collectionneur', resume: 'Prochain rang, paliers, décennies, formats, sagas : ce qu\'il te manque, en barres de progression.',
+    illus: () => AIDE_D.svg(
+      [[20, 'RANG', 'Cinéphile mignon', .8, AIDE_C.rose], [72, 'DÉCENNIES', '9 / 11', .6, AIDE_C.jaune], [124, 'SAGAS', '3 au complet', .4, AIDE_C.vert]].map(([y, nom, val, p, c]) =>
+        AIDE_D.r(18, y, 170, 42, {rx: 8}) + AIDE_D.t(28, y + 15, nom, {t: 7.5, g: 700, c: AIDE_C.gris}) + AIDE_D.t(28, y + 27, val, {t: 9.5, g: 700}) +
+        AIDE_D.r(28, y + 32, 150, 4, {rx: 2, f: '#2a2a38'}) + AIDE_D.r(28, y + 32, 150 * p, 4, {rx: 2, f: c})).join('') +
+      AIDE_D.r(206, 40, 98, 100, {rx: 12, f: '#14141c', s: AIDE_C.rose}) + AIDE_D.t(255, 66, 'TON RAYON', {a: 'middle', t: 7.5, g: 700, c: AIDE_C.cyan}) +
+      AIDE_D.t(255, 98, '100', {a: 'middle', t: 28, g: 800}) + AIDE_D.t(255, 118, 'FILMS', {a: 'middle', t: 11, g: 800}) +
+      [[214, 30, AIDE_C.rose], [236, 18, AIDE_C.cyan], [290, 26, AIDE_C.jaune], [300, 150, AIDE_C.vert], [212, 152, AIDE_C.jaune], [276, 14, AIDE_C.rose]].map(([x, y, c], i) =>
+        `<rect x="${x}" y="${y}" width="5" height="8" rx="1" fill="${c}" transform="rotate(${i * 37} ${x} ${y})"/>`).join('')),
+    etapes: [
+      `Menu ☰ → ${aideB('Mes Stats')} : le bloc <b>Tes objectifs</b> est en haut.`,
+      `<b>Rang</b> et <b>prochain palier</b> : combien de films il te faut encore. <b>Films vus</b> : combien en regarder pour atteindre 25, 50, 75 ou 100 % de ton rayon.`,
+      `<b>Voyage dans le temps</b> : un film de chaque décennie depuis 1920. <b>Tous les supports</b> : VHS, DVD, Blu-ray, 4K et Laser Disc. Le site te dit ce qu'il manque.`,
+      `<b>Sagas complètes</b> : compte les sagas que tu as en entier, après avoir ouvert une fois ${aideB('Sagas à compléter')}.`,
+      `Quand tu passes un palier (10, 25, 50, 100, 250… films), un nouveau rang ou que tu complètes une saga, le site le fête.`
+    ],
+    astuces: ['La vue étagère (5e bouton au-dessus du rayon) montre tes films en tranches de boîtiers, par format.'],
+    action: {label: 'Voir mes objectifs', fn: () => openStats()}},
   {id: 'csv', cat: 'rayon', titre: 'Importer ta collection depuis un tableur (CSV)', resume: 'Ta liste est déjà dans Excel ou Google Sheets ? Importe-la en une fois.',
     illus: () => AIDE_D.svg(
       AIDE_D.r(14, 16, 150, 148, {rx: 8, f: '#f0eee6', s: '#f0eee6'}) +
@@ -20166,7 +20392,7 @@ function aideOuvrir(id){
 // Réutilise les fiches de l'aide (dessin, titre, résumé) : rien à maintenir en double. Même astuce pour tous
 // ce jour-là (heure de Paris, quizJourCle). L'import Letterboxd revient un jour sur quatre (ASTUCES_JOUR).
 // « Autre astuce » passe à la suivante sans rien garder. Fiche absente ou action indisponible ici (si) : suivante.
-const ASTUCES_AUTRES = ['sagas', 'scan', 'liste', 'csv', 'wantlist', 'pret', 'valeur', 'quiz', 'cineclub', 'album', 'conseillers',
+const ASTUCES_AUTRES = ['sagas', 'scan', 'liste', 'csv', 'wantlist', 'pret', 'valeur', 'objectifs', 'quiz', 'cineclub', 'album', 'conseillers',
   'notifs', 'vendre', 'bonsplans-web', 'livres', 'films-preferes', 'installer', 'noter', 'trier', 'confiance', 'mur', 'actus'];
 const ASTUCES_JOUR = ASTUCES_AUTRES.flatMap((id, i) => i % 3 === 0 ? ['letterboxd', id] : [id]);
 let astuceDecalage = 0;
