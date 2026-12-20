@@ -2481,6 +2481,36 @@ try{
     .aide-chips{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;padding-bottom:4px;scrollbar-width:none;}
     .aide-chips button{flex-shrink:0;}
   }
+  /* Sagas à compléter (Mon Rayon) */
+  .sagas-modal{max-width:760px;position:relative;}
+  .sagas-modal h2{padding-right:44px;}
+  .sagas-intro{color:var(--muted);font-size:13px;margin:0 0 12px;}
+  .sagas-barre{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-bottom:10px;}
+  .sagas-case{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);cursor:pointer;}
+  .sagas-progression{font-size:13px;color:var(--muted);margin:6px 0 10px;}
+  .sagas-progression .barre{height:4px;border-radius:2px;background:rgba(255,255,255,.08);margin-top:6px;overflow:hidden;}
+  .sagas-progression .barre i{display:block;height:100%;background:var(--pink);transition:width .3s;}
+  .saga{border-top:1px solid rgba(255,255,255,.07);padding:14px 0;}
+  .saga-tete{display:flex;align-items:baseline;gap:10px;margin-bottom:10px;}
+  .saga-tete b{font-size:15px;color:#f2f2f6;}
+  .saga-compte{font-size:12px;color:var(--muted);}
+  .saga-masquer{margin-left:auto;background:none;border:none;color:var(--muted);font-size:12px;cursor:pointer;padding:2px 4px;text-decoration:underline;}
+  .saga-masquer:hover{color:var(--text);}
+  .saga.masquee{opacity:.55;}
+  .saga-films{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin;}
+  .saga-film{flex:0 0 92px;display:flex;flex-direction:column;gap:5px;font-size:11px;line-height:1.3;color:#c9c9d6;}
+  .saga-film .aff{width:92px;height:138px;border-radius:6px;overflow:hidden;background:#1c1c2b;display:flex;align-items:center;justify-content:center;text-align:center;padding:4px;color:var(--muted);}
+  .saga-film .aff img{width:100%;height:100%;object-fit:cover;margin:-4px;width:calc(100% + 8px);height:calc(100% + 8px);}
+  .saga-film.manque .aff{opacity:.38;filter:grayscale(1);outline:1px dashed rgba(255,255,255,.25);outline-offset:-1px;}
+  .saga-film.possede .aff{box-shadow:0 0 0 1px rgba(255,255,255,.12);}
+  .saga-film-titre{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+  .saga-film-titre small{color:var(--muted);}
+  .saga-wl{border:1px solid var(--pink);background:transparent;color:var(--pink);border-radius:999px;padding:4px 6px;font-size:11px;font-weight:600;cursor:pointer;}
+  .saga-wl:hover{background:var(--pink);color:#fff;}
+  .saga-wl:disabled{opacity:.6;cursor:default;}
+  .saga-dans-wl{font-size:11px;color:var(--cyan);}
+  .sagas-vide{color:var(--muted);font-size:14px;padding:18px 0;text-align:center;}
+  @media(max-width:599px){#sagasOuvrirBtn{display:none;}}
 </style>
 </head>
 <body>
@@ -3132,12 +3162,15 @@ try{
     <button id="addBtn" class="primary">+ Ajouter<span class="toolbar-desktop">&nbsp;un titre</span></button>
     <button id="listeOuvrirBtn" type="button" title="Ajouter plusieurs films d'un coup à partir d'une liste de titres">📝 Plusieurs<span class="toolbar-desktop">&nbsp;films</span></button>
     <button id="scanOuvrirBtn" type="button" title="Scanner les codes-barres de tes boîtiers (en bêta : beaucoup de codes ne sont pas encore reconnus)">📷 Scanner<span class="beta-badge">bêta</span></button>
+    <button id="sagasOuvrirBtn" type="button" title="Les sagas dont il te manque des films, d'après TMDB">Sagas à compléter</button>
 
     <!-- Menu "..." qui regroupe tout sur mobile -->
     <details class="dd" id="moreMenu">
       <summary class="dd-trigger">• • •</summary>
       <div class="dd-menu" style="min-width:220px;">
-        <div style="padding:8px 14px;font-family:'Inter',monospace;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid var(--card-border);">Sauvegarde</div>
+        <div style="padding:8px 14px;font-family:'Inter',monospace;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid var(--card-border);">Collection</div>
+        <button id="sagasMenuBtn">Sagas à compléter</button>
+        <div style="padding:8px 14px;font-family:'Inter',monospace;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid var(--card-border);border-top:1px solid var(--card-border);">Sauvegarde</div>
         <button id="exportBtn">Exporter mon rayon</button>
         <button id="importBtn">Importer mon rayon</button>
         <div style="padding:8px 14px;font-family:'Inter',monospace;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid var(--card-border);border-top:1px solid var(--card-border);">CSV</div>
@@ -3647,6 +3680,23 @@ try{
       <button type="button" id="lbRecommencer" style="display:none;">Autre fichier</button>
       <button type="button" class="primary" id="lbAppliquer" style="display:none;">Appliquer</button>
     </div>
+  </div>
+</div>
+
+<div class="overlay" id="overlaySagas">
+  <div class="modal sagas-modal">
+    <button type="button" class="modal-close-x" id="sagasFermer" title="Fermer" aria-label="Fermer">✕</button>
+    <h2>Sagas à compléter</h2>
+    <p class="sagas-intro">Les sagas dont tu as au moins un film, d'après TMDB. Un film compte comme possédé quel que soit son format.</p>
+    <div class="sagas-barre">
+      <select id="sagasTri" aria-label="Ordre des sagas">
+        <option value="manque">Presque complètes d'abord</option>
+        <option value="alpha">Ordre alphabétique</option>
+      </select>
+      <label class="sagas-case"><input type="checkbox" id="sagasVoirMasquees"> Voir les sagas masquées</label>
+    </div>
+    <div class="sagas-progression" id="sagasProgression"></div>
+    <div id="sagasListe"></div>
   </div>
 </div>
 
@@ -14962,6 +15012,169 @@ function lbRecommencer(){
 }
 document.getElementById('lbImportBtn').addEventListener('click', lbOuvrir);
 document.getElementById('lbFermer').addEventListener('click', lbFermer);
+
+// ── SAGAS À COMPLÉTER (Mon Rayon) ──
+// Tout passe par TMDB, rien n'est lu dans Supabase. 1) Pour chaque film du rayon relié à TMDB (pas les séries),
+// /movie/ID dit s'il appartient à une saga (belongs_to_collection) : réponse gardée pour toujours sur l'appareil
+// (localStorage sagasFilms1 : tmdbId → id de saga, 0 = aucune). 2) /collection/ID donne les films de la saga,
+// gardés SAGAS_COLL_JOURS jours (sagasCollections1) pour voir arriver les nouveaux épisodes.
+// Un film compte comme possédé quel que soit son format ; les films pas encore sortis sont ignorés.
+// « + Wantlist » écrit une ligne dans wantlist (format libre). Sagas masquées : localStorage sagasMasquees_<id>.
+const SAGAS_COLL_JOURS = 30;
+const sagasLs = (cle, defaut) => { try{ return JSON.parse(localStorage.getItem(cle) || 'null') || defaut; }catch(e){ return defaut; } };
+const sagasLsEcrire = (cle, val) => { try{ localStorage.setItem(cle, JSON.stringify(val)); }catch(e){} };
+let sagasFilms = sagasLs('sagasFilms1', {});
+let sagasCollections = sagasLs('sagasCollections1', {});
+let sagasJeton = 0, sagasDessinPrevu = null;
+// Traite une liste 6 éléments à la fois ; s'arrête dès que la fenêtre est fermée (jeton changé)
+async function sagasFile(liste, faire, jeton){
+  let i = 0;
+  const ouvrier = async () => { while(i < liste.length && jeton === sagasJeton) await faire(liste[i++]); };
+  await Promise.all(Array.from({length: 6}, ouvrier));
+}
+const sagasCleMasquees = () => 'sagasMasquees_' + (currentUser ? currentUser.id : '');
+function sagasNomPropre(nom){
+  return String(nom || '').replace(/\s*[-–:]\s*(la\s+)?(saga|collection)$/i, '').replace(/^(la\s+)?(saga|collection)\s+/i, '').replace(/\s+(saga|collection)$/i, '').trim() || nom;
+}
+function sagasOuvrir(){
+  document.querySelectorAll('.dd').forEach(d => d.removeAttribute('open'));
+  document.getElementById('overlaySagas').classList.add('open');
+  document.body.classList.add('modal-open');
+  sagasCharger();
+}
+function sagasFermer(){
+  sagasJeton++; // arrête la recherche en cours (elle reprendra où elle en était)
+  document.getElementById('overlaySagas').classList.remove('open');
+  if(!document.querySelector('.overlay.open')) document.body.classList.remove('modal-open');
+}
+function sagasProgression(fait, total, texte){
+  const el = document.getElementById('sagasProgression');
+  if(!total){ el.innerHTML = ''; return; }
+  el.innerHTML = escHtml(texte) + ' ' + fait + ' / ' + total + '<div class="barre"><i style="width:' + Math.round(fait / total * 100) + '%"></i></div>';
+}
+function sagasRedessiner(){ // au plus une fois par seconde pendant la recherche
+  if(sagasDessinPrevu) return;
+  sagasDessinPrevu = setTimeout(() => { sagasDessinPrevu = null; sagasAfficher(); }, 1000);
+}
+async function sagasCharger(){
+  const jeton = ++sagasJeton;
+  const ids = [...new Set(collection.filter(i => i.tmdbId && !i.isSeries).map(i => String(i.tmdbId)))];
+  sagasAfficher();
+  // 1) À quelle saga appartient chaque film (une seule fois par film et par appareil)
+  const aVoir = ids.filter(id => !(id in sagasFilms));
+  let fait = 0;
+  await sagasFile(aVoir, async id => {
+    try{
+      const d = await tmdbFileJson('https://api.themoviedb.org/3/movie/' + encodeURIComponent(id) + '?api_key=' + TMDB_KEY + '&language=fr-FR');
+      if(jeton !== sagasJeton) return;
+      sagasFilms[id] = d && d.belongs_to_collection ? d.belongs_to_collection.id : 0;
+    }catch(e){ if(/TMDB 404/.test(e.message)) sagasFilms[id] = 0; } // autre erreur : on réessaiera
+    if(jeton !== sagasJeton) return;
+    fait++;
+    sagasProgression(fait, aVoir.length, 'Recherche des sagas de tes films :');
+    if(fait % 40 === 0) sagasLsEcrire('sagasFilms1', sagasFilms);
+  }, jeton);
+  sagasLsEcrire('sagasFilms1', sagasFilms);
+  if(jeton !== sagasJeton) return;
+  // 2) Les films de chaque saga (relus au bout de SAGAS_COLL_JOURS jours)
+  const limite = Date.now() - SAGAS_COLL_JOURS * 86400000;
+  const sagas = [...new Set(ids.map(id => sagasFilms[id]).filter(Boolean))];
+  const aLire = sagas.filter(s => !sagasCollections[s] || sagasCollections[s].le < limite);
+  fait = 0;
+  await sagasFile(aLire, async s => {
+    try{
+      const d = await tmdbFileJson('https://api.themoviedb.org/3/collection/' + encodeURIComponent(s) + '?api_key=' + TMDB_KEY + '&language=fr-FR');
+      if(jeton !== sagasJeton) return;
+      sagasCollections[s] = {le: Date.now(), nom: sagasNomPropre(d.name), films: (d.parts || []).map(p => ({
+        id: p.id, titre: p.title || p.original_title || '', sortie: p.release_date || '', affiche: p.poster_path ? 'https://image.tmdb.org/t/p/w185' + p.poster_path : null
+      }))};
+    }catch(e){ if(/TMDB 404/.test(e.message)) sagasCollections[s] = {le: Date.now(), nom: '', films: []}; }
+    if(jeton !== sagasJeton) return;
+    fait++;
+    sagasProgression(fait, aLire.length, 'Lecture des sagas :');
+    sagasRedessiner();
+  }, jeton);
+  sagasLsEcrire('sagasCollections1', sagasCollections);
+  if(jeton !== sagasJeton) return;
+  sagasProgression(0, 0);
+  clearTimeout(sagasDessinPrevu); sagasDessinPrevu = null;
+  sagasAfficher();
+}
+// Sagas incomplètes à partir du rayon actuel : [{id, nom, films (sortis, triés par date), possedes, manquants}]
+function sagasIncompletes(){
+  const possedes = new Set(collection.filter(i => i.tmdbId).map(i => String(i.tmdbId)));
+  const aujourdhui = new Date().toISOString().slice(0, 10);
+  const vues = new Set(), res = [];
+  possedes.forEach(id => {
+    const s = sagasFilms[id];
+    if(!s || vues.has(s) || !sagasCollections[s]) return;
+    vues.add(s);
+    const films = sagasCollections[s].films.filter(f => f.sortie && f.sortie <= aujourdhui).sort((a, b) => a.sortie.localeCompare(b.sortie));
+    const nbPossedes = films.filter(f => possedes.has(String(f.id))).length;
+    const manquants = films.filter(f => !possedes.has(String(f.id)));
+    if(films.length < 2 || !nbPossedes || !manquants.length) return;
+    res.push({id: s, nom: sagasCollections[s].nom, films, possedes: nbPossedes, manquants: manquants.length, possedesIds: possedes});
+  });
+  return res;
+}
+function sagasAfficher(){
+  const liste = document.getElementById('sagasListe');
+  if(!liste) return;
+  const masquees = new Set(sagasLs(sagasCleMasquees(), []).map(String));
+  const voirMasquees = document.getElementById('sagasVoirMasquees').checked;
+  const tri = document.getElementById('sagasTri').value;
+  let sagas = sagasIncompletes();
+  const nbMasquees = sagas.filter(s => masquees.has(String(s.id))).length;
+  if(!voirMasquees) sagas = sagas.filter(s => !masquees.has(String(s.id)));
+  sagas.sort(tri === 'alpha' ? (a, b) => a.nom.localeCompare(b.nom, 'fr') : (a, b) => a.manquants - b.manquants || b.possedes - a.possedes || a.nom.localeCompare(b.nom, 'fr'));
+  document.querySelector('label.sagas-case').style.display = nbMasquees ? '' : 'none';
+  const enCours = document.getElementById('sagasProgression').innerHTML !== '';
+  if(!sagas.length){
+    liste.innerHTML = '<div class="sagas-vide">' + (enCours ? 'Les sagas apparaissent ici au fur et à mesure…'
+      : !collection.some(i => i.tmdbId && !i.isSeries) ? 'Ajoute des films reliés à TMDB à ton rayon pour voir tes sagas.'
+      : 'Aucune saga incomplète : bravo, tes sagas sont au complet !') + '</div>';
+    return;
+  }
+  const dansWantlist = new Set(wantlist.filter(w => w.tmdbId).map(w => String(w.tmdbId)));
+  liste.innerHTML = sagas.map(s => '<div class="saga' + (masquees.has(String(s.id)) ? ' masquee' : '') + '">'
+    + '<div class="saga-tete"><b>' + escHtml(s.nom) + '</b><span class="saga-compte">' + s.possedes + ' sur ' + s.films.length + '</span>'
+    + '<button type="button" class="saga-masquer" data-saga-masquer="' + s.id + '">' + (masquees.has(String(s.id)) ? 'Réafficher' : 'Masquer cette saga') + '</button></div>'
+    + '<div class="saga-films">' + s.films.map(f => {
+      const a = s.possedesIds.has(String(f.id)), annee = f.sortie.slice(0, 4);
+      return '<div class="saga-film ' + (a ? 'possede' : 'manque') + '">'
+        + '<div class="aff">' + (f.affiche ? '<img src="' + escHtml(f.affiche) + '" alt="" loading="lazy">' : escHtml(f.titre)) + '</div>'
+        + '<div class="saga-film-titre">' + escHtml(f.titre) + ' <small>' + escHtml(annee) + '</small></div>'
+        + (a ? '' : dansWantlist.has(String(f.id)) ? '<span class="saga-dans-wl">Dans ta wantlist</span>'
+          : '<button type="button" class="saga-wl" data-saga-wl="' + f.id + '" data-saga="' + s.id + '">+ Wantlist</button>')
+        + '</div>';
+    }).join('') + '</div></div>').join('');
+}
+async function sagasAjouterWantlist(btn){
+  const s = sagasCollections[btn.dataset.saga], f = s && s.films.find(x => String(x.id) === btn.dataset.sagaWl);
+  if(!f || !currentUser) return;
+  btn.disabled = true; btn.textContent = '…';
+  const w = {id: uid(), title: f.titre, tmdbId: String(f.id), posterUrl: f.affiche ? f.affiche.replace('/w185/', '/w500/') : null, year: f.sortie.slice(0, 4), format: ''};
+  const {error} = await sb.from('wantlist').insert({id: w.id, user_id: currentUser.id, title: w.title, tmdb_id: w.tmdbId, poster_url: w.posterUrl, year: w.year || null, format: null});
+  if(error){ btn.disabled = false; btn.textContent = '+ Wantlist'; alert('Ajout impossible : ' + error.message); return; }
+  wantlist.push({...w, createdAt: new Date().toISOString()});
+  renderWantlist();
+  sagasAfficher();
+}
+document.getElementById('sagasOuvrirBtn').addEventListener('click', sagasOuvrir);
+document.getElementById('sagasMenuBtn').addEventListener('click', sagasOuvrir);
+document.getElementById('sagasFermer').addEventListener('click', sagasFermer);
+document.getElementById('overlaySagas').addEventListener('click', e => { if(e.target.id === 'overlaySagas') sagasFermer(); });
+['sagasTri', 'sagasVoirMasquees'].forEach(id => document.getElementById(id).addEventListener('change', sagasAfficher));
+document.getElementById('sagasListe').addEventListener('click', e => {
+  const wl = e.target.closest('[data-saga-wl]');
+  if(wl){ sagasAjouterWantlist(wl); return; }
+  const m = e.target.closest('[data-saga-masquer]');
+  if(m){
+    const id = m.dataset.sagaMasquer, liste = sagasLs(sagasCleMasquees(), []).map(String);
+    sagasLsEcrire(sagasCleMasquees(), liste.includes(id) ? liste.filter(x => x !== id) : [...liste, id]);
+    sagasAfficher();
+  }
+});
 document.getElementById('overlayLetterboxd').addEventListener('click', e => { if(e.target.id === 'overlayLetterboxd') lbFermer(); });
 document.getElementById('lbRecommencer').addEventListener('click', lbRecommencer);
 document.getElementById('lbFichier').addEventListener('change', async e => {
@@ -19380,6 +19593,25 @@ const AIDE_FICHES = [
       'Une date de visionnage n\'est remplacée que si celle de Letterboxd est plus récente. Refais l\'import de temps en temps pour reprendre tes derniers films vus.'
     ],
     action: {label: '🎬 Importer mon export Letterboxd', fn: aideAller('sectionRayon', () => lbOuvrir())}},
+  {id: 'sagas', cat: 'rayon', titre: 'Compléter tes sagas', resume: 'Tu as Alien 1, 2 et 4 ? Le site te montre qu\'il te manque Alien 3.',
+    illus: () => AIDE_D.svg(
+      AIDE_D.t(24, 30, 'Alien', {t: 13, g: 800}) + AIDE_D.t(66, 30, '3 sur 4', {t: 10, c: AIDE_C.gris}) +
+      [0, 1, 2, 3].map(i => i === 2
+        ? `<rect x="${24 + i * 70}" y="42" width="56" height="84" rx="4" fill="#1c1c2b" stroke="${AIDE_C.gris}" stroke-dasharray="4 3"/>` + AIDE_D.t(52 + i * 70, 90, '?', {a: 'middle', t: 22, c: AIDE_C.gris})
+        : AIDE_D.aff(24 + i * 70, 42, 56, 84, i + 1)).join('') +
+      AIDE_D.btn(164, 136, 72, '+ Wantlist', AIDE_C.rose, false, 18) + AIDE_D.curseur(222, 150)),
+    etapes: [
+      `Dans ${aideB('Mon Rayon')}, clique sur ${aideB('Sagas à compléter')} (sur téléphone : menu ${aideB('• • •')} → ${aideB('Sagas à compléter')}).`,
+      `La première fois, le site demande à TMDB à quelle saga appartient chacun de tes films : une barre montre l'avancement, et les sagas apparaissent au fur et à mesure. Les fois suivantes, c'est immédiat.`,
+      `Chaque saga dont il te manque des films s'affiche avec ses affiches : en couleur ceux que tu as, grisés ceux qui manquent. Un film compte comme possédé quel que soit son format.`,
+      `Sous un film manquant, ${aideB('+ Wantlist')} l'ajoute à ta wantlist en un clic : tu seras prévenu s'il est mis en vente ou en promo.`
+    ],
+    astuces: [
+      'Une saga ne t\'intéresse pas (suites ratées, remakes) ? « Masquer cette saga ». La case « Voir les sagas masquées » les fait revenir.',
+      'Seuls les films reliés à TMDB sont reconnus (ajoutés par la recherche, la liste ou le scan), pas les séries.',
+      'Les sagas sont celles de TMDB, qui les découpe parfois à sa façon. Les films pas encore sortis ne sont pas comptés.'
+    ],
+    action: {label: 'Voir mes sagas à compléter', fn: aideAller('sectionRayon', () => sagasOuvrir())}},
   {id: 'sauvegarde', cat: 'rayon', titre: 'Sauvegarder et restaurer ton rayon', resume: 'Garder une copie de toute ta collection, et la remettre si besoin.',
     illus: () => AIDE_D.svg(
       [0, 1, 2, 3, 4, 5].map(i => AIDE_D.aff(18 + (i % 3) * 30, 24 + Math.floor(i / 3) * 50, 24, 42, i % 4 + 1)).join('') +
