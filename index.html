@@ -2990,7 +2990,7 @@ try{
   <button class="nav-tab active" data-section="sectionAccueil">Accueil</button>
   <button class="nav-tab" data-section="sectionRayon">Mon Rayon</button>
   <button class="nav-tab" data-section="sectionWantlist">Market</button>
-  <button class="nav-tab" data-section="sectionMembers">Membres</button>
+  <button class="nav-tab" data-section="sectionExtras">Les Extras</button>
   <button class="nav-tab" data-section="sectionMessages">Messages <span id="msgBadge" style="display:none;background:#0d0d14;color:var(--cyan);font-size:12px;padding:1px 6px;border-radius:10px;margin-left:4px;font-weight:700;"></span></button>
 </div>
 
@@ -20566,7 +20566,7 @@ const AIDE_FICHES = [
       ['⌂', '▥', '✎', '★', '☰'].map((s, i) => AIDE_D.t(228 + i * 16, 154, s, {a: 'middle', t: 11, c: i === 4 ? AIDE_C.cyan : AIDE_C.gris, l: i === 4})).join('') +
       AIDE_D.curseur(292, 150)),
     etapes: [
-      `<b>Sur ordinateur</b>, la barre du haut donne les rubriques principales : ${aideB('Accueil')} ${aideB('Mon Rayon')} ${aideB('Market')} ${aideB('Membres')} ${aideB('Messages')}. Toutes les autres (Actus, Le Mur, Les Extras, Bons Plans, Album…) sont dans le menu ☰ (ton avatar en haut à droite), rangées par thème : Ma collection, Acheter et échanger, Communauté, Découvrir.`,
+      `<b>Sur ordinateur</b>, la barre du haut donne les rubriques principales : ${aideB('Accueil')} ${aideB('Mon Rayon')} ${aideB('Market')} ${aideB('Les Extras')} ${aideB('Messages')}. Toutes les autres (Actus, Le Mur, Membres, Bons Plans, Album…) sont dans le menu ☰ (ton avatar en haut à droite), rangées par thème : Ma collection, Acheter et échanger, Communauté, Découvrir.`,
       `<b>Sur téléphone</b>, la barre du bas donne ${aideB('Accueil')} ${aideB('Rayon')} ${aideB('Actus')} ${aideB('Extras')}, et ${aideB('Plus')} ouvre le menu ☰ avec toutes les autres rubriques.`,
       `En haut à droite : 🔔 tes notifications, ✉️ tes messages, 🎧 le podcast, et ton avatar ☰. En tête du menu, ton pseudo ouvre ton profil ; tout en bas : Aide, Installer l'appli, Plein écran, Déconnexion.`,
       `Le logo <b>MA VIDÉOTHÈQUE</b> te ramène toujours à l'accueil. Sur téléphone, la flèche retour ferme la dernière fenêtre ouverte.`
@@ -20968,7 +20968,7 @@ const AIDE_FICHES = [
       [0, 1, 2].map(i => AIDE_D.r(160, 20 + i * 48, 144, 40, {rx: 8}) + AIDE_D.rond(180, 40 + i * 48, 11, `url(#aideAff${i + 1})`) +
         AIDE_D.t(198, 37 + i * 48, ['Léa', 'Max', 'Sam'][i], {t: 10, g: 700}) + AIDE_D.t(198, 51 + i * 48, ['842 films · Lyon', '311 films · Lille', '1 204 films · Nantes'][i], {t: 8.5, c: AIDE_C.gris})).join('')),
     etapes: [
-      `Ouvre ${aideB('Membres')} : cherche un membre par son pseudo, ou parcours la liste.`,
+      `Menu ${aideB('☰')} → ${aideB('Membres')} : cherche un membre par son pseudo, ou parcours la liste.`,
       `${aideB('🗺️ Carte des membres')} montre les collectionneurs près de chez toi (ceux qui ont indiqué leur ville).`,
       `La fiche d'un membre : sa collection, ses ventes et échanges, son top 3, ses avis, et ${aideB('⚙️ Filtres')} pour fouiller son rayon.`,
       `${aideB('Derniers Ajouts')} liste les films ajoutés récemment par tout le monde.`
