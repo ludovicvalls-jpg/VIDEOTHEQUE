@@ -1049,6 +1049,42 @@ try{
   .actu-titre{font-size:15px;font-weight:700;line-height:1.35;}
   .actu-resume{font-size:13px;line-height:1.5;color:var(--muted);margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
   .actu-lire{font-size:12px;color:var(--pink);margin-top:6px;}
+  /* ── Box-office France (accueil) ── */
+  #accueilBoxOffice:empty{display:none;}
+  .bo{position:relative;margin:18px 0 22px;border:1px solid var(--card-border);border-radius:16px;overflow:hidden;background:#0f0f18;}
+  .bo-fond{position:absolute;inset:0 0 auto 0;height:300px;background-size:cover;background-position:center 25%;opacity:.38;-webkit-mask-image:linear-gradient(#000,transparent);mask-image:linear-gradient(#000,transparent);pointer-events:none;}
+  .bo-corps{position:relative;padding:20px;}
+  .bo-sur{font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--cyan);margin-bottom:14px;}
+  .bo button.bo-une,.bo button.bo-film{background:none;border:0;padding:0;margin:0;color:inherit;font-family:inherit;text-align:left;box-shadow:none;border-radius:10px;letter-spacing:normal;text-transform:none;}
+  .bo button:not(:disabled){cursor:pointer;}
+  .bo button:disabled{opacity:1;cursor:default;}
+  .bo button:focus-visible{outline:2px solid var(--cyan);outline-offset:3px;}
+  .bo button.bo-une{display:flex;gap:20px;align-items:flex-end;max-width:100%;}
+  .bo-affiche{display:flex;align-items:center;justify-content:center;box-sizing:border-box;flex:none;aspect-ratio:2/3;border-radius:8px;overflow:hidden;background:#1c1c26;color:#b9b9c9;font-size:12px;line-height:1.3;text-align:center;padding:8px;}
+  .bo-affiche.pleine{padding:0;}
+  .bo-affiche img{width:100%;height:100%;object-fit:cover;display:block;}
+  .bo-une .bo-affiche{width:130px;box-shadow:0 10px 30px rgba(0,0,0,.65);}
+  .bo-texte{display:block;min-width:0;}
+  .bo-no1{display:inline-block;background:var(--pink);color:#fff;font-weight:800;font-size:13px;padding:4px 10px;border-radius:20px;}
+  .bo-titre{display:block;font-family:'Bebas Neue',sans-serif;font-size:42px;font-weight:400;line-height:1;letter-spacing:1px;color:#fff;margin:8px 0 10px;overflow-wrap:anywhere;}
+  .bo-entrees{display:block;font-size:24px;font-weight:800;color:#fff;}
+  .bo-petit{display:block;color:#b9b9c9;font-size:13px;line-height:1.45;}
+  .bo-sous{margin:22px 0 10px;font-weight:700;font-size:14px;color:#fff;}
+  .bo-rangee{display:flex;align-items:flex-start;gap:12px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:thin;scrollbar-color:#3a3a4c transparent;overscroll-behavior-x:contain;}
+  .bo button.bo-film{width:104px;flex:none;display:block;}
+  .bo-film .bo-affiche{width:104px;transition:transform .2s;}
+  .bo-film:not(:disabled):hover .bo-affiche{transform:translateY(-2px);}
+  .bo-film b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12.5px;line-height:1.3;color:#fff;margin:7px 0 2px;}
+  .bo-source{margin-top:10px;font-size:11.5px;color:#8a8a9c;}
+  .bo-source a{color:inherit;text-decoration:underline;}
+  @media(max-width:599px){
+    .bo-corps{padding:15px;}
+    .bo button.bo-une{gap:15px;}
+    .bo-une .bo-affiche{width:98px;}
+    .bo-titre{font-size:31px;}
+    .bo-entrees{font-size:20px;}
+  }
+  @media(prefers-reduced-motion:reduce){.bo-film .bo-affiche{transition:none;}}
   .accueil-actus{margin:8px 0 4px;}
   .accueil-actus-tete{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:24px 2px 12px;}
   .accueil-actus-tout{font-family:'Inter',sans-serif;font-size:13px;font-weight:600;text-transform:none;letter-spacing:0;background:none;border:none;color:var(--cyan);padding:0;margin:0;}
@@ -2586,7 +2622,7 @@ try{
   .saga-dans-wl{font-size:11px;color:var(--cyan);}
   .sagas-vide{color:var(--muted);font-size:14px;padding:18px 0;text-align:center;}
   @media(max-width:599px){#sagasOuvrirBtn{display:none;}}
-  /* Accueil : « Le Podcast sans visage » et « Sur Ma Vidéothèque » côte à côte sur ordinateur */
+  /* Accueil : « Le Podcast sans visage » et « Astuces Ma Vidéothèque » côte à côte sur ordinateur */
   .accueil-duo{display:flex;flex-direction:column;gap:16px;margin:24px 0 8px;}
   .accueil-duo > *{min-width:0;}
   .accueil-duo > .pod-accueil{margin:0;}
@@ -3365,6 +3401,7 @@ try{
       <button type="button" class="nouveautes-fleche droite" data-defile="1" aria-label="Films suivants">›</button>
     </div>
     <div id="accueilActus" class="accueil-actus" style="display:none;"></div>
+    <div id="accueilBoxOffice"></div>
     <div class="accueil-duo">
       <div id="accueilPodcast" class="pod-accueil" style="display:none;"></div>
       <div id="accueilAstuce" class="astuce-accueil" style="display:none;"></div>
@@ -4815,7 +4852,7 @@ try{
     <h2>Qui peut les voir ?</h2>
     <p>Les membres connectés voient ton profil, ta collection (sauf si tu la rends privée), tes publications et tes notes de films. Tes messages privés ne sont lisibles que par toi et ton interlocuteur. Les visiteurs non connectés ne voient rien.</p>
     <p>Le site s'appuie sur des prestataires techniques : <strong>Supabase</strong> (base de données, comptes et fichiers) et <strong>Vercel</strong> (hébergement du site). Ces prestataires peuvent stocker des données hors de l'Union européenne, notamment aux États-Unis, dans le cadre des garanties prévues par le RGPD (clauses contractuelles types).</p>
-    <p>Quand tu utilises certaines fonctions, ton navigateur contacte directement des services tiers, qui reçoivent alors ton adresse IP : TMDB (recherche de films et images), Giphy (GIF), OpenStreetMap Nominatim (localisation de ta ville), Esri (fond de carte), le catalogue de la BnF (recherche de livres et couvertures), Google Fonts, jsDelivr et unpkg (polices et bibliothèques). L'estimation des prix interroge eBay depuis notre serveur, sans te transmettre.</p>
+    <p>Quand tu utilises certaines fonctions, ton navigateur contacte directement des services tiers, qui reçoivent alors ton adresse IP : TMDB (recherche de films et images), Giphy (GIF), OpenStreetMap Nominatim (localisation de ta ville), Esri (fond de carte), Wikipédia (chiffres du box-office), le catalogue de la BnF (recherche de livres et couvertures), Google Fonts, jsDelivr et unpkg (polices et bibliothèques). L'estimation des prix interroge eBay depuis notre serveur, sans te transmettre.</p>
 
     <h2>Cookies et stockage sur ton appareil</h2>
     <p>Aucun cookie publicitaire ni outil de mesure d'audience. Le site garde seulement sur ton appareil ce qui est nécessaire : ta session de connexion et quelques préférences d'affichage (taille des affiches, rappels, etc.).</p>
@@ -12693,8 +12730,9 @@ async function loadAccueil(){
   renderNouveautes(act.data||[]);
   afficherActusAccueil(); // « À la une » : indépendant du fil, ne bloque jamais l'accueil
   afficherInaDuJour();   // « L'archive INA du jour » : idem
+  afficherBoxOffice();   // « Box-office France » : idem
   try{ podAfficherAccueil(); }catch(e){ console.warn('Podcast :', e); } // « Le Podcast sans visage » : idem
-  try{ astuceAfficherAccueil(); }catch(e){ console.warn('Astuce du jour :', e); } // « Sur Ma Vidéothèque » : idem
+  try{ astuceAfficherAccueil(); }catch(e){ console.warn('Astuce du jour :', e); } // « Astuces Ma Vidéothèque » : idem
 
   // 2. Avis publics
   (notes.data||[]).forEach(n=>{
@@ -16029,6 +16067,143 @@ function afficherActusAccueil(){
     document.getElementById('accueilActusTout').addEventListener('click', () => showSection('sectionActus'));
   }).catch(() => { bloc.style.display = 'none'; });
 }
+
+// ════════ BOX-OFFICE FRANCE (accueil, #accueilBoxOffice) ════════
+// Chiffres lus dans la page Wikipédia « Box-office France AAAA » (API publique, sans clé ; domaine dans la CSP) :
+// n°1 de la dernière semaine renseignée + films surlignés en jaune (« dans le top 20 hebdomadaire en cours »).
+// Gardé 6 h sur l'appareil (localStorage « boxOffice1 ») ; si Wikipédia ou TMDB ne répond pas, la dernière copie
+// sert encore. Bloc masqué si la page n'est plus lisible ou si le dernier n°1 a plus de BO_PERIME_JOURS.
+const BO_GARDE = 6 * 3600 * 1000, BO_PERIME_JOURS = 35;
+const BO_MOIS = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const boCle = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const boPage = annee => 'Box-office France ' + annee;
+
+// Texte d'une cellule de tableau, sans la syntaxe de Wikipédia
+function boTexte(s){
+  return s.replace(/<ref[^>]*\/>|<ref[\s\S]*?<\/ref>/g, '')
+    .replace(/\{\{1er\}\}/g, '1er')
+    .replace(/\{\{formatnum:\s*([^}|]*)[^}]*\}\}/gi, '$1')
+    .replace(/\{\{(?:nombre|nb|date|date-)\|([^}|]*)[^}]*\}\}/gi, '$1')
+    .replace(/\{\{[^}]*\}\}/g, '')
+    .replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, '$1')
+    .replace(/<[^>]*>/g, '').replace(/'{2,}/g, '').replace(/&nbsp;|[\u00a0\u202f]/g, ' ').trim();
+}
+// Lignes d'un tableau : [{jaune, cellules: [{brut, texte, rowspan}]}]
+function boLignes(wiki){
+  return wiki.split(/^\|-/m).map(bloc => ({
+    jaune: /#FFD700|\bgold\b/i.test(bloc),
+    cellules: bloc.split('\n').slice(1).filter(l => /^\|(?![}+])/.test(l)).map(l => {
+      const m = l.match(/^\|([^|\[{]*=[^|\[{]*)\|(.*)$/), brut = m ? m[2] : l.slice(1);
+      return {brut, texte: boTexte(brut), rowspan: Number(((m ? m[1] : '').match(/rowspan\s*=\s*"?(\d+)/) || [])[1]) || 1};
+    })
+  }));
+}
+const boNombre = c => c && /^\d[\d ]*$/.test(c.texte) ? Number(c.texte.replace(/ /g, '')) : 0;
+const boEstTitre = c => /^\s*''(?!')/.test(c.brut) && c.texte; // italique = titre du film ; gras (''') = rang
+
+function boLirePage(wiki){
+  const partie = titre => { const i = wiki.search(new RegExp('^==\\s*' + titre, 'm')); if(i < 0) return ''; const suite = wiki.slice(i + 3), f = suite.search(/^==[^=]/m); return f < 0 ? suite : suite.slice(0, f); };
+  // Films de l'année : rang, titre, pays, réalisateur, entrées
+  const films = [];
+  boLignes(wiki.split(/^==\s*Records par semaine/m)[0]).forEach(l => {
+    const i = l.cellules.findIndex(boEstTitre), n = boNombre(l.cellules[l.cellules.length - 1]);
+    if(i >= 0 && n > 1000) films.push({titre: l.cellules[i].texte, real: (l.cellules[i + 2] || {}).texte || '', total: n, jaune: l.jaune});
+  });
+  // Semaine par semaine : un film n°1 plusieurs semaines n'est écrit qu'une fois (rowspan)
+  let une = null, film = '', reste = 0;
+  boLignes(partie('Box-office par semaine')).forEach(l => {
+    const c = l.cellules.find(boEstTitre);
+    if(c){ film = c.texte; reste = c.rowspan; }
+    const d = l.cellules.map(x => x.texte.match(/^(\d{1,2})(?:er)?\s+([a-zéûô]+)\s+(\d{4})$/i)).find(Boolean);
+    const n = boNombre(l.cellules[l.cellules.length - 1]), mois = d ? BO_MOIS.indexOf(d[2].toLowerCase()) : -1;
+    if(reste > 0 && mois >= 0 && n > 1000) une = {titre: film, semaine: n, date: d[0], jour: Date.UTC(Number(d[3]), mois, Number(d[1]))};
+    if(d) reste--;
+  });
+  return {films, une};
+}
+async function boWiki(annee){
+  const r = await fetch('https://fr.wikipedia.org/w/api.php?origin=*&action=query&prop=revisions&rvprop=content&rvslots=main&format=json&formatversion=2&titles=' + encodeURIComponent(boPage(annee)));
+  if(!r.ok) throw new Error('Wikipédia ' + r.status);
+  const p = ((await r.json()).query || {}).pages || [];
+  return p[0] && p[0].revisions ? boLirePage(p[0].revisions[0].slots.main.content) : {films: [], une: null};
+}
+// Film TMDB : même titre et sorti il y a moins d'un an et demi, réalisateur vérifié. Dans le doute, pas d'affiche.
+async function boTrouver(f, jour){
+  const url = (chemin, p) => 'https://api.themoviedb.org/3/' + chemin + '?api_key=' + TMDB_KEY + '&language=fr-FR' + (p || '');
+  const an = new Date(jour).getUTCFullYear(), cle = boCle(f.titre), vus = new Map();
+  for(const a of [an, an - 1]){
+    const d = await tmdbFileJson(url('search/movie', '&query=' + encodeURIComponent(f.titre) + '&primary_release_year=' + a));
+    (d.results || []).forEach(m => vus.set(m.id, m));
+  }
+  const candidats = [...vus.values()].filter(m => {
+    const sortie = Date.parse(m.release_date || '');
+    return sortie > jour - 550 * 864e5 && sortie < jour + 30 * 864e5;
+  }).map(m => {
+    const cles = [boCle(m.title), boCle(m.original_title)].filter(Boolean);
+    return {m, exact: cles.includes(cle), proche: cles.some(c => c.startsWith(cle + ' ') || cle.startsWith(c + ' '))};
+  }).filter(c => c.exact || c.proche).sort((a, b) => b.exact - a.exact || (b.m.popularity || 0) - (a.m.popularity || 0)).slice(0, 5);
+  const real = boCle(f.real);
+  let choix = null;
+  if(real) for(const c of candidats){
+    const d = await tmdbFileJson(url('movie/' + c.m.id + '/credits'));
+    // Dernier mot du nom : « Anthony et Joe Russo » = Anthony Russo + Joe Russo
+    if((d.crew || []).some(p => p.job === 'Director' && (' ' + real + ' ').includes(' ' + boCle(p.name).split(' ').pop() + ' '))){ choix = c; break; }
+  }
+  const exacts = candidats.filter(c => c.exact);
+  if(!choix && exacts.length === 1) choix = exacts[0];
+  return choix ? {tmdb: choix.m.id, affiche: choix.m.poster_path || '', fond: choix.m.backdrop_path || ''} : {};
+}
+let boEnCours = null;
+function boCharger(){
+  let copie = null;
+  try{ copie = JSON.parse(localStorage.getItem('boxOffice1')); }catch(e){}
+  if(copie && Date.now() - copie.t < BO_GARDE) return Promise.resolve(copie.d);
+  if(!boEnCours) boEnCours = (async () => {
+    const auj = quizJourCle(), annee = Number(auj.slice(0, 4)); // heure de Paris
+    let page = await boWiki(annee), pageAnnee = annee, films = page.films;
+    // En janvier, les films de décembre sont encore sur la page de l'année précédente
+    if(!page.une || auj.slice(5, 7) === '01'){
+      const avant = await boWiki(annee - 1);
+      films = films.concat(avant.films);
+      if(!page.une){ page = avant; pageAnnee = annee - 1; }
+    }
+    if(!page.une) throw new Error('page illisible');
+    const une = page.une, cle = boCle(une.titre), fiche = films.find(f => boCle(f.titre) === cle) || {};
+    une.total = fiche.total || 0; une.real = fiche.real || '';
+    const rangee = films.filter(f => f.jaune && boCle(f.titre) !== cle).sort((a, b) => b.total - a.total).slice(0, 19);
+    await Promise.all([une, ...rangee].map(async f => Object.assign(f, await boTrouver(f, une.jour))));
+    const d = {une, rangee, page: pageAnnee};
+    try{ localStorage.setItem('boxOffice1', JSON.stringify({t: Date.now(), d})); }catch(e){}
+    return d;
+  })().catch(e => { console.warn('Box-office :', e); return copie ? copie.d : null; }).finally(() => { boEnCours = null; });
+  return boEnCours;
+}
+async function afficherBoxOffice(){
+  const box = document.getElementById('accueilBoxOffice');
+  if(!box) return;
+  try{
+    const d = await boCharger();
+    if(!d || !d.une || Date.now() - d.une.jour > BO_PERIME_JOURS * 864e5){ box.innerHTML = ''; return; }
+    const img = (chemin, taille) => /^\/[\w.-]+$/.test(chemin || '') ? 'https://image.tmdb.org/t/p/' + taille + chemin : '';
+    const nb = n => Number(n).toLocaleString('fr-FR');
+    const affiche = f => { const u = img(f.affiche, 'w342'); return u ? '<span class="bo-affiche pleine"><img src="' + u + '" loading="lazy" alt=""></span>' : '<span class="bo-affiche">' + escHtml(f.titre) + '</span>'; };
+    const attr = f => f.tmdb ? 'data-bo="' + Number(f.tmdb) + '" data-titre="' + escHtml(f.titre) + '"' : 'disabled';
+    const u = d.une, fond = img(u.fond, 'w1280');
+    box.innerHTML = '<section class="bo" aria-label="Box-office France">' + (fond ? '<div class="bo-fond" style="background-image:url(' + fond + ')"></div>' : '')
+      + '<div class="bo-corps"><div class="bo-sur">Box-office France</div>'
+      + '<button type="button" class="bo-une" ' + attr(u) + '>' + affiche(u) + '<span class="bo-texte"><span class="bo-no1">N°1 de la semaine</span>'
+      + '<span class="bo-titre">' + escHtml(u.titre) + '</span><span class="bo-entrees">' + nb(u.semaine) + ' entrées</span>'
+      + '<span class="bo-petit">Semaine du ' + escHtml(u.date) + '</span>'
+      + (u.total > u.semaine ? '<span class="bo-petit">' + nb(u.total) + ' depuis la sortie</span>' : '') + '</span></button>'
+      + (d.rangee.length ? '<div class="bo-sous">Toujours en haut de l\'affiche</div><div class="bo-rangee">'
+        + d.rangee.map(f => '<button type="button" class="bo-film" title="' + escHtml(f.titre) + '" ' + attr(f) + '>' + affiche(f) + '<b>' + escHtml(f.titre) + '</b><span class="bo-petit">' + nb(f.total) + '</span></button>').join('') + '</div>' : '')
+      + '<div class="bo-source">' + (d.rangee.length ? 'Entrées totales depuis la sortie · ' : '') + 'Source : <a href="https://fr.wikipedia.org/wiki/' + encodeURIComponent(boPage(Number(d.page)).replace(/ /g, '_')) + '" target="_blank" rel="noopener">Wikipédia</a></div></div></section>';
+  }catch(e){ console.warn('Box-office :', e); box.innerHTML = ''; }
+}
+document.getElementById('accueilBoxOffice').addEventListener('click', e => {
+  const b = e.target.closest('[data-bo]');
+  if(b) ouvrirFicheFilm({tmdbId: Number(b.dataset.bo), isSeries: false, title: b.dataset.titre});
+});
 
 // ════════ LE PODCAST SANS VISAGE ════════
 // Flux RSS lu via /podcast-flux.rss : réécriture Vercel (vercel.json) vers lepodcastsansvisage.fr/feed.rss,
@@ -20557,6 +20732,7 @@ const AIDE_FICHES = [
       AIDE_D.t(260, 158, '▶ Podcast', {a: 'middle', t: 11, g: 700, c: AIDE_C.vert})),
     etapes: [
       `${aideB('Actus')} rassemble les articles d'Écran Large, AlloCiné et Première, avec un filtre 🩸 <b>Horreur</b>. Un clic ouvre l'article sur le site d'origine.`,
+      `Sur l'accueil, sous « À la une », <b>Box-office France</b> montre le n°1 de la semaine et les films toujours en haut de l'affiche. Un clic ouvre la fiche du film.`,
       `Le casque 🎧 en haut de l'écran ouvre <b>Le Podcast sans visage</b>.`,
       `Le lecteur reste affiché quand tu changes de page, et reprend là où tu t'étais arrêté.`
     ],
@@ -20651,7 +20827,7 @@ function aideOuvrir(id){
   window.scrollTo({top: 0});
 }
 
-// ── « Sur Ma Vidéothèque » : une fonction du site par jour sur l'accueil (#accueilAstuce, à côté du podcast) ──
+// ── « Astuces Ma Vidéothèque » : une fonction du site par jour sur l'accueil (#accueilAstuce, à côté du podcast) ──
 // Réutilise les fiches de l'aide (dessin, titre, résumé) : rien à maintenir en double. Même astuce pour tous
 // ce jour-là (heure de Paris, quizJourCle). L'import Letterboxd revient un jour sur quatre (ASTUCES_JOUR).
 // « Autre astuce » passe à la suivante sans rien garder. Fiche absente ou action indisponible ici (si) : suivante.
@@ -20677,7 +20853,7 @@ function astuceAfficherAccueil(){
   if(!fiche){ bloc.style.display = 'none'; return; }
   bloc.innerHTML = '<div class="astuce-carte">'
     + '<div class="astuce-illus" data-astuce-voir="' + escHtml(fiche.id) + '" title="Voir comment faire">' + fiche.illus() + '</div>'
-    + '<div class="astuce-texte"><div class="astuce-sur">Sur Ma Vidéothèque</div>'
+    + '<div class="astuce-texte"><div class="astuce-sur">Astuces Ma Vidéothèque</div>'
     + '<div class="astuce-titre">' + escHtml(fiche.titre) + '</div>'
     + '<div class="astuce-resume">' + escHtml(fiche.resume) + '</div>'
     + '<div class="astuce-boutons"><button type="button" class="pod-btn" data-astuce-voir="' + escHtml(fiche.id) + '"><span>Voir comment faire</span></button>'
