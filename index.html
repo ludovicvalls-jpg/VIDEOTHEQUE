@@ -1049,6 +1049,82 @@ try{
   .actu-titre{font-size:15px;font-weight:700;line-height:1.35;}
   .actu-resume{font-size:13px;line-height:1.5;color:var(--muted);margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
   .actu-lire{font-size:12px;color:var(--pink);margin-top:6px;}
+  /* ════════ MON CINÉMA (séances, Extras + menu ☰) ════════
+     Couleurs : rose = VF, cyan = version originale, jaune = salle spéciale (Dolby, IMAX…) */
+  .mc-page{padding:20px 16px 40px;max-width:1120px;margin:0 auto;font-family:'Inter',sans-serif;}
+  .mc-page h2{font-family:'Bebas Neue',sans-serif;font-size:clamp(30px,5vw,42px);letter-spacing:1px;line-height:1;margin:0 0 6px;}
+  .mc-page h2 span{color:var(--pink);text-shadow:0 0 18px rgba(255,46,136,.55);}
+  .mc-intro{font-size:14px;color:#b9b9c9;line-height:1.5;margin:0 0 16px;}
+  .mc-page button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
+  .mc-page button:focus-visible,.mc-seances a:focus-visible{outline:2px solid var(--cyan);outline-offset:2px;}
+  .mc-liste{display:flex;flex-wrap:wrap;gap:10px;}
+  #app .mc-page button.mc-puce{flex:none;max-width:260px;text-align:left;background:linear-gradient(135deg,rgba(46,230,255,.1),var(--card) 60%);border:1px solid rgba(46,230,255,.28);border-radius:12px;padding:10px 16px;color:#fff;font-family:'Inter',sans-serif;font-size:14px;font-weight:700;line-height:1.3;text-transform:none;letter-spacing:normal;cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .15s;}
+  .mc-puce small{display:block;font-size:12px;font-weight:400;color:#b9b9c9;}
+  #app .mc-page button.mc-puce.actif{border-color:var(--pink);background:linear-gradient(135deg,rgba(255,46,136,.42),rgba(255,46,136,.12));box-shadow:0 0 18px rgba(255,46,136,.28);}
+  .mc-puce.actif small{color:#ffd3e4;}
+  #app .mc-page button.mc-puce.plus{color:var(--cyan);background:none;border:1px dashed rgba(46,230,255,.55);}
+  .mc-ajout{border:1px solid rgba(46,230,255,.35);border-radius:14px;background:linear-gradient(160deg,rgba(46,230,255,.08),var(--card) 45%);padding:14px;margin-top:12px;}
+  .mc-ajout input{width:100%;box-sizing:border-box;font-size:16px;font-family:'Inter',sans-serif;padding:12px 14px;border-radius:10px;border:1px solid var(--card-border);background:var(--bg);color:#fff;}
+  .mc-ajout input:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 3px rgba(46,230,255,.18);}
+  .mc-resultats{max-height:min(340px,50vh);overflow-y:auto;margin-top:8px;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#3a3a4c transparent;}
+  #app .mc-page button.mc-choix{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;background:none;border:0;border-bottom:1px solid rgba(255,255,255,.07);border-radius:0;padding:11px 6px;color:#fff;font-family:'Inter',sans-serif;font-size:14.5px;font-weight:600;text-align:left;text-transform:none;letter-spacing:normal;cursor:pointer;}
+  .mc-choix small{display:block;font-size:12.5px;font-weight:400;color:#9a9aac;}
+  .mc-choix em{flex:none;font-style:normal;font-size:13px;font-weight:700;color:var(--cyan);}
+  .mc-choix.pris em{color:var(--pink);}
+  .mc-info{font-size:14px;color:#b9b9c9;line-height:1.55;padding:14px 4px;}
+  .mc-tete{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px;padding:16px 18px;border-radius:14px;border:1px solid rgba(255,46,136,.35);background:linear-gradient(100deg,rgba(255,46,136,.24),rgba(155,92,255,.14) 50%,rgba(46,230,255,.16));}
+  .mc-tete > div{min-width:0;}
+  .mc-nom{font-size:clamp(20px,3vw,26px);font-weight:800;color:#fff;line-height:1.2;}
+  .mc-adresse{font-size:13px;color:#d5d5e2;margin-top:4px;}
+  #app .mc-page button.mc-lien{flex:none;background:none;border:0;padding:10px 4px;color:#d5d5e2;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;text-decoration:underline;text-transform:none;letter-spacing:normal;cursor:pointer;}
+  .mc-jours{display:flex;gap:8px;overflow-x:auto;margin:14px 0 4px;padding:4px 2px 8px;scrollbar-width:none;}
+  .mc-jours::-webkit-scrollbar{display:none;}
+  #app .mc-page button.mc-jour{flex:1 0 58px;max-width:96px;text-align:center;background:var(--card);border:1px solid var(--card-border);border-radius:12px;padding:8px 10px;color:#b9b9c9;font-family:'Inter',sans-serif;font-size:12px;font-weight:600;line-height:1.35;text-transform:none;letter-spacing:normal;cursor:pointer;transition:border-color .15s,background .15s;}
+  .mc-jour b{display:block;font-size:18px;color:#fff;}
+  #app .mc-page button.mc-jour.actif{background:linear-gradient(180deg,rgba(255,46,136,.6),rgba(255,46,136,.28));border-color:var(--pink);color:#fff;box-shadow:0 0 14px rgba(255,46,136,.35);}
+  .mc-legende{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:#b9b9c9;margin:4px 2px 12px;}
+  .mc-legende span::before{content:'';display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;background:var(--c);}
+  .mc-films{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;}
+  .mc-film{position:relative;isolation:isolate;overflow:hidden;display:flex;gap:14px;padding:14px;border-radius:14px;border:1px solid var(--card-border);background:var(--card);}
+  /* L'affiche, floutée, donne sa couleur à la carte */
+  .mc-fond{position:absolute;z-index:-2;inset:-20%;width:140%;height:140%;object-fit:cover;filter:blur(28px) saturate(1.5);opacity:.6;}
+  .mc-film::after{content:'';position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,rgba(13,13,20,.5),rgba(13,13,20,.82) 60%);}
+  .mc-film > div{min-width:0;flex:1;}
+  .mc-film > .mc-affiche{width:84px;height:126px;object-fit:cover;border-radius:8px;flex:none;background:#1c1c26;box-shadow:0 6px 18px rgba(0,0,0,.5);}
+  .mc-titre{font-size:16.5px;font-weight:800;color:#fff;line-height:1.3;overflow-wrap:anywhere;}
+  .mc-film [data-mc-film]{cursor:pointer;}
+  .mc-duree{font-size:12.5px;color:#c9c9d6;margin:3px 0 10px;}
+  .mc-seances{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:7px;}
+  .mc-seances > *{--c:#8a8a9a;display:flex;flex-direction:column;justify-content:center;min-height:46px;box-sizing:border-box;text-align:center;text-decoration:none;background:color-mix(in srgb,var(--c) 20%,#12121a);border:1px solid color-mix(in srgb,var(--c) 55%,transparent);border-radius:10px;padding:5px 4px;color:#fff !important;font-family:'Inter',sans-serif;font-size:15px;font-weight:800;line-height:1.25;transition:background .15s,transform .15s,box-shadow .15s;}
+  .mc-seances > .vf{--c:var(--pink);}
+  .mc-seances > .vo{--c:var(--cyan);}
+  .mc-seances a:active{transform:scale(.95);}
+  .mc-seances small{display:block;font-size:10.5px;font-weight:700;color:color-mix(in srgb,var(--c) 55%,#fff);}
+  .mc-seances small.special{color:#ffd23f;}
+  .mc-source{font-size:12px;color:#8a8a9c;margin-top:16px;line-height:1.5;}
+  .mc-source a{color:inherit;}
+  @media (hover:hover){
+    #app .mc-page button.mc-puce:hover{transform:translateY(-2px);border-color:var(--pink);}
+    #app .mc-page button.mc-jour:hover{border-color:var(--pink);}
+    .mc-choix:hover em{text-decoration:underline;}
+    .mc-seances a:hover{background:color-mix(in srgb,var(--c) 42%,#12121a);box-shadow:0 0 12px color-mix(in srgb,var(--c) 45%,transparent);transform:translateY(-1px);}
+  }
+  @media (min-width:900px){ .mc-films{grid-template-columns:repeat(2,minmax(0,1fr));} }
+  @media (max-width:599px){
+    .mc-page{padding:16px 12px 32px;}
+    /* Cinémas et jours défilent au doigt, d'un bord à l'autre de l'écran ; les jours restent en haut */
+    .mc-liste,.mc-jours{margin-left:-12px;margin-right:-12px;padding-left:12px;padding-right:12px;}
+    .mc-liste{flex-wrap:nowrap;overflow-x:auto;padding-top:2px;padding-bottom:6px;scrollbar-width:none;}
+    .mc-liste::-webkit-scrollbar{display:none;}
+    .mc-jours{position:sticky;top:0;z-index:5;padding-top:8px;background:rgba(13,13,20,.94);}
+    .mc-tete{padding:13px 14px;margin-top:10px;}
+    .mc-film{padding:12px;gap:12px;}
+    .mc-film > .mc-affiche{width:72px;height:108px;}
+    .mc-seances{grid-template-columns:repeat(auto-fill,minmax(68px,1fr));}
+  }
+  .fiche-seances-cine{font-family:'Inter',sans-serif;font-size:13px;color:#b9b9c9;margin:10px 0 8px;}
+  .fiche-seances-cine b{color:#fff;}
+  .fiche-seances-tout{display:inline-block;margin-top:12px;background:none !important;border:0 !important;padding:4px 0 !important;color:var(--cyan) !important;font-family:'Inter',sans-serif !important;font-size:13px !important;font-weight:600;text-transform:none;letter-spacing:normal;cursor:pointer;}
   /* ── Box-office France (accueil) ── */
   #accueilBoxOffice:empty{display:none;}
   .bo{position:relative;margin:18px 0 22px;border:1px solid var(--card-border);border-radius:16px;overflow:hidden;background:#0f0f18;}
@@ -2893,6 +2969,7 @@ try{
           <div class="hamburger-item nav-mobile-item" data-section="sectionActivity"><svg class="hm-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Derniers Ajouts</div>
         </div>
         <div class="hm-groupe"><div class="hm-titre">Découvrir</div>
+          <div class="hamburger-item nav-mobile-item" data-section="sectionCinema"><svg class="hm-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 6v2M14 11v2M14 16v2"/></svg>Mon cinéma</div>
           <div class="hamburger-item nav-mobile-item" data-section="sectionActus"><svg class="hm-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2h-1M7 9h7M7 12h7M7 15h4"/></svg>Actus ciné</div>
           <div class="hamburger-item nav-mobile-item" data-section="sectionExtras"><svg class="hm-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg>Les Extras<span class="flashback-point" title="Nouveau Flashback"></span></div>
         </div>
@@ -3124,6 +3201,20 @@ try{
   </div>
 </div>
 
+<!-- SECTION MON CINÉMA (séances) -->
+<div class="section" id="sectionCinema">
+  <div class="mc-page">
+    <h2>Mon <span>cinéma</span></h2>
+    <p class="mc-intro">Les séances de tes salles préférées. Un clic sur un horaire ouvre la réservation sur le site du cinéma.</p>
+    <div class="mc-liste" id="mcListe"></div>
+    <div class="mc-ajout" id="mcAjout" style="display:none;">
+      <input type="search" id="mcRecherche" placeholder="Nom du cinéma ou ville" aria-label="Chercher un cinéma" autocomplete="off">
+      <div class="mc-resultats" id="mcResultats"></div>
+    </div>
+    <div id="mcProgramme"></div>
+  </div>
+</div>
+
 <!-- SECTION LES EXTRAS -->
 <div class="section" id="sectionExtras">
   <div id="extrasHome" style="padding:24px;max-width:680px;margin:0 auto;">
@@ -3134,6 +3225,11 @@ try{
         <div class="extras-card-icon">📰</div>
         <div class="extras-card-title">Actus ciné</div>
         <div class="extras-card-desc">Les dernières actualités d'Écran Large, AlloCiné et Première, avec un coin 🩸 Horreur</div>
+      </div>
+      <div class="extras-card" id="extrasCardCinema" onclick="showSection('sectionCinema')">
+        <div class="extras-card-icon">🎟️</div>
+        <div class="extras-card-title">Mon cinéma</div>
+        <div class="extras-card-desc">Les horaires des séances dans tes salles préférées</div>
       </div>
       <div class="extras-card" id="extrasCardFilms" onclick="showExtrasSection('extrasFilms')">
         <div class="extras-card-icon">🎬</div>
@@ -4852,7 +4948,7 @@ try{
     <h2>Qui peut les voir ?</h2>
     <p>Les membres connectés voient ton profil, ta collection (sauf si tu la rends privée), tes publications et tes notes de films. Tes messages privés ne sont lisibles que par toi et ton interlocuteur. Les visiteurs non connectés ne voient rien.</p>
     <p>Le site s'appuie sur des prestataires techniques : <strong>Supabase</strong> (base de données, comptes et fichiers) et <strong>Vercel</strong> (hébergement du site). Ces prestataires peuvent stocker des données hors de l'Union européenne, notamment aux États-Unis, dans le cadre des garanties prévues par le RGPD (clauses contractuelles types).</p>
-    <p>Quand tu utilises certaines fonctions, ton navigateur contacte directement des services tiers, qui reçoivent alors ton adresse IP : TMDB (recherche de films et images), Giphy (GIF), OpenStreetMap Nominatim (localisation de ta ville), Esri (fond de carte), Wikipédia (chiffres du box-office), le catalogue de la BnF (recherche de livres et couvertures), Google Fonts, jsDelivr et unpkg (polices et bibliothèques). L'estimation des prix interroge eBay depuis notre serveur, sans te transmettre.</p>
+    <p>Quand tu utilises certaines fonctions, ton navigateur contacte directement des services tiers, qui reçoivent alors ton adresse IP : TMDB (recherche de films et images), Giphy (GIF), OpenStreetMap Nominatim (localisation de ta ville), Esri (fond de carte), Wikipédia (chiffres du box-office), MesSeances.fr (horaires de cinéma), le catalogue de la BnF (recherche de livres et couvertures), Google Fonts, jsDelivr et unpkg (polices et bibliothèques). L'estimation des prix interroge eBay depuis notre serveur, sans te transmettre.</p>
 
     <h2>Cookies et stockage sur ton appareil</h2>
     <p>Aucun cookie publicitaire ni outil de mesure d'audience. Le site garde seulement sur ton appareil ce qui est nécessaire : ta session de connexion et quelques préférences d'affichage (taille des affiches, rappels, etc.).</p>
@@ -5228,6 +5324,7 @@ async function onLogin(user){
   updateMsgBadge((unread||[]).length);
 }
 function onLogout(){
+  mc = null; clearTimeout(mcEnvoi);
   progresDerniersIds = null;
   try{ sessionStorage.removeItem('pageOuverte'); }catch(e){}
   rayonCacheVider(); // ordinateur partagé : les rayons gardés sur l'appareil partent avec la session
@@ -6123,6 +6220,7 @@ function showSection(section, pushHistory=true){
   if(section==='sectionDeals') loadDeals();
   if(section==='sectionAlbum') loadAlbum();
   if(section==='sectionActus') afficherActusExtras();
+  if(section==='sectionCinema') mcOuvrir();
   if(section==='sectionAide') aideEntrer();
   // MARKET s'ouvre toujours sur l'onglet Ventes (sauf retour arrière / retour depuis « Tous les titres »)
   if(section==='sectionWantlist' && pushHistory){ const b=document.querySelector('.market-subtab[data-markettab="sale"]'); if(b) b.click(); }
@@ -7287,6 +7385,7 @@ async function ouvrirFicheFilm(it){
     + '<div class="fiche-section">Synopsis</div>'
     + '<div class="fiche-synopsis">'+escHtml(d.overview||'Pas de synopsis en français pour ce film.')+'</div>'
     + (video ? '<a class="fiche-video" href="https://www.youtube.com/watch?v='+encodeURIComponent(video.key)+'" target="_blank" rel="noopener noreferrer">▶ Voir la bande-annonce</a>' : '')
+    + '<div id="ficheSeances"></div>'
     + (lignes.length ? '<div class="fiche-section">Fiche technique</div><div class="fiche-lignes">'
         + lignes.map(l=>'<div><span>'+l[0]+'</span><span>'+escHtml(l[1])+'</span></div>').join('')+'</div>' : '')
     + ((d.credits?.cast||[]).length ? '<div class="fiche-section">Casting</div><div class="fiche-casting">'
@@ -7299,6 +7398,7 @@ async function ouvrirFicheFilm(it){
           + (m.vente?' <span class="sale-badge">VENTE</span>':'')+(m.echange?' <span class="trade-badge">ÉCHANGE</span>':'')+'</div>').join('')+'</div>'
         : '<div class="fiche-synopsis" style="color:var(--muted);">Aucun membre ne possède ce film pour le moment.</div>')
     + '<a class="fiche-source" href="https://www.themoviedb.org/'+(serie?'tv':'movie')+'/'+encodeURIComponent(it.tmdbId)+'" target="_blank" rel="noopener noreferrer">Informations fournies par TMDB ↗</a>';
+  mcFicheSeances(it, date).catch(e=>console.warn('Séances du film :', e)); // prochaines séances dans mes cinémas
 }
 function fermerFicheFilm(){ document.getElementById('overlayFicheFilm').classList.remove('open'); }
 document.getElementById('ficheFilmCloseBtn').addEventListener('click', fermerFicheFilm);
@@ -16205,6 +16305,264 @@ document.getElementById('accueilBoxOffice').addEventListener('click', e => {
   if(b) ouvrirFicheFilm({tmdbId: Number(b.dataset.bo), isSeries: false, title: b.dataset.titre});
 });
 
+// ════════ MON CINÉMA (#sectionCinema : menu ☰ et carte des Extras) ════════
+// Horaires de MesSeances.fr (API publique https://messeances.fr/llms.txt), lus via /seances-api/… : réécritures
+// Vercel (vercel.json), car l'API n'autorise pas la lecture directe par un autre site (pas de CORS) ; en local,
+// .claude/serveur-local.ps1 fait pareil. API limitée à environ 1 requête par seconde : tout est gardé sur l'appareil
+// (liste des cinémas 7 jours « cinemasFrance », séances 30 min « mcSeances »).
+// Mes cinémas : métadonnées du compte (mes_cinemas, donc les mêmes partout) + copie locale « mesCinemas_<id> »
+// {l: [{s: slug, n: nom, v: ville}], actif, sale: pas encore envoyé au compte}.
+const MC_MAX = 12, MC_GARDE = 30 * 60 * 1000, MC_GARDE_CINEMAS = 7 * 864e5, MC_JOURS = 10;
+let mc = null; // {uid, l, actif, sale} du membre connecté
+let mcJour = null, mcJeton = 0, mcEnvoi = null;
+const mcCle = () => 'mesCinemas_' + currentUser.id;
+const mcPropre = l => (Array.isArray(l) ? l : []).filter(c => c && typeof c.s === 'string' && typeof c.n === 'string')
+  .slice(0, MC_MAX).map(c => ({s: c.s, n: c.n, v: String(c.v || '')}));
+
+function mcEtat(){
+  if(!mc || mc.uid !== currentUser.id){
+    let local = null;
+    try{ local = JSON.parse(localStorage.getItem(mcCle())); }catch(e){}
+    const compte = (currentUser.user_metadata || {}).mes_cinemas;
+    mc = {uid: currentUser.id, l: mcPropre(local && (local.sale || !compte) ? local.l : compte), actif: local && local.actif, sale: !!(local && local.sale)};
+  }
+  if(!mc.l.some(c => c.s === mc.actif)) mc.actif = mc.l.length ? mc.l[0].s : null;
+  return mc;
+}
+function mcGarder(){ try{ localStorage.setItem(mcCle(), JSON.stringify({l: mc.l, actif: mc.actif, sale: mc.sale})); }catch(e){} }
+// Envoi au compte, regroupé : plusieurs ajouts à la suite = une seule requête
+function mcEnvoyer(){
+  mc.sale = true; mcGarder();
+  clearTimeout(mcEnvoi);
+  const etat = mc;
+  mcEnvoi = setTimeout(async () => {
+    if(mc !== etat) return; // déconnecté : renvoyé à la prochaine visite
+    const envoye = JSON.stringify(etat.l);
+    const {error} = await sb.auth.updateUser({data: {mes_cinemas: etat.l}}).catch(e => ({error: e}));
+    if(error){ console.warn('Mes cinémas :', error); return; } // gardé sur l'appareil, renvoyé à la prochaine visite
+    if(mc === etat && JSON.stringify(etat.l) === envoye){ etat.sale = false; mcGarder(); }
+  }, 900);
+}
+// Liste changée sur un autre appareil : on la reprend, sauf changement d'ici pas encore envoyé
+async function mcSynchroniser(){
+  if(!mc) return false;
+  if(mc.sale){ mcEnvoyer(); return false; }
+  const etat = mc, {data} = await sb.auth.getUser().catch(() => ({}));
+  const l = data && data.user && data.user.id === etat.uid && (data.user.user_metadata || {}).mes_cinemas;
+  if(!l || mc !== etat || etat.sale || JSON.stringify(mcPropre(l)) === JSON.stringify(etat.l)) return false;
+  etat.l = mcPropre(l); mcEtat(); mcGarder();
+  return true;
+}
+
+async function mcLire(chemin){
+  const r = await fetch('/seances-api/' + chemin);
+  if(!r.ok) throw Object.assign(new Error('MesSeances ' + r.status), {statut: r.status});
+  return r.json();
+}
+let mcCinemasEnCours = null;
+function mcCinemas(){
+  if(!mcCinemasEnCours) mcCinemasEnCours = (async () => {
+    let copie = null;
+    try{ copie = JSON.parse(localStorage.getItem('cinemasFrance')); }catch(e){}
+    if(!copie || Date.now() - copie.t > MC_GARDE_CINEMAS){
+      try{
+        const d = await mcLire('cities');
+        copie = {t: Date.now(), l: d.items.flatMap(v => v.theaters.map(c => [c.slug, c.name, v.name]))};
+        try{ localStorage.setItem('cinemasFrance', JSON.stringify(copie)); }catch(e){}
+      }catch(e){ if(!copie) throw e; }
+    }
+    return copie.l.map(([s, n, v]) => ({s, n, v, cle: ' ' + boCle(n + ' ' + v), ville: boCle(v)}));
+  })().catch(e => { mcCinemasEnCours = null; throw e; });
+  return mcCinemasEnCours;
+}
+// Séances d'un cinéma un jour donné : {dates, adresse, films: [{titre, duree, affiche, tmdb, s: [[début, version, format, lien]]}]}
+const mcEnCours = new Map();
+function mcSeances(slug, jour){
+  const cle = slug + '|' + jour;
+  let copies = {};
+  try{ copies = JSON.parse(localStorage.getItem('mcSeances')) || {}; }catch(e){}
+  if(copies[cle] && Date.now() - copies[cle].t < MC_GARDE) return Promise.resolve(copies[cle]);
+  if(!mcEnCours.has(cle)) mcEnCours.set(cle, (async () => {
+    let d;
+    try{ d = await mcLire('cinema/' + encodeURIComponent(slug) + '?date=' + jour); }
+    catch(e){ if(copies[cle] && e.statut !== 404) return copies[cle]; throw e; }
+    const infos = new Map(((d.discovery || {}).movies || []).map(m => [m.slug, m])), films = new Map();
+    (d.showtimes || []).forEach(s => {
+      const m = s.movie || {}, i = infos.get(m.slug) || {}, k = m.slug || m.title;
+      if(!films.has(k)) films.set(k, {titre: m.title || '', duree: m.runtime_minutes || 0, affiche: s.poster_url || i.poster_url || '', tmdb: i.tmdb_id || 0, s: []});
+      films.get(k).s.push([Date.parse(s.start_time), s.language || '', s.format || '', s.booking_url || '']);
+    });
+    films.forEach(f => f.s.sort((a, b) => a[0] - b[0]));
+    const t = d.theater || {}, r = {t: Date.now(), dates: (t.available_dates || []).slice(0, 40), adresse: [t.address, [t.postal_code, t.city].filter(Boolean).join(' ')].filter(Boolean).join(', '), films: [...films.values()]};
+    // Relu juste avant d'écrire (d'autres cinémas ont pu arriver) ; 20 programmes gardés au plus
+    try{ copies = JSON.parse(localStorage.getItem('mcSeances')) || {}; }catch(e){}
+    copies[cle] = r;
+    try{ localStorage.setItem('mcSeances', JSON.stringify(Object.fromEntries(Object.entries(copies).sort((a, b) => b[1].t - a[1].t).slice(0, 20)))); }catch(e){}
+    return r;
+  })().finally(() => mcEnCours.delete(cle)));
+  return mcEnCours.get(cle);
+}
+// Films qui ont encore des séances (commencées depuis moins de 10 min comprises), les plus programmés d'abord
+const mcRestants = d => d.films.map(f => ({...f, s: f.s.filter(s => s[0] > Date.now() - 6e5)})).filter(f => f.s.length)
+  .sort((a, b) => b.s.length - a.s.length || a.titre.localeCompare(b.titre));
+const mcDates = d => d.dates.filter(j => j >= quizJourCle());
+// Aujourd'hui, ou le prochain jour programmé s'il n'y a plus rien ce soir
+async function mcProchain(slug){
+  const auj = quizJourCle(), d = await mcSeances(slug, auj);
+  if(mcRestants(d).length) return {jour: auj, d};
+  const jour = mcDates(d).find(j => j > auj);
+  return jour ? {jour, d: await mcSeances(slug, jour)} : {jour: auj, d};
+}
+const mcHeure = new Intl.DateTimeFormat('fr-FR', {timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit'});
+function mcJourTexte(jour, long){
+  const auj = quizJourCle(), d = new Date(jour + 'T12:00:00Z');
+  if(jour === auj) return long ? 'aujourd\'hui' : 'Auj.';
+  const t = d.toLocaleDateString('fr-FR', long ? {timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long'} : {timeZone: 'UTC', weekday: 'short'});
+  return long ? t : t[0].toUpperCase() + t.slice(1);
+}
+function mcSeancesHtml(seances){
+  const versions = {VOF: 'VF', VF_SME: 'VF sous-titrée', VFSTF: 'VF sous-titrée'};
+  const formats = {'2D': '', DOLBY: 'Dolby', SCREENX: 'ScreenX', LASER_ULTRA: 'Laser Ultra', INFINITY_VISION: 'Infinity Vision'};
+  return '<div class="mc-seances">' + seances.map(([debut, version, format, lien]) => {
+    const f = format in formats ? formats[format] : format, classe = /^VO?F/.test(version) ? 'vf' : /^VO/.test(version) ? 'vo' : '';
+    const dedans = mcHeure.format(debut) + (version ? '<small>' + escHtml(versions[version] || version) + '</small>' : '') + (f ? '<small class="special">' + escHtml(f) + '</small>' : '');
+    const url = safeUrl(lien);
+    return url === '#' ? '<span class="' + classe + '">' + dedans + '</span>' : '<a class="' + classe + '" href="' + escHtml(url) + '" target="_blank" rel="noopener noreferrer" title="Réserver sur le site du cinéma">' + dedans + '</a>';
+  }).join('') + '</div>';
+}
+
+function mcOuvrir(){
+  if(!currentUser) return;
+  mcJour = null;
+  mcEtat();
+  document.getElementById('mcRecherche').value = '';
+  mcAfficherListe();
+  mcAjoutMontrer(!mc.l.length);
+  mcAfficherProgramme();
+  mcSynchroniser().then(change => { if(change && mc){ mcAfficherListe(); if(mc.l.length) mcAjoutMontrer(false); mcAfficherProgramme(); } }).catch(() => {});
+}
+function mcAfficherListe(){
+  document.getElementById('mcListe').innerHTML = mc.l.map(c => '<button type="button" class="mc-puce' + (c.s === mc.actif ? ' actif' : '') + '" data-mc-voir="' + escHtml(c.s) + '">' + escHtml(c.n) + '<small>' + escHtml(c.v) + '</small></button>').join('')
+    + '<button type="button" class="mc-puce plus" data-mc-ajouter>+ Ajouter<small>un cinéma</small></button>';
+  const box = document.getElementById('mcListe'), actif = box.querySelector('.actif');
+  if(actif) box.scrollLeft = actif.offsetLeft - box.offsetLeft - 40; // sur téléphone : le cinéma choisi reste visible
+}
+function mcAjoutMontrer(ouvert){
+  document.getElementById('mcAjout').style.display = ouvert ? '' : 'none';
+  if(ouvert) mcChercher();
+}
+async function mcChercher(){
+  const box = document.getElementById('mcResultats'), champ = document.getElementById('mcRecherche');
+  let tous;
+  if(!box.innerHTML) box.innerHTML = '<div class="mc-info">Chargement des cinémas…</div>';
+  try{ tous = await mcCinemas(); }
+  catch(e){ console.warn('Mon cinéma :', e); box.innerHTML = '<div class="mc-info">La liste des cinémas n\'est pas disponible pour le moment. Réessaie un peu plus tard.</div>'; return; }
+  if(!mc) return;
+  // Sans recherche : les cinémas de la ville du profil
+  const saisie = boCle(champ.value), maVille = boCle(((currentProfile || {}).city || '').split(',')[0]);
+  const mots = saisie.split(' ').filter(Boolean);
+  const trouves = saisie ? tous.filter(c => mots.every(m => c.cle.includes(' ' + m))).sort((a, b) => (b.ville === saisie) - (a.ville === saisie))
+    : maVille ? tous.filter(c => c.ville === maVille) : [];
+  box.innerHTML = trouves.length
+    ? (saisie ? '' : '<div class="mc-info" style="padding:6px 4px;">Près de chez toi</div>') + trouves.slice(0, 40).map(c => {
+        const pris = mc.l.some(x => x.s === c.s);
+        return '<button type="button" class="mc-choix' + (pris ? ' pris' : '') + '" data-mc-choix="' + escHtml(c.s) + '"><span>' + escHtml(c.n) + '<small>' + escHtml(c.v) + '</small></span><em>' + (pris ? 'Ajouté ✓' : '+ Ajouter') + '</em></button>';
+      }).join('') + (trouves.length > 40 ? '<div class="mc-info">Précise ta recherche pour voir les autres.</div>' : '')
+    : '<div class="mc-info">' + (saisie ? 'Aucun cinéma trouvé. Essaie avec le nom de la ville : quelques salles ne sont pas encore couvertes.' : 'Tape le nom de ton cinéma ou de ta ville.') + '</div>';
+}
+function mcChoisir(slug){
+  if(mc.l.some(c => c.s === slug)){ mcRetirer(slug); return; }
+  if(mc.l.length >= MC_MAX){ toast('Ta liste est pleine (' + MC_MAX + ' cinémas) : retires-en un d\'abord.', 'erreur'); return; }
+  mcCinemas().then(tous => {
+    if(!mc) return;
+    const c = tous.find(x => x.s === slug);
+    if(!c || mc.l.some(x => x.s === slug)) return;
+    mc.l.push({s: c.s, n: c.n, v: c.v});
+    mc.actif = c.s; mcJour = null;
+    mcEnvoyer(); mcAfficherListe(); mcChercher(); mcAfficherProgramme();
+    toast(c.n + ' ajouté à ta liste', 'ok');
+  });
+}
+function mcRetirer(slug){
+  mc.l = mc.l.filter(c => c.s !== slug);
+  mcJour = null; mcEtat();
+  mcEnvoyer(); mcAfficherListe(); mcAjoutMontrer(!mc.l.length || document.getElementById('mcAjout').style.display !== 'none'); mcAfficherProgramme();
+}
+async function mcAfficherProgramme(){
+  if(!mc) return; // déconnecté entre-temps
+  const box = document.getElementById('mcProgramme'), jeton = ++mcJeton, c = mc.l.find(x => x.s === mc.actif);
+  if(!c){ box.innerHTML = ''; return; }
+  const tete = adresse => '<div class="mc-tete"><div><div class="mc-nom">' + escHtml(c.n) + '</div><div class="mc-adresse">' + escHtml(adresse || c.v) + '</div></div>'
+    + '<button type="button" class="mc-lien" data-mc-retirer="' + escHtml(c.s) + '">Retirer</button></div>';
+  if(!box.querySelector('.mc-jours')) box.innerHTML = tete() + squelette('ligne', 5);
+  try{
+    const r = mcJour ? {jour: mcJour, d: await mcSeances(c.s, mcJour)} : await mcProchain(c.s);
+    if(jeton !== mcJeton) return; // autre cinéma ou autre jour demandé entre-temps
+    mcJour = r.jour;
+    const films = mcRestants(r.d), auj = quizJourCle();
+    const jours = [...new Set([auj, ...mcDates(r.d)])].sort().slice(0, MC_JOURS);
+    if(!jours.includes(r.jour)) jours.push(r.jour);
+    const defile = (box.querySelector('.mc-jours') || {}).scrollLeft || 0;
+    box.innerHTML = tete(r.d.adresse)
+      + '<div class="mc-jours">' + jours.map(j => '<button type="button" class="mc-jour' + (j === r.jour ? ' actif' : '') + '" data-mc-jour="' + j + '">' + escHtml(mcJourTexte(j)) + '<b>' + Number(j.slice(8)) + '</b></button>').join('') + '</div>'
+      + (films.length ? '<div class="mc-legende"><span style="--c:var(--pink)">VF</span><span style="--c:var(--cyan)">Version originale</span><span style="--c:#ffd23f">Salle spéciale</span></div><div class="mc-films">' + films.map(f => {
+          const affiche = safeUrl(String(f.affiche).replace('image.tmdb.org/t/p/w500', 'image.tmdb.org/t/p/w185')), clic = Number(f.tmdb) ? ' data-mc-film="' + Number(f.tmdb) + '" data-titre="' + escHtml(f.titre) + '"' : '';
+          return '<div class="mc-film">' + (affiche === '#' ? '<div class="mc-affiche"></div>' : '<img class="mc-fond" src="' + escHtml(affiche) + '" loading="lazy" alt="">' + '<img class="mc-affiche" src="' + escHtml(affiche) + '" loading="lazy" alt=""' + clic + '>')
+            + '<div><div class="mc-titre"' + clic + '>' + escHtml(f.titre) + '</div><div class="mc-duree">' + (f.duree ? Math.floor(f.duree / 60) + ' h ' + String(f.duree % 60).padStart(2, '0') : '') + '</div>' + mcSeancesHtml(f.s) + '</div></div>';
+        }).join('') + '</div>' : '<div class="mc-info">' + (r.jour === auj ? 'Plus de séance aujourd\'hui dans ce cinéma.' : 'Pas de séance annoncée ce jour-là.') + '</div>')
+      + '<div class="mc-source">Horaires à titre indicatif, à vérifier auprès du cinéma. Source : <a href="https://messeances.fr/" target="_blank" rel="noopener">MesSeances.fr</a></div>';
+    box.querySelector('.mc-jours').scrollLeft = defile;
+  }catch(e){
+    if(jeton !== mcJeton) return;
+    console.warn('Mon cinéma :', e);
+    box.innerHTML = tete() + '<div class="mc-info">' + (e.statut === 404 ? 'Ce cinéma n\'est plus dans la liste : retire-le puis ajoute-le à nouveau.' : 'Les horaires ne sont pas disponibles pour le moment.')
+      + ' <button type="button" class="mc-lien" data-mc-reessayer>Réessayer</button></div>';
+  }
+}
+document.getElementById('mcRecherche').addEventListener('input', mcChercher);
+document.getElementById('sectionCinema').addEventListener('click', e => {
+  const b = e.target.closest('button, [data-mc-film]');
+  if(!b || !mc) return;
+  const d = b.dataset;
+  if(d.mcFilm) ouvrirFicheFilm({tmdbId: Number(d.mcFilm), isSeries: false, title: d.titre});
+  else if(d.mcVoir){ mc.actif = d.mcVoir; mcJour = null; mcGarder(); document.getElementById('mcProgramme').innerHTML = ''; mcAfficherListe(); mcAjoutMontrer(false); mcAfficherProgramme(); }
+  else if('mcAjouter' in d){ const ouvrir = document.getElementById('mcAjout').style.display === 'none'; mcAjoutMontrer(ouvrir); if(ouvrir) document.getElementById('mcRecherche').focus(); }
+  else if(d.mcChoix) mcChoisir(d.mcChoix);
+  else if(d.mcRetirer) mcRetirer(d.mcRetirer);
+  else if(d.mcJour){
+    mcJour = d.mcJour;
+    // Jour changé au milieu de la liste (jours collés en haut sur téléphone) : retour au premier film
+    mcAfficherProgramme().then(() => { const p = document.getElementById('mcProgramme'); if(p.getBoundingClientRect().top < 0) p.scrollIntoView(); });
+  }
+  else if('mcReessayer' in d) mcAfficherProgramme();
+});
+// Fiche détaillée d'un film récent : ses prochaines séances dans mes cinémas (3 au plus, celui affiché en dernier d'abord)
+async function mcFicheSeances(film, sortie){
+  const age = (Date.now() - Date.parse(sortie || '')) / 864e5;
+  if(!currentUser || film.isSeries || !(age > -30 && age < 180)) return;
+  const {l, actif} = mcEtat();
+  const cines = [...l].sort((a, b) => (b.s === actif) - (a.s === actif)).slice(0, 3);
+  const blocs = await Promise.all(cines.map(async c => {
+    try{
+      // Aujourd'hui, sinon le prochain jour programmé (toutes les séances du soir sont peut-être déjà passées)
+      const cherche = d => mcRestants(d).find(x => String(x.tmdb) === String(film.tmdbId));
+      let jour = quizJourCle();
+      const d = await mcSeances(c.s, jour);
+      let f = cherche(d);
+      if(!f){ const auj = jour; jour = mcDates(d).find(j => j > auj); if(jour) f = cherche(await mcSeances(c.s, jour)); }
+      return f ? '<div class="fiche-seances-cine"><b>' + escHtml(c.n) + '</b> · ' + escHtml(mcJourTexte(jour, true)) + '</div>' + mcSeancesHtml(f.s) : '';
+    }catch(e){ return ''; }
+  }));
+  const box = document.getElementById('ficheSeances');
+  if(!box || document.getElementById('overlayFicheFilm')._film !== film || !blocs.some(Boolean)) return;
+  box.innerHTML = '<div class="fiche-section">Séances</div>' + blocs.join('') + '<button type="button" class="fiche-seances-tout">Voir mes cinémas</button>';
+  box.querySelector('.fiche-seances-tout').addEventListener('click', () => {
+    document.querySelectorAll('.overlay.open').forEach(o => o.classList.remove('open'));
+    document.body.classList.remove('modal-open');
+    showSection('sectionCinema'); window.scrollTo(0, 0);
+  });
+}
+
 // ════════ LE PODCAST SANS VISAGE ════════
 // Flux RSS lu via /podcast-flux.rss : réécriture Vercel (vercel.json) vers lepodcastsansvisage.fr/feed.rss,
 // donc même adresse que le site (pas de blocage CORS) et rien du tout côté Supabase.
@@ -20697,6 +21055,19 @@ const AIDE_FICHES = [
       `Sur la fiche d'un membre, le bouton <b>Album</b> te montre sa collection.`
     ],
     action: {label: '🃏 Ouvrir mon album', fn: aideAller('sectionAlbum')}},
+  {id: 'cinema', cat: 'extras', titre: 'Mon cinéma', resume: 'Les horaires des séances dans tes salles préférées, à consulter en un clic.',
+    illus: () => AIDE_D.svg(
+      AIDE_D.btn(16, 16, 84, 'Le Palace', AIDE_C.rose, true) + AIDE_D.btn(108, 16, 84, 'Le Rex', AIDE_C.gris) + AIDE_D.btn(200, 16, 84, '+ Ajouter', AIDE_C.cyan) +
+      [0, 1].map(i => AIDE_D.r(16, 54 + i * 58, 288, 50, {rx: 8}) + AIDE_D.aff(24, 60 + i * 58, 27, 38, i + 1) + AIDE_D.lignes(62, 66 + i * 58, 90, 1, '#8a8a9c', 11) +
+        ['14:00', '17:15', '20:30', '22:00'].map((h, j) => AIDE_D.r(62 + j * 58, 78 + i * 58, 50, 19, {rx: 5, f: '#1c1c2b'}) + AIDE_D.t(87 + j * 58, 91 + i * 58, h, {a: 'middle', t: 9, g: 700, c: '#fff'})).join('')).join('')),
+    etapes: [
+      `Menu ${aideB('☰')} (ou ${aideB('Les Extras')}) → <b>Mon cinéma</b>, puis ${aideB('+ Ajouter')} : cherche ta salle par son nom ou sa ville.`,
+      `Ajoute jusqu'à 12 cinémas : un clic sur un nom affiche son programme. Ta liste te suit sur tous tes appareils.`,
+      `Choisis le jour. Un clic sur un horaire ouvre la réservation sur le site du cinéma, quand il en propose une.`,
+      `La fiche d'un film récent montre aussi ses prochaines séances dans tes cinémas.`
+    ],
+    astuces: ['Les horaires viennent de MesSeances.fr : vérifie-les auprès du cinéma avant de te déplacer.'],
+    action: {label: '🎟️ Ouvrir Mon cinéma', fn: aideAller('sectionCinema')}},
   {id: 'livres', cat: 'extras', titre: 'La bibliothèque ciné', resume: 'Les livres sur le cinéma : BD, beaux livres, making-of, biographies…',
     illus: () => AIDE_D.svg(
       `<rect x="16" y="138" width="200" height="6" rx="2" fill="#41415a"/>` +
@@ -20832,7 +21203,7 @@ function aideOuvrir(id){
 // ce jour-là (heure de Paris, quizJourCle). L'import Letterboxd revient un jour sur quatre (ASTUCES_JOUR).
 // « Autre astuce » passe à la suivante sans rien garder. Fiche absente ou action indisponible ici (si) : suivante.
 const ASTUCES_AUTRES = ['sagas', 'scan', 'liste', 'csv', 'wantlist', 'pret', 'valeur', 'objectifs', 'quiz', 'cineclub', 'album', 'conseillers',
-  'notifs', 'vendre', 'bonsplans-web', 'livres', 'films-preferes', 'installer', 'noter', 'trier', 'confiance', 'mur', 'actus'];
+  'notifs', 'vendre', 'bonsplans-web', 'livres', 'films-preferes', 'installer', 'noter', 'trier', 'confiance', 'mur', 'actus', 'cinema'];
 const ASTUCES_JOUR = ASTUCES_AUTRES.flatMap((id, i) => i % 3 === 0 ? ['letterboxd', id] : [id]);
 let astuceDecalage = 0;
 function astuceDuJour(){

@@ -12,6 +12,21 @@ while ($ecoute.IsListening) {
   $ctx = $ecoute.GetContext()
   try {
     $chemin = [Uri]::UnescapeDataString($ctx.Request.Url.AbsolutePath).TrimStart('/')
+    # Mêmes réécritures que vercel.json pour « Mon cinéma » (MesSeances.fr)
+    $distant = $null
+    if ($chemin -eq 'seances-api/cities') { $distant = 'https://messeances.fr/api/v1/cities' }
+    elseif ($chemin -match '^seances-api/cinema/([\w.-]+)$') { $distant = 'https://messeances.fr/api/v1/theaters/' + $Matches[1] + '/showtimes' + $ctx.Request.Url.Query }
+    if ($distant) {
+      try {
+        $client = New-Object System.Net.WebClient
+        $octets = $client.DownloadData($distant)
+        $ctx.Response.ContentType = 'application/json'
+        $ctx.Response.OutputStream.Write($octets, 0, $octets.Length)
+      } catch [System.Net.WebException] {
+        $ctx.Response.StatusCode = if ($_.Exception.Response) { [int]$_.Exception.Response.StatusCode } else { 502 }
+      }
+      continue
+    }
     if ($chemin -eq '') { $chemin = 'index.html' }
     $fichier = [IO.Path]::GetFullPath((Join-Path $racine $chemin))
     if ($fichier.StartsWith($racine) -and (Test-Path $fichier -PathType Leaf)) {

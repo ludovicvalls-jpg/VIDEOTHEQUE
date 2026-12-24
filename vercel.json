@@ -38,6 +38,14 @@
     {
       "source": "/podcast-flux.rss",
       "destination": "https://lepodcastsansvisage.fr/feed.rss"
+    },
+    {
+      "source": "/seances-api/cities",
+      "destination": "https://messeances.fr/api/v1/cities"
+    },
+    {
+      "source": "/seances-api/cinema/:slug",
+      "destination": "https://messeances.fr/api/v1/theaters/:slug/showtimes"
     }
   ]
 }
