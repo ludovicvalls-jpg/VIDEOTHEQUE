@@ -2417,6 +2417,32 @@ try{
   .install-btn:hover{background:var(--cyan);color:#06141a;border:none;}
   .install-x{flex-shrink:0;width:28px;height:28px;padding:0;margin:0;border:none;background:none;color:var(--muted);font-size:14px;}
   .install-x:hover{border:none;color:var(--text);}
+  /* ════════ NOUVEAUTÉS DU SITE (#overlayMaj : annonce montrée une fois, puis liste depuis le menu ☰) ════════ */
+  .maj-modal{position:relative;max-width:460px !important;font-family:'Inter',sans-serif;}
+  .maj-etiquette{display:inline-block;font-size:12px;font-weight:700;color:#ffd3e4;padding:4px 12px;border-radius:999px;border:1px solid var(--pink);background:rgba(255,46,136,.16);box-shadow:0 0 12px rgba(255,46,136,.35);}
+  .maj-modal h3{font-family:'Bebas Neue',sans-serif;font-size:34px;font-weight:400;letter-spacing:1px;line-height:1.05;color:#fff;margin:12px 0 8px;}
+  .maj-modal p{font-size:15px;line-height:1.55;color:#d5d5e2;margin:0 0 12px;}
+  .maj-illus{border-radius:12px;overflow:hidden;border:1px solid rgba(46,230,255,.3);background:#101018;margin:0 0 14px;}
+  .maj-illus svg{display:block;width:100%;height:auto;}
+  .maj-modal ul{margin:0 0 4px;padding-left:20px;font-size:14.5px;line-height:1.55;color:#d5d5e2;}
+  .maj-modal li{margin-bottom:6px;}
+  .maj-modal li::marker{color:var(--pink);}
+  .maj-ou{font-size:13px !important;color:#a9a9ba !important;margin:12px 0 0 !important;}
+  .maj-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;}
+  .maj-actions button{flex:1 1 150px;min-height:44px;}
+  .maj-ligne{padding:14px 0;border-top:1px solid rgba(255,255,255,.08);}
+  .maj-ligne:first-child{border-top:0;}
+  .maj-ligne small{font-size:12px;color:#a9a9ba;}
+  .maj-ligne b{display:block;font-size:16px;color:#fff;margin:2px 0 4px;}
+  .maj-ligne p{font-size:14px;margin:0;}
+  .maj-ligne button{margin-top:10px;}
+  /* Point rose : une nouveauté pas encore lue (menu ☰, bouton « Plus » du téléphone, ligne « Nouveautés ») */
+  .maj-point{display:none;width:8px;height:8px;border-radius:50%;background:var(--pink);box-shadow:0 0 6px var(--pink);}
+  body.maj-a-lire .maj-point{display:inline-block;}
+  .hamburger-item .maj-point{margin-left:auto;}
+  #hamburgerBtn,#barreBasPlus{position:relative;}
+  #hamburgerBtn .maj-point,#barreBasPlus .maj-point{position:absolute;top:4px;right:6px;}
+  #barreBasPlus .maj-point{right:calc(50% - 18px);}
   .ville-modal{max-width:420px !important;text-align:center;}
   .ville-icone{font-size:40px;line-height:1;margin-bottom:8px;}
   .ville-modal h3{font-family:'Bebas Neue',sans-serif;font-size:28px;font-weight:400;letter-spacing:1px;color:var(--pink);margin:0 0 10px;}
@@ -2955,6 +2981,7 @@ try{
     </div>
     <div class="hamburger-wrap">
       <button id="hamburgerBtn" class="hamburger-btn" title="Menu">
+        <span class="maj-point"></span>
         <div id="hamburgerAvatar" class="hamburger-avatar"></div>
         <span id="hamburgerUsername" style="font-family:'Inter',monospace;font-size:13px;color:var(--text);max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
         <span style="color:var(--muted);font-size:16px;">☰</span>
@@ -2989,6 +3016,7 @@ try{
           <div class="hamburger-item nav-mobile-item" data-section="sectionExtras"><svg class="hm-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg>Les Extras<span class="flashback-point" title="Nouveau Flashback"></span></div>
         </div>
         <div class="hm-pied">
+          <div class="hamburger-item" id="menuNouveautes"><svg class="hm-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l8 4V6l-8 4zM18.5 9.5a4 4 0 0 1 0 5M8 14.5l1 4.5h2.5l-1-3.6"/></svg>Nouveautés<span class="maj-point" title="À découvrir"></span></div>
           <div class="hamburger-item nav-mobile-item" data-section="sectionAide"><svg class="hm-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .9-1 1.6v.4M12 17.3v.2"/></svg>Aide</div>
           <div class="hamburger-item" id="menuInstaller" style="display:none;"><svg class="hm-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg>Installer l'appli</div>
           <a class="hamburger-item" id="menuInstagram" href="https://www.instagram.com/mavideothequefr/" target="_blank" rel="noopener"><svg class="hm-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5v.01"/></svg>Instagram</a>
@@ -3029,7 +3057,7 @@ try{
   <!-- Market est passé dans « Plus » (menu ☰) -->
   <button class="nav-tab" data-section="sectionExtras"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg>Extras<span class="flashback-point barre-bas-point" title="Nouveau Flashback"></span></button>
   <!-- Messages est passé dans « Plus » (et l'enveloppe en haut) : le nombre de messages non lus s'affiche sur « Plus » -->
-  <button type="button" id="barreBasPlus"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Plus<span id="msgBadgeBas" class="barre-bas-badge" style="display:none;"></span></button>
+  <button type="button" id="barreBasPlus"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Plus<span id="msgBadgeBas" class="barre-bas-badge" style="display:none;"></span><span class="maj-point"></span></button>
 </nav>
 
 <!-- SECTION ALBUM DE CARTES -->
@@ -3892,6 +3920,12 @@ try{
       <button type="button" class="primary" id="villeRemplir">OK, je la remplis maintenant</button>
       <button type="button" id="villeRefuser">Cette option ne m'intéresse pas</button>
     </div>
+  </div>
+</div>
+<div class="overlay" id="overlayMaj">
+  <div class="modal maj-modal" role="dialog" aria-modal="true" aria-label="Nouveautés du site">
+    <button type="button" class="modal-close-x" id="majFermer" title="Fermer" aria-label="Fermer">✕</button>
+    <div id="majContenu"></div>
   </div>
 </div>
 <div class="overlay" id="overlayInstall">
@@ -5320,6 +5354,7 @@ async function onLogin(user){
 
   chargerVedette(); // grande image du haut, sans attendre
   setTimeout(proposerVille, 2500); // ville vide et jamais refusée
+  majPoint(); setTimeout(majProposer, 7000); // grande nouveauté du site : annoncée une seule fois
   setTimeout(proposerInstallation, 4000);
   pushResynchroniser(); pushOuvrirDepuisAdresse();
   setTimeout(()=>proposerPleinEcran(), 9000); // mobile : proposé une fois, jamais imposé // mobile uniquement, jamais une fois installée
@@ -5354,7 +5389,7 @@ function onLogout(){
   livresOk=null; livresTous=[]; livresMiens=new Set(); livresNbProprios=new Map(); rayonChoisirMode('films');
   document.getElementById('rayonMode').style.display='none';
   membresBloques=new Set();
-  document.body.classList.remove('modo-a-traiter');
+  document.body.classList.remove('modo-a-traiter', 'maj-a-lire');
   document.getElementById('app').style.display='none';
   document.getElementById('loginScreen').style.display='flex';
   finAttenteSession();
@@ -6111,10 +6146,12 @@ function villeRefusee(){
   if(currentUser?.user_metadata?.ville_refusee) return true;
   try{ return localStorage.getItem('villeRefusee_'+currentUser.id)==='1'; }catch(e){ return false; }
 }
+let villeProposee = false; // demandé pendant cette visite : l'annonce d'une nouveauté attend la prochaine
 function proposerVille(){
   if(!currentUser || !currentProfile || currentProfile.city || villeRefusee()) return;
   if(document.querySelector('.overlay.open')) { setTimeout(proposerVille, 5000); return; } // une autre fenêtre est ouverte : plus tard
   document.getElementById('overlayVille').classList.add('open');
+  villeProposee = true;
 }
 document.getElementById('villeRemplir').addEventListener('click', ()=>{
   document.getElementById('overlayVille').classList.remove('open');
@@ -20592,7 +20629,7 @@ const AIDE_FICHES = [
     etapes: [
       `<b>Sur ordinateur</b>, la barre du haut donne les rubriques principales : ${aideB('Accueil')} ${aideB('Mon Rayon')} ${aideB('Market')} ${aideB('Les Extras')} ${aideB('Messages')}. Toutes les autres (Actus, Le Mur, Membres, Bons Plans, Album…) sont dans le menu ☰ (ton avatar en haut à droite), rangées par thème : Ma collection, Acheter et échanger, Communauté, Découvrir.`,
       `<b>Sur téléphone</b>, la barre du bas donne ${aideB('Accueil')} ${aideB('Rayon')} ${aideB('Actus')} ${aideB('Extras')}, et ${aideB('Plus')} ouvre le menu ☰ avec toutes les autres rubriques.`,
-      `En haut à droite : 🔔 tes notifications, ✉️ tes messages, 🎧 le podcast, et ton avatar ☰. En tête du menu, ton pseudo ouvre ton profil ; tout en bas : Aide, Installer l'appli, Plein écran, Déconnexion.`,
+      `En haut à droite : 🔔 tes notifications, ✉️ tes messages, 🎧 le podcast, et ton avatar ☰. En tête du menu, ton pseudo ouvre ton profil ; tout en bas : Nouveautés (un point rose quand le site a changé), Aide, Installer l'appli, Plein écran, Déconnexion.`,
       `Le logo <b>MA VIDÉOTHÈQUE</b> te ramène toujours à l'accueil. Sur téléphone, la flèche retour ferme la dernière fenêtre ouverte.`
     ],
     astuces: ['Un pseudo écrit en couleur est cliquable : il ouvre la fiche du membre.']},
@@ -21283,6 +21320,98 @@ document.getElementById('aideWrap').addEventListener('input', e => {
   aideEtat.q = e.target.value;
   aideAfficher();
 });
+
+// ════════ NOUVEAUTÉS DU SITE ════════
+// Prévenir les membres sans les déranger : une nouveauté pose un point rose sur le menu ☰, ligne « Nouveautés ».
+// Seules les grandes (`annonce: true`) s'ouvrent toutes seules, une fois par membre et pendant 30 jours.
+// Pour annoncer une mise à jour : ajouter une entrée EN TÊTE de MISES_A_JOUR, avec un id jamais utilisé.
+// `aide` = fiche de l'aide dont on reprend le dessin ; `action` = bouton vers la rubrique (facultatif).
+// Dernière entrée vue : métadonnées du compte (nouveautes_vue, tous les appareils) + localStorage nouveautesVue_<id>.
+const MISES_A_JOUR = [
+  {id: '2026-12-24-mon-cinema', date: '2026-12-24', titre: 'Mon cinéma', annonce: true, aide: 'cinema',
+    texte: 'Les horaires de tes salles préférées, directement sur Ma Vidéothèque.',
+    points: ['Ajoute tes cinémas : tu passes de l\'un à l\'autre en un clic.', 'Choisis le jour : tous les films et leurs horaires s\'affichent, en VF ou en version originale.', 'Un clic sur un horaire ouvre la réservation, quand le cinéma en propose une.'],
+    ou: 'À retrouver quand tu veux dans le menu ☰ et dans Les Extras.',
+    action: {label: 'Choisir mon cinéma', fn: aideAller('sectionCinema')}},
+  {id: '2026-12-24-fiches-membres', date: '2026-12-24', titre: 'Des fiches de membres plus belles',
+    texte: 'Bannière et photo plus grandes, titres lisibles. Dans la liste, un néon cyan entoure les membres en ligne.',
+    action: {label: 'Voir les membres', fn: aideAller('sectionMembers')}},
+  {id: '2026-12-24-box-office', date: '2026-12-24', titre: 'Le box-office France sur l\'accueil',
+    texte: 'Le film n°1 de la semaine et ceux qui restent en haut de l\'affiche.',
+    action: {label: 'Voir l\'accueil', fn: aideAller('sectionAccueil')}},
+  {id: '2026-12-20-etagere', date: '2026-12-20', titre: 'La vue étagère de ton rayon',
+    texte: 'Tes films rangés par la tranche, comme sur une vraie étagère. Et tes objectifs de collectionneur dans Mes Stats.',
+    action: {label: 'Ouvrir mon rayon', fn: aideAller('sectionRayon')}}
+];
+const majCle = () => 'nouveautesVue_' + currentUser.id;
+function majNonLues(){
+  if(!currentUser) return [];
+  let local = null;
+  try{ local = localStorage.getItem(majCle()); }catch(e){}
+  const rang = id => { const i = MISES_A_JOUR.findIndex(m => m.id === id); return i < 0 ? MISES_A_JOUR.length : i; };
+  const inscrit = String(currentUser.created_at || '').slice(0, 10); // rien n'est « nouveau » pour qui vient de s'inscrire
+  return MISES_A_JOUR.slice(0, Math.min(rang(local), rang((currentUser.user_metadata || {}).nouveautes_vue))).filter(m => m.date > inscrit);
+}
+function majPoint(){ document.body.classList.toggle('maj-a-lire', majNonLues().length > 0); }
+function majToutLu(){
+  if(!majNonLues().length) return;
+  const id = MISES_A_JOUR[0].id;
+  try{ localStorage.setItem(majCle(), id); }catch(e){}
+  majPoint();
+  sb.auth.updateUser({data: {nouveautes_vue: id}}).then(({error}) => { if(error) console.warn('Nouveautés vues :', error.message); }).catch(() => {});
+}
+// Appelée par onLogin. Ne s'ouvre jamais par-dessus une autre fenêtre, une saisie ou le quiz en cours : on attend.
+function majProposer(essai = 0){
+  if(!currentUser) return;
+  majPoint();
+  const m = majNonLues().find(x => x.annonce && Date.now() - Date.parse(x.date) < 30 * 864e5);
+  if(!m) return;
+  if(villeProposee) return; // une seule question par visite
+  const occupe = document.hidden || fenetreBloqueLaPage() || quizEnCours(quizQuestion) || document.getElementById('hamburgerMenu').classList.contains('open')
+    || document.querySelector('#sectionMessages.active') || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '');
+  if(occupe){ if(essai < 20) setTimeout(() => majProposer(essai + 1), 15000); return; }
+  majAnnoncer(m);
+}
+function majOuvrirFenetre(html){
+  const box = document.getElementById('majContenu');
+  box.innerHTML = html;
+  document.getElementById('overlayMaj').classList.add('open');
+  document.body.classList.add('modal-open');
+  box.parentElement.scrollTop = 0;
+  majToutLu(); // vu dès l'affichage : ne revient pas, même si la page est fermée sans répondre
+}
+function majAnnoncer(m){
+  const fiche = AIDE_FICHES.find(f => f.id === m.aide);
+  majOuvrirFenetre('<span class="maj-etiquette">Nouveau</span><h3>' + escHtml(m.titre) + '</h3><p>' + escHtml(m.texte) + '</p>'
+    + (fiche ? '<div class="maj-illus">' + fiche.illus() + '</div>' : '')
+    + (m.points ? '<ul>' + m.points.map(p => '<li>' + escHtml(p) + '</li>').join('') + '</ul>' : '')
+    + (m.ou ? '<p class="maj-ou">' + escHtml(m.ou) + '</p>' : '')
+    + '<div class="maj-actions">' + (m.action ? '<button type="button" class="primary" data-maj-action="' + escHtml(m.id) + '">' + escHtml(m.action.label) + '</button>' : '')
+    + '<button type="button" data-maj-fermer>Plus tard</button></div>');
+}
+function majOuvrirListe(){
+  const nonLues = majNonLues();
+  majOuvrirFenetre('<h3 style="margin-top:0;">Nouveautés</h3>' + MISES_A_JOUR.slice(0, 12).map(m => '<div class="maj-ligne"><small>'
+    + escHtml(new Date(m.date + 'T12:00:00').toLocaleDateString('fr-FR', {day: 'numeric', month: 'long', year: 'numeric'})) + '</small>'
+    + (nonLues.includes(m) ? ' <span class="maj-etiquette" style="padding:1px 8px;margin-left:6px;">Nouveau</span>' : '')
+    + '<b>' + escHtml(m.titre) + '</b><p>' + escHtml(m.texte) + '</p>'
+    + (m.action ? '<button type="button" data-maj-action="' + escHtml(m.id) + '">' + escHtml(m.action.label) + '</button>' : '') + '</div>').join(''));
+}
+function majFermer(){
+  document.getElementById('overlayMaj').classList.remove('open');
+  document.body.classList.remove('modal-open');
+}
+document.getElementById('majFermer').addEventListener('click', majFermer);
+document.getElementById('menuNouveautes').addEventListener('click', majOuvrirListe);
+document.getElementById('overlayMaj').addEventListener('click', e => {
+  if(e.target.id === 'overlayMaj' || e.target.closest('[data-maj-fermer]')){ majFermer(); return; }
+  const b = e.target.closest('[data-maj-action]');
+  if(!b) return;
+  majFermer();
+  MISES_A_JOUR.find(m => m.id === b.dataset.majAction).action.fn();
+  window.scrollTo(0, 0);
+});
+document.addEventListener('keydown', e => { if(e.key === 'Escape' && document.getElementById('overlayMaj').classList.contains('open')) majFermer(); });
 </script>
 </body>
 </html>
