@@ -313,28 +313,64 @@ try{
   .feed-card.t-seance{--accent:#9b5cff;}
 
   /* ════════ CINÉ-CLUB ════════ */
-  .cc-entete{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px;}
-  .cc-titre{font-family:'Bebas Neue',sans-serif;font-size:34px;letter-spacing:2px;margin:0;line-height:1;}
-  .cc-titre-ico{margin-right:8px;}
-  .cc-titre-txt{background:linear-gradient(90deg,var(--pink),#9b5cff,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent;}
-  .cc-sous-titre{font-family:'Inter',sans-serif;font-size:13px;color:var(--muted);margin:6px 0 0;max-width:440px;line-height:1.5;}
-  .cc-rubrique{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:1.5px;color:var(--text);margin:24px 0 10px;display:flex;align-items:center;gap:10px;}
-  .cc-rubrique::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--card-border),transparent);}
-  .cc-affiche{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;}
-  .cc-vide{border:1px dashed var(--card-border);border-radius:12px;padding:26px 16px;text-align:center;color:var(--muted);font-size:13px;line-height:1.6;}
-  /* Billet de séance */
-  .cc-billet{position:relative;background:var(--card);border:1px solid var(--card-border);border-radius:14px;overflow:hidden;cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .15s;}
-  .cc-billet:hover{transform:translateY(-2px);border-color:#9b5cff;box-shadow:0 8px 28px rgba(155,92,255,.18);}
-  .cc-billet-fond{height:110px;background:#1c1530 center/cover no-repeat;position:relative;}
-  .cc-billet-fond::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,13,20,.1),var(--card));}
-  .cc-billet-affiche{position:absolute;left:14px;top:52px;width:64px;aspect-ratio:2/3;border-radius:6px;object-fit:cover;border:2px solid var(--card);box-shadow:0 6px 16px rgba(0,0,0,.5);z-index:1;background:#1c1c26;}
-  .cc-billet-corps{padding:10px 14px 14px 92px;min-height:70px;}
-  .cc-etat{display:inline-flex;align-items:center;gap:5px;font-family:'Inter',sans-serif;font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;padding:3px 9px;border-radius:20px;}
-  .cc-etat.vote{background:rgba(46,230,255,.12);color:var(--cyan);}
-  .cc-etat.programmee{background:rgba(155,92,255,.16);color:#c9a8ff;}
-  .cc-etat.passee{background:rgba(255,255,255,.06);color:var(--muted);}
-  .cc-billet-titre{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:1px;line-height:1.05;margin:6px 0 2px;color:var(--text);}
-  .cc-billet-film{font-size:13px;color:var(--text);font-weight:600;}
+  /* Ciné-Club : le hall d'un cinéma de quartier. Fronton lumineux, velours rouge, billets en papier. */
+  #extrasSondage,#overlaySeance,#overlaySeanceNew{--velours:#8f1426;--papier:#f3e9d2;--encre:#1b1512;--or:#ffcf5a;}
+  .cc-fronton{position:relative;padding:15px;border-radius:14px;background:#5c0c19;box-shadow:0 0 70px rgba(255,190,90,.13),0 18px 40px rgba(0,0,0,.5);margin-bottom:22px;}
+  /* Les ampoules : deux rangées de points décalées qui s'allument en alternance */
+  .cc-fronton::before,.cc-fronton::after{content:'';position:absolute;inset:0;border-radius:14px;pointer-events:none;background:radial-gradient(circle,#fff3cf 0 2px,#ffbe4d 2.6px,rgba(255,170,50,.35) 4px,transparent 7px) 0 0/28px 15px;
+    -webkit-mask:linear-gradient(#000 0 0) top/100% 15px no-repeat,linear-gradient(#000 0 0) bottom/100% 15px no-repeat;mask:linear-gradient(#000 0 0) top/100% 15px no-repeat,linear-gradient(#000 0 0) bottom/100% 15px no-repeat;animation:ccAmpoules 1.8s steps(1) infinite;}
+  .cc-fronton::after{background-position:14px 0;animation-delay:-.9s;}
+  @keyframes ccAmpoules{0%,49%{opacity:1;}50%,100%{opacity:.4;}}
+  .cc-panneau{position:relative;border-radius:5px;padding:20px 16px 16px;text-align:center;color:var(--encre);
+    background:repeating-linear-gradient(180deg,transparent 0 33px,rgba(60,40,20,.16) 33px 34px),radial-gradient(ellipse at 50% 40%,#fffaf0,var(--papier) 60%,#dccba6);box-shadow:inset 0 0 26px rgba(120,80,30,.35);}
+  .cc-titre{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:clamp(58px,13vw,118px);letter-spacing:.05em;margin:0 0 0 .05em;line-height:.9;}
+  .cc-sous-titre{font-family:'Bebas Neue',sans-serif;font-size:clamp(17px,3.6vw,27px);letter-spacing:.09em;color:#a3122a;margin:8px 0 0;line-height:1.15;}
+  .cc-organiser{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;margin-bottom:8px;font-size:14px;line-height:1.55;color:var(--muted);}
+  .cc-organiser p{margin:0;flex:1;min-width:220px;max-width:54ch;}
+  .cc-rubrique{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:28px;letter-spacing:1.5px;color:var(--text);margin:32px 0 12px;}
+  .cc-vide{border-radius:12px;padding:26px 16px;text-align:center;color:var(--muted);font-size:14px;line-height:1.6;background:rgba(255,255,255,.03);}
+  /* Pas de séance : le rideau est fermé */
+  .cc-rideau{border-radius:14px;overflow:hidden;text-align:center;padding:58px 20px 64px;color:#fff;position:relative;
+    background:radial-gradient(ellipse at 50% 45%,rgba(255,215,150,.26),transparent 58%),linear-gradient(180deg,rgba(0,0,0,.5),transparent 26%,transparent 70%,rgba(0,0,0,.6)),repeating-linear-gradient(90deg,#4d0914 0,#a5182e 16px,#7a1020 30px,#4d0914 44px);}
+  .cc-rideau::after{content:'';position:absolute;left:0;right:0;bottom:0;height:12px;background:repeating-linear-gradient(90deg,#b88930 0 3px,#ffcf5a 3px 6px);}
+  .cc-rideau b{display:block;font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:52px;letter-spacing:3px;line-height:1;text-shadow:0 3px 14px rgba(0,0,0,.6);}
+  .cc-rideau p{margin:10px auto 18px;max-width:40ch;font-size:15px;line-height:1.55;text-shadow:0 1px 6px rgba(0,0,0,.8);}
+
+  /* La prochaine séance, sur grand écran */
+  .cc-une{position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;min-height:390px;padding:26px;border-radius:14px;overflow:hidden;cursor:pointer;background:linear-gradient(120deg,#3b0711,#12121a 70%);isolation:isolate;}
+  .cc-une-fond{position:absolute;inset:0;z-index:-1;background:center 25%/cover no-repeat;transition:transform .8s cubic-bezier(.2,.7,.2,1);}
+  .cc-une:hover .cc-une-fond{transform:scale(1.025);}
+  .cc-une-fond::after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,rgba(8,8,12,.96),rgba(8,8,12,.5) 50%,rgba(8,8,12,.05) 88%);}
+  .cc-une-txt{flex:1;min-width:0;}
+  .cc-une-titre{font-family:'Bebas Neue',sans-serif;font-size:clamp(38px,7vw,70px);letter-spacing:.02em;line-height:.93;margin:8px 0 6px;color:#fff;text-wrap:balance;overflow-wrap:anywhere;}
+  .cc-une-sous{font-size:15px;line-height:1.5;color:#d9d5cc;}
+  .cc-une-sous b{color:var(--or);font-weight:600;}
+  .cc-une-pied{display:flex;align-items:center;gap:12px 18px;flex-wrap:wrap;margin-top:16px;}
+  .cc-une-affiches{display:flex;flex-shrink:0;padding:0 8px 4px 0;}
+  .cc-une-affiches :is(img,.ph){width:118px;aspect-ratio:2/3;object-fit:cover;border-radius:6px;box-shadow:0 12px 30px rgba(0,0,0,.65);background:#1c1c26;transition:transform .3s;}
+  .cc-une-affiches.eventail :is(img,.ph):not(:first-child){margin-left:-52px;}
+  .cc-une-affiches.eventail :is(img,.ph):nth-child(1){transform:rotate(-7deg);}
+  .cc-une-affiches.eventail :is(img,.ph):nth-child(3){transform:rotate(7deg);}
+  .cc-une-affiches.eventail :is(img,.ph):nth-child(2){transform:translateY(-10px);}
+
+  /* Les séances suivantes : des billets, talon à droite */
+  .cc-billets{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(360px,100%),1fr));gap:14px;margin-top:14px;}
+  .cc-billet{display:flex;min-height:158px;cursor:pointer;filter:drop-shadow(0 8px 16px rgba(0,0,0,.4));transition:transform .2s;}
+  .cc-billet:hover{transform:translateY(-3px) rotate(-.4deg);}
+  .cc-billet-corps{position:relative;flex:1;min-width:0;padding:16px;display:flex;flex-direction:column;justify-content:flex-end;background:#2a0a12 center/cover no-repeat;isolation:isolate;
+    border-radius:10px 0 0 10px;-webkit-mask:radial-gradient(circle 9px at 100% 0,transparent 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 9px at 100% 100%,transparent 98%,#000) bottom/100% 51% no-repeat;mask:radial-gradient(circle 9px at 100% 0,transparent 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 9px at 100% 100%,transparent 98%,#000) bottom/100% 51% no-repeat;}
+  .cc-billet-corps::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(8,8,12,.94),rgba(8,8,12,.35));}
+  .cc-billet-titre{font-family:'Bebas Neue',sans-serif;font-size:27px;letter-spacing:.5px;line-height:1;margin:5px 0 4px;color:#fff;overflow-wrap:anywhere;}
+  .cc-billet .cc-meta{color:#cbc6bc;}
+  /* Le talon en papier : la date en gros */
+  .cc-talon{flex-shrink:0;width:96px;padding:14px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-family:'Bebas Neue',sans-serif;letter-spacing:1px;line-height:1;color:var(--encre);font-size:17px;
+    background:radial-gradient(ellipse at 50% 40%,#fffaf0,var(--papier));border-radius:0 10px 10px 0;border-left:2px dashed rgba(27,21,18,.45);
+    -webkit-mask:radial-gradient(circle 9px at 0 0,transparent 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 9px at 0 100%,transparent 98%,#000) bottom/100% 51% no-repeat;mask:radial-gradient(circle 9px at 0 0,transparent 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 9px at 0 100%,transparent 98%,#000) bottom/100% 51% no-repeat;}
+  .cc-talon b{font-weight:400;font-size:54px;letter-spacing:0;color:#a3122a;line-height:.95;}
+  .cc-talon span{margin-top:7px;padding-top:7px;border-top:1px solid rgba(27,21,18,.3);}
+  .cc-etat{display:inline-block;font-size:13px;font-weight:600;color:var(--or);}
+  .cc-etat.vote{color:var(--cyan);}
+  .cc-etat.passee{color:#cbc6bc;}
   .cc-meta{font-family:'Inter',sans-serif;font-size:12px;color:var(--muted);line-height:1.6;}
   .cc-billet-pied{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px dashed var(--card-border);margin:0 14px;padding:10px 0 12px;position:relative;}
   .cc-billet-pied::before,.cc-billet-pied::after{content:'';position:absolute;top:-9px;width:16px;height:16px;border-radius:50%;background:var(--bg);border:1px solid var(--card-border);}
@@ -342,66 +378,86 @@ try{
   .cc-billet-pied::after{right:-23px;}
   .cc-mini-affiches{display:flex;gap:4px;}
   .cc-mini-affiches img{width:26px;aspect-ratio:2/3;object-fit:cover;border-radius:3px;background:#1c1c26;}
-  .cc-compte{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:1px;color:var(--pink);line-height:1;text-align:right;}
-  .cc-compte small{display:block;font-family:'Inter',sans-serif;font-size:10px;letter-spacing:0;color:var(--muted);text-transform:uppercase;}
-  .cc-avatars{display:flex;align-items:center;}
-  .cc-avatars .feed-avatar{margin-left:-7px;border:2px solid var(--card);}
+  .cc-avatars{display:flex;align-items:center;color:#d9d5cc;font-size:13px;}
+  .cc-avatars .feed-avatar{margin-left:-7px;border:2px solid #0d0d14;}
   .cc-avatars .feed-avatar:first-child{margin-left:0;}
-  /* Séances passées */
-  .cc-passees{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:12px;}
-  .cc-passee{cursor:pointer;}
-  .cc-passee img,.cc-passee .ph{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:8px;border:1px solid var(--card-border);background:#1c1c26;display:block;transition:transform .15s;}
-  .cc-passee:hover img{transform:scale(1.03);}
-  .cc-passee .t{font-size:12px;font-weight:600;margin-top:6px;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
-  .cc-passee .m{font-family:'Inter',sans-serif;font-size:11px;color:var(--muted);}
-  .cc-passee .m b{color:#ffd23f;font-weight:600;}
+  .cc-avatars .feed-avatar + span{margin-left:8px;}
+  /* Séances passées : une bobine de pellicule qui défile */
+  .cc-passees{overflow-x:auto;scrollbar-width:thin;scrollbar-color:#3a3a46 transparent;overscroll-behavior-x:contain;}
+  .cc-pellicule{display:flex;gap:10px;width:max-content;min-width:100%;padding:28px 14px;background:#060608;border-radius:6px;position:relative;}
+  .cc-pellicule::before,.cc-pellicule::after{content:'';position:absolute;left:0;right:0;height:11px;background:linear-gradient(90deg,transparent 5px,#34343f 5px 17px,transparent 17px) 0 0/22px 100%;}
+  .cc-pellicule::before{top:9px;}
+  .cc-pellicule::after{bottom:9px;}
+  .cc-passee{cursor:pointer;width:136px;flex-shrink:0;position:relative;border-radius:5px;overflow:hidden;}
+  .cc-passee img,.cc-passee .ph{width:100%;aspect-ratio:2/3;object-fit:cover;background:#1c1c26;display:block;filter:sepia(.35) saturate(.8);transition:filter .3s,transform .3s;}
+  .cc-passee:hover img{filter:none;transform:scale(1.04);}
+  .cc-passee .bas{position:absolute;left:0;right:0;bottom:0;padding:34px 9px 9px;background:linear-gradient(0deg,rgba(0,0,0,.94) 35%,transparent);}
+  .cc-passee .t{font-size:13px;font-weight:600;line-height:1.25;color:#fff;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
+  .cc-passee .m{font-size:12px;color:#cbc6bc;margin-top:2px;}
+  .cc-passee .note{position:absolute;top:7px;right:7px;background:var(--or);color:var(--encre);font-family:'Bebas Neue',sans-serif;font-size:19px;line-height:1;padding:5px 7px 4px;border-radius:4px;}
   .cc-archives{margin-top:28px;border-top:1px solid var(--card-border);padding-top:14px;}
   .cc-archives summary{cursor:pointer;font-family:'Inter',sans-serif;font-size:13px;color:var(--muted);margin-bottom:12px;}
   /* Fiche d'une séance */
-  .modal.cc-modal{max-width:640px;padding:0 0 16px;}
+  .modal.cc-modal{max-width:640px;padding:0 0 16px;overflow-x:hidden;}
   .modal.cc-modal .modal-actions{padding:0 16px;}
   .modal.cc-modal.cc-creation{padding:20px 18px;}
   .modal.cc-modal.cc-creation .modal-actions{padding:0;}
   .cc-modal input[type=datetime-local]{width:100%;box-sizing:border-box;background:#1c1c26;color:var(--text);border:1px solid #25252f;border-radius:3px;padding:10px 12px;font:inherit;font-size:15px;color-scheme:dark;}
-  .cc-fiche-fond{height:190px;background:#1c1530 center/cover no-repeat;position:relative;}
-  .cc-fiche-fond::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,13,20,.15) 30%,var(--card));}
-  .cc-fiche-tete{position:relative;margin-top:-70px;padding:0 18px;display:flex;gap:14px;align-items:flex-end;z-index:1;}
-  .cc-fiche-tete img{width:96px;aspect-ratio:2/3;object-fit:cover;border-radius:8px;border:2px solid var(--card);box-shadow:0 8px 22px rgba(0,0,0,.6);background:#1c1c26;flex-shrink:0;}
-  .cc-fiche-titre{font-family:'Bebas Neue',sans-serif;font-size:30px;letter-spacing:1px;line-height:1;margin:6px 0 4px;}
-  .cc-fiche-corps{padding:14px 18px 4px;}
-  .cc-bloc{margin-top:18px;}
-  .cc-bloc h4{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:1px;color:var(--pink);margin:0 0 8px;}
-  .cc-infos{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:12px;}
-  .cc-info{background:rgba(255,255,255,.03);border:1px solid var(--card-border);border-radius:8px;padding:8px 10px;font-size:13px;}
-  .cc-info small{display:block;font-family:'Inter',sans-serif;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px;}
-  .cc-mot{font-size:14px;line-height:1.6;white-space:pre-wrap;color:var(--text);border-left:3px solid #9b5cff;padding:4px 0 4px 12px;margin-top:14px;}
-  .cc-film-vote{display:flex;align-items:center;gap:10px;padding:8px;border:1px solid var(--card-border);border-radius:10px;margin-bottom:8px;position:relative;overflow:hidden;cursor:pointer;transition:border-color .15s;}
-  .cc-film-vote:hover{border-color:var(--cyan);}
-  .cc-film-vote.mien{border-color:var(--pink);}
-  .cc-film-vote.fige{cursor:default;}
-  .cc-film-vote.fige:hover{border-color:var(--card-border);}
-  .cc-film-vote .barre{position:absolute;left:0;top:0;bottom:0;background:rgba(46,230,255,.07);z-index:0;transition:width .4s;}
-  .cc-film-vote.mien .barre{background:rgba(255,46,136,.12);}
-  .cc-film-vote img{width:40px;aspect-ratio:2/3;object-fit:cover;border-radius:4px;position:relative;z-index:1;background:#1c1c26;}
-  .cc-film-vote .txt{flex:1;min-width:0;position:relative;z-index:1;}
-  .cc-film-vote .txt b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-  .cc-film-vote .nb{position:relative;z-index:1;font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--cyan);min-width:28px;text-align:right;}
-  .cc-film-vote.mien .nb{color:var(--pink);}
-  .cc-film-vote .retirer{position:relative;z-index:2;background:none;border:none;color:var(--muted);cursor:pointer;font-size:14px;padding:2px 4px;}
-  .cc-gagnant{display:flex;gap:14px;align-items:flex-start;background:linear-gradient(135deg,rgba(155,92,255,.12),rgba(255,46,136,.06));border:1px solid rgba(155,92,255,.4);border-radius:12px;padding:12px;}
-  .cc-gagnant img{width:80px;aspect-ratio:2/3;object-fit:cover;border-radius:6px;cursor:pointer;background:#1c1c26;}
-  .cc-gagnant .nom{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:1px;line-height:1.05;cursor:pointer;}
+  .cc-fiche-fond{height:280px;background:#2a0a12 center 25%/cover no-repeat;position:relative;}
+  .cc-fiche-fond::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,13,20,.05) 25%,rgba(22,22,31,.75) 75%,var(--card));}
+  .cc-fiche-tete{position:relative;margin-top:-112px;padding:0 18px;display:flex;gap:16px;align-items:flex-end;z-index:1;}
+  .cc-fiche-tete > :is(img,.ph){width:118px;aspect-ratio:2/3;object-fit:cover;border-radius:6px;box-shadow:0 12px 30px rgba(0,0,0,.7);background:#1c1c26;flex-shrink:0;}
+  .cc-fiche-titre{font-family:'Bebas Neue',sans-serif;font-size:42px;letter-spacing:.5px;line-height:.95;margin:6px 0 6px;overflow-wrap:anywhere;text-wrap:balance;}
+  .cc-fiche-corps{padding:18px 18px 4px;}
+  .cc-bloc{margin-top:28px;}
+  .cc-bloc h4{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:25px;letter-spacing:1px;color:var(--text);margin:0 0 10px;}
+  /* Le billet de la séance : quand, où, fin du vote */
+  .cc-infos{display:flex;filter:drop-shadow(0 6px 14px rgba(0,0,0,.4));}
+  .cc-infos .cc-talon{border-radius:8px 0 0 8px;border-left:none;border-right:2px dashed rgba(27,21,18,.45);
+    -webkit-mask:radial-gradient(circle 9px at 100% 0,transparent 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 9px at 100% 100%,transparent 98%,#000) bottom/100% 51% no-repeat;mask:radial-gradient(circle 9px at 100% 0,transparent 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 9px at 100% 100%,transparent 98%,#000) bottom/100% 51% no-repeat;}
+  .cc-infos-txt{flex:1;min-width:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px 16px;align-content:center;padding:16px 18px;color:var(--encre);background:radial-gradient(ellipse at 40% 40%,#fffaf0,var(--papier));border-radius:0 8px 8px 0;
+    -webkit-mask:radial-gradient(circle 9px at 0 0,transparent 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 9px at 0 100%,transparent 98%,#000) bottom/100% 51% no-repeat;mask:radial-gradient(circle 9px at 0 0,transparent 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 9px at 0 100%,transparent 98%,#000) bottom/100% 51% no-repeat;}
+  .cc-info{font-size:14px;font-weight:600;line-height:1.4;min-width:0;overflow-wrap:anywhere;}
+  .cc-info small{display:block;font-size:12px;font-weight:500;color:#77654d;}
+  .cc-info .cc-meta{color:#5f503d;font-weight:500;}
+  .cc-info a{color:#a3122a;}
+  .cc-mot{font-size:16px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--text);margin-top:20px;max-width:62ch;}
+  /* Le vote : on choisit une affiche */
+  .cc-urne{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:12px;}
+  .cc-film-vote{position:relative;border-radius:8px;overflow:hidden;cursor:pointer;background:#1c1c26;box-shadow:0 0 0 1px var(--card-border);transition:transform .2s,box-shadow .2s;}
+  .cc-film-vote:hover{transform:translateY(-3px);box-shadow:0 0 0 2px var(--cyan);}
+  .cc-film-vote.mien{box-shadow:0 0 0 3px var(--pink);}
+  .cc-film-vote :is(img,.ph){width:100%;aspect-ratio:2/3;object-fit:cover;display:block;}
+  .cc-film-vote .txt{position:absolute;left:0;right:0;bottom:0;padding:46px 10px 12px;background:linear-gradient(0deg,rgba(0,0,0,.95) 45%,transparent);}
+  .cc-film-vote .txt b{display:block;font-size:14px;line-height:1.2;color:#fff;overflow-wrap:anywhere;}
+  .cc-film-vote .txt .cc-meta{line-height:1.35;color:#cbc6bc;}
+  .cc-film-vote .nb{font-family:'Bebas Neue',sans-serif;font-size:21px;line-height:1.1;color:#fff;margin-top:4px;}
+  .cc-film-vote .barre{position:absolute;left:0;bottom:0;height:5px;background:var(--cyan);transition:width .4s;}
+  .cc-film-vote.mien .barre{background:var(--pink);}
+  .cc-film-vote .tampon{position:absolute;top:8px;left:8px;background:var(--pink);color:#fff;font-size:12px;font-weight:700;padding:4px 8px;border-radius:4px;}
+  .cc-film-vote .retirer{position:absolute;top:6px;right:6px;width:30px;height:30px;padding:0;border:none;border-radius:50%;background:rgba(0,0,0,.7);color:#fff;cursor:pointer;font-size:13px;}
+  .cc-gagnant{display:flex;gap:16px;align-items:flex-start;}
+  .cc-gagnant img{width:104px;aspect-ratio:2/3;object-fit:cover;border-radius:6px;cursor:pointer;background:#1c1c26;flex-shrink:0;}
+  .cc-gagnant .nom{font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:.5px;line-height:1;cursor:pointer;color:var(--or);overflow-wrap:anywhere;}
   .cc-plateformes{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;}
   .cc-plateformes img{width:30px;height:30px;border-radius:7px;}
   .cc-reponses{display:flex;gap:8px;flex-wrap:wrap;}
   .cc-reponses button.active{border-color:var(--pink);color:var(--pink);background:rgba(255,46,136,.08);}
-  .cc-participants{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
-  .cc-participant{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--card-border);border-radius:20px;padding:3px 10px 3px 3px;font-size:12px;}
-  .cc-participant.peut-etre{opacity:.65;border-style:dashed;}
+  /* Qui vient : la salle vue de derrière, l'écran au fond */
+  .cc-salle{margin-top:14px;padding:16px 14px 14px;border-radius:12px;background:radial-gradient(ellipse 75% 60% at 50% 0,rgba(255,240,205,.17),transparent),#0b0b10;}
+  .cc-ecran{height:16px;margin:0 9% 16px;border-top:4px solid #fff6e0;border-radius:50%/100% 100% 0 0;filter:drop-shadow(0 0 9px rgba(255,235,190,.75));}
+  .cc-sieges{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:12px 8px;}
+  .cc-siege{text-align:center;font-size:12px;min-width:0;}
+  .cc-siege .dossier{height:52px;max-width:62px;margin:0 auto 4px;display:flex;align-items:center;justify-content:center;border-radius:15px 15px 6px 6px;background:linear-gradient(180deg,#b81c35,#7a1020);box-shadow:inset 0 -9px 0 #5c0c19;}
+  .cc-siege .dossier .feed-avatar{margin-top:-9px;}
+  .cc-siege.libre .dossier{background:#1d1a20;box-shadow:inset 0 -9px 0 #151318;}
+  .cc-siege.peut-etre .dossier{background:none;box-shadow:none;border:2px dashed #b81c35;}
+  .cc-siege.peut-etre .dossier .feed-avatar{margin-top:0;}
+  .cc-siege .user-link{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .cc-etoiles{display:flex;gap:2px;}
-  .cc-etoiles button{background:none;border:none;font-size:26px;cursor:pointer;color:#3a3150;padding:0 2px;line-height:1;}
+  .cc-etoiles button{background:none;border:none;font-size:32px;cursor:pointer;color:#3d3a42;padding:0 2px;line-height:1;}
   .cc-etoiles button.on{color:#ffd23f;text-shadow:0 0 10px rgba(255,210,63,.5);}
-  .cc-note-club{font-family:'Bebas Neue',sans-serif;font-size:34px;color:#ffd23f;line-height:1;}
+  .cc-note-club{font-family:'Bebas Neue',sans-serif;font-size:54px;color:#ffd23f;line-height:1;}
   .cc-com{display:flex;gap:8px;margin-bottom:10px;}
   .cc-com-bulle{flex:1;min-width:0;background:rgba(255,255,255,.03);border:1px solid var(--card-border);border-radius:10px;padding:7px 10px;font-size:13px;}
   .cc-com-bulle .txt{white-space:pre-wrap;word-break:break-word;margin-top:2px;}
@@ -425,10 +481,22 @@ try{
   .cc-case{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text);cursor:pointer;}
   .cc-case input{width:16px;height:16px;}
   @media(max-width:600px){
-    .cc-affiche{grid-template-columns:1fr;}
-    .cc-fiche-fond{height:150px;}
-    .cc-fiche-tete img{width:80px;}
-    .cc-fiche-titre{font-size:26px;}
+    .cc-une{flex-direction:column;align-items:stretch;justify-content:flex-end;gap:14px;min-height:430px;padding:18px;}
+    .cc-une-txt{flex:none;}
+    .cc-une-affiches{order:-1;}
+    .cc-une-affiches :is(img,.ph){width:92px;}
+    .cc-une-affiches.seule{display:none;}
+    .cc-une-affiches.eventail{padding-left:8px;}
+    .cc-talon{width:84px;}
+    .cc-fiche-fond{height:210px;}
+    .cc-fiche-tete{margin-top:-84px;}
+    .cc-fiche-tete > :is(img,.ph){width:92px;}
+    .cc-fiche-titre{font-size:32px;}
+    .cc-urne{grid-template-columns:repeat(2,1fr);}
+  }
+  @media(prefers-reduced-motion:reduce){
+    .cc-fronton::before,.cc-fronton::after{animation:none;}
+    .cc-une-fond,.cc-billet,.cc-film-vote{transition:none;}
   }
   .feed-card.t-flashback{--accent:#ffd23f;}
   .feed-flashback{display:flex;gap:12px;align-items:center;cursor:pointer;}
@@ -3152,14 +3220,15 @@ try{
   </div>
 
   <!-- SOUS-SECTION CINÉ-CLUB (ex-« Sondage Ciné » : l'id extrasSondage est gardé pour les liens existants) -->
-  <div id="extrasSondage" style="display:none;padding:20px 16px 40px;max-width:760px;margin:0 auto;">
+  <div id="extrasSondage" style="display:none;padding:20px 16px 40px;max-width:980px;margin:0 auto;">
     <button onclick="showExtrasSection(null)" style="font-family:'Inter',monospace;font-size:13px;margin-bottom:16px;">← Retour aux Extras</button>
-    <div class="cc-entete">
-      <div>
-        <h2 class="cc-titre"><span class="cc-titre-ico">🍿</span><span class="cc-titre-txt">Ciné-Club</span></h2>
-        <p class="cc-sous-titre">On vote pour le film, chacun le regarde (ou on se retrouve), puis on en parle ensemble.</p>
-      </div>
-      <button type="button" id="ccNouvelleBtn" class="primary">+ Organiser une séance</button>
+    <div class="cc-fronton"><div class="cc-panneau">
+      <h2 class="cc-titre">Ciné-Club</h2>
+      <p class="cc-sous-titre">On vote, on regarde, on en parle</p>
+    </div></div>
+    <div class="cc-organiser">
+      <p>Les membres élisent le film, chacun le regarde (ou on se retrouve), puis on en discute ensemble.</p>
+      <button type="button" id="ccNouvelleBtn" class="primary">Organiser une séance</button>
     </div>
     <div id="ccMessage"></div>
     <h3 class="cc-rubrique">À l'affiche</h3>
@@ -3183,7 +3252,7 @@ try{
   <!-- ORGANISER UNE SÉANCE -->
   <div class="overlay" id="overlaySeanceNew">
     <div class="modal cc-modal cc-creation">
-      <h2 id="ccNewTitre" style="font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:1px;margin:0 0 14px;">🍿 Organiser une séance</h2>
+      <h2 id="ccNewTitre" style="font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:1px;margin:0 0 14px;">Organiser une séance</h2>
       <div class="cc-etape"><span>1</span> La séance</div>
       <div class="field"><label>Titre</label><input type="text" id="ccTitre" maxlength="80" placeholder="Soirée John Carpenter"></div>
       <div class="field"><label>Le mot de l'organisateur (facultatif)</label><textarea id="ccDescription" rows="2" maxlength="1000" placeholder="Pourquoi ce thème, ce qu'on va regarder, l'ambiance…"></textarea></div>
@@ -3191,9 +3260,9 @@ try{
       <div class="field">
         <label>Où ?</label>
         <div class="cc-choix" id="ccModes">
-          <button type="button" data-mode="visio" class="active">🎥 En visio</button>
-          <button type="button" data-mode="lieu">📍 On se retrouve</button>
-          <button type="button" data-mode="libre">🛋️ Chacun chez soi</button>
+          <button type="button" data-mode="visio" class="active">En visio</button>
+          <button type="button" data-mode="lieu">On se retrouve</button>
+          <button type="button" data-mode="libre">Chacun chez soi</button>
         </div>
         <input type="text" id="ccLien" maxlength="300" placeholder="Lien de la visio (Meet, Zoom, Discord…) — tu peux l'ajouter plus tard" style="margin-top:8px;">
         <input type="text" id="ccLieu" maxlength="150" placeholder="Chez qui, ou quel cinéma ? (ville, quartier…)" style="margin-top:8px;display:none;">
@@ -9234,7 +9303,7 @@ async function deleteSondage(pollId){
 // discussion dans commentaires (cible_type 'seance'). Script : supabase/2026-11-30_12_cine_club.sql
 // ════════════════════════════════════════════════════════════
 const CC_DUREE_SEANCE_H = 3;
-const CC_MODES = {visio:'🎥 En visio', lieu:'📍 On se retrouve', libre:'🛋️ Chacun chez soi'};
+const CC_MODES = {visio:'En visio', lieu:'On se retrouve', libre:'Chacun chez soi'};
 let ccEtat = {charge:false, seances:[], films:[], votes:[], participants:[], avis:[], profils:new Map(), coms:[]};
 let ccSeanceOuverte = null;
 let ccNoteChoisie = 0;
@@ -9282,12 +9351,12 @@ function ccNote(n){ return n.toFixed(1).replace('.', ','); }
 
 async function loadCineClub(){
   const aff = document.getElementById('ccAffiche'), pas = document.getElementById('ccPassees');
-  if(!ccEtat.charge) aff.innerHTML = '<div class="cc-vide">Chargement des séances…</div>';
+  if(!ccEtat.charge) aff.innerHTML = squelette('bloc', 2);
   const {data:seances, error} = await sb.from('seances').select('*').order('date_seance', {ascending:false}).limit(80);
   if(error){
     const absent = objetAbsent(error);
     document.getElementById('ccNouvelleBtn').style.display = absent ? 'none' : '';
-    aff.innerHTML = '<div class="cc-vide">' + (absent ? 'Le Ciné-Club ouvre très bientôt ! 🍿' : 'Erreur de chargement : ' + escHtml(error.message)) + '</div>';
+    aff.innerHTML = '<div class="cc-vide">' + (absent ? 'Le Ciné-Club ouvre très bientôt !' : 'Erreur de chargement : ' + escHtml(error.message)) + '</div>';
     pas.innerHTML = '';
     return;
   }
@@ -9318,50 +9387,67 @@ function renderCineClub(){
   const aff = document.getElementById('ccAffiche'), pas = document.getElementById('ccPassees');
   const avenir = ccEtat.seances.filter(s => ccEtatSeance(s) !== 'passee').sort((a, b) => a.date_seance.localeCompare(b.date_seance));
   const passees = ccEtat.seances.filter(s => ccEtatSeance(s) === 'passee');
-  aff.innerHTML = avenir.length ? avenir.map(ccBilletHtml).join('')
-    : '<div class="cc-vide">Aucune séance à l\'affiche pour le moment.<br>Lance la première : choisis un thème, propose quelques films et laisse les membres voter !</div>';
-  pas.innerHTML = passees.length ? passees.map(ccPasseeHtml).join('')
-    : '<div class="cc-vide" style="grid-column:1/-1;">Les séances terminées apparaîtront ici, avec la note du club.</div>';
+  aff.innerHTML = avenir.length
+    ? ccUneHtml(avenir[0]) + (avenir.length > 1 ? '<div class="cc-billets">' + avenir.slice(1).map(ccBilletHtml).join('') + '</div>' : '')
+    : '<div class="cc-rideau"><b>Relâche</b><p>Aucune séance à l\'affiche. Choisis un thème, propose quelques films, et les membres voteront.</p>'
+      + '<button type="button" class="primary" data-cc-organiser="1">Programmer la prochaine</button></div>';
+  pas.innerHTML = passees.length ? '<div class="cc-pellicule">' + passees.map(ccPasseeHtml).join('') + '</div>'
+    : '<div class="cc-vide">Les séances terminées apparaîtront ici, avec la note du club.</div>';
+}
+
+// Talon de billet : jour, quantième en gros, mois, heure
+function ccTalonHtml(iso){
+  const d = new Date(iso), l = o => escHtml(d.toLocaleDateString('fr-FR', o));
+  return '<div class="cc-talon">' + l({weekday:'short'}) + '<b>' + d.getDate() + '</b>' + l({month:'short'}) + '<span>' + escHtml(ccHeure(d)) + '</span></div>';
+}
+const CC_ETATS = {vote:'Vote en cours', programmee:'Séance programmée', passee:'Séance terminée'};
+function ccOui(sid){ return ccEtat.participants.filter(p => p.seance_id === sid && p.reponse === 'oui'); }
+function ccVenantsHtml(sid){
+  const oui = ccOui(sid);
+  return '<div class="cc-avatars">' + oui.slice(0, 6).map(p => { const pr = ccProfil(p.user_id); return avatarMembre(pr.avatar_url, pr.avatar_position, pr.username, 30); }).join('')
+    + '<span>' + (oui.length ? oui.length + ' participant' + (oui.length > 1 ? 's' : '') : 'Sois le premier à venir') + '</span></div>';
+}
+
+// La prochaine séance, en grand
+function ccUneHtml(s){
+  const etat = ccEtatSeance(s), films = ccFilmsDe(s.id), g = etat === 'vote' ? null : ccGagnant(s.id);
+  const vedette = g || films[0] || {}, dans = ccDans(s.date_seance), nbV = ccVotesDe(s.id).length;
+  const aVote = ccVotesDe(s.id).some(v => v.user_id === currentUser.id);
+  const jeViens = ccOui(s.id).some(p => p.user_id === currentUser.id);
+  const fond = (vedette.backdrop_url || vedette.poster_url || '').replace('/t/p/w780/', '/t/p/w1280/');
+  return '<div class="cc-une" data-seance="' + escHtml(s.id) + '"><div class="cc-une-fond"' + ccFond(fond) + '></div>'
+    + '<div class="cc-une-txt"><span class="cc-etat ' + etat + '">' + (etat === 'vote' ? 'Vote ouvert encore ' + escHtml(ccDans(s.fin_vote)) : dans ? 'Dans ' + escHtml(dans) : 'En ce moment') + '</span>'
+    +   '<div class="cc-une-titre">' + escHtml(g ? g.titre : s.titre) + '</div>'
+    +   '<div class="cc-une-sous">' + (g ? escHtml(s.titre) + '<br>' : '') + '<b>' + escHtml(ccDateLongue(s.date_seance)) + '</b> · ' + (CC_MODES[s.mode] || '')
+    +     (etat === 'vote' ? '<br>' + films.length + ' film' + (films.length > 1 ? 's' : '') + ' en lice, ' + nbV + ' vote' + (nbV > 1 ? 's' : '') : '') + '</div>'
+    +   '<div class="cc-une-pied"><button type="button" class="primary">' + (etat === 'vote' ? (!films.length ? 'Proposer un film' : aVote ? 'Suivre le vote' : 'Voter pour le film') : jeViens || !dans ? 'Voir la séance' : 'Réserver ma place') + '</button>' + ccVenantsHtml(s.id) + '</div></div>'
+    + (etat === 'vote' && films.length > 1 ? '<div class="cc-une-affiches eventail">' + films.slice(0, 3).map(f => ccImg(f.poster_url)).join('') + '</div>'
+      : vedette.poster_url ? '<div class="cc-une-affiches seule">' + ccImg(vedette.poster_url) + '</div>' : '')
+    + '</div>';
 }
 
 function ccBilletHtml(s){
-  const etat = ccEtatSeance(s), films = ccFilmsDe(s.id);
-  const g = etat === 'vote' ? null : ccGagnant(s.id);
-  const vedette = g || films[0] || {};
-  const oui = ccEtat.participants.filter(p => p.seance_id === s.id && p.reponse === 'oui');
-  let ligne, pied;
-  if(etat === 'vote'){
-    const nbV = ccVotesDe(s.id).length;
-    ligne = '<div class="cc-meta">🗳️ Vote jusqu\'au ' + escHtml(ccDateCourte(s.fin_vote)) + ' · ' + films.length + ' film' + (films.length > 1 ? 's' : '') + ' en lice</div>';
-    pied = '<div class="cc-mini-affiches">' + films.slice(0, 7).map(f => ccImg(f.poster_url)).join('') + (films.length ? '' : '<span class="cc-meta">Propose le premier film !</span>') + '</div>'
-      + '<div class="cc-compte">' + nbV + '<small>vote' + (nbV > 1 ? 's' : '') + '</small></div>';
-  } else {
-    ligne = g ? '<div class="cc-billet-film">🎬 ' + escHtml(g.titre) + (g.annee ? ' (' + escHtml(g.annee) + ')' : '') + '</div>' : '<div class="cc-meta">Aucun film proposé</div>';
-    const dans = ccDans(s.date_seance);
-    pied = '<div class="cc-avatars">' + oui.slice(0, 6).map(p => { const pr = ccProfil(p.user_id); return avatarMembre(pr.avatar_url, pr.avatar_position, pr.username, 26); }).join('')
-      + '<span class="cc-meta" style="margin-left:8px;">' + (oui.length ? oui.length + ' participant' + (oui.length > 1 ? 's' : '') : 'Sois le premier à venir') + '</span></div>'
-      + '<div class="cc-compte">' + (dans ? escHtml(dans) + '<small>avant la séance</small>' : 'En cours<small>bonne séance !</small>') + '</div>';
-  }
-  const etiquette = {vote:'🗳️ Vote en cours', programmee:'🎟️ Séance programmée'}[etat];
+  const etat = ccEtatSeance(s), films = ccFilmsDe(s.id), g = etat === 'vote' ? null : ccGagnant(s.id);
+  const vedette = g || films[0] || {}, nbV = ccVotesDe(s.id).length, nbO = ccOui(s.id).length;
   return '<div class="cc-billet" data-seance="' + escHtml(s.id) + '">'
-    + '<div class="cc-billet-fond"' + ccFond(vedette.backdrop_url || vedette.poster_url) + '></div>'
-    + ccImg(vedette.poster_url, 'cc-billet-affiche')
-    + '<div class="cc-billet-corps"><span class="cc-etat ' + etat + '">' + etiquette + '</span>'
-    +   '<div class="cc-billet-titre">' + escHtml(s.titre) + '</div>'
-    +   '<div class="cc-meta">📅 ' + escHtml(ccDateCourte(s.date_seance)) + ' · ' + (CC_MODES[s.mode] || '') + '</div>' + ligne + '</div>'
-    + '<div class="cc-billet-pied">' + pied + '</div>'
-    + '</div>';
+    + '<div class="cc-billet-corps"' + ccFond(vedette.backdrop_url || vedette.poster_url) + '><div><span class="cc-etat ' + etat + '">' + CC_ETATS[etat] + '</span></div>'
+    +   '<div class="cc-billet-titre">' + escHtml(g ? g.titre : s.titre) + '</div>'
+    +   '<div class="cc-meta">' + (g ? escHtml(s.titre) + '<br>' : '') + (CC_MODES[s.mode] || '')
+    +     (etat === 'vote' ? ' · ' + films.length + ' film' + (films.length > 1 ? 's' : '') + ', ' + nbV + ' vote' + (nbV > 1 ? 's' : '') : nbO ? ' · ' + nbO + ' participant' + (nbO > 1 ? 's' : '') : '') + '</div></div>'
+    + ccTalonHtml(s.date_seance) + '</div>';
 }
 
 function ccPasseeHtml(s){
   const g = ccGagnant(s.id), m = ccMoyenne(s.id);
   return '<div class="cc-passee" data-seance="' + escHtml(s.id) + '">' + ccImg(g && g.poster_url)
-    + '<div class="t">' + escHtml(g ? g.titre : s.titre) + '</div>'
-    + '<div class="m">' + escHtml(new Date(s.date_seance).toLocaleDateString('fr-FR', {day:'numeric', month:'short', year:'numeric'})) + (m ? ' · <b>★ ' + ccNote(m.moy) + '</b>' : '') + '</div></div>';
+    + (m ? '<div class="note" title="Note du club sur 5">' + ccNote(m.moy) + '</div>' : '')
+    + '<div class="bas"><div class="t">' + escHtml(g ? g.titre : s.titre) + '</div>'
+    + '<div class="m">' + escHtml(new Date(s.date_seance).toLocaleDateString('fr-FR', {day:'numeric', month:'short', year:'numeric'})) + '</div></div></div>';
 }
 
 ['ccAffiche', 'ccPassees'].forEach(id => {
   document.getElementById(id).addEventListener('click', e => {
+    if(e.target.closest('[data-cc-organiser]')){ document.getElementById('ccNouvelleBtn').click(); return; }
     const c = e.target.closest('[data-seance]');
     if(c && !e.target.closest('.user-link')) ouvrirSeance(c.dataset.seance);
   });
@@ -9400,12 +9486,12 @@ function renderSeance(id){
   const vedette = g || films[0] || {};
   const orga = ccProfil(s.created_by);
   const commence = Date.now() >= new Date(s.date_seance).getTime();
-  const etiquette = {vote:'🗳️ Vote en cours', programmee:'🎟️ Séance programmée', passee:'🎞️ Séance terminée'}[etat];
+  const etiquette = CC_ETATS[etat];
 
   // Où ?
   let ou = CC_MODES[s.mode] || '';
   if(s.mode === 'visio'){
-    ou += s.lien && etat !== 'passee' ? '<br><a href="' + safeUrl(s.lien) + '" target="_blank" rel="noopener" style="color:var(--cyan);">Rejoindre la visio ↗</a>'
+    ou += s.lien && etat !== 'passee' ? '<br><a href="' + safeUrl(s.lien) + '" target="_blank" rel="noopener" >Rejoindre la visio ↗</a>'
       : (etat !== 'passee' ? '<br><span class="cc-meta">Lien bientôt ajouté</span>' : '');
   } else if(s.mode === 'lieu' && s.lieu){
     ou += '<br><span class="cc-meta">' + escHtml(s.lieu) + '</span>';
@@ -9413,35 +9499,35 @@ function renderSeance(id){
     ou += '<br><span class="cc-meta">On en parle ici après</span>';
   }
 
-  let h = '<div class="cc-fiche-fond"' + ccFond(vedette.backdrop_url || vedette.poster_url) + '></div>'
+  let h = '<div class="cc-fiche-fond"' + ccFond((vedette.backdrop_url || vedette.poster_url || '').replace('/t/p/w780/', '/t/p/w1280/')) + '></div>'
     + '<div class="cc-fiche-tete">' + ccImg(vedette.poster_url)
     +   '<div style="min-width:0;padding-bottom:4px;"><span class="cc-etat ' + etat + '">' + etiquette + '</span>'
     +   '<div class="cc-fiche-titre">' + escHtml(s.titre) + '</div>'
     +   '<div class="cc-meta">Organisée par ' + lienMembre(s.created_by, orga.username) + '</div></div></div>'
     + '<div class="cc-fiche-corps">'
-    + '<div class="cc-infos">'
+    + '<div class="cc-infos">' + ccTalonHtml(s.date_seance) + '<div class="cc-infos-txt">'
     +   '<div class="cc-info"><small>Quand</small>' + escHtml(ccDateLongue(s.date_seance)) + (ccDans(s.date_seance) ? '<br><span class="cc-meta">dans ' + escHtml(ccDans(s.date_seance)) + '</span>' : '') + '</div>'
     +   '<div class="cc-info"><small>Où</small>' + ou + '</div>'
     +   (etat === 'vote' ? '<div class="cc-info"><small>Fin du vote</small>' + escHtml(ccDateCourte(s.fin_vote)) + '<br><span class="cc-meta">dans ' + escHtml(ccDans(s.fin_vote)) + '</span></div>' : '')
-    + '</div>'
+    + '</div></div>'
     + (s.description ? '<div class="cc-mot">' + escHtml(s.description) + '</div>' : '');
 
   // Vote
   if(etat === 'vote'){
     const total = votes.length;
-    h += '<div class="cc-bloc"><h4>🗳️ Vote pour le film</h4>'
+    h += '<div class="cc-bloc"><h4>Vote pour le film</h4>'
       + '<div class="hint" style="margin-bottom:8px;">Un vote par personne, modifiable jusqu\'à la fin du vote. ' + total + ' vote' + (total > 1 ? 's' : '') + ' pour l\'instant.</div>'
-      + (films.length ? films.map(f => {
+      + (films.length ? '<div class="cc-urne">' + films.map(f => {
           const n = ccNbVotes(f.id), pct = total ? Math.round(n / total * 100) : 0;
           const mien = monVote && monVote.film_id === f.id;
           const peutRetirer = f.propose_par === moi || peutGerer;
           return '<div class="cc-film-vote' + (mien ? ' mien' : '') + '" data-vote="' + escHtml(f.id) + '">'
-            + '<div class="barre" style="width:' + pct + '%;"></div>' + ccImg(f.poster_url)
-            + '<div class="txt"><b>' + escHtml(f.titre) + (mien ? ' ✓' : '') + '</b><span class="cc-meta">' + (f.annee ? escHtml(f.annee) + ' · ' : '') + 'proposé par ' + escHtml(ccProfil(f.propose_par).username) + '</span></div>'
-            + '<div class="nb">' + n + '</div>'
+            + ccImg(f.poster_url) + (mien ? '<span class="tampon">Ton vote</span>' : '')
+            + '<div class="txt"><b>' + escHtml(f.titre) + (f.annee ? ' (' + escHtml(f.annee) + ')' : '') + '</b><span class="cc-meta">proposé par ' + escHtml(ccProfil(f.propose_par).username) + '</span>'
+            + '<div class="nb">' + n + ' vote' + (n > 1 ? 's' : '') + '</div></div><div class="barre" style="width:' + pct + '%;"></div>'
             + (peutRetirer ? '<button class="retirer" data-retirer-film="' + escHtml(f.id) + '" title="Retirer ce film">✕</button>' : '')
             + '</div>';
-        }).join('') : '<div class="cc-vide">Aucun film proposé pour l\'instant.</div>');
+        }).join('') + '</div>' : '<div class="cc-vide">Aucun film proposé pour l\'instant.</div>');
     if(estOrga || s.propositions_ouvertes){
       h += '<div style="margin-top:10px;"><div style="display:flex;gap:8px;"><input type="text" id="ccPropRecherche" placeholder="Proposer un film…" style="flex:1;"><button type="button" id="ccPropBtn">Chercher</button></div>'
         + '<div id="ccPropResultats" class="cc-resultats"></div><div id="ccPropMsg" class="hint"></div></div>';
@@ -9449,7 +9535,7 @@ function renderSeance(id){
     h += '</div>';
   } else {
     // Le film de la séance
-    h += '<div class="cc-bloc"><h4>🎬 Le film de la séance</h4>';
+    h += '<div class="cc-bloc"><h4>Le film de la séance</h4>';
     if(g){
       const n = ccNbVotes(g.id), total = votes.length;
       h += '<div class="cc-gagnant">' + '<img src="' + safeUrl(g.poster_url) + '" alt="" data-fiche-film="1">'
@@ -9469,18 +9555,21 @@ function renderSeance(id){
   const maRep = (parts.find(p => p.user_id === moi) || {}).reponse;
   const nbOui = parts.filter(p => p.reponse === 'oui').length;
   if(etat !== 'passee' || parts.length){
-    h += '<div class="cc-bloc"><h4>' + (etat === 'passee' ? '🙌 Ils étaient là' : '🙋 Qui vient ? (' + nbOui + ')') + '</h4>';
+    h += '<div class="cc-bloc"><h4>' + (etat === 'passee' ? 'Ils étaient là' : 'Qui vient ? (' + nbOui + ')') + '</h4>';
     if(etat !== 'passee'){
       h += '<div class="cc-reponses">'
         + '<button type="button" data-reponse="oui" class="' + (maRep === 'oui' ? 'active' : '') + '">✓ Je viens</button>'
-        + '<button type="button" data-reponse="peut-etre" class="' + (maRep === 'peut-etre' ? 'active' : '') + '">🤔 Peut-être</button>'
+        + '<button type="button" data-reponse="peut-etre" class="' + (maRep === 'peut-etre' ? 'active' : '') + '">Peut-être</button>'
         + (maRep ? '<button type="button" data-reponse="non">Je ne viens plus</button>' : '')
         + '</div>';
     }
-    h += '<div class="cc-participants">' + (parts.filter(p => etat !== 'passee' || p.reponse === 'oui').map(p => {
-      const pr = ccProfil(p.user_id);
-      return '<span class="cc-participant' + (p.reponse === 'peut-etre' ? ' peut-etre' : '') + '">' + avatarMembre(pr.avatar_url, pr.avatar_position, pr.username, 22) + lienMembre(p.user_id, pr.username) + (p.reponse === 'peut-etre' ? ' ?' : '') + '</span>';
-    }).join('') || '<span class="cc-meta">Personne pour l\'instant.</span>') + '</div></div>';
+    // La salle : un fauteuil par participant, et des fauteuils libres tant que la séance n'est pas passée
+    const assis = parts.filter(p => etat !== 'passee' || p.reponse === 'oui');
+    const libres = etat === 'passee' ? 0 : Math.max(2, 10 - assis.length);
+    h += '<div class="cc-salle"><div class="cc-ecran"></div><div class="cc-sieges">' + assis.map(p => {
+      const pr = ccProfil(p.user_id), doute = p.reponse === 'peut-etre';
+      return '<div class="cc-siege' + (doute ? ' peut-etre' : '') + '"' + (doute ? ' title="Peut-être"' : '') + '><div class="dossier">' + avatarMembre(pr.avatar_url, pr.avatar_position, pr.username, 32) + '</div>' + lienMembre(p.user_id, pr.username) + (doute ? '<span class="cc-meta">peut-être</span>' : '') + '</div>';
+    }).join('') + '<div class="cc-siege libre" aria-hidden="true"><div class="dossier"></div></div>'.repeat(libres) + '</div></div></div>';
   }
 
   // Note du club (une fois la séance commencée)
@@ -9489,7 +9578,7 @@ function renderSeance(id){
     const mien = liste.find(a => a.user_id === moi);
     if(!ccNoteChoisie && mien) ccNoteChoisie = mien.note;
     const m = ccMoyenne(s.id);
-    h += '<div class="cc-bloc"><h4>⭐ La note du club</h4>'
+    h += '<div class="cc-bloc"><h4>La note du club</h4>'
       + '<div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">'
       +   (m ? '<div><div class="cc-note-club">' + ccNote(m.moy) + ' / 5</div><div class="cc-meta">' + m.n + ' note' + (m.n > 1 ? 's' : '') + '</div></div>' : '<div class="cc-meta">Pas encore de note.</div>')
       +   '<div><div class="cc-meta">' + (mien ? 'Ta note' : 'Et toi, tu as aimé ?') + '</div><div class="cc-etoiles">'
@@ -9504,14 +9593,14 @@ function renderSeance(id){
   }
 
   // Discussion
-  h += '<div class="cc-bloc"><h4>💬 Discussion</h4><div id="ccDiscussion"></div>'
+  h += '<div class="cc-bloc"><h4>Discussion</h4><div id="ccDiscussion"></div>'
     + '<div class="cc-saisie"><textarea id="ccComTexte" rows="1" maxlength="500" placeholder="' + (etat === 'passee' ? 'Ton avis sur la séance…' : 'Une question, une idée, qui a le Blu-ray ?') + '"></textarea><button type="button" class="primary" id="ccComBtn">Envoyer</button></div></div>';
 
   // Organisateur
   if(peutGerer){
     h += '<div class="cc-bloc" style="display:flex;gap:8px;flex-wrap:wrap;">'
-      + (etat !== 'passee' ? '<button type="button" id="ccModifier" style="font-size:12px;">✏️ Modifier la séance</button>' : '')
-      + '<button type="button" id="ccSupprSeance" style="font-size:12px;border-color:#793535;color:#ff8080;">🗑️ Supprimer la séance</button></div>';
+      + (etat !== 'passee' ? '<button type="button" id="ccModifier" style="font-size:12px;">Modifier la séance</button>' : '')
+      + '<button type="button" id="ccSupprSeance" style="font-size:12px;border-color:#793535;color:#ff8080;">Supprimer la séance</button></div>';
   }
   h += '</div>';
   box.innerHTML = h;
@@ -9705,7 +9794,7 @@ function ccOuvrirCreation(s){
   const samedi = new Date();
   samedi.setDate(samedi.getDate() + ((6 - samedi.getDay() + 7) % 7 || 7));
   samedi.setHours(21, 0, 0, 0);
-  document.getElementById('ccNewTitre').textContent = edition ? '✏️ Modifier la séance' : '🍿 Organiser une séance';
+  document.getElementById('ccNewTitre').textContent = edition ? 'Modifier la séance' : 'Organiser une séance';
   document.getElementById('ccPublier').textContent = edition ? 'Enregistrer' : 'Publier la séance';
   document.getElementById('ccTitre').value = edition ? ccEdition.titre : '';
   document.getElementById('ccDescription').value = edition ? (ccEdition.description || '') : '';
