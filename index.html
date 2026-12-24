@@ -16306,9 +16306,9 @@ document.getElementById('accueilBoxOffice').addEventListener('click', e => {
 });
 
 // ════════ MON CINÉMA (#sectionCinema : menu ☰ et carte des Extras) ════════
-// Horaires de MesSeances.fr (API publique https://messeances.fr/llms.txt), lus via /seances-api/… : réécritures
-// Vercel (vercel.json), car l'API n'autorise pas la lecture directe par un autre site (pas de CORS) ; en local,
-// .claude/serveur-local.ps1 fait pareil. API limitée à environ 1 requête par seconde : tout est gardé sur l'appareil
+// Horaires de MesSeances.fr (API publique https://messeances.fr/llms.txt), lus via /seances-api/… : fonction
+// Vercel api/seances.js (requêtes identifiées, mémoire partagée entre membres, comme le demandent ses conditions) ;
+// en local, .claude/serveur-local.ps1 fait pareil. API limitée à environ 1 requête par seconde : tout est gardé sur l'appareil
 // (liste des cinémas 7 jours « cinemasFrance », séances 30 min « mcSeances »).
 // Mes cinémas : métadonnées du compte (mes_cinemas, donc les mêmes partout) + copie locale « mesCinemas_<id> »
 // {l: [{s: slug, n: nom, v: ville}], actif, sale: pas encore envoyé au compte}.
@@ -16389,7 +16389,7 @@ function mcSeances(slug, jour){
     const infos = new Map(((d.discovery || {}).movies || []).map(m => [m.slug, m])), films = new Map();
     (d.showtimes || []).forEach(s => {
       const m = s.movie || {}, i = infos.get(m.slug) || {}, k = m.slug || m.title;
-      if(!films.has(k)) films.set(k, {titre: m.title || '', duree: m.runtime_minutes || 0, affiche: s.poster_url || i.poster_url || '', tmdb: i.tmdb_id || 0, s: []});
+      if(!films.has(k)) films.set(k, {titre: m.title || '', page: m.slug || '', duree: m.runtime_minutes || 0, affiche: s.poster_url || i.poster_url || '', tmdb: i.tmdb_id || 0, s: []});
       films.get(k).s.push([Date.parse(s.start_time), s.language || '', s.format || '', s.booking_url || '']);
     });
     films.forEach(f => f.s.sort((a, b) => a[0] - b[0]));
@@ -16510,7 +16510,7 @@ async function mcAfficherProgramme(){
           return '<div class="mc-film">' + (affiche === '#' ? '<div class="mc-affiche"></div>' : '<img class="mc-fond" src="' + escHtml(affiche) + '" loading="lazy" alt="">' + '<img class="mc-affiche" src="' + escHtml(affiche) + '" loading="lazy" alt=""' + clic + '>')
             + '<div><div class="mc-titre"' + clic + '>' + escHtml(f.titre) + '</div><div class="mc-duree">' + (f.duree ? Math.floor(f.duree / 60) + ' h ' + String(f.duree % 60).padStart(2, '0') : '') + '</div>' + mcSeancesHtml(f.s) + '</div></div>';
         }).join('') + '</div>' : '<div class="mc-info">' + (r.jour === auj ? 'Plus de séance aujourd\'hui dans ce cinéma.' : 'Pas de séance annoncée ce jour-là.') + '</div>')
-      + '<div class="mc-source">Horaires à titre indicatif, à vérifier auprès du cinéma. Source : <a href="https://messeances.fr/" target="_blank" rel="noopener">MesSeances.fr</a></div>';
+      + '<div class="mc-source">Horaires à titre indicatif, à vérifier auprès du cinéma. Source : <a href="https://messeances.fr/cinema/' + encodeURIComponent(c.s) + '" target="_blank" rel="noopener">MesSeances.fr</a></div>';
     box.querySelector('.mc-jours').scrollLeft = defile;
   }catch(e){
     if(jeton !== mcJeton) return;
@@ -16541,6 +16541,7 @@ async function mcFicheSeances(film, sortie){
   const age = (Date.now() - Date.parse(sortie || '')) / 864e5;
   if(!currentUser || film.isSeries || !(age > -30 && age < 180)) return;
   const {l, actif} = mcEtat();
+  let page = ''; // page du film sur MesSeances.fr, pour citer la source
   const cines = [...l].sort((a, b) => (b.s === actif) - (a.s === actif)).slice(0, 3);
   const blocs = await Promise.all(cines.map(async c => {
     try{
@@ -16550,12 +16551,13 @@ async function mcFicheSeances(film, sortie){
       const d = await mcSeances(c.s, jour);
       let f = cherche(d);
       if(!f){ const auj = jour; jour = mcDates(d).find(j => j > auj); if(jour) f = cherche(await mcSeances(c.s, jour)); }
+      if(f && f.page) page = 'film/' + encodeURIComponent(f.page);
       return f ? '<div class="fiche-seances-cine"><b>' + escHtml(c.n) + '</b> · ' + escHtml(mcJourTexte(jour, true)) + '</div>' + mcSeancesHtml(f.s) : '';
     }catch(e){ return ''; }
   }));
   const box = document.getElementById('ficheSeances');
   if(!box || document.getElementById('overlayFicheFilm')._film !== film || !blocs.some(Boolean)) return;
-  box.innerHTML = '<div class="fiche-section">Séances</div>' + blocs.join('') + '<button type="button" class="fiche-seances-tout">Voir mes cinémas</button>';
+  box.innerHTML = '<div class="fiche-section">Séances</div>' + blocs.join('') + '<div class="mc-source" style="margin-top:10px;">Horaires à titre indicatif. Source : <a href="https://messeances.fr/' + page + '" target="_blank" rel="noopener">MesSeances.fr</a></div>' + '<button type="button" class="fiche-seances-tout">Voir mes cinémas</button>';
   box.querySelector('.fiche-seances-tout').addEventListener('click', () => {
     document.querySelectorAll('.overlay.open').forEach(o => o.classList.remove('open'));
     document.body.classList.remove('modal-open');

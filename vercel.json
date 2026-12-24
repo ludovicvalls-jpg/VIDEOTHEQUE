@@ -41,11 +41,11 @@
     },
     {
       "source": "/seances-api/cities",
-      "destination": "https://messeances.fr/api/v1/cities"
+      "destination": "/api/seances?liste=1"
     },
     {
       "source": "/seances-api/cinema/:slug",
-      "destination": "https://messeances.fr/api/v1/theaters/:slug/showtimes"
+      "destination": "/api/seances?cinema=:slug"
     }
   ]
 }

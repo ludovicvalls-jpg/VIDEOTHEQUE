@@ -12,13 +12,14 @@ while ($ecoute.IsListening) {
   $ctx = $ecoute.GetContext()
   try {
     $chemin = [Uri]::UnescapeDataString($ctx.Request.Url.AbsolutePath).TrimStart('/')
-    # Mêmes réécritures que vercel.json pour « Mon cinéma » (MesSeances.fr)
+    # Même relais que api/seances.js (Vercel), sans la mémoire, pour « Mon cinéma » (MesSeances.fr)
     $distant = $null
     if ($chemin -eq 'seances-api/cities') { $distant = 'https://messeances.fr/api/v1/cities' }
     elseif ($chemin -match '^seances-api/cinema/([\w.-]+)$') { $distant = 'https://messeances.fr/api/v1/theaters/' + $Matches[1] + '/showtimes' + $ctx.Request.Url.Query }
     if ($distant) {
       try {
         $client = New-Object System.Net.WebClient
+        $client.Headers.Add("User-Agent", "MaVideotheque/1.0 (+https://www.mavideotheque.fr)")
         $octets = $client.DownloadData($distant)
         $ctx.Response.ContentType = 'application/json'
         $ctx.Response.OutputStream.Write($octets, 0, $octets.Length)
