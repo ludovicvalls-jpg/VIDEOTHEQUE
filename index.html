@@ -881,7 +881,9 @@ try{
   .members-grid{padding:24px;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px;}
   .member-card{background:var(--card);border:1px solid var(--card-border);border-radius:10px;padding:22px 14px 18px;cursor:pointer;transition:border-color .15s,transform .15s;position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;}
   .member-card:hover{border-color:var(--cyan);transform:translateY(-2px);}
-  .member-avatar-ring{width:72px;height:72px;border-radius:50%;padding:2.5px;background:linear-gradient(135deg,var(--cyan),var(--pink));flex-shrink:0;margin-bottom:12px;}
+  .member-avatar-ring{width:72px;height:72px;border-radius:50%;padding:2.5px;background:#34343f;flex-shrink:0;margin-bottom:12px;}
+  /* Néon cyan = en ligne (fixe : une lueur animée sur toute la liste ralentirait les téléphones) */
+  .member-avatar-ring.en-ligne{background:#c9f8ff;box-shadow:0 0 3px #fff,0 0 9px var(--cyan),0 0 22px rgba(46,230,255,.75);}
   .member-avatar-inner{width:100%;height:100%;border-radius:50%;overflow:hidden;background:#1c1c26;position:relative;display:flex;align-items:center;justify-content:center;}
   .member-name{font-family:'Bebas Neue',sans-serif;font-size:19px;letter-spacing:1px;color:var(--text);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
   .member-badge-label{font-family:'Inter',monospace;font-size:11px;color:var(--pink);letter-spacing:0.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
@@ -1289,7 +1291,10 @@ try{
   .fm-corps{padding:0 26px 20px;}
   /* Seule la photo chevauche la bannière : le pseudo et le rang restent toujours dessous, sur fond uni */
   .fm-tete{display:flex;align-items:flex-start;gap:20px;}
-  .fm-avatar{width:148px;height:148px;margin-top:-82px;border-radius:50%;overflow:hidden;background:#1c1c26;border:5px solid var(--card);flex-shrink:0;position:relative;display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:58px;color:var(--cyan);}
+  .fm-avatar{width:148px;height:148px;margin-top:-82px;border-radius:50%;overflow:hidden;background:#1c1c26;border:4px solid #ffc4dc;flex-shrink:0;position:relative;display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:58px;color:var(--cyan);box-shadow:0 0 4px #fff,0 0 12px var(--pink),0 0 30px rgba(255,46,136,.8),inset 0 0 10px rgba(255,46,136,.6);animation:fmNeon 1s linear;}
+  /* Le néon rose de la photo s'allume une fois, à l'ouverture de la fiche, puis reste fixe */
+  @keyframes fmNeon{0%,18%,30%,44%{border-color:#4a2234;box-shadow:none;}20%,28%,46%,100%{border-color:#ffc4dc;box-shadow:0 0 4px #fff,0 0 12px var(--pink),0 0 30px rgba(255,46,136,.8),inset 0 0 10px rgba(255,46,136,.6);}}
+  @media (prefers-reduced-motion:reduce){.fm-avatar{animation:none;}}
   .fm-avatar img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;}
   .fm-ident{flex:1;min-width:0;padding-top:14px;}
   .fm-nom-ligne{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;}
@@ -1356,7 +1361,7 @@ try{
     .fm-banniere{height:170px;}
     /* La photo chevauche la bannière, le pseudo et les infos passent dessous */
     .fm-tete{gap:10px;flex-direction:column;}
-    .fm-avatar{width:112px;height:112px;margin-top:-62px;border-width:4px;font-size:44px;}
+    .fm-avatar{width:112px;height:112px;margin-top:-62px;border-width:3px;font-size:44px;}
     .fm-ident{padding-top:0;width:100%;}
     .fm-nom-ligne h2{font-size:32px;}
     .fm-actions{gap:6px;}
@@ -11950,7 +11955,7 @@ async function loadMembers(){
       // Bouton message (icone seule, coin haut-droit)
       +(p.id!==currentUser.id?'<button class="msg-icon-btn msg-btn" data-uid="'+escHtml(p.id)+'" data-uname="'+escHtml(p.username)+'" title="Envoyer un message">✉️</button>':'')
       // Avatar en valeur, avec liseré dégradé
-      +'<div class="member-avatar-ring"><div class="member-avatar-inner">'+av+'</div></div>'
+      +'<div class="member-avatar-ring'+(estEnLigne(p.last_seen_at)?' en-ligne':'')+'"><div class="member-avatar-inner">'+av+'</div></div>'
       // Nom + badge collectionneur
       +'<div class="member-name">'+escHtml(p.username)+(isMe?' <span style="font-size:13px;color:var(--muted);">(moi)</span>':'')+'</div>'
       +(p.last_seen_at?'<div class="member-seen">'+formatDerniereConnexion(p.last_seen_at,true)+'</div>':'')
@@ -13485,11 +13490,12 @@ document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState=
 setInterval(()=>{ if(document.visibilityState==='visible') marquerConnexion(); }, LAST_SEEN_INTERVALLE);
 
 // court=true : version abrégée pour les cartes de la page Membres (« Vu hier à 21:05 »)
+// « En ligne » = vu depuis moins de 10 minutes
+const estEnLigne = iso => !!iso && Date.now() - new Date(iso).getTime() < 10 * 60000;
 function formatDerniereConnexion(iso, court=false){
   const d = iso ? new Date(iso) : null;
   if(!d || isNaN(d)) return court ? '' : 'Dernière connexion inconnue';
-  const minutes = (Date.now()-d.getTime())/60000;
-  if(minutes < 10) return '<span style="color:var(--cyan);">● En ligne</span>';
+  if(estEnLigne(iso)) return '<span style="color:var(--cyan);">● En ligne</span>';
   const heure = d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
   const debutJour = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
   const jours = Math.round((debutJour(new Date())-debutJour(d))/86400000);
