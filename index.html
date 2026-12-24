@@ -5137,6 +5137,7 @@ async function onLogin(user){
   marquerConnexion(true);
   document.getElementById('loginScreen').style.display='none';
   document.getElementById('app').style.display='block';
+  try{ reprisePreparer(); }catch(e){ console.warn('Reprise de la page :', e); } // après un rafraîchissement : même page qu'avant
   finAttenteSession();
 
   updateHamburger(profile);
@@ -5176,6 +5177,7 @@ async function onLogin(user){
   setTimeout(()=>proposerPleinEcran(), 9000); // mobile : proposé une fois, jamais imposé // mobile uniquement, jamais une fois installée
   setTimeout(()=>quizProposer().catch(e=>console.warn('Quiz du jour :', e)), 5000); // petit bouton 🎯 en bas à gauche, jamais de popup
   await chargerModeration(); // membres bloqués (avant le fil et les messages) + signalements pour les admins
+  try{ repriseCharger(); }catch(e){ console.warn('Reprise de la page :', e); }
   try{ conseillersDemarrer(); }catch(e){ console.warn('Conseillers non démarrés :', e); } // conseillers du vidéoclub en ligne (et moi, si je le suis)
   await loadCollection();
   setTimeout(()=>migrerPhotos().catch(e=>bandeauPhotos('Erreur : '+(e.message||e), true)), 3000);
@@ -5190,6 +5192,7 @@ async function onLogin(user){
 }
 function onLogout(){
   progresDerniersIds = null;
+  try{ sessionStorage.removeItem('pageOuverte'); }catch(e){}
   rayonCacheVider(); // ordinateur partagé : les rayons gardés sur l'appareil partent avec la session
   document.getElementById("installBandeau")?.classList.remove("visible");
   document.getElementById("pleinEcranBandeau")?.classList.remove("visible");
@@ -6089,6 +6092,58 @@ function showSection(section, pushHistory=true){
   if(pushHistory) history.pushState({section}, '', '#'+section);
 }
 history.replaceState({section:'sectionRayon'}, '', '#sectionRayon');
+// ── RESTER SUR LA MÊME PAGE APRÈS UN RAFRAÎCHISSEMENT ──
+// La page ouverte est notée quand on quitte ou masque l'onglet (sessionStorage « pageOuverte » : propre à l'onglet,
+// donc une nouvelle visite arrive toujours sur l'accueil). onLogin la rouvre en deux temps, une seule fois par
+// chargement : reprisePreparer() montre la section tout de suite, repriseCharger() la remplit.
+let repriseFaite = false, reprisePage = null;
+function repriseNoter(){
+  if(!currentUser || !repriseFaite || reprisePage) return; // reprise pas terminée : garder ce qui est noté
+  const section = (document.querySelector('.section.active') || {}).id;
+  if(!section) return;
+  const p = {uid: currentUser.id, section};
+  if(section==='sectionExtras') p.extras = ([...document.querySelectorAll('#sectionExtras > [id^="extras"]')].find(e => e.id!=='extrasHome' && e.style.display==='block') || {}).id || null;
+  if(section==='sectionWantlist') p.market = (document.querySelector('.market-subtab.active') || {dataset:{}}).dataset.markettab;
+  if(section==='sectionRayon') p.livres = document.getElementById('sectionRayon').classList.contains('mode-livres');
+  if(section==='sectionAide') p.aide = aideEtat.ouvert;
+  if(section==='sectionAlbum') p.album = albumViewUser;
+  if(section==='sectionMessages' && activeConvUserId) p.conv = {id: activeConvUserId, nom: activeConvUsername};
+  try{ sessionStorage.setItem('pageOuverte', JSON.stringify(p)); }catch(e){}
+}
+window.addEventListener('pagehide', repriseNoter);
+document.addEventListener('visibilitychange', () => { if(document.visibilityState==='hidden') repriseNoter(); });
+function reprisePreparer(){
+  if(repriseFaite) return;
+  repriseFaite = true;
+  if(new URLSearchParams(location.search).get('ouvrir')) return; // ouvert par une notification : elle décide
+  let p = null;
+  try{ p = JSON.parse(sessionStorage.getItem('pageOuverte')); }catch(e){}
+  if(!p || p.uid!==currentUser.id || p.section==='sectionAccueil') return;
+  const el = document.getElementById(p.section);
+  if(!el || !el.classList.contains('section')) return;
+  document.querySelectorAll('.section').forEach(s => s.classList.toggle('active', s===el));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.toggle('active', t.dataset.section===p.section));
+  if(p.extras) document.getElementById('extrasHome').style.display = 'none';
+  history.replaceState({section: p.section}, '', '#' + p.section);
+  reprisePage = p;
+}
+function repriseCharger(){
+  const p = reprisePage;
+  reprisePage = null;
+  // Le membre a déjà changé de page pendant le chargement : on le laisse où il est
+  if(!p || !document.getElementById(p.section).classList.contains('active')) return;
+  if(p.section==='sectionAide' && p.aide){ aideEtat.ouvert = p.aide; aideGarderFiche = true; }
+  if(p.section==='sectionAlbum' && p.album) albumPendingUser = p.album;
+  if(p.section==='sectionMessages' && p.conv){ activeConvUserId = p.conv.id; activeConvUsername = p.conv.nom; }
+  showSection(p.section, false);
+  if(p.section==='sectionExtras') showExtrasSection(p.extras || null);
+  if(p.section==='sectionWantlist'){
+    const b = [...document.querySelectorAll('.market-subtab')].find(x => x.dataset.markettab===p.market) || document.querySelector('.market-subtab');
+    b.click();
+  }
+  if(p.section==='sectionRayon' && p.livres) livresCharger().then(ok => { if(ok) rayonChoisirMode('livres'); }).catch(()=>{});
+}
+
 
 // ── BOUTON RETOUR (flèche Android, ou « précédent » du navigateur) ──
 // Chaque fenêtre qui s'ouvre (fiches, menu ☰, notifications, scan, carte, conversation sur
