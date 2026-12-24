@@ -5354,7 +5354,7 @@ async function onLogin(user){
 
   chargerVedette(); // grande image du haut, sans attendre
   setTimeout(proposerVille, 2500); // ville vide et jamais refusée
-  majPoint(); setTimeout(majProposer, 7000); // grande nouveauté du site : annoncée une seule fois
+  majPoint(); setTimeout(majProposer, 3500); // grande nouveauté du site : annoncée une seule fois
   setTimeout(proposerInstallation, 4000);
   pushResynchroniser(); pushOuvrirDepuisAdresse();
   setTimeout(()=>proposerPleinEcran(), 9000); // mobile : proposé une fois, jamais imposé // mobile uniquement, jamais une fois installée
@@ -21367,9 +21367,10 @@ function majProposer(essai = 0){
   const m = majNonLues().find(x => x.annonce && Date.now() - Date.parse(x.date) < 30 * 864e5);
   if(!m) return;
   if(villeProposee) return; // une seule question par visite
-  const occupe = document.hidden || fenetreBloqueLaPage() || quizEnCours(quizQuestion) || document.getElementById('hamburgerMenu').classList.contains('open')
-    || document.querySelector('#sectionMessages.active') || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '');
-  if(occupe){ if(essai < 20) setTimeout(() => majProposer(essai + 1), 15000); return; }
+  // Saisie en cours : seulement dans un champ visible (Firefox laisse le curseur dans le formulaire de connexion masqué)
+  const champ = document.activeElement, saisie = champ && /^(INPUT|TEXTAREA|SELECT)$/.test(champ.tagName) && champ.offsetParent !== null;
+  const occupe = document.hidden || saisie || fenetreBloqueLaPage() || quizEnCours(quizQuestion) || document.getElementById('hamburgerMenu').classList.contains('open');
+  if(occupe){ if(essai < 200) setTimeout(() => majProposer(essai + 1), 3000); return; }
   majAnnoncer(m);
 }
 function majOuvrirFenetre(html){
@@ -21395,7 +21396,7 @@ function majOuvrirListe(){
     + escHtml(new Date(m.date + 'T12:00:00').toLocaleDateString('fr-FR', {day: 'numeric', month: 'long', year: 'numeric'})) + '</small>'
     + (nonLues.includes(m) ? ' <span class="maj-etiquette" style="padding:1px 8px;margin-left:6px;">Nouveau</span>' : '')
     + '<b>' + escHtml(m.titre) + '</b><p>' + escHtml(m.texte) + '</p>'
-    + (m.action ? '<button type="button" data-maj-action="' + escHtml(m.id) + '">' + escHtml(m.action.label) + '</button>' : '') + '</div>').join(''));
+    + (m.action ? '<button type="button" data-maj-action="' + escHtml(m.id) + '">' + escHtml(m.action.label) + '</button>' : '') + (m.annonce ? ' <button type="button" data-maj-voir="' + escHtml(m.id) + '">En savoir plus</button>' : '') + '</div>').join(''));
 }
 function majFermer(){
   document.getElementById('overlayMaj').classList.remove('open');
@@ -21405,6 +21406,8 @@ document.getElementById('majFermer').addEventListener('click', majFermer);
 document.getElementById('menuNouveautes').addEventListener('click', majOuvrirListe);
 document.getElementById('overlayMaj').addEventListener('click', e => {
   if(e.target.id === 'overlayMaj' || e.target.closest('[data-maj-fermer]')){ majFermer(); return; }
+  const voir = e.target.closest('[data-maj-voir]');
+  if(voir){ majAnnoncer(MISES_A_JOUR.find(m => m.id === voir.dataset.majVoir)); return; }
   const b = e.target.closest('[data-maj-action]');
   if(!b) return;
   majFermer();
