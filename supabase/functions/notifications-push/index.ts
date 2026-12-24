@@ -141,7 +141,8 @@ Deno.serve(async (req) => {
     compter('notifications?select=id&user_id=eq.' + dest + '&seen=eq.false'),
   ]);
 
-  const charge = JSON.stringify({ ...contenu, badge: nbMsg + nbNotif });
+  // notif / membre : le clic mène droit à ce dont parle la notification (ou à la conversation)
+  const charge = JSON.stringify({ ...contenu, badge: nbMsg + nbNotif, ...(table === 'messages' ? { membre: r.from_user_id } : { notif: r.id }) });
   const envoyes = await envoyer(abos, charge, table === 'messages' ? 'high' : 'normal');
   return new Response(JSON.stringify({ envoyes }), { headers: { 'Content-Type': 'application/json' } });
 });

@@ -24,7 +24,7 @@ self.addEventListener('push', event => {
       badge: '/icons/icon-192.png',
       tag: d.tag || 'ma-videotheque',
       renotify: !!d.tag,
-      data: { ouvrir: d.ouvrir || '' }
+      data: { ouvrir: d.ouvrir || '', notif: d.notif || '', membre: d.membre || '' }
     });
   })());
 });
@@ -32,15 +32,18 @@ self.addEventListener('push', event => {
 // Clic sur la notification : on revient sur le site (onglet déjà ouvert si possible) à la bonne page
 self.addEventListener('notificationclick', event => {
   event.notification.close();
-  const ouvrir = (event.notification.data && event.notification.data.ouvrir) || '';
+  // notif : id de la notification du site ; membre : auteur du message privé
+  const { ouvrir = '', notif = '', membre = '' } = event.notification.data || {};
   event.waitUntil((async () => {
     const fenetres = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     const f = fenetres.find(x => new URL(x.url).origin === self.location.origin);
     if (f) {
       await f.focus();
-      f.postMessage({ type: 'notification-ouvrir', ouvrir });
+      f.postMessage({ type: 'notification-ouvrir', ouvrir, notif, membre });
       return;
     }
-    await self.clients.openWindow('/' + (ouvrir ? '?ouvrir=' + encodeURIComponent(ouvrir) : ''));
+    const p = new URLSearchParams();
+    Object.entries({ ouvrir, notif, membre }).forEach(([k, v]) => { if (v) p.set(k, v); });
+    await self.clients.openWindow('/' + (ouvrir ? '?' + p : ''));
   })());
 });

@@ -1087,6 +1087,9 @@ try{
   .post-actions{display:flex;align-items:center;gap:6px;margin-top:10px;}
   /* Commentaires sous les publications du Mur (mêmes bulles que le fil d'accueil) */
   .post-card{--accent:var(--pink);}
+  /* Élément montré après un clic sur une notification */
+  .notif-cible{animation:notifCible 2.6s ease-out;}
+  @keyframes notifCible{0%,55%{box-shadow:0 0 0 2px var(--pink),0 0 26px rgba(255,46,136,.45);}100%{box-shadow:0 0 0 2px transparent,0 0 26px transparent;}}
   .mur-coms:empty{display:none;}
   .mur-com-btn:hover{border-color:var(--cyan);color:var(--cyan);}
   .post-like-btn{font-family:'Inter',monospace;font-size:13px;color:var(--muted);cursor:pointer;border:1px solid var(--card-border);background:transparent;padding:4px 10px;border-radius:14px;display:inline-flex;align-items:center;gap:5px;transition:border-color .15s,color .15s;}
@@ -10540,30 +10543,41 @@ document.addEventListener('click', e => {
 }, true);
 
 // Ouvrir la bonne page depuis une notification (clic sur la notification système)
-function ouvrirDepuisNotification(ouvrir){
-  if(currentUser && ouvrir === 'quiz'){ quizOuvrir(); return; }
+// notif : id de la notification (on va droit à ce dont elle parle) ; membre : auteur d'un message privé
+async function ouvrirDepuisNotification(ouvrir, notif, membre){
+  if(!currentUser) return;
+  if(ouvrir === 'quiz'){ quizOuvrir(); return; }
+  if(notif){
+    const {data:n} = await sb.from('notifications').select(NOTIF_COLONNES).eq('id', notif).eq('user_id', currentUser.id).maybeSingle();
+    if(n){ await ouvrirNotif(n); return; }
+  }
+  if(membre && ouvrir === 'messages'){
+    const {data:p} = await sb.from('profiles').select('id,username').eq('id', membre).maybeSingle();
+    if(p){ activeConvUserId = p.id; activeConvUsername = p.username; } // loadMessages ouvre cette conversation
+  }
   const sections = {messages:'sectionMessages', mur:'sectionForum', deals:'sectionDeals', market:'sectionWantlist', accueil:'sectionAccueil'};
-  if(!currentUser || !sections[ouvrir]) return;
+  if(!sections[ouvrir]) return;
   showSection(sections[ouvrir]);
   window.scrollTo(0, 0);
 }
 if('serviceWorker' in navigator){
   navigator.serviceWorker.addEventListener('message', e => {
-    if(e.data && e.data.type === 'notification-ouvrir') ouvrirDepuisNotification(e.data.ouvrir);
+    if(e.data && e.data.type === 'notification-ouvrir') ouvrirDepuisNotification(e.data.ouvrir, e.data.notif, e.data.membre);
   });
 }
 // Site ouvert par une notification (?ouvrir=messages) : on y va après la connexion
 function pushOuvrirDepuisAdresse(){
-  const p = new URLSearchParams(location.search), ouvrir = p.get('ouvrir');
+  const p = new URLSearchParams(location.search), ouvrir = p.get('ouvrir'), notif = p.get('notif'), membre = p.get('membre');
   if(!ouvrir) return;
-  p.delete('ouvrir');
+  ['ouvrir', 'notif', 'membre'].forEach(k => p.delete(k));
   history.replaceState(history.state, '', location.pathname + (p.toString() ? '?' + p : '') + location.hash);
-  setTimeout(() => ouvrirDepuisNotification(ouvrir), 600);
+  setTimeout(() => ouvrirDepuisNotification(ouvrir, notif, membre), 600);
 }
 
+const NOTIF_COLONNES = '*,from_user:from_user_id(username),post:post_id(content),film:collection_id(title,for_sale,for_trade)';
 async function loadNotifications(){
   const {data:raw} = await sb.from('notifications')
-    .select('*,from_user:from_user_id(username),post:post_id(content),film:collection_id(title,for_sale,for_trade)')
+    .select(NOTIF_COLONNES)
     .eq('user_id', currentUser.id)
     .order('created_at', {ascending:false})
     .limit(30);
@@ -10615,15 +10629,15 @@ function renderNotifDropdown(notifs){
       const m = n.meta || {};
       const emo = (REACTIONS.find(r=>r.code===m.emoji)||{emoji:'❤️'}).emoji;
       const t = m.titre ? ' « '+escHtml(m.titre)+' »' : '';
-      const quoi = m.cible_type==='ajouts' ? (/^\d+ films$/.test(m.titre||'') ? 'à tes '+escHtml(m.titre)+' ajoutés' : 'à ton ajout'+t) : m.cible_type==='note' ? 'à ton avis sur'+t : m.cible_type==='deal' ? 'à ton bon plan'+t : 'à ton sondage'+t;
+      const quoi = m.cible_type==='ajouts' ? (/^\d+ films$/.test(m.titre||'') ? 'à tes '+escHtml(m.titre)+' ajoutés' : 'à ton ajout'+t) : m.cible_type==='note' ? 'à ton avis sur'+t : m.cible_type==='deal' ? 'à ton bon plan'+t : m.cible_type==='seance' ? 'à ta séance'+t : 'à ton sondage'+t;
       text = emo+' <b>'+lienMembre(n.from_user_id, from)+'</b> a réagi '+quoi;
     } else if(n.type==='commentaire'){
       // meta.auteur : je suis l'auteur de l'actualité ; sinon j'avais commenté avant lui
       const m = n.meta || {};
       const t = m.titre ? ' « '+escHtml(m.titre)+' »' : '';
       const plusieurs = m.cible_type==='ajouts' && /^\d+ films$/.test(m.titre||'');
-      const quoi = !m.auteur ? (m.cible_type==='flashback' ? 'le Flashback'+t : plusieurs ? 'un ajout de '+escHtml(m.titre) : m.cible_type==='ajouts' ? "l'ajout"+t : m.cible_type==='post' ? 'la publication'+t : m.cible_type==='deal' ? 'le bon plan'+t : 'le sondage'+t)
-        : plusieurs ? 'tes '+escHtml(m.titre)+' ajoutés' : m.cible_type==='ajouts' ? 'ton ajout'+t : m.cible_type==='post' ? 'ta publication'+t : m.cible_type==='deal' ? 'ton bon plan'+t : 'ton sondage'+t;
+      const quoi = !m.auteur ? (m.cible_type==='flashback' ? 'le Flashback'+t : plusieurs ? 'un ajout de '+escHtml(m.titre) : m.cible_type==='ajouts' ? "l'ajout"+t : m.cible_type==='post' ? 'la publication'+t : m.cible_type==='deal' ? 'le bon plan'+t : m.cible_type==='seance' ? 'la séance'+t : 'le sondage'+t)
+        : plusieurs ? 'tes '+escHtml(m.titre)+' ajoutés' : m.cible_type==='ajouts' ? 'ton ajout'+t : m.cible_type==='post' ? 'ta publication'+t : m.cible_type==='deal' ? 'ton bon plan'+t : m.cible_type==='seance' ? 'ta séance'+t : 'ton sondage'+t;
       text = '💬 <b>'+lienMembre(n.from_user_id, from)+'</b> a '+(m.auteur?'':'aussi ')+'commenté '+quoi;
     } else if(n.type==='bon_plan_web'){
       const m = n.meta || {};
@@ -10635,7 +10649,7 @@ function renderNotifDropdown(notifs){
     } else {
       text = '<b>'+lienMembre(n.from_user_id, from)+'</b> t\'a mentionné dans Le Mur';
     }
-    return '<div class="notif-item '+(n.seen?'':'unseen')+'" data-id="'+n.id+'" data-type="'+escHtml(n.type||'mention')+'" data-cid="'+escHtml(n.collection_id||'')+'">'
+    return '<div class="notif-item '+(n.seen?'':'unseen')+'" data-id="'+n.id+'" data-type="'+escHtml(n.type||'mention')+'">'
       +text
       +'<span class="notif-item-date">'+date+'</span>'
       +'</div>';
@@ -10647,39 +10661,98 @@ function renderNotifDropdown(notifs){
         const m = (notifsAffichees.find(n=>String(n.id)===String(el.dataset.id))||{}).meta || {};
         if(/^https:\/\/www\.dealabs\.com\//.test(m.lien||'')) window.open(safeUrl(m.lien), '_blank', 'noopener');
       }
-      handleNotifClick(el.dataset.id, el.dataset.type, el.dataset.cid);
+      handleNotifClick(el.dataset.id);
     });
   });
 }
 
-async function handleNotifClick(notifId, type, collectionId){
-  await sb.from('notifications').update({seen:true}).eq('id', notifId);
+async function handleNotifClick(notifId){
+  const n = notifsAffichees.find(x=>String(x.id)===String(notifId));
   document.getElementById('notifDropdown').classList.remove('open');
-  if(type==='new_deal' || type==='bon_plan_web'){
+  if(!n) return;
+  try{ await ouvrirNotif(n); }
+  finally{ loadNotifications(); }
+}
+
+// ── Une notification mène toujours à ce dont elle parle ──
+async function ouvrirNotif(n){
+  sb.from('notifications').update({seen:true}).eq('id', n.id).then(()=>{}, ()=>{});
+  const type = n.type || 'mention', m = n.meta || {};
+  if(type==='new_deal'){
+    // Seul le titre est gardé dans la notification : on retrouve le bon plan par titre + auteur
+    dealFocus = d => d.title===n.deal_title && d.user_id===n.from_user_id;
     showSection('sectionDeals');
-  } else if(type==='reaction'){
-    showSection('sectionAccueil');
-  } else if(type==='commentaire'){
-    // Ouvre le fil d'accueil sur la carte commentée, commentaires dépliés
-    const m = (notifsAffichees.find(n=>String(n.id)===String(notifId))||{}).meta || {};
-    // Publication du Mur : ouverte sur Le Mur, commentaires dépliés
-    if(m.cible_type==='post' && m.cible_id){
-      murEtat.ouverts.add(String(m.cible_id)); murEtat.focus = String(m.cible_id);
-      showSection('sectionForum');
-      loadNotifications();
-      return;
-    }
-    if(m.cible_type && m.cible_id){
-      accueilEtat.focus = m.cible_type+'|'+m.cible_id;
-      accueilEtat.ouverts.add(accueilEtat.focus);
-    }
-    showSection('sectionAccueil');
-  } else if(type==='wantlist_match'){
-    showSection('sectionWantlist'); // onglet MARKET
+  } else if(type==='bon_plan_web'){
+    showSection('sectionDeals');
+  } else if(type==='wantlist_match' || type==='note_comment'){
+    // La fiche du film : annonce et bouton Message, ou discussion
+    if(type==='wantlist_match') showSection('sectionWantlist');
+    const ouvert = n.collection_id && await ouvrirFilmDuFil(n.collection_id, type==='wantlist_match' ? n.from_user?.username : currentProfile?.username);
+    if(!ouvert) toast('Ce film n\'est plus disponible.', 'info');
+  } else if(type==='reaction' || type==='commentaire'){
+    const cible = m.cible_id ? String(m.cible_id) : await notifCibleReaction(n);
+    await ouvrirCibleNotif(m.cible_type, cible, type==='commentaire');
   } else {
-    showSection('sectionForum');
+    notifVersMur(n.post_id, false);
   }
-  loadNotifications();
+}
+// Anciennes notifications de réaction, sans identifiant : on retrouve la réaction elle-même
+// (enregistrée juste avant la notification), sinon mon avis par le titre du film
+async function notifCibleReaction(n){
+  const m = n.meta || {}, quand = new Date(n.created_at).getTime();
+  const {data:r} = await sb.from('reactions').select('cible_id').eq('user_id', n.from_user_id).eq('cible_type', m.cible_type||'').eq('emoji', m.emoji||'coeur')
+    .gte('created_at', new Date(quand-60000).toISOString()).lte('created_at', new Date(quand+5000).toISOString())
+    .order('created_at', {ascending:false}).limit(1);
+  if(r && r.length) return String(r[0].cible_id);
+  if(m.cible_type==='note' && m.titre){
+    const {data:f} = await sb.from('collection').select('id').eq('user_id', currentUser.id).eq('title', m.titre)
+      .not('public_note','is',null).neq('public_note','').limit(1);
+    if(f && f.length) return String(f[0].id);
+  }
+  return null;
+}
+async function ouvrirCibleNotif(type, cible, commentaires){
+  if(!cible){ showSection('sectionAccueil'); toast('Cette publication n\'est plus disponible.', 'info'); return; }
+  if(type==='post'){ notifVersMur(cible, commentaires); return; }
+  if(type==='seance'){ await ouvrirSeance(cible); return; }
+  if(type==='note'){ // un avis : la fiche du film, avec la critique et sa discussion
+    if(!await ouvrirFilmDuFil(cible, currentProfile?.username)) toast('Ce film n\'est plus dans la collection.', 'info');
+    return;
+  }
+  // Les autres ont leur carte dans le fil d'accueil (relu : le commentaire vient peut-être d'arriver)
+  const cle = type+'|'+cible;
+  if(commentaires) accueilEtat.ouverts.add(cle);
+  accueilChargeA = Date.now(); // showSection ne le recharge pas une seconde fois
+  showSection('sectionAccueil');
+  await loadAccueil();
+  const carte = [...document.querySelectorAll('#accueilFeed .feed-card, #accueilFlashback .feed-card')].find(el=>el.dataset.cle===cle);
+  if(carte){ notifMontrer(carte); return; }
+  // Carte sortie du fil (plus de 30 jours) : le contenu lui-même
+  if(type==='deal'){ dealFocus = d => String(d.id)===cible; showSection('sectionDeals'); }
+  else if(type==='sondage'){ showSection('sectionExtras'); showExtrasSection('extrasSondage'); window.scrollTo(0,0); }
+  else if(type==='ajouts' && await ouvrirAjoutsDuJour(cible)) return;
+  else toast('Cette publication n\'est plus dans le fil.', 'info');
+}
+function notifVersMur(postId, commentaires){
+  if(postId){
+    murEtat.focus = String(postId);
+    if(commentaires) murEtat.ouverts.add(murEtat.focus);
+  }
+  showSection('sectionForum');
+}
+// Amène un élément au milieu de l'écran et l'entoure un instant. Les blocs du dessus peuvent finir de
+// charger après coup et le décaler : on le recentre une fois, sauf si le membre a déjà bougé la page.
+function notifMontrer(el){
+  el.scrollIntoView({block:'center'});
+  el.classList.add('notif-cible');
+  setTimeout(()=>el.classList.remove('notif-cible'), 2700);
+  let bouge = false;
+  const stop = ()=>{ bouge = true; }, evts = ['wheel','touchstart','keydown','mousedown'];
+  evts.forEach(t=>window.addEventListener(t, stop, {passive:true, once:true}));
+  setTimeout(()=>{
+    evts.forEach(t=>window.removeEventListener(t, stop));
+    if(!bouge && el.isConnected) el.scrollIntoView({block:'center'});
+  }, 1200);
 }
 
 // Ouvrir la cloche vaut lecture : la bulle disparaît tout de suite. Les nouvelles restent
@@ -10780,7 +10853,8 @@ async function renderPosts(posts){
   if(murEtat.focus){
     const zone = murZone(murEtat.focus);
     murEtat.focus = null;
-    if(zone) setTimeout(() => zone.closest('.post-card').scrollIntoView({behavior:'smooth', block:'center'}), 50);
+    if(zone) setTimeout(() => notifMontrer(zone.closest('.post-card')), 50);
+    else toast('Cette publication n\'est plus affichée sur Le Mur.', 'info');
   }
 }
 
@@ -12367,7 +12441,7 @@ const REACTIONS = [
 // Les cartes « note » ont déjà leur discussion sur la fiche du film (film_note_comments).
 const COMMENTABLES = ['ajouts','post','deal','sondage','flashback','seance'];
 // ouverts : cartes dont la zone de commentaire est dépliée ; brouillons : texte en cours de saisie par carte
-let accueilEtat = {reactions:[], profils:new Map(), items:[], commentaires:[], commentairesOk:false, ouverts:new Set(), brouillons:new Map(), focus:null};
+let accueilEtat = {reactions:[], profils:new Map(), items:[], commentaires:[], commentairesOk:false, ouverts:new Set(), brouillons:new Map()};
 function cleItem(item){ return item.type+'|'+item.cible; }
 function commentairesDe(item){ return accueilEtat.commentaires.filter(c=>c.cible_type===item.type && c.cible_id===String(item.cible) && !estBloque(c.user_id)); }
 // Titre court d'une carte, pour les notifications
@@ -12790,12 +12864,6 @@ function renderAccueil(){
   document.getElementById('accueilFlashback').innerHTML = iFb>=0 ? cartes[iFb] : vedetteJourHtml; // autres jours : rendez-vous du jour
   const reste = cartes.filter((c,i)=>i!==iFb);
   feed.innerHTML = reste.length ? reste.join('') : '<div class="activity-empty">Rien de neuf ces 30 derniers jours.<br>Ajoute un film, donne ton avis ou publie sur Le Mur pour lancer la discussion !</div>';
-  // Carte à montrer après un clic sur une notification de commentaire
-  if(accueilEtat.focus){
-    const carte = [...document.querySelectorAll('#accueilFeed .feed-card, #accueilFlashback .feed-card')].find(el=>el.dataset.cle===accueilEtat.focus);
-    accueilEtat.focus = null;
-    if(carte) carte.scrollIntoView({block:'center'});
-  }
 }
 
 // Clics dans le fil (un seul écouteur pour toutes les cartes)
@@ -12858,9 +12926,10 @@ document.addEventListener('click', async e=>{
   const film = e.target.closest('[data-film]');
   if(film) ouvrirFilmDuFil(film.dataset.film);
 });
-async function ouvrirFilmDuFil(id){
+async function ouvrirFilmDuFil(id, pseudo){
   const {data:r} = await sb.from('collection').select('*').eq('id', id).maybeSingle();
-  if(r) openMemberFilm(fromRow(r), r.user_id, accueilEtat.profils.get(r.user_id)?.username||'Membre', null);
+  if(r) openMemberFilm(fromRow(r), r.user_id, accueilEtat.profils.get(r.user_id)?.username||pseudo||'Membre', null);
+  return !!r;
 }
 
 // ── Tous les films d'un ajout groupé (« a ajouté 23 films »), dans une fenêtre, sans quitter le fil ──
@@ -12868,7 +12937,20 @@ let ajoutsOuvert = null;
 function ouvrirAjouts(cle){
   // Sert aussi aux avis groupés (« a donné son avis sur 40 films ») : clic sur un film = sa fiche, avec la critique
   const item = accueilEtat.items.find(i=>(i.type==='ajouts' || i.type==='avis') && i.cible===cle);
-  if(!item) return;
+  if(item) ouvrirAjoutsItem(item);
+}
+// Ajout sorti du fil d'accueil (notification ancienne) : relu en base. cle = « idMembre_AAAA-MM-JJ »
+async function ouvrirAjoutsDuJour(cle){
+  const r = /^([0-9a-f-]{36})_(\d{4})-(\d{2})-(\d{2})$/i.exec(cle);
+  if(!r) return false;
+  const debut = new Date(+r[2], +r[3]-1, +r[4]), fin = new Date(+r[2], +r[3]-1, +r[4]+1);
+  const {data:films} = await sb.from('collection').select('id,title,poster_url,for_sale,for_trade,created_at').eq('user_id', r[1])
+    .gte('created_at', debut.toISOString()).lt('created_at', fin.toISOString()).order('created_at', {ascending:false});
+  if(!films || !films.length) return false;
+  ouvrirAjoutsItem({type:'ajouts', cible:cle, uid:r[1], username:accueilEtat.profils.get(r[1])?.username, date:films[0].created_at, data:{films}});
+  return true;
+}
+function ouvrirAjoutsItem(item){
   ajoutsOuvert = item;
   const n = item.data.films.length;
   const quand = new Date(item.date).toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long'});
@@ -13026,7 +13108,7 @@ async function basculerReaction(type, cible, code){
   // Prévenir l'auteur (sauf si c'est moi)
   if(item && item.uid && item.uid!==currentUser.id){
     const titre = titreItem(item);
-    const {error:nErr} = await sb.from('notifications').insert({user_id:item.uid, from_user_id:currentUser.id, type:'reaction', meta:{emoji:code, cible_type:type, titre}});
+    const {error:nErr} = await sb.from('notifications').insert({user_id:item.uid, from_user_id:currentUser.id, type:'reaction', meta:{emoji:code, cible_type:type, cible_id:String(cible), titre}});
     if(nErr) console.warn('Notification de réaction non envoyée :', nErr.message);
   }
 }
@@ -17366,6 +17448,7 @@ sb.auth.onAuthStateChange((_,session)=>{ currentUserId=session?.user?.id||null; 
 const fmtDeal={VHS:'VHS',DVD:'DVD',BLURAY:'Blu-ray',BLURAY4K:'Blu-ray 4K'};
 
 let _dealsCache=[];
+let dealFocus=null; // bon plan à montrer après un clic sur une notification : fonction (bon plan) => vrai / faux
 // Filtre de la section Bons Plans : tous / de la commu / du web
 document.querySelectorAll('.deals-filtre').forEach(b=>b.addEventListener('click',()=>{
   document.querySelectorAll('.deals-filtre').forEach(x=>x.classList.toggle('actif',x===b));
@@ -17439,7 +17522,8 @@ function bonsPlansWantlistDabord(plans){
   return [...plans.filter(p=>p._wantlist), ...plans.filter(p=>!p._wantlist)];
 }
 async function loadDeals(){
-  chargerBonsPlansWeb();
+  const web=chargerBonsPlansWeb();
+  const focus=dealFocus; dealFocus=null;
   const list=document.getElementById('dealsList');
   list.innerHTML=squelette('bloc', 4);
   const {data:deals,error}=await sb.from('deals').select('*').order('votes_hot',{ascending:false}).order('created_at',{ascending:false});
@@ -17462,7 +17546,7 @@ async function loadDeals(){
     const pct=d.price_normal&&d.price_deal?Math.round((1-d.price_deal/d.price_normal)*100):null;
     const myV=myVotes[d.id]||null;
     const steelStr=d.is_steelbook?'<span style="font-family:Inter,monospace;font-size:11px;font-weight:700;padding:2px 6px;border-radius:2px;background:linear-gradient(90deg,#ff2e88,#2ee6ff);color:#0d0d14;">STEELBOOK®</span>':'';
-    return `<div style="background:var(--card);border:1px solid ${dead?'#2a2a2a':'var(--card-border)'};border-radius:10px;overflow:hidden;display:flex;flex-direction:column;opacity:${dead?'0.45':'1'};transition:opacity .2s;">
+    return `<div data-deal="${escHtml(String(d.id))}" style="background:var(--card);border:1px solid ${dead?'#2a2a2a':'var(--card-border)'};border-radius:10px;overflow:hidden;display:flex;flex-direction:column;opacity:${dead?'0.45':'1'};transition:opacity .2s;">
       <div style="display:flex;gap:14px;padding:14px;">
         <div style="flex-shrink:0;position:relative;">
           ${d.poster_url
@@ -17496,6 +17580,13 @@ async function loadDeals(){
       <div style="padding:5px 14px 9px;font-family:Inter,monospace;font-size:11px;color:var(--muted);">Signalé par <strong style="color:var(--text);">${lienMembre(d.user_id, d.username||'anonyme')}</strong> · ${ageStr}${dead?' · 💀 <span style="color:#ff8080;">Deal expiré / introuvable</span>':''}</div>
     </div>`;
   }).join('');
+  const cible=focus&&deals.find(focus);
+  if(cible){
+    // Les bons plans du web s'affichent au-dessus : on les attend un peu avant de se placer
+    await Promise.race([Promise.resolve(web).catch(()=>{}), new Promise(r=>setTimeout(r,2500))]);
+    const carte=[...list.querySelectorAll('[data-deal]')].find(el=>el.dataset.deal===String(cible.id));
+    if(carte) notifMontrer(carte);
+  }
 }
 
 async function voteDeal(dealId, vote){
