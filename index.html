@@ -5977,7 +5977,13 @@ document.getElementById('logoAccueil').addEventListener('click', e=>{
     const r=cible.getBoundingClientRect();
     const barre=cible.offsetWidth-cible.clientWidth; // largeur de la barre de défilement
     btn.style.right=Math.max(8, window.innerWidth-r.right+barre+8)+'px';
-    btn.style.bottom=Math.max(12, window.innerHeight-Math.min(r.bottom, window.innerHeight)+12)+'px';
+    let bas=Math.max(12, window.innerHeight-Math.min(r.bottom, window.innerHeight)+12);
+    // Jamais par-dessus les boutons du bas de la fenêtre (Fermer…) : la flèche passe au-dessus d'eux
+    (cible.closest('.modal')||cible).querySelectorAll('.modal-actions').forEach(a=>{
+      const ra=a.getBoundingClientRect();
+      if(ra.height && ra.top<window.innerHeight-bas && ra.bottom>window.innerHeight-bas-btn.offsetHeight) bas=window.innerHeight-ra.top+10;
+    });
+    btn.style.bottom=bas+'px';
   };
   const majBouton=()=>{
     const montrer=!!cible && visible(cible) && hauteur(cible)>400;
