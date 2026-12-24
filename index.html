@@ -10632,7 +10632,7 @@ function renderNotifDropdown(notifs){
       const m = n.meta || {};
       const emo = (REACTIONS.find(r=>r.code===m.emoji)||{emoji:'❤️'}).emoji;
       const t = m.titre ? ' « '+escHtml(m.titre)+' »' : '';
-      const quoi = m.cible_type==='ajouts' ? (/^\d+ films$/.test(m.titre||'') ? 'à tes '+escHtml(m.titre)+' ajoutés' : 'à ton ajout'+t) : m.cible_type==='note' ? 'à ton avis sur'+t : m.cible_type==='deal' ? 'à ton bon plan'+t : m.cible_type==='seance' ? 'à ta séance'+t : 'à ton sondage'+t;
+      const quoi = m.cible_type==='ajouts' ? (/^\d+ films$/.test(m.titre||'') ? 'à tes '+escHtml(m.titre)+' ajoutés' : 'à ton ajout'+t) : m.cible_type==='note' ? (AVIS_GROUPES.test(m.titre||'') ? 'à tes avis sur '+escHtml(m.titre) : 'à ton avis sur'+t) : m.cible_type==='deal' ? 'à ton bon plan'+t : m.cible_type==='seance' ? 'à ta séance'+t : 'à ton sondage'+t;
       text = emo+' <b>'+lienMembre(n.from_user_id, from)+'</b> a réagi '+quoi;
     } else if(n.type==='commentaire'){
       // meta.auteur : je suis l'auteur de l'actualité ; sinon j'avais commenté avant lui
@@ -10694,25 +10694,49 @@ async function ouvrirNotif(n){
     if(!ouvert) toast('Ce film n\'est plus disponible.', 'info');
   } else if(type==='reaction' || type==='commentaire'){
     const cible = m.cible_id ? String(m.cible_id) : await notifCibleReaction(n);
+    if(m.cible_type==='note' && cible && AVIS_GROUPES.test(m.titre||'') && await ouvrirAvisGroupes(cible, m.films)) return;
     await ouvrirCibleNotif(m.cible_type, cible, type==='commentaire');
   } else {
     notifVersMur(n.post_id, false);
   }
 }
-// Anciennes notifications de réaction, sans identifiant : on retrouve la réaction elle-même
-// (enregistrée juste avant la notification), sinon mon avis par le titre du film
+// Anciennes notifications de réaction, sans identifiant : on retrouve la réaction elle-même, enregistrée
+// juste avant la notification. Un membre peut réagir à plusieurs avis coup sur coup : pour un avis,
+// le titre du film gardé dans la notification départage.
 async function notifCibleReaction(n){
   const m = n.meta || {}, quand = new Date(n.created_at).getTime();
   const {data:r} = await sb.from('reactions').select('cible_id').eq('user_id', n.from_user_id).eq('cible_type', m.cible_type||'').eq('emoji', m.emoji||'coeur')
-    .gte('created_at', new Date(quand-60000).toISOString()).lte('created_at', new Date(quand+5000).toISOString())
-    .order('created_at', {ascending:false}).limit(1);
-  if(r && r.length) return String(r[0].cible_id);
-  if(m.cible_type==='note' && m.titre){
-    const {data:f} = await sb.from('collection').select('id').eq('user_id', currentUser.id).eq('title', m.titre)
-      .not('public_note','is',null).neq('public_note','').limit(1);
-    if(f && f.length) return String(f[0].id);
+    .gte('created_at', new Date(quand-60000).toISOString()).lte('created_at', n.created_at)
+    .order('created_at', {ascending:false}).limit(30);
+  const ids = (r||[]).map(x=>String(x.cible_id));
+  if(m.cible_type==='note' && m.titre && !AVIS_GROUPES.test(m.titre)){
+    const {data:f} = await sb.from('collection').select('id,public_note').eq('user_id', currentUser.id).eq('title', m.titre);
+    const films = f || [];
+    const bon = ids.find(id=>films.some(x=>String(x.id)===id));
+    if(bon) return bon;
+    const film = films.find(x=>x.public_note) || films[0];
+    if(film) return String(film.id);
   }
-  return null;
+  return ids[0] || null;
+}
+// Cœur posé sur une carte « a donné son avis sur N films » : on ouvre la liste de ces avis.
+// Notification sans la liste (meta.films) : mes avis du même jour que l'avis qui a reçu le cœur.
+const AVIS_GROUPES = /^\d+ films$/;
+async function ouvrirAvisGroupes(cible, ids){
+  const avis = ()=>sb.from('collection').select('id,title,poster_url,for_sale,for_trade,updated_at').eq('user_id', currentUser.id)
+    .not('public_note','is',null).neq('public_note','');
+  let films;
+  if(Array.isArray(ids) && ids.length) ({data:films} = await avis().in('id', ids).order('updated_at', {ascending:false}));
+  else {
+    const {data:f} = await sb.from('collection').select('updated_at').eq('id', cible).maybeSingle();
+    if(!f || !f.updated_at) return false;
+    const j = new Date(f.updated_at);
+    const debut = new Date(j.getFullYear(), j.getMonth(), j.getDate()), fin = new Date(j.getFullYear(), j.getMonth(), j.getDate()+1);
+    ({data:films} = await avis().gte('updated_at', debut.toISOString()).lt('updated_at', fin.toISOString()).order('updated_at', {ascending:false}));
+  }
+  if(!films || films.length < 2) return false;
+  ouvrirAjoutsItem({type:'avis', cible:'', uid:currentUser.id, username:currentProfile?.username, date:films[0].updated_at, data:{films}});
+  return true;
 }
 async function ouvrirCibleNotif(type, cible, commentaires){
   if(!cible){ showSection('sectionAccueil'); toast('Cette publication n\'est plus disponible.', 'info'); return; }
@@ -13111,7 +13135,8 @@ async function basculerReaction(type, cible, code){
   // Prévenir l'auteur (sauf si c'est moi)
   if(item && item.uid && item.uid!==currentUser.id){
     const titre = titreItem(item);
-    const {error:nErr} = await sb.from('notifications').insert({user_id:item.uid, from_user_id:currentUser.id, type:'reaction', meta:{emoji:code, cible_type:type, cible_id:String(cible), titre}});
+    const {error:nErr} = await sb.from('notifications').insert({user_id:item.uid, from_user_id:currentUser.id, type:'reaction', meta:{emoji:code, cible_type:type, cible_id:String(cible), titre,
+      ...(item.type==='avis' ? {films:item.data.films.slice(0,100).map(f=>f.id)} : {})}});
     if(nErr) console.warn('Notification de réaction non envoyée :', nErr.message);
   }
 }
