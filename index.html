@@ -2915,8 +2915,8 @@ try{
   .grid.taille-etagere .tape::after{content:'';position:absolute;left:-2px;right:-2px;bottom:-14px;height:14px;background:linear-gradient(180deg,#3a2c22,#21180f);box-shadow:0 4px 8px rgba(0,0,0,.55);pointer-events:none;}
   .grid.taille-etagere .tape:hover::after{transform:translateY(10px);}
   .grid.taille-etagere .poster-wrap{position:absolute;inset:0;aspect-ratio:auto;height:100%;border-radius:inherit;overflow:hidden;}
-  .grid.taille-etagere .poster-wrap img{width:100%;height:100%;object-fit:cover;filter:brightness(.68) saturate(1.2);}
-  .grid.taille-etagere .poster-wrap::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.55),rgba(0,0,0,.15) 45%,rgba(0,0,0,.55));pointer-events:none;}
+  .grid.taille-etagere .poster-wrap img{width:100%;height:100%;object-fit:cover;filter:brightness(.92) saturate(1.1);}
+  .grid.taille-etagere .poster-wrap::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.4),transparent 30%,transparent 70%,rgba(0,0,0,.4));pointer-events:none;}
   .grid.taille-etagere .poster-placeholder{font-size:0;position:absolute;inset:0;height:auto;aspect-ratio:auto;padding:0;background:linear-gradient(90deg,hsl(var(--teinte,240) 30% 14%),hsl(var(--teinte,240) 38% 24%) 50%,hsl(var(--teinte,240) 30% 14%));}
   .grid.taille-etagere .fmt-banner{height:32px;font-size:0;gap:0;}
   .grid.taille-etagere .fmt-banner svg{width:20px;height:20px;}
@@ -2929,7 +2929,7 @@ try{
   .grid.taille-etagere .tape-year,.grid.taille-etagere .tape-note-flag,.grid.taille-etagere .tape-bottom,.grid.taille-etagere .photo-badge,
   .grid.taille-etagere .tape.steelbook .poster-wrap::before,.grid.taille-etagere .tape.steelbook .poster-wrap::after{display:none;}
   .grid.taille-etagere .tape.steelbook{background:linear-gradient(90deg,#8d939c,#d9dde3 45%,#7c828b);}
-  .grid.taille-etagere .tape.steelbook .poster-wrap img{opacity:.55;mix-blend-mode:multiply;}
+  .grid.taille-etagere .tape.steelbook .poster-wrap img{opacity:.85;mix-blend-mode:multiply;}
   .grid.taille-etagere .select-mark{top:auto;bottom:6px;left:50%;transform:translateX(-50%);width:20px;height:20px;font-size:14px;}
   .grid.taille-etagere .tape.selected{outline:2px solid var(--cyan);outline-offset:1px;}
   .grid.taille-etagere .tape.vient-arrive{animation:trancheArrive .6s cubic-bezier(.2,.9,.3,1.25);}
@@ -2945,6 +2945,28 @@ try{
     .grid.taille-etagere .tape.titre-long:not([data-format="LASERDISC"]) .tape-title{font-size:14px;}
   }
   @media(hover:none){.grid.taille-etagere .tape:hover{transform:none;}.grid.taille-etagere .tape:hover::after{transform:none;}}
+  /* L'affiche suffit à reconnaître le film : le titre n'est écrit que sur les tranches sans affiche */
+  .grid.taille-etagere .tape:has(.poster-wrap img) .tape-info{display:none;}
+  /* Un film sort de l'étagère (etagereSortir) : boîtier en 3D, dessiné à sa taille finale, qui part de la tranche et se tourne de face */
+  .sortie-3d{position:fixed;inset:0;z-index:100001;overflow:hidden;cursor:pointer;}
+  .grid.taille-etagere .tape.sorti{visibility:hidden;}
+  .grid.taille-etagere .tape.sorti::after{visibility:visible;transform:none;}
+  .sortie-3d.finie{pointer-events:none;}
+  .sortie-3d .s3-fond{position:absolute;inset:0;background:rgba(5,5,10,.88);}
+  .sortie-3d .s3-boite{position:absolute;left:0;top:0;transform-style:preserve-3d;will-change:transform;}
+  .sortie-3d .s3-face{position:absolute;overflow:hidden;background:#15151c;backface-visibility:hidden;}
+  .sortie-3d .s3-face img{width:100%;height:100%;object-fit:cover;display:block;}
+  .sortie-3d .s3-devant::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,rgba(255,255,255,.2),transparent 9%,transparent 55%,rgba(255,255,255,.1) 72%,transparent 86%);}
+  .sortie-3d .s3-tranche img{filter:brightness(.92) saturate(1.1);}
+  .sortie-3d .s3-tranche::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.4),transparent 30%,transparent 70%,rgba(0,0,0,.4));}
+  .sortie-3d .s3-sans{background:linear-gradient(90deg,hsl(var(--teinte,240) 30% 14%),hsl(var(--teinte,240) 38% 24%) 50%,hsl(var(--teinte,240) 30% 14%));}
+  .sortie-3d .s3-sans span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;color:#f2f2f6;font-weight:600;font-size:26px;line-height:1.2;overflow-wrap:anywhere;}
+  .sortie-3d .s3-tranche.s3-sans span{writing-mode:vertical-rl;transform:rotate(180deg);padding:0;white-space:nowrap;}
+  .sortie-3d .s3-devant .fmt-banner{height:26px;font-size:13px;}
+  .sortie-3d .s3-devant .fmt-banner svg{width:15px;height:15px;}
+  .sortie-3d .s3-tranche .fmt-banner{height:calc(32px * var(--agr,1));font-size:0;gap:0;}
+  .sortie-3d .s3-tranche .fmt-banner svg{width:calc(20px * var(--agr,1));height:calc(20px * var(--agr,1));}
+  .sortie-3d .s3-boite[data-format="LASERDISC"] .s3-tranche .fmt-banner svg{display:none;}
   /* Objectifs de Mes Stats */
   .objectifs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:10px;margin-bottom:6px;}
   .objectif{background:#1a1a23;border:1px solid var(--card-border);border-radius:12px;padding:13px 14px 12px;display:flex;flex-direction:column;gap:7px;}
@@ -12143,6 +12165,79 @@ function trierParNoteTmdb(groups, sens){
   });
 }
 
+// ── VUE ÉTAGÈRE : LE FILM SORT DU RAYON ──
+// Au clic sur une tranche, un boîtier en 3D posé exactement sur elle avance, vient au centre en se tournant de face,
+// puis `ensuite` (ouvrir la fiche) est appelé. Un clic ou une touche pendant l'animation passe directement à la fiche.
+const SORTIE_DUREE = 1150;
+let sortieEnCours = false;
+function etagereSortir(el, it, ensuite){
+  if(sortieEnCours) return;
+  if(!el.animate || matchMedia('(prefers-reduced-motion: reduce)').matches){ ensuite(); return; }
+  const r = el.getBoundingClientRect();
+  if(!r.width || !r.height){ ensuite(); return; }
+  sortieEnCours = true;
+  const vw = document.documentElement.clientWidth, vh = window.innerHeight;
+  // Boîtier : proportions de l'affiche, profondeur = largeur de la tranche
+  const imgT = el.querySelector('.poster-wrap img');
+  const image = imgT && imgT.naturalWidth ? imgT : null;
+  const ratio = image ? Math.min(1.1, Math.max(.55, image.naturalWidth / image.naturalHeight)) : 2 / 3;
+  const H = Math.min(vh * .7, 560, vw * .72 / ratio), W = H * ratio;
+  const e = r.height / H, P = r.width / e;
+  const couche = document.createElement('div');
+  couche.className = 'sortie-3d';
+  couche.setAttribute('aria-hidden', 'true');
+  const bande = fmtBannerHtml(it.format);
+  const dessin = image ? '<img src="' + escHtml(imgT.src) + '" alt="">' : '<span>' + escHtml(it.title) + '</span>';
+  const sans = image ? '' : ' s3-sans';
+  const cote = it.isSteelbook ? '#b4bac2' : '#0c0c11';
+  const face = (cls, l, h, tr, html, fond) => '<div class="s3-face ' + cls + '" style="width:' + l + 'px;height:' + h + 'px;left:' + (W - l) / 2 + 'px;top:' + (H - h) / 2 + 'px;transform:' + tr + ';' + (fond ? 'background:' + fond + ';' : '') + '">' + html + '</div>';
+  couche.innerHTML = '<div class="s3-fond"></div><div class="s3-boite" style="width:' + W + 'px;height:' + H + 'px;--agr:' + 1 / e + ';--teinte:' + teinteDuTitre(it.title) + '">'
+    + face('s3-devant' + sans, W, H, 'translateZ(' + P / 2 + 'px)', bande + dessin)
+    + face('s3-tranche' + sans, P, H, 'rotateY(-90deg) translateZ(' + W / 2 + 'px)', bande + dessin)
+    + face('', P, H, 'rotateY(90deg) translateZ(' + W / 2 + 'px)', '', cote)
+    + face('', W, P, 'rotateX(90deg) translateZ(' + H / 2 + 'px)', '', cote)
+    + face('', W, P, 'rotateX(-90deg) translateZ(' + H / 2 + 'px)', '', cote)
+    + '</div>';
+  const boite = couche.querySelector('.s3-boite');
+  boite.dataset.format = it.format || '';
+  document.body.appendChild(couche);
+  el.classList.add('sorti'); // le trou laissé dans le rayon
+
+  const x0 = r.left + r.width / 2 - W / 2, y0 = r.top + r.height / 2 - H / 2;
+  const x1 = (vw - W) / 2, y1 = (vh - H) / 2;
+  // perspective() dans la transformation : le point de fuite suit le boîtier, on ne voit donc que sa tranche au départ
+  const pose = (x, y, z, s, ry) => 'translate(' + x + 'px,' + y + 'px) perspective(1500px) translateZ(' + z + 'px) scale3d(' + s + ',' + s + ',' + s + ') rotateY(' + ry + 'deg)';
+  boite.animate([
+    {transform: pose(x0, y0, -W / 2 * e, e, 90), easing: 'cubic-bezier(.3,0,.3,1)'},
+    {transform: pose(x0 + (x1 - x0) * .06, y0 + (y1 - y0) * .06 - 6, W / 2 * e, e, 74), offset: .3, easing: 'cubic-bezier(.4,0,.15,1)'},
+    {transform: pose(x1, y1, -P / 2, 1, 0), offset: .86},
+    {transform: pose(x1, y1, -P / 2, 1, 0)}
+  ], {duration: SORTIE_DUREE, fill: 'both'});
+  couche.querySelector('.s3-fond').animate([{opacity: 0}, {opacity: 1}], {duration: SORTIE_DUREE * .7, fill: 'both', easing: 'ease-in'});
+
+  let fini = false;
+  const finir = () => {
+    if(fini) return;
+    fini = true;
+    clearTimeout(minuteur);
+    document.removeEventListener('keydown', touche, true);
+    sortieEnCours = false;
+    el.classList.remove('sorti');
+    couche.classList.add('finie');
+    // Rayon quitté entre-temps (bouton retour, déconnexion) : pas de fiche
+    const encoreLa = currentUser && document.getElementById('sectionRayon').classList.contains('active');
+    try{ if(encoreLa) ensuite(); }
+    finally{
+      couche.animate([{opacity: 1}, {opacity: 0}], {duration: 260, fill: 'both', easing: 'ease-out'});
+      setTimeout(() => couche.remove(), 280);
+    }
+  };
+  const touche = ev => { ev.preventDefault(); ev.stopPropagation(); finir(); };
+  const minuteur = setTimeout(finir, SORTIE_DUREE);
+  document.addEventListener('keydown', touche, true);
+  couche.addEventListener('click', ev => { ev.stopPropagation(); finir(); });
+}
+
 function render(){
   const search=document.getElementById('searchBox').value.toLowerCase();
   fmtFiltreMaj(document.getElementById('filterFormat'), collection);
@@ -12278,7 +12373,7 @@ function render(){
           for(let i=from;i<=to;i++) selectedKeys.add(keys[i]);
           updateSelectionBar(); render();
         } else { toggleSelection(key); }
-      } else { openEdit(key); }
+      } else { if(grid.classList.contains('taille-etagere')&&lastGroups.get(key)) etagereSortir(el, lastGroups.get(key)[0], ()=>openEdit(key)); else openEdit(key); }
     });
   });
 }
@@ -21347,7 +21442,7 @@ const AIDE_FICHES = [
       `Tape dans la <b>barre de recherche</b> du rayon : un titre, un acteur, un réalisateur ou un genre.`,
       `Les menus à côté filtrent par <b>format</b>, par films vus / à voir, ou par critère (à l'échange, prêtés, sans prix, séries…).`,
       `Le menu de tri range par date d'ajout, ordre alphabétique, prix, ⭐ ta note ou ★ la note TMDB.`,
-      `Les 5 petits boutons au-dessus du rayon changent l'affichage : grande, moyenne, petite, liste ou <b>étagère</b> (les tranches des boîtiers rangées sur des planches, épaisseur et couleur selon le format).`
+      `Les 5 petits boutons au-dessus du rayon changent l'affichage : grande, moyenne, petite, liste ou <b>étagère</b> (les tranches des boîtiers rangées sur des planches, épaisseur selon le format ; clique sur une tranche : le boîtier sort du rayon, puis sa fiche s'ouvre).`
     ],
     astuces: ['Menu « • • • » → « Sélectionner plusieurs » pour agir sur plusieurs films à la fois.'],
     action: {label: '🎞️ Aller à mon rayon', fn: aideAller('sectionRayon')}},
