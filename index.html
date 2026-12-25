@@ -267,6 +267,8 @@ try{
   .fmt-banner.b-BLURAY{background:#0d6fd6;color:#fff;}
   .fmt-banner.b-BLURAY4K{background:#0a0a0a;color:#e2b13c;border-bottom:1px solid #b8860b;}
   .fmt-banner.b-LASERDISC{background:linear-gradient(180deg,#d9b968,#a9843a);color:#1a1206;}
+  /* Formats rares et formats écrits par le membre : même étiquette ardoise pour tous */
+  .fmt-banner.b-autre{background:#2b2e3b;color:#eef0f7;border-bottom:1px solid #4a4e60;padding:0 4px;overflow:hidden;white-space:nowrap;}
   .photo-badge{position:absolute;bottom:8px;right:8px;background:rgba(13,13,20,0.85);border:1px solid var(--cyan);color:var(--cyan);font-size:11px;font-family:'Inter',monospace;padding:2px 6px;border-radius:2px;}
   .dup-badge{position:absolute;top:8px;right:8px;z-index:3;width:22px;height:22px;border-radius:50%;background:var(--pink);color:#1a0410;font-family:'Inter',monospace;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;}
   .tape.selectable{cursor:pointer;}
@@ -4599,6 +4601,7 @@ try{
                 <option value="BLURAY">Blu-ray</option><option value="BLURAY4K">Blu-ray 4K</option>
                 <option value="LASERDISC">Laser Disc</option>
               </select>
+              <input type="text" id="inputFormatAutre" maxlength="20" placeholder="Nom du format" aria-label="Nom du format" autocomplete="off" style="display:none;margin-top:6px;width:100%;">
             </div>
             <div class="field fiche-annee"><label>Année</label><input type="text" id="inputYear" placeholder="1995" inputmode="numeric"></div>
           </div>
@@ -5271,13 +5274,79 @@ let selectionMode=false, selectedKeys=new Set(), lastGroups=new Map(), lastRende
 function uid(){ return crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&0x3|0x8)).toString(16);}); }
 function groupKeyOf(t){ return t; } // titre gardé pour compat, mais on groupe par id maintenant
 function fmtLabel(f){ return {VHS:'VHS',DVD:'DVD',BLURAY:'Blu-ray',BLURAY4K:'Blu-ray 4K',LASERDISC:'Laser Disc'}[f]||f; }
+// ── Formats ──
+// Les 5 formats courants ont un code (VHS, BLURAY4K…). Les formats rares et ceux que le membre écrit lui-même
+// (« Autre… ») sont enregistrés tels quels, en clair, dans la colonne format : toujours les passer par escHtml().
+const FORMATS_COURANTS = ['VHS','DVD','BLURAY','BLURAY4K','LASERDISC'];
+const FORMATS_RARES = {
+  'Disques rares': ['HD DVD','Blu-ray 3D','VCD','SVCD','UMD','CED'],
+  'Cassettes rares': ['Betamax','Video 2000','Video 8 / Hi8','D-VHS'],
+  'Pellicule': ['Super 8','8 mm','16 mm','35 mm']
+};
+const FORMATS_ALIAS = {k7:'VHS', k7vhs:'VHS', cassettevhs:'VHS', br:'BLURAY', bd:'BLURAY', '4k':'BLURAY4K', uhd:'BLURAY4K', '4kuhd':'BLURAY4K', ultrahd:'BLURAY4K', ld:'LASERDISC',
+  bluray3d:'Blu-ray 3D', br3d:'Blu-ray 3D', bd3d:'Blu-ray 3D', '3dbluray':'Blu-ray 3D', videocd:'VCD', supervcd:'SVCD', supervideocd:'SVCD', psp:'UMD', umdpsp:'UMD',
+  beta:'Betamax', v2000:'Video 2000', video8:'Video 8 / Hi8', hi8:'Video 8 / Hi8', super8mm:'Super 8', s8:'Super 8'};
+const fmtCle = s => String(s||'').toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'');
+// « hd-dvd », « HDDVD »… → « HD DVD » ; null si ce n'est pas un format connu
+function fmtConnu(texte){
+  const cle = fmtCle(texte);
+  if(!cle) return null;
+  return FORMATS_COURANTS.find(f => fmtCle(f)===cle || fmtCle(fmtLabel(f))===cle)
+    || Object.values(FORMATS_RARES).flat().find(f => fmtCle(f)===cle)
+    || (Object.prototype.hasOwnProperty.call(FORMATS_ALIAS, cle) ? FORMATS_ALIAS[cle] : null);
+}
+function fmtNettoyer(texte){ return fmtConnu(texte) || String(texte||'').replace(/\s+/g,' ').trim().slice(0,20); }
+// Le rayon est réservé aux supports physiques : pas de fichier ni d'achat en ligne
+function fmtNumerique(texte){ return /numerique|demateri|streaming|fichier|^demat$|^digital|^vod$|^mkv$|^mp4$|^avi$/.test(fmtCle(texte)); }
+function fmtRaresHtml(){
+  return Object.entries(FORMATS_RARES).map(([g,l]) => '<optgroup label="'+g+'">'+l.map(f => '<option value="'+f+'">'+f+'</option>').join('')+'</optgroup>').join('');
+}
+// Formats hors des 5 courants présents dans une liste de films, les plus nombreux d'abord
+function fmtAutresDe(items){
+  const nb = new Map();
+  items.forEach(i => { if(i.format && !FORMATS_COURANTS.includes(i.format)) nb.set(i.format, (nb.get(i.format)||0)+1); });
+  return [...nb].sort((a,b) => b[1]-a[1] || a[0].localeCompare(b[0])).map(x => x[0]);
+}
+// Filtres « Tous formats » : on y ajoute les autres formats, seulement ceux qui sont dans ce rayon
+function fmtFiltreMaj(sel, items){
+  const autres = fmtAutresDe(items), cle = JSON.stringify(autres);
+  if((sel.dataset.autres||'[]')===cle) return;
+  const garde = sel.value;
+  sel.querySelector('optgroup')?.remove();
+  if(autres.length) sel.insertAdjacentHTML('beforeend', '<optgroup label="Autres formats">'+autres.map(f => '<option value="'+escHtml(f)+'">'+escHtml(f)+'</option>').join('')+'</optgroup>');
+  sel.dataset.autres = cle;
+  sel.value = garde;
+  if(sel.selectedIndex<0) sel.value = '';
+}
+// Choisit f dans une liste, en l'ajoutant s'il n'y est pas (format écrit à la main)
+function fmtChoisirDans(sel, f){
+  sel.querySelector('option[data-perso]')?.remove();
+  sel.value = f||'';
+  if(f && sel.selectedIndex<0){ const o = new Option(f, f); o.dataset.perso = '1'; sel.add(o); sel.value = f; }
+}
+// Champ Format de la fiche : liste + « Autre… » qui ouvre un champ libre
+function formatSaisieMettre(f){
+  const sel = document.getElementById('inputFormat'), champ = document.getElementById('inputFormatAutre');
+  sel.value = f||''; champ.value = '';
+  if(f && sel.selectedIndex<0){ sel.value = '__autre'; champ.value = f; }
+  champ.style.display = sel.value==='__autre' ? '' : 'none';
+}
+function formatSaisieLire(){
+  const v = document.getElementById('inputFormat').value;
+  return v==='__autre' ? fmtNettoyer(document.getElementById('inputFormatAutre').value) : v;
+}
 // Bandeau "maison" en haut de la jaquette, façon boîtier physique (remplace la pastille de format)
 const FMT_BANNER_LABEL={VHS:'VHS',DVD:'DVD',BLURAY:'BLU-RAY',BLURAY4K:'4K UHD',LASERDISC:'LASERDISC'};
 const FMT_BANNER_ICON_REEL='<svg viewBox="0 0 24 24"><circle cx="7" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="17" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
 const FMT_BANNER_ICON_DISC='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="2.4" fill="currentColor"/></svg>';
+const FMT_BANNER_ICON_FILM='<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 4v16M16 4v16M4 9h4M4 15h4M16 9h4M16 15h4" stroke="currentColor" stroke-width="1.6"/></svg>';
 function fmtBannerHtml(f){
-  // Format inconnu (colonne écrite par un autre membre via l'API) : pas d'étiquette plutôt que du HTML non échappé
-  if(!Object.prototype.hasOwnProperty.call(FMT_BANNER_LABEL, f)) return '';
+  if(!f) return '';
+  if(!Object.prototype.hasOwnProperty.call(FMT_BANNER_LABEL, f)){
+    // Format rare ou écrit par un membre : texte libre, donc échappé et coupé à 20 caractères
+    const ico = FORMATS_RARES['Cassettes rares'].includes(f) ? FMT_BANNER_ICON_REEL : FORMATS_RARES['Pellicule'].includes(f) ? FMT_BANNER_ICON_FILM : FMT_BANNER_ICON_DISC;
+    return '<div class="fmt-banner b-autre">'+ico+escHtml(String(f).slice(0,20).toUpperCase())+'</div>';
+  }
   const icon=f==='VHS'?FMT_BANNER_ICON_REEL:FMT_BANNER_ICON_DISC;
   const label=FMT_BANNER_LABEL[f]||f;
   return '<div class="fmt-banner b-'+f+'">'+icon+label+'</div>';
@@ -6524,7 +6593,7 @@ function renderStats(){
   const c = collection;
   if(c.length === 0){ document.getElementById('statsContent').innerHTML = '<p style="color:var(--muted);text-align:center;padding:20px;">Ton rayon est vide pour l\'instant !</p>'; return; }
 
-  const formats = ['VHS','DVD','BLURAY','BLURAY4K','LASERDISC'];
+  const formats = [...FORMATS_COURANTS, ...fmtAutresDe(c)];
   const formatNames = {VHS:'VHS',DVD:'DVD',BLURAY:'Blu-ray',BLURAY4K:'Blu-ray 4K',LASERDISC:'Laser Disc'};
   const formatColors = {VHS:'var(--cyan)',DVD:'#ffd23f',BLURAY:'var(--pink)',BLURAY4K:'#9b5cff',LASERDISC:'#f97316'};
 
@@ -6605,8 +6674,8 @@ function renderStats(){
       const val = valueByFormat[f];
       if(count===0) return '';
       return `<div class="stats-bar-row">
-        <div class="stats-bar-label">${formatNames[f]}</div>
-        <div class="stats-bar-track"><div class="stats-bar-fill" style="width:${Math.round(count/maxCount*100)}%;background:${formatColors[f]};"></div></div>
+        <div class="stats-bar-label">${escHtml(formatNames[f]||f)}</div>
+        <div class="stats-bar-track"><div class="stats-bar-fill" style="width:${Math.round(count/maxCount*100)}%;background:${formatColors[f]||'#8b90a6'};"></div></div>
         <div class="stats-bar-val">${count} titre${count>1?'s':''}${val>0?' · '+val.toFixed(0)+'€':''}</div>
       </div>`;
     }).join('')}
@@ -6655,7 +6724,7 @@ function renderStats(){
     ${newest?`<div class="stats-section-title">Dernier ajout</div>
     <div style="background:#1c1c26;border:1px solid var(--card-border);border-radius:6px;padding:12px;display:flex;gap:12px;align-items:center;">
       ${newest.posterUrl?`<img src="${escHtml(newest.posterUrl)}" style="height:60px;width:auto;border-radius:4px;">`:''}
-      <div><div style="font-weight:600;">${escHtml(newest.title)}</div><div style="font-family:'Inter',monospace;font-size:13px;color:var(--muted);">${fmtLabel(newest.format)}${newest.year?' · '+newest.year:''}</div></div>
+      <div><div style="font-weight:600;">${escHtml(newest.title)}</div><div style="font-family:'Inter',monospace;font-size:13px;color:var(--muted);">${escHtml(fmtLabel(newest.format))}${newest.year?' · '+newest.year:''}</div></div>
     </div>`:''}
   `;
 }
@@ -11582,6 +11651,7 @@ function trierParNoteTmdb(groups, sens){
 
 function render(){
   const search=document.getElementById('searchBox').value.toLowerCase();
+  fmtFiltreMaj(document.getElementById('filterFormat'), collection);
   const filterFormat=document.getElementById('filterFormat').value;
   const filterWatched=document.getElementById('filterWatched').value;
   const filterSort=document.getElementById('filterSort').value;
@@ -11642,10 +11712,11 @@ function render(){
   const stat=(n,label,style)=>'<div><span class="stat-num"'+(style?' style="'+style+'"':'')+'>'+n+'</span><span class="stat-label">'+label+'</span></div>';
   let statsFormats='';
   if(filterFormat){
-    statsFormats=stat(base.length, filterFormat==='steelbook_flag'?'steelbook':(NOMS_FORMATS[filterFormat]||filterFormat));
+    statsFormats=stat(base.length, filterFormat==='steelbook_flag'?'steelbook':(NOMS_FORMATS[filterFormat]||escHtml(filterFormat)));
   } else {
     statsFormats=stat(collection.length,'titres')
-      +Object.keys(NOMS_FORMATS).map(f=>{ const n=collection.filter(i=>i.format===f).length; return n?stat(n,NOMS_FORMATS[f]):''; }).join('');
+      +Object.keys(NOMS_FORMATS).map(f=>{ const n=collection.filter(i=>i.format===f).length; return n?stat(n,NOMS_FORMATS[f]):''; }).join('')
+      +(n=>n?stat(n,n>1?'autres formats':'autre format'):'')(collection.filter(i=>i.format&&!FORMATS_COURANTS.includes(i.format)).length);
   }
   const statsEl = document.getElementById('stats');
   if(statsEl) statsEl.innerHTML=
@@ -11822,7 +11893,7 @@ function openWantAdd(){
   editingWantId=null; pendingWantPoster=null; pendingWantTmdbId=null;
   document.getElementById('wantModalTitle').textContent='Ajouter a la wantlist';
   document.getElementById('wantTitle').value='';
-  document.getElementById('wantFormat').value='';
+  fmtChoisirDans(document.getElementById('wantFormat'), '');
   document.getElementById('wantPosterPreview').innerHTML='<span>Pas encore</span>';
   document.getElementById('wantResults').innerHTML='';
   document.getElementById('wantHint').textContent='';
@@ -11836,7 +11907,7 @@ function openWantEdit(id){
   editingWantId=id; pendingWantPoster=w.posterUrl?{url:w.posterUrl}:null; pendingWantTmdbId=w.tmdbId||null;
   document.getElementById('wantModalTitle').textContent='Modifier';
   document.getElementById('wantTitle').value=w.title;
-  document.getElementById('wantFormat').value=w.format||'';
+  fmtChoisirDans(document.getElementById('wantFormat'), w.format);
   document.getElementById('wantPosterPreview').innerHTML=w.posterUrl?'<img src="'+escHtml(w.posterUrl)+'">':"<span>Pas d'affiche</span>";
   document.getElementById('wantResults').innerHTML='';
   document.getElementById('wantHint').textContent='';
@@ -13706,6 +13777,7 @@ async function openMemberCollection(userId, username, onClose){
   const filtresPanneau = document.getElementById('memberFiltres');
   memberSB.value = '';
   memberFormatFilter.value = '';
+  fmtFiltreMaj(memberFormatFilter, []);
   memberSortOrder.value = 'alpha';
   optSteel.checked = false; optVus.checked = false;
   filtresPanneau.style.display = 'none'; filtresBtn.setAttribute('aria-expanded', 'false');
@@ -13761,6 +13833,7 @@ async function openMemberCollection(userId, username, onClose){
     annotationsBlock.style.display = 'none';
 
     const search = memberSB.value.toLowerCase();
+    fmtFiltreMaj(memberFormatFilter, allItems);
     const fmt = memberFormatFilter.value;
     const sort = memberSortOrder.value;
 
@@ -14078,8 +14151,7 @@ function resetModal(){
   setMediaType('film');
   document.getElementById('loanHint').textContent="Laisse vide si le film n'est pas prêté. Efface le nom quand on te le rend.";
   const lastFormat = localStorage.getItem('lastUsedFormat');
-  const validFormats = ['VHS','DVD','BLURAY','BLURAY4K','LASERDISC'];
-  document.getElementById('inputFormat').value = (lastFormat && validFormats.includes(lastFormat)) ? lastFormat : 'VHS';
+  formatSaisieMettre(lastFormat || 'VHS');
   ['inputWatched','inputForTrade','inputForSale','inputSteelbook'].forEach(id=>document.getElementById(id).checked=false);
   document.getElementById('communityInfoBlock').style.display='none';
   document.getElementById('saleBlock').style.display='none';
@@ -14121,7 +14193,7 @@ function fillFormFromItem(it){
   document.getElementById('modalTitle').textContent='Fiche de détails';
   document.getElementById('inputTitle').value=it.title;
   document.getElementById('inputTitleOriginal').value=it.titleOriginal||'';
-  document.getElementById('inputFormat').value=it.format;
+  formatSaisieMettre(it.format);
   document.getElementById('inputYear').value=it.year||'';
   document.getElementById('inputWatched').checked=!!it.watched;
   noteSaisieMettre(it.maNote);
@@ -14233,7 +14305,7 @@ async function estimerPrix(){
   const title=document.getElementById('inputTitle').value.trim();
   const box=document.getElementById('prixEstimation');
   if(!title){ box.style.display='flex'; box.innerHTML='<div class="prix-ligne">Écris d\'abord le titre du film.</div>'; return; }
-  const format=document.getElementById('inputFormat').value;
+  const format=formatSaisieLire(), rare=!FORMATS_COURANTS.includes(format);
   const vo=document.getElementById('inputTitleOriginal').value.trim();
   const nomFormat={VHS:'VHS',DVD:'DVD',BLURAY:'Blu-ray',BLURAY4K:'Blu-ray 4K',LASERDISC:'Laser Disc'}[format]||format;
   const q=encodeURIComponent(title+' '+nomFormat);
@@ -14245,7 +14317,8 @@ async function estimerPrix(){
   box.style.display='flex';
   box.innerHTML='<div class="prix-ligne"><span class="prix-src">⏳ Recherche du prix d\'occasion ('+escHtml(nomFormat)+')…</span></div>'+comparer;
   const [ebay, commu]=await Promise.all([
-    sb.functions.invoke('prix-ebay',{body:{titre:title,titreVo:vo,format}}).then(r=>r.error?{erreur:true}:r.data).catch(()=>({erreur:true})),
+    // Format rare : prix-ebay ne sait pas le filtrer et donnerait le prix du DVD, on propose seulement le lien
+    rare ? {nb:0, rare:true, lien:'https://www.ebay.fr/sch/i.html?_nkw='+q} : sb.functions.invoke('prix-ebay',{body:{titre:title,titreVo:vo,format}}).then(r=>r.error?{erreur:true}:r.data).catch(()=>({erreur:true})),
     prixCommunaute(pendingTmdbId, format)
   ]);
   if(num!==prixRequete) return; // une recherche plus récente a été lancée
@@ -14257,7 +14330,7 @@ async function estimerPrix(){
       +'<button type="button" onclick="appliquerPrix('+Number(ebay.min)+')">Appliquer</button>'
       +'<a href="'+safeUrl(ebay.lien)+'" target="_blank" rel="noopener">Voir les annonces ↗</a></div>';
   } else if(ebay && !ebay.erreur){
-    html+='<div class="prix-ligne"><span class="prix-src">🛒 eBay : aucune annonce trouvée en '+escHtml(nomFormat)+'.</span>'
+    html+='<div class="prix-ligne"><span class="prix-src">🛒 eBay : '+(ebay.rare?'pas d\'estimation automatique pour ce format':'aucune annonce trouvée en '+escHtml(nomFormat))+'.</span>'
       +(ebay.lien?'<a href="'+safeUrl(ebay.lien)+'" target="_blank" rel="noopener">Chercher sur eBay ↗</a>':'')+'</div>';
   } else {
     html+='<div class="prix-ligne"><span class="prix-src">🛒 eBay : estimation indisponible pour le moment.</span></div>';
@@ -14519,12 +14592,15 @@ async function saveItemModal(){
     const existing = collection.find(i=>i.id===editingId);
     if(existing) existingCastCrew = existing.castCrew || '';
   }
+  const format=formatSaisieLire();
+  if(!format){ toast('Choisis un format, ou écris le nom du tien.', 'erreur'); return; }
+  if(fmtNumerique(format)){ toast('Le rayon est réservé aux supports physiques : pas de format numérique.', 'erreur'); return; }
   const loanedTo=document.getElementById('inputLoanedTo').value.trim();
   let loanedAt=document.getElementById('inputLoanedAt').value||null;
   if(loanedTo&&!loanedAt) loanedAt=new Date().toISOString().slice(0,10); // date du jour par défaut
   if(!loanedTo) loanedAt=null; // pas de nom = pas de prêt
   const titleOriginal=document.getElementById('inputTitleOriginal').value.trim();
-  const it={title,titleOriginal:titleOriginal||null,format:document.getElementById('inputFormat').value,year:document.getElementById('inputYear').value.trim(),
+  const it={title,titleOriginal:titleOriginal||null,format,year:document.getElementById('inputYear').value.trim(),
     watched:document.getElementById('inputWatched').checked,forTrade:document.getElementById('inputForTrade').checked,
     maNote:noteValide(document.getElementById('inputMaNote').value),vuLe:document.getElementById('inputVuLe').value||null,
     forSale:document.getElementById('inputForSale').checked,salePrice:parseFloat(document.getElementById('inputSalePrice').value)||null,
@@ -14773,6 +14849,8 @@ async function importCollection(file){
   reader.readAsText(file);
 }
 function normalizeFormat(raw){
+  const connu=fmtConnu(raw);
+  if(connu) return connu;
   const v=(raw||'').trim().toUpperCase().replace(/[\s\-_]/g,'');
   if(v.includes('4K')) return 'BLURAY4K';
   if(v.includes('LASER')||v.includes('LD')) return 'LASERDISC';
@@ -14943,7 +15021,7 @@ let prixMasseEnCours=false;
 document.getElementById('estimerPrixMasseBtn').addEventListener('click', async ()=>{
   document.querySelectorAll('.dd').forEach(d=>d.removeAttribute('open'));
   if(prixMasseEnCours){ toast('L\'estimation est déjà en cours.'); return; }
-  const films = collection.filter(i=>!i.estimatedValue && i.title);
+  const films = collection.filter(i=>!i.estimatedValue && i.title && FORMATS_COURANTS.includes(i.format)); // formats rares : prix-ebay ne sait pas les filtrer
   if(films.length === 0){ toast('Tous tes films ont déjà une valeur estimée !'); return; }
   const minutes = Math.max(1, Math.round(films.length*1.5/60));
   if(!await confirmer(`${films.length} film(s) sans valeur estimée.\n\nOn va chercher sur eBay le prix d'occasion le plus bas de chacun et le mettre comme valeur. Les valeurs que tu as déjà saisies ne seront pas touchées.\n\nDurée : environ ${minutes} min. Tu peux continuer à utiliser le site pendant ce temps. On y va ?`, {ok: 'Importer'})) return;
@@ -14976,7 +15054,19 @@ document.getElementById('cancelBtn').addEventListener('click',closeModal);
 document.getElementById('saveBtn').addEventListener('click',saveItemModal);
 document.getElementById('deleteBtn').addEventListener('click',deleteItemModal);
 document.getElementById('searchPriceBtn').addEventListener('click',estimerPrix);
-document.getElementById('inputFormat').addEventListener('change',()=>{ if(document.getElementById('prixEstimation').style.display!=='none') estimerPrix(); });
+document.getElementById('inputFormat').insertAdjacentHTML('beforeend', fmtRaresHtml()+'<option value="__autre">Autre…</option>');
+['wantFormat','wantBulkFormat'].forEach(id => document.getElementById(id).insertAdjacentHTML('beforeend', fmtRaresHtml()));
+document.getElementById('inputFormatAutre').addEventListener('change', e=>{
+  // Format déjà dans la liste (« hd-dvd ») : on le choisit directement
+  const connu = fmtConnu(e.target.value);
+  if(connu) formatSaisieMettre(connu);
+  if(document.getElementById('prixEstimation').style.display!=='none') estimerPrix();
+});
+document.getElementById('inputFormat').addEventListener('change',e=>{
+  const champ=document.getElementById('inputFormatAutre'), autre=e.target.value==='__autre';
+  champ.style.display=autre?'':'none';
+  if(autre){ champ.focus(); return; }
+  if(document.getElementById('prixEstimation').style.display!=='none') estimerPrix(); });
 document.getElementById('searchPosterBtn').addEventListener('click',()=>{ document.getElementById('directorSearchWrap').style.display='none'; document.getElementById('posterUrlWrap').style.display='none'; searchPoster(); });
 // Clic sur l'emplacement vide de l'affiche : lance la recherche (ou invite à taper le titre)
 document.getElementById('posterPreview').addEventListener('click',e=>{
@@ -15078,7 +15168,7 @@ document.getElementById('allTitlesBtn').addEventListener('click', async function
       return '<div style="background:var(--card);border:1px solid var(--card-border);border-radius:6px;overflow:hidden;cursor:pointer;" onclick="void(0)">'
         +(r.poster_url?'<img src="'+escHtml(r.poster_url)+'" style="width:100%;aspect-ratio:2/3;object-fit:cover;display:block;">':'<div style="aspect-ratio:2/3;background:#1c1c26;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--muted);text-align:center;padding:4px;">'+escHtml(r.title)+'</div>')
         +'<div style="padding:4px 5px;"><div style="font-family:Inter,monospace;font-size:10px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+escHtml(r.title)+'</div>'
-        +'<span style="font-family:Inter,monospace;font-size:9px;color:var(--muted);">'+fmt+(r.year?' · '+r.year:'')+'</span>'
+        +'<span style="font-family:Inter,monospace;font-size:9px;color:var(--muted);">'+escHtml(fmt)+(r.year?' · '+r.year:'')+'</span>'
         +(ownerChips?'<div style="margin-top:2px;display:flex;flex-wrap:wrap;gap:2px;">'+ownerChips+'</div>':'')
         +'</div></div>';
     }).join('')+'</div>';
@@ -20697,7 +20787,7 @@ const AIDE_FICHES = [
       AIDE_D.aff(30, 62, 58, 86, 1) + AIDE_D.t(59, 166, 'Terminator · 1984', {a: 'middle', t: 8.5, c: AIDE_C.gris})),
     etapes: [
       `Dans ${aideB('Mon Rayon')}, clique sur ${aideB('+ Ajouter un titre')}. Choisis ${aideB('🎬 Film')} ou ${aideB('📺 Série')}.`,
-      `<b>① Le film</b> : tape le titre puis ${aideB('🔍 Chercher')} et choisis le bon dans la liste. Indique le <b>format</b> (VHS, DVD, Blu-ray, 4K, Laser Disc).`,
+      `<b>① Le film</b> : tape le titre puis ${aideB('🔍 Chercher')} et choisis le bon dans la liste. Indique le <b>format</b> (VHS, DVD, Blu-ray, 4K, Laser Disc, ou un format rare : HD DVD, Betamax, Super 8…). Le tien n'est pas dans la liste ? Choisis <b>Autre…</b> et écris son nom.`,
       `<b>② Mon exemplaire</b> : coche 👁️ <b>Déjà vu</b>, et si tu veux l'emplacement, la valeur, des notes perso (« jaquette abîmée »…).`,
       `<b>③ Vente, échange & prêt</b> et <b>④ Mon avis public</b> sont facultatifs (voir leurs fiches).`,
       `Clique sur ${aideB('Enregistrer')} : le film rejoint ton rayon.`
@@ -20826,7 +20916,7 @@ const AIDE_FICHES = [
       [0, 1, 2, 3].map(i => AIDE_D.aff(204 + (i % 2) * 52, 50 + Math.floor(i / 2) * 50, 40, 44, i + 1)).join('') +
       AIDE_D.r(200, 154, 106, 8, {rx: 4, f: '#24243a', s: '#24243a'}) + `<rect x="200" y="154" width="70" height="8" rx="4" fill="${AIDE_C.rose}" filter="url(#aideLueur)"/>`),
     etapes: [
-      `Prépare ton tableau avec <b>2 colonnes</b> : en A le <b>titre</b>, en B le <b>format</b> (VHS, DVD, Blu-ray, 4K ou Laser Disc), une ligne par film. La 1re ligne peut être un en-tête « titre / format ». Pour partir d'un modèle : ${aideB('Mon Rayon')} → ${aideB('• • •')} → ${aideB('Exemple de CSV')}.`,
+      `Prépare ton tableau avec <b>2 colonnes</b> : en A le <b>titre</b>, en B le <b>format</b> (VHS, DVD, Blu-ray, 4K, Laser Disc, ou un format rare de la liste comme HD DVD), une ligne par film. La 1re ligne peut être un en-tête « titre / format ». Pour partir d'un modèle : ${aideB('Mon Rayon')} → ${aideB('• • •')} → ${aideB('Exemple de CSV')}.`,
       `Enregistre-le au format <b>CSV</b> : <b>Google Sheets</b> → Fichier → Télécharger → « Valeurs séparées par des virgules (.csv) » ; <b>Excel</b> → Enregistrer sous → « CSV UTF-8 » ; <b>LibreOffice</b> → Enregistrer sous → « Texte CSV ».`,
       `Dans ${aideB('Mon Rayon')}, ouvre ${aideB('• • •')} → ${aideB('Importer un CSV')}, choisis ton fichier et confirme.`,
       `Pour chaque ligne, le site cherche le film sur TMDB et prend le premier résultat qui a une affiche : l'affiche et l'année se remplissent toutes seules. Une barre montre l'avancement : <b>laisse la page ouverte</b> jusqu'au message « Import terminé ».`,
@@ -21331,6 +21421,9 @@ document.getElementById('aideWrap').addEventListener('input', e => {
 // `aide` = fiche de l'aide dont on reprend le dessin ; `action` = bouton vers la rubrique (facultatif).
 // Dernière entrée vue : métadonnées du compte (nouveautes_vue, tous les appareils) + localStorage nouveautesVue_<id>.
 const MISES_A_JOUR = [
+  {id: '2026-12-25-formats-rares', date: '2026-12-25', titre: 'Tes formats rares dans ton rayon',
+    texte: 'HD DVD, Betamax, UMD, Super 8… : choisis-les dans le menu Format en ajoutant un film. Et avec « Autre… », écris le tien.',
+    action: {label: 'Ouvrir mon rayon', fn: aideAller('sectionRayon')}},
   {id: '2026-12-24-mon-cinema', date: '2026-12-24', titre: 'Mon cinéma', annonce: true, aide: 'cinema',
     texte: 'Les horaires de tes salles préférées, directement sur Ma Vidéothèque.',
     points: ['Ajoute tes cinémas : tu passes de l\'un à l\'autre en un clic.', 'Choisis le jour : tous les films et leurs horaires s\'affichent, en VF ou en version originale.', 'Un clic sur un horaire ouvre la réservation, quand le cinéma en propose une.'],
