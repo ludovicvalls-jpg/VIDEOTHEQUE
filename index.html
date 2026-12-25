@@ -223,8 +223,11 @@ try{
   button.primary{background:var(--pink);border-color:var(--pink);color:#1a0410;font-weight:700;}
   button.primary:hover{background:#ff5fa2;color:#1a0410;}
   input[type=date]{color-scheme:dark;}
-  input[type=text],input[type=number],input[type=email],input[type=password],input[type=date],select,textarea{background:#1c1c26;border:1px solid var(--card-border);color:var(--text);padding:10px 12px;border-radius:3px;font-family:'Inter',sans-serif;font-size:15px;}
-  input[type=text]:focus,select:focus,textarea:focus{outline:1px solid var(--cyan);border-color:var(--cyan);}
+  input[type=text],input[name=search_film],input[type=number],input[type=email],input[type=password],input[type=date],select,textarea{background:#1c1c26;border:1px solid var(--card-border);color:var(--text);padding:10px 12px;border-radius:3px;font-family:'Inter',sans-serif;font-size:15px;}
+  input[type=text]:focus,input[name=search_film]:focus,select:focus,textarea:focus{outline:1px solid var(--cyan);border-color:var(--cyan);}
+  /* Quiz : type=search + ce nom, sinon le navigateur le prend pour un champ d'adresse et propose les siennes */
+  input[name=search_film]{-webkit-appearance:none;appearance:none;}
+  input[name=search_film]::-webkit-search-cancel-button{display:none;}
   .filters{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto;}
   .filters select{min-width:140px;}
   .dd{position:relative;display:inline-block;}
@@ -8013,7 +8016,7 @@ function quizAfficherCarteJour(){
     <div id="quizChamp" class="quiz-champ">
       <label for="extrasQuizInput" class="quiz-champ-lib">Tape le titre puis touche le bon film dans la liste</label>
       <div style="position:relative;">
-        <input id="extrasQuizInput" type="text" enterkeyhint="search" placeholder="Titre du film…" autocomplete="off" autocorrect="off" spellcheck="false"
+        <input id="extrasQuizInput" type="search" name="search_film" enterkeyhint="search" placeholder="Titre du film…" autocomplete="off" autocorrect="off" spellcheck="false"
           oninput="extrasQuizSearch(this.value)" onfocus="quizChampFocus()" style="width:100%;">
         <div id="extrasQuizSugg" class="quiz-sugg-liste"></div>
       </div>
@@ -8142,7 +8145,7 @@ async function quizEssaiCommencer(){
     <div id="quizChamp" class="quiz-champ">
       <label for="extrasQuizInput" class="quiz-champ-lib">Tape le titre puis touche le bon film dans la liste</label>
       <div style="position:relative;">
-        <input id="extrasQuizInput" type="text" enterkeyhint="search" placeholder="Titre du film…" autocomplete="off" autocorrect="off" spellcheck="false"
+        <input id="extrasQuizInput" type="search" name="search_film" enterkeyhint="search" placeholder="Titre du film…" autocomplete="off" autocorrect="off" spellcheck="false"
           oninput="extrasQuizSearch(this.value)" onfocus="quizChampFocus()" style="width:100%;">
         <div id="extrasQuizSugg" class="quiz-sugg-liste"></div>
       </div>
@@ -8356,7 +8359,7 @@ function renderExtrasQuiz(){
     <div class="quiz-synopsis">${quizSynopsis(film)}</div>
     <div id="extrasQuizIndice" class="quiz-indice"></div>
     <div style="position:relative;margin-bottom:12px;">
-      <input id="extrasQuizInput" type="text" placeholder="Titre du film…" autocomplete="off" autocorrect="off" spellcheck="false" oninput="extrasQuizSearch(this.value)" onfocus="quizChampFocus()" style="width:100%;">
+      <input id="extrasQuizInput" type="search" name="search_film" placeholder="Titre du film…" autocomplete="off" autocorrect="off" spellcheck="false" oninput="extrasQuizSearch(this.value)" onfocus="quizChampFocus()" style="width:100%;">
       <div id="extrasQuizSugg" class="quiz-sugg-liste"></div>
     </div>
     <div style="display:flex;gap:8px;">
