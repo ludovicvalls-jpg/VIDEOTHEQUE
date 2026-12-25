@@ -2825,42 +2825,45 @@ try{
   @keyframes tapeHalo{0%,30%{opacity:1;}100%{opacity:0;}}
   @media(prefers-reduced-motion:reduce){.sq{animation:none;}.section.active,.tape.vient-arrive,.tape.vient-arrive::after{animation:none;}}
   /* Vue « étagère » du rayon : les films en tranches de boîtiers, rangés sur des planches (classe taille-etagere sur #grid) */
-  .grid.taille-etagere{display:flex;flex-wrap:wrap;align-items:flex-end;gap:24px 3px;padding:14px 12px 22px;}
-  .grid.taille-etagere .tape{--h:196px;--w:24px;flex:0 0 var(--w);width:var(--w);height:var(--h);border-radius:2px 2px 1px 1px;overflow:visible;background:#15151c;box-shadow:inset 1px 0 0 rgba(255,255,255,.08),inset -1px 0 0 rgba(0,0,0,.6);transition:transform .18s ease;}
-  .grid.taille-etagere .tape[data-format="VHS"]{--h:204px;--w:32px;}
-  .grid.taille-etagere .tape[data-format="DVD"]{--h:196px;--w:22px;}
-  .grid.taille-etagere .tape[data-format="BLURAY"],.grid.taille-etagere .tape[data-format="BLURAY4K"]{--h:172px;--w:19px;}
-  .grid.taille-etagere .tape[data-format="LASERDISC"]{--h:250px;--w:12px;}
+  .grid.taille-etagere{display:flex;flex-wrap:wrap;align-items:flex-end;gap:38px 4px;padding:20px 12px 34px;}
+  .grid.taille-etagere .tape{--h:392px;--w:48px;flex:0 0 var(--w);width:var(--w);height:var(--h);border-radius:2px 2px 1px 1px;overflow:visible;background:#15151c;box-shadow:inset 1px 0 0 rgba(255,255,255,.08),inset -1px 0 0 rgba(0,0,0,.6);transition:transform .18s ease;}
+  .grid.taille-etagere .tape[data-format="VHS"]{--h:408px;--w:64px;}
+  .grid.taille-etagere .tape[data-format="DVD"]{--h:392px;--w:44px;}
+  .grid.taille-etagere .tape[data-format="BLURAY"],.grid.taille-etagere .tape[data-format="BLURAY4K"]{--h:344px;--w:38px;}
+  .grid.taille-etagere .tape[data-format="LASERDISC"]{--h:500px;--w:24px;}
   .grid.taille-etagere .tape:hover{transform:translateY(-10px);z-index:2;box-shadow:inset 1px 0 0 rgba(255,255,255,.08),0 6px 14px rgba(0,0,0,.6);}
   /* La planche : chaque tranche pose sa part, elles se rejoignent sur la rangée */
-  .grid.taille-etagere .tape::after{content:'';position:absolute;left:-2px;right:-2px;bottom:-9px;height:9px;background:linear-gradient(180deg,#3a2c22,#21180f);box-shadow:0 4px 8px rgba(0,0,0,.55);pointer-events:none;}
+  .grid.taille-etagere .tape::after{content:'';position:absolute;left:-2px;right:-2px;bottom:-14px;height:14px;background:linear-gradient(180deg,#3a2c22,#21180f);box-shadow:0 4px 8px rgba(0,0,0,.55);pointer-events:none;}
   .grid.taille-etagere .tape:hover::after{transform:translateY(10px);}
   .grid.taille-etagere .poster-wrap{position:absolute;inset:0;aspect-ratio:auto;height:100%;border-radius:inherit;overflow:hidden;}
   .grid.taille-etagere .poster-wrap img{width:100%;height:100%;object-fit:cover;filter:brightness(.68) saturate(1.2);}
   .grid.taille-etagere .poster-wrap::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.55),rgba(0,0,0,.15) 45%,rgba(0,0,0,.55));pointer-events:none;}
   .grid.taille-etagere .poster-placeholder{font-size:0;position:absolute;inset:0;height:auto;aspect-ratio:auto;padding:0;background:linear-gradient(90deg,hsl(var(--teinte,240) 30% 14%),hsl(var(--teinte,240) 38% 24%) 50%,hsl(var(--teinte,240) 30% 14%));}
-  .grid.taille-etagere .fmt-banner{height:20px;font-size:0;gap:0;}
-  .grid.taille-etagere .fmt-banner svg{width:10px;height:10px;}
+  .grid.taille-etagere .fmt-banner{height:32px;font-size:0;gap:0;}
+  .grid.taille-etagere .fmt-banner svg{width:20px;height:20px;}
   .grid.taille-etagere .tape[data-format="LASERDISC"] .fmt-banner svg{display:none;}
-  .grid.taille-etagere .tape-info{position:absolute;left:0;right:0;top:24px;bottom:6px;padding:0;display:flex;justify-content:center;pointer-events:none;z-index:2;}
-  .grid.taille-etagere .tape-title{writing-mode:vertical-rl;transform:rotate(180deg);margin:0;max-height:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:11px;font-weight:600;line-height:1;color:#f2f2f6;text-shadow:0 1px 2px #000;}
-  .grid.taille-etagere .tape[data-format="LASERDISC"] .tape-title{font-size:9px;}
+  .grid.taille-etagere .tape-info{position:absolute;left:0;right:0;top:40px;bottom:10px;padding:0;display:flex;justify-content:center;pointer-events:none;z-index:2;}
+  .grid.taille-etagere .tape-title{writing-mode:vertical-rl;transform:rotate(180deg);margin:0;max-height:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:21px;font-weight:600;line-height:1.15;color:#f2f2f6;text-shadow:0 1px 2px #000;}
+  .grid.taille-etagere .tape[data-format="LASERDISC"] .tape-title{font-size:16px;}
+  /* Titre long : deux lignes plus petites au lieu d'être coupé (pas sur un Laser Disc, trop fin) */
+  .grid.taille-etagere .tape.titre-long:not([data-format="LASERDISC"]) .tape-title{white-space:normal;height:100%;max-width:2.25em;font-size:16px;line-height:1.1;}
   .grid.taille-etagere .tape-year,.grid.taille-etagere .tape-note-flag,.grid.taille-etagere .tape-bottom,.grid.taille-etagere .photo-badge,
   .grid.taille-etagere .tape.steelbook .poster-wrap::before,.grid.taille-etagere .tape.steelbook .poster-wrap::after{display:none;}
   .grid.taille-etagere .tape.steelbook{background:linear-gradient(90deg,#8d939c,#d9dde3 45%,#7c828b);}
   .grid.taille-etagere .tape.steelbook .poster-wrap img{opacity:.55;mix-blend-mode:multiply;}
-  .grid.taille-etagere .select-mark{top:auto;bottom:4px;left:50%;transform:translateX(-50%);width:16px;height:16px;font-size:10px;}
+  .grid.taille-etagere .select-mark{top:auto;bottom:6px;left:50%;transform:translateX(-50%);width:20px;height:20px;font-size:14px;}
   .grid.taille-etagere .tape.selected{outline:2px solid var(--cyan);outline-offset:1px;}
   .grid.taille-etagere .tape.vient-arrive{animation:trancheArrive .6s cubic-bezier(.2,.9,.3,1.25);}
   @keyframes trancheArrive{0%{opacity:0;transform:translateY(-30px);}70%{opacity:1;transform:translateY(3px);}100%{transform:none;}}
   @media(max-width:599px){
-    .grid.taille-etagere{gap:20px 2px;padding:12px 8px 20px;}
-    .grid.taille-etagere .tape{--h:160px;--w:20px;}
-    .grid.taille-etagere .tape[data-format="VHS"]{--h:166px;--w:26px;}
-    .grid.taille-etagere .tape[data-format="DVD"]{--h:160px;--w:19px;}
-    .grid.taille-etagere .tape[data-format="BLURAY"],.grid.taille-etagere .tape[data-format="BLURAY4K"]{--h:140px;--w:17px;}
-    .grid.taille-etagere .tape[data-format="LASERDISC"]{--h:200px;--w:11px;}
-    .grid.taille-etagere .tape-title{font-size:10px;}
+    .grid.taille-etagere{gap:32px 3px;padding:16px 8px 30px;}
+    .grid.taille-etagere .tape{--h:300px;--w:38px;}
+    .grid.taille-etagere .tape[data-format="VHS"]{--h:310px;--w:50px;}
+    .grid.taille-etagere .tape[data-format="DVD"]{--h:300px;--w:36px;}
+    .grid.taille-etagere .tape[data-format="BLURAY"],.grid.taille-etagere .tape[data-format="BLURAY4K"]{--h:264px;--w:32px;}
+    .grid.taille-etagere .tape[data-format="LASERDISC"]{--h:370px;--w:21px;}
+    .grid.taille-etagere .tape-title{font-size:18px;}
+    .grid.taille-etagere .tape.titre-long:not([data-format="LASERDISC"]) .tape-title{font-size:14px;}
   }
   @media(hover:none){.grid.taille-etagere .tape:hover{transform:none;}.grid.taille-etagere .tape:hover::after{transform:none;}}
   /* Objectifs de Mes Stats */
@@ -2891,6 +2894,30 @@ try{
   @keyframes feteEntre{from{opacity:0;transform:scale(.8) translateY(14px);}}
   @keyframes feteTombe{to{transform:translate(var(--x),105vh) rotate(var(--t));opacity:.8;}}
   @media(prefers-reduced-motion:reduce){.fete-confetti{display:none;}.fete-carte,.objectif-barre span{animation:none;}}
+  /* La VHS qui passe la tête (easter egg, fonctions vhs… du script) : pendue à la barre du haut, ou posée sur celle du bas sur téléphone */
+  .vhs-perso{display:none;position:fixed;left:50%;transform:translateX(-50%);z-index:150;align-items:center;gap:14px;width:max-content;max-width:calc(100vw - 24px);pointer-events:none;}
+  .vhs-perso.la{display:flex;}
+  .vhs-cache{overflow:hidden;flex:none;width:150px;height:113px;}
+  .vhs-cache svg{display:block;width:100%;height:100%;cursor:pointer;transform:translateY(-105%);transition:transform .4s cubic-bezier(.5,0,.8,.4);}
+  .vhs-perso.sortie .vhs-cache svg{transform:none;pointer-events:auto;transition:transform .7s cubic-bezier(.2,.9,.3,1.25);}
+  .vhs-bulle{position:relative;max-width:240px;padding:11px 15px;border-radius:14px;background:#fff;color:#14141c;font:600 14px/1.4 'Inter',sans-serif;box-shadow:0 8px 26px rgba(0,0,0,.5);cursor:pointer;opacity:0;transform:scale(.85);transition:opacity .2s,transform .2s;}
+  .vhs-bulle::after{content:'';position:absolute;width:12px;height:12px;background:inherit;left:-5px;top:calc(50% - 6px);transform:rotate(45deg);}
+  .vhs-perso.sortie .vhs-bulle{opacity:1;transform:none;pointer-events:auto;transition-delay:.55s;}
+  .vhs-perso .bras-bas{display:none;}
+  .vhs-perso.sortie .vhs-paupieres{animation:vhsCligne 3.1s 1s infinite;}
+  .vhs-perso.sortie .vhs-pupilles{animation:vhsRegarde 5s .8s ease-in-out infinite;}
+  .vhs-paupieres{opacity:0;}
+  @keyframes vhsCligne{0%,93%,100%{opacity:0;}95%,98%{opacity:1;}}
+  @keyframes vhsRegarde{0%,20%,100%{transform:none;}30%,55%{transform:translateX(5px);}65%,85%{transform:translateX(-5px);}}
+  @media(max-width:599px){
+    .vhs-perso{flex-direction:column-reverse;gap:10px;z-index:8990;}
+    .vhs-cache{width:132px;height:99px;}
+    .vhs-cache svg{transform:translateY(105%);}
+    .vhs-bulle::after{left:calc(50% - 6px);top:auto;bottom:-5px;}
+    .vhs-perso .bras-haut{display:none;}
+    .vhs-perso .bras-bas{display:inline;}
+  }
+  @media(prefers-reduced-motion:reduce){.vhs-cache svg,.vhs-perso.sortie .vhs-cache svg,.vhs-bulle{transition:none;}.vhs-perso.sortie .vhs-paupieres,.vhs-perso.sortie .vhs-pupilles{animation:none;}}
 </style>
 </head>
 <body>
@@ -3052,6 +3079,26 @@ try{
   <button type="button" id="podFermer" aria-label="Fermer le lecteur">✕</button>
   <input type="range" id="podBarre" class="pod-barre" min="0" max="100" step="1" value="0" aria-label="Position dans l'épisode">
   <audio id="podAudio" preload="none"></audio>
+</div>
+
+<!-- LA VHS (easter egg) : apparitions rares, voir vhsProposer() -->
+<div id="vhsPerso" class="vhs-perso" aria-hidden="true">
+  <div class="vhs-cache"><svg viewBox="0 0 200 150">
+    <g class="bras-haut" fill="none" stroke="#2c2c3a" stroke-width="8" stroke-linecap="round"><path d="M24 74C6 58 10 30 26 9"/><path d="M176 74c18-16 14-44-2-65"/></g>
+    <g class="bras-haut" fill="#fff"><rect x="16" y="-6" width="24" height="17" rx="8"/><rect x="160" y="-6" width="24" height="17" rx="8"/></g>
+    <g class="bras-bas" fill="none" stroke="#2c2c3a" stroke-width="8" stroke-linecap="round"><path d="M24 92C8 98 8 122 16 140"/><path d="M176 86c14-8 16-30 10-48"/></g>
+    <g class="bras-bas" fill="#fff"><circle cx="16" cy="142" r="9"/><circle cx="185" cy="32" r="10"/></g>
+    <rect x="22" y="34" width="156" height="112" rx="9" fill="#1b1b25" stroke="#ff2e88" stroke-width="2.5"/>
+    <path d="M30 42h140" stroke="#343445" stroke-width="3" stroke-linecap="round"/>
+    <rect x="36" y="50" width="128" height="21" rx="3" fill="#f4ecd8"/><path d="M36 67h128" stroke="#2ee6ff" stroke-width="4"/>
+    <text x="100" y="63" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" font-weight="700" fill="#2a2433">À REMBOBINER</text>
+    <rect x="36" y="77" width="128" height="42" rx="21" fill="#0b0b11" stroke="#343445" stroke-width="2"/>
+    <circle cx="66" cy="98" r="17" fill="#fff"/><circle cx="134" cy="98" r="17" fill="#fff"/>
+    <g class="vhs-pupilles"><circle cx="68" cy="99" r="8" fill="#14141c"/><circle cx="132" cy="99" r="8" fill="#14141c"/><circle cx="71" cy="96" r="2.5" fill="#fff"/><circle cx="135" cy="96" r="2.5" fill="#fff"/></g>
+    <g class="vhs-paupieres" fill="#343445"><circle cx="66" cy="98" r="17.5"/><circle cx="134" cy="98" r="17.5"/></g>
+    <path d="M84 126q16 13 32 0" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+  </svg></div>
+  <div class="vhs-bulle" id="vhsBulle"></div>
 </div>
 
 <!-- MOBILE : barre d'onglets en bas de l'écran (« Plus » ouvre le menu ☰) -->
@@ -5427,6 +5474,7 @@ async function onLogin(user){
   chargerVedette(); // grande image du haut, sans attendre
   setTimeout(proposerVille, 2500); // ville vide et jamais refusée
   majPoint(); setTimeout(majProposer, 3500); // grande nouveauté du site : annoncée une seule fois
+  vhsProposer(); // easter egg : la VHS passe la tête, rarement
   setTimeout(proposerInstallation, 4000);
   pushResynchroniser(); pushOuvrirDepuisAdresse();
   setTimeout(()=>proposerPleinEcran(), 9000); // mobile : proposé une fois, jamais imposé // mobile uniquement, jamais une fois installée
@@ -5446,6 +5494,7 @@ async function onLogin(user){
   updateMsgBadge((unread||[]).length);
 }
 function onLogout(){
+  vhsRanger(); vhsDecidee = false;
   mc = null; clearTimeout(mcEnvoi);
   progresDerniersIds = null;
   try{ sessionStorage.removeItem('pageOuverte'); }catch(e){}
@@ -11756,7 +11805,7 @@ function render(){
       it.isSeries?'<span class="series-badge">SÉRIE</span>':''
     ].filter(Boolean).join('');
     const seasonsHtml=(it.isSeries&&it.seasons)?'<div style="font-family:Inter,monospace;font-size:11px;color:var(--muted);padding:0 0 4px;">'+it.seasons+(it.episodes?' · '+it.episodes+' ép.':'')+'</div>':'';
-    return '<div class="tape '+(selectionMode?'selectable':'')+' '+(isSelected?'selected':'')+' '+(isSteelbook?'steelbook':'')+'" data-key="'+g.key+'" style="--teinte:'+teinteDuTitre(it.title)+'" data-format="'+escHtml(it.format||'')+'" title="'+escHtml(it.title+(it.year?' ('+it.year+')':''))+'">'
+    return '<div class="tape '+(selectionMode?'selectable':'')+(it.title.length>24?' titre-long':'')+' '+(isSelected?'selected':'')+' '+(isSteelbook?'steelbook':'')+'" data-key="'+g.key+'" style="--teinte:'+teinteDuTitre(it.title)+'" data-format="'+escHtml(it.format||'')+'" title="'+escHtml(it.title+(it.year?' ('+it.year+')':''))+'">'
       +'<div class="poster-wrap">'
       +fmtBannerHtml(it.format)
       +(selectionMode?'<div class="select-mark">&#x2713;</div>':'')
@@ -21511,6 +21560,100 @@ document.getElementById('overlayMaj').addEventListener('click', e => {
   window.scrollTo(0, 0);
 });
 document.addEventListener('keydown', e => { if(e.key === 'Escape' && document.getElementById('overlayMaj').classList.contains('open')) majFermer(); });
+
+// ===== La VHS qui passe la tête (easter egg) =====
+// Tirée au sort une fois par visite (1 chance sur VHS_CHANCE), au plus une fois par jour et par membre.
+// Pour la voir à coup sûr : ajouter ?vhs=1 à l'adresse du site.
+const VHS_CHANCE = 5, VHS_DUREE = 7500;
+const vhsHeure = () => new Date().getHours(), vhsDate = () => quizJourCle().slice(5); // « 12-25 »
+const vhsNb = format => collection.filter(i => i.format === format).length;
+// t = réplique, si = condition ; une réplique avec condition passe une fois sur deux devant les autres
+const VHS_REPLIQUES = [
+  {id: 'rembobine', t: () => "Sois sympa, rembobine."},
+  {id: 'crayon', t: () => "Non, le crayon, c'est pour les cassettes audio. Range ça."},
+  {id: 'streaming', t: () => "Moi, personne ne m'a jamais retirée du catalogue."},
+  {id: 'tracking', t: () => "Si tu me vois floue, règle le tracking."},
+  {id: 'pause', t: () => "Ne me laisse pas trop longtemps sur pause, ça me donne des rides."},
+  {id: 'retard', t: () => "Tu devais me rendre mardi. Mardi 14 mars 1995."},
+  {id: 'aimant', t: () => "T'as pas un aimant sur toi, au moins ?"},
+  {id: 'foot', t: () => "Quelqu'un a enregistré un match de foot par-dessus ma fin. Je ne saurai jamais."},
+  {id: 'nuit', si: () => vhsHeure() < 5, t: () => "Encore debout ? Parfait, c'est l'heure des films d'horreur."},
+  {id: 'noel', si: () => vhsDate() >= '12-20' && vhsDate() <= '12-26', t: () => "Joyeux Noël ! Et oui, Piège de cristal est un film de Noël."},
+  {id: 'halloween', si: () => vhsDate() >= '10-25' && vhsDate() <= '10-31', t: () => "Si ton téléphone sonne après m'avoir regardée, ne décroche pas."},
+  {id: 'mesvhs', si: () => vhsNb('VHS') > 1, t: () => vhsNb('VHS') + " VHS dans ton rayon. La famille va bien ?"},
+  {id: 'sansvhs', si: () => collection.length > 0 && !vhsNb('VHS'), t: () => "Pas une seule VHS dans ton rayon. Je ne suis pas vexée. Si, un peu."},
+  {id: 'pasvus', si: () => collection.filter(i => !i.watched).length >= 10, t: () => collection.filter(i => !i.watched).length + " films pas encore vus. Et tu traînes ici ?"},
+  {id: 'prets', si: () => collection.some(i => i.loanedTo), t: () => "Tu as prêté un film. Tu y crois encore, à son retour ?"}
+];
+let vhsMinuteur = null, vhsFin = null, vhsVeille = null, vhsDecidee = false;
+function vhsMemoire(){ try{ return JSON.parse(localStorage.getItem('vhsPerso_' + currentUser.id)) || {}; }catch(e){ return {}; } }
+function vhsChoisir(derniere){
+  const ok = VHS_REPLIQUES.filter(r => r.id !== derniere && (!r.si || r.si()));
+  const perso = ok.filter(r => r.si), liste = perso.length && Math.random() < .5 ? perso : ok.filter(r => !r.si);
+  return liste[Math.floor(Math.random() * liste.length)];
+}
+// Jamais pendant une saisie, le quiz, une fenêtre, un menu, un bandeau ou le lecteur du podcast
+function vhsOccupe(){
+  const champ = document.activeElement;
+  if(document.hidden || (champ && /^(INPUT|TEXTAREA|SELECT)$/.test(champ.tagName) && champ.offsetParent !== null)) return true;
+  if(fenetreBloqueLaPage() || quizEnCours(quizQuestion)) return true;
+  if(FENETRES_ID.some(id => id !== 'conversationView' && fenetreOuverte(document.getElementById(id)))) return true;
+  if(document.querySelector('.dialogue-fond, .fete, .toast, #installBandeau.visible, #pleinEcranBandeau.visible')) return true;
+  if(document.getElementById('sectionMessages').classList.contains('active')) return true;
+  return document.getElementById('podLecteur').offsetHeight > 0;
+}
+function vhsProposer(){
+  // onLogin passe plusieurs fois (démarrage, puis chaque événement de session) : on décide une seule fois,
+  // sinon le passage suivant annulerait l'apparition déjà programmée
+  if(!currentUser || vhsDecidee) return;
+  vhsDecidee = true;
+  const force = new URLSearchParams(location.search).has('vhs');
+  if(!force){
+    try{
+      if(sessionStorage.getItem('vhsTirage')) return; // un rafraîchissement ne relance pas le tirage
+      sessionStorage.setItem('vhsTirage', '1');
+    }catch(e){ return; }
+    if(vhsMemoire().jour === quizJourCle() || Math.random() >= 1 / VHS_CHANCE) return;
+  }
+  vhsAttendre(force ? 4000 : 25000 + Math.random() * 45000, 0);
+}
+function vhsAttendre(delai, essai){
+  vhsMinuteur = setTimeout(() => {
+    if(!currentUser) return;
+    if(vhsOccupe()){ if(essai < 60) vhsAttendre(5000, essai + 1); return; }
+    const r = vhsChoisir(vhsMemoire().derniere);
+    try{ localStorage.setItem('vhsPerso_' + currentUser.id, JSON.stringify({jour: quizJourCle(), derniere: r.id})); }catch(e){}
+    vhsMontrer(r.t());
+  }, delai);
+}
+// Accrochée au bord de la barre visible (celle du haut bouge tant qu'on n'a pas défilé)
+function vhsPlacer(){
+  const el = document.getElementById('vhsPerso'), haut = document.querySelector('.nav-tabs').getBoundingClientRect();
+  if(haut.height){ el.style.top = (haut.bottom - 1) + 'px'; el.style.bottom = 'auto'; }
+  else{ el.style.top = 'auto'; el.style.bottom = (document.querySelector('.barre-bas').offsetHeight - 1) + 'px'; }
+}
+function vhsMontrer(texte){
+  const el = document.getElementById('vhsPerso');
+  clearTimeout(vhsFin); clearInterval(vhsVeille);
+  document.getElementById('vhsBulle').textContent = texte;
+  el.classList.add('la'); vhsPlacer();
+  el.getBoundingClientRect(); // position de départ prise en compte avant l'animation
+  el.classList.add('sortie');
+  window.addEventListener('scroll', vhsPlacer, {passive: true});
+  window.addEventListener('resize', vhsPlacer);
+  vhsFin = setTimeout(vhsRanger, VHS_DUREE);
+  vhsVeille = setInterval(() => { if(vhsOccupe()) vhsRanger(); }, 300); // une fenêtre s'ouvre : elle file
+}
+function vhsRanger(){
+  const el = document.getElementById('vhsPerso');
+  clearTimeout(vhsMinuteur); clearTimeout(vhsFin); clearInterval(vhsVeille);
+  el.classList.remove('sortie');
+  vhsFin = setTimeout(() => {
+    el.classList.remove('la');
+    window.removeEventListener('scroll', vhsPlacer); window.removeEventListener('resize', vhsPlacer);
+  }, 450);
+}
+document.getElementById('vhsPerso').addEventListener('click', vhsRanger);
 </script>
 </body>
 </html>
