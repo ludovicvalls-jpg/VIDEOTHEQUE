@@ -10825,12 +10825,7 @@ async function loadActivity(){
         const forTrade = item.for_trade;
         const forSale = item.for_sale;
         return `<div class="activity-card" style="cursor:pointer;"
-          data-title="${escHtml(item.title)}"
-          data-format="${escHtml(item.format)}"
-          data-year="${escHtml(item.year||'')}"
-          data-poster="${escHtml(item.poster_url||'')}"
-          data-sale="${item.for_sale?'true':'false'}"
-          data-trade="${item.for_trade?'true':'false'}"
+          data-film="${escHtml(String(item.id))}"
           data-uid="${escHtml(item.user_id)}"
           data-uname="${escHtml(item.username||'Membre')}">
           <div class="activity-poster">
@@ -10855,19 +10850,11 @@ async function loadActivity(){
       </div>`;
     }).join('');
 
-    // Clic sur une carte → ouvre la fiche du film
+    // Clic sur une carte → ouvre la vraie fiche du film (relue en base : synopsis, fiche détaillée, discussion)
     feed.querySelectorAll('.activity-card').forEach(card=>{
-      card.addEventListener('click', e=>{
+      card.addEventListener('click', async e=>{
         if(e.target.closest('.activity-username')) return; // le pseudo gère son propre clic
-        const it = {
-          title: card.dataset.title,
-          format: card.dataset.format,
-          year: card.dataset.year,
-          posterUrl: card.dataset.poster,
-          forSale: card.dataset.sale==='true',
-          forTrade: card.dataset.trade==='true',
-        };
-        openMemberFilm(it, card.dataset.uid, card.dataset.uname);
+        if(!await ouvrirFilmDuFil(card.dataset.film, card.dataset.uname)) toast('Ce film n\'est plus dans la collection.', 'info');
       });
     });
 
