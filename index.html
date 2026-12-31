@@ -2959,7 +2959,7 @@ try{
   @keyframes tapeArrive{0%{opacity:0;transform:scale(.7);}60%{opacity:1;transform:scale(1.06);}100%{transform:scale(1);}}
   @keyframes tapeHalo{0%,30%{opacity:1;}100%{opacity:0;}}
   @media(prefers-reduced-motion:reduce){.sq{animation:none;}.section.active,.tape.vient-arrive,.tape.vient-arrive::after{animation:none;}}
-  /* Roulette ciné (Les Extras, « Films préférés ») : une pellicule qui défile derrière une fenêtre de projecteur.
+  /* Roulette ciné (page des Extras, fenêtre du rayon, vitrine) : une pellicule qui défile derrière une fenêtre de projecteur.
      États posés sur #roul : prepare (images vierges en boucle), tourne, fini. */
   .roul{--cw:112px;--pas:124px;--ch:168px;position:relative;overflow:hidden;isolation:isolate;margin:0 0 28px;padding:20px 0 22px;border:1px solid var(--card-border);border-radius:14px;background:var(--card);}
   .roul-fond{position:absolute;inset:0;z-index:-1;background-size:cover;background-position:center 20%;opacity:0;transition:opacity 1.1s ease;}
@@ -2972,11 +2972,23 @@ try{
   .roul-son:hover{color:var(--text);}
   .roul-son svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
   .roul-son[aria-pressed="true"] .muet,.roul-son[aria-pressed="false"] .ondes{display:none;}
-  .roul-choix{display:inline-flex;border:1px solid var(--card-border);border-radius:8px;overflow:hidden;background:var(--bg);}
-  .roul-choix button{border:none;border-radius:0;padding:9px 14px;font-size:13px;font-weight:600;color:var(--muted);}
-  .roul-choix button + button{border-left:1px solid var(--card-border);}
+  .roul-choix{display:grid;grid-template-columns:1.35fr 1fr 1fr 1fr;gap:1px;border:1px solid var(--card-border);border-radius:8px;overflow:hidden;background:var(--card-border);}
+  .roul-choix button{background:var(--bg);border:none;border-radius:0;padding:10px 12px;font-size:13px;line-height:1.3;font-weight:600;color:var(--muted);white-space:normal;}
   .roul-choix button:hover{color:var(--text);}
-  .roul-choix button[aria-pressed="true"]{background:rgba(46,230,255,.14);color:var(--cyan);}
+  .roul-choix button[aria-pressed="true"]{background:linear-gradient(rgba(46,230,255,.14),rgba(46,230,255,.14)),var(--bg);color:var(--cyan);}
+  .roul-filtres{display:flex;gap:8px;margin-top:10px;}
+  .roul-filtres select{flex:1 1 0;min-width:0;}
+  .roul-tete .roul-aide{margin:10px 0 0;font-size:13.5px;}
+  .roue-ico{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none;}
+  .roue-ico .moyeu{fill:var(--card);} .roue-ico .repere{fill:var(--pink);stroke:none;}
+  .roue-tourne{transform-origin:12px 13px;transition:transform .9s cubic-bezier(.2,.7,.2,1);}
+  :is(button,.extras-card):hover > .roue-ico .roue-tourne,.extras-card:hover .roue-tourne{transform:rotate(300deg);}
+  .extras-card-icon .roue-ico{width:44px;height:44px;color:var(--cyan);display:inline-block;vertical-align:top;}
+  #roulOuvrirBtn{display:inline-flex;align-items:center;justify-content:center;padding:0;width:42px;height:42px;border-color:var(--cyan);color:var(--cyan);}
+  .roul-lien{margin:0 0 16px;} .roul-lien button{display:inline-flex;align-items:center;gap:8px;}
+  .modal.roul-modal{max-width:760px;padding:0;}
+  .roul-modal .roul{margin:0;border:none;border-radius:0;}
+  .roul-modal .roul-son{right:52px;top:8px;}
   .roul-scene{position:relative;height:calc(var(--ch) + 76px);margin:18px 0 16px;}
   .roul-pellicule{position:absolute;inset:0;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);}
   .roul-bande{--i:5;position:absolute;left:50%;top:6px;display:flex;gap:calc(var(--pas) - var(--cw));padding:32px 0;background:#08080d;transform:translateX(calc(var(--pas) * var(--i) * -1 - var(--cw) / 2));}
@@ -3034,10 +3046,10 @@ try{
   @media(max-width:600px){
     .roul{--cw:96px;--pas:106px;--ch:144px;margin-left:-8px;margin-right:-8px;}
     .roul-tete,.roul-resultat,.roul-actions,.roul-details{padding-left:14px;padding-right:14px;}
-    .roul-choix{display:flex;} .roul-choix button{flex:1;padding:10px 6px;}
+    .roul-choix{grid-template-columns:1fr 1fr;} .roul-choix button{padding:10px 6px;} .roul-filtres{gap:6px;} .roul-filtres select{padding:8px 6px;font-size:14px;}
     .roul-colonnes{grid-template-columns:minmax(0,1fr);}
   }
-  @media(prefers-reduced-motion:reduce){.roul.prepare .roul-bande,.roul.fini .roul-flash,.roul-resultat > *,.roul-details{animation:none !important;}.roul-case,.roul-porte,.roul-fond{transition:none;}}
+  @media(prefers-reduced-motion:reduce){.roul.prepare .roul-bande,.roul.fini .roul-flash,.roul-resultat > *,.roul-details{animation:none !important;}.roul-case,.roul-porte,.roul-fond,.roue-tourne{transition:none;}}
   /* Vue « étagère » du rayon : les films en tranches de boîtiers, rangés sur des planches (classe taille-etagere sur #grid) */
   .grid.taille-etagere{display:flex;flex-wrap:wrap;align-items:flex-end;gap:38px 4px;padding:20px 12px 34px;}
   .grid.taille-etagere .tape{--h:392px;--w:48px;flex:0 0 var(--w);width:var(--w);height:var(--h);border-radius:2px 2px 1px 1px;overflow:visible;background:#15151c;box-shadow:inset 1px 0 0 rgba(255,255,255,.08),inset -1px 0 0 rgba(0,0,0,.6);transition:transform .18s ease;}
@@ -3622,6 +3634,11 @@ try{
         <div class="extras-card-title">Mon cinéma</div>
         <div class="extras-card-desc">Les horaires des séances dans tes salles préférées</div>
       </div>
+      <div class="extras-card" id="extrasCardRoulette" onclick="showExtrasSection('extrasRoulette')">
+        <div class="extras-card-icon"><svg class="roue-ico" viewBox="0 0 24 24" aria-hidden="true"><g class="roue-tourne"><circle cx="12" cy="13" r="8.5"/><path d="M12 4.5v17M4.64 8.75l14.72 8.5M4.64 17.25l14.72-8.5"/><circle class="moyeu" cx="12" cy="13" r="2.2"/></g><path class="repere" d="M9.6 1h4.8L12 5.4z"/></svg></div>
+        <div class="extras-card-title">La roulette</div>
+        <div class="extras-card-desc">Pour choisir un film au hasard : dans ton rayon, chez les membres ou chez les réalisateurs</div>
+      </div>
       <div class="extras-card" id="extrasCardFilms" onclick="showExtrasSection('extrasFilms')">
         <div class="extras-card-icon">🎬</div>
         <div class="extras-card-title">Films préférés</div>
@@ -3671,21 +3688,28 @@ try{
     </div>
   </div>
 
-  <!-- SOUS-SECTION FILMS PRÉFÉRÉS -->
-  <div id="extrasFilms" style="display:none;padding:20px 24px;max-width:780px;margin:0 auto;">
+  <!-- SOUS-SECTION ROULETTE : #roul n'existe qu'une fois, déplacé par roulPlacer() (page, fenêtre du rayon, vitrine) -->
+  <div id="extrasRoulette" style="display:none;padding:20px 24px;max-width:780px;margin:0 auto;">
     <button onclick="showExtrasSection(null)" style="font-family:'Inter',monospace;font-size:13px;margin-bottom:16px;">← Retour aux Extras</button>
-    <h2 style="font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:1px;margin:0 0 4px;">🎬 Films préférés des cinéastes</h2>
-    <p style="font-family:'Inter',monospace;font-size:13px;color:var(--muted);margin:0 0 16px;">Vidéo Club Konbini — cliquez sur une personnalité pour voir ses films</p>
     <!-- Roulette ciné : rien n'est demandé (ni TMDB, ni base) avant le clic sur « Lancer la roulette » -->
     <div class="roul" id="roul">
       <div class="roul-fond" id="roulFond"></div>
       <button type="button" class="roul-son" id="roulSon" aria-label="Son de la roulette" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="ondes" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="muet" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
       <div class="roul-tete">
         <h3>La roulette ciné</h3>
-        <p id="roulIntro">Tu ne sais pas quoi regarder ? Lance la pellicule : elle s'arrête sur un film que tu n'as pas encore vu.</p>
+        <p id="roulIntro">Choisis où piocher, puis lance la pellicule : elle s'arrête sur un film que tu n'as pas encore vu.</p>
         <div class="roul-choix" id="roulChoix" role="group" aria-label="Où piocher les films">
-          <button type="button" data-roul-source="reals" aria-pressed="true">Listes des réalisateurs</button><button type="button" data-roul-source="membres" aria-pressed="false">Tops des membres</button>
+          <button type="button" data-roul-source="reals" aria-pressed="true">Films préférés des réalisateurs</button>
+          <button type="button" data-roul-source="rayon" aria-pressed="false">Mon rayon</button>
+          <button type="button" data-roul-source="membres" aria-pressed="false">Rayons des membres</button>
+          <button type="button" data-roul-source="tops" aria-pressed="false">Tops des membres</button>
         </div>
+        <div class="roul-filtres" id="roulFiltres">
+          <select id="roulGenre" aria-label="Genre"></select>
+          <select id="roulEpoque" aria-label="Époque"></select>
+          <select id="roulFormat" aria-label="Format"></select>
+        </div>
+        <p class="roul-aide" id="roulAide" aria-live="polite"></p>
       </div>
       <div class="roul-scene" id="roulScene" aria-hidden="true">
         <div class="roul-pellicule"><div class="roul-bande" id="roulBande"></div></div>
@@ -3700,6 +3724,14 @@ try{
       </div>
       <div class="roul-details" id="roulDetails"></div>
     </div>
+  </div>
+
+  <!-- SOUS-SECTION FILMS PRÉFÉRÉS -->
+  <div id="extrasFilms" style="display:none;padding:20px 24px;max-width:780px;margin:0 auto;">
+    <button onclick="showExtrasSection(null)" style="font-family:'Inter',monospace;font-size:13px;margin-bottom:16px;">← Retour aux Extras</button>
+    <h2 style="font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:1px;margin:0 0 4px;">🎬 Films préférés des cinéastes</h2>
+    <p style="font-family:'Inter',monospace;font-size:13px;color:var(--muted);margin:0 0 16px;">Vidéo Club Konbini — cliquez sur une personnalité pour voir ses films</p>
+    <p class="roul-lien"><button type="button" id="extrasFilmsRoulette"><svg class="roue-ico" viewBox="0 0 24 24" aria-hidden="true"><g class="roue-tourne"><circle cx="12" cy="13" r="8.5"/><path d="M12 4.5v17M4.64 8.75l14.72 8.5M4.64 17.25l14.72-8.5"/><circle class="moyeu" cx="12" cy="13" r="2.2"/></g><path class="repere" d="M9.6 1h4.8L12 5.4z"/></svg> Tirer un de ces films au hasard</button></p>
     <input id="extrasSearch" type="text" placeholder="Rechercher une personnalité..." oninput="filterExtrasCards(this.value)" style="width:100%;margin-bottom:16px;">
     <div style="font-family:'Bebas Neue',sans-serif;font-size:19px;letter-spacing:1px;color:var(--pink);margin-bottom:10px;">Vidéo Club Konbini</div>
     <div id="extrasKonbiniGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:12px;margin-bottom:24px;"></div>
@@ -3936,6 +3968,7 @@ try{
     <button id="addBtn" class="primary">+ Ajouter<span class="toolbar-desktop">&nbsp;un titre</span></button>
     <button id="listeOuvrirBtn" type="button" title="Ajouter plusieurs films d'un coup à partir d'une liste de titres"><svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg> Plusieurs<span class="toolbar-desktop">&nbsp;films</span></button>
     <button id="scanOuvrirBtn" type="button" title="Scanner les codes-barres de tes boîtiers (en bêta : beaucoup de codes ne sont pas encore reconnus)"><svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2"/><path d="M8 8v8M11 8v8M14 8v8M17 8v8"/></svg> Scanner<span class="beta-badge">bêta</span></button>
+    <button id="roulOuvrirBtn" type="button" title="La roulette : choisir un film au hasard" aria-label="La roulette : choisir un film au hasard"><svg class="roue-ico" viewBox="0 0 24 24" aria-hidden="true"><g class="roue-tourne"><circle cx="12" cy="13" r="8.5"/><path d="M12 4.5v17M4.64 8.75l14.72 8.5M4.64 17.25l14.72-8.5"/><circle class="moyeu" cx="12" cy="13" r="2.2"/></g><path class="repere" d="M9.6 1h4.8L12 5.4z"/></svg></button>
     <button id="sagasOuvrirBtn" type="button" title="Les sagas dont il te manque des films, d'après TMDB">Sagas à compléter</button>
 
     <!-- Menu "..." qui regroupe tout sur mobile -->
@@ -4263,6 +4296,13 @@ try{
     <button type="button" class="wrapped-zone prec" id="wrappedPrec" aria-label="Écran précédent"></button>
     <button type="button" class="wrapped-zone suiv" id="wrappedSuiv" aria-label="Écran suivant"></button>
     <div class="wrapped-ecran" id="wrappedEcran"></div>
+  </div>
+</div>
+<!-- Roulette ouverte depuis le rayon : #roul y est déplacé le temps de la fenêtre (roulFenetreOuvrir) -->
+<div class="overlay" id="overlayRoulette" role="dialog" aria-modal="true" aria-label="La roulette ciné">
+  <div class="modal roul-modal">
+    <button type="button" class="modal-close-x" id="roulFermer" title="Fermer" aria-label="Fermer">✕</button>
+    <div id="roulFenetre"></div>
   </div>
 </div>
 <div class="overlay" id="overlayFicheFilm" style="z-index:100002;">
@@ -5916,7 +5956,7 @@ async function onLogin(user){
 function onLogout(){
   vhsRanger(); vhsDecidee = false;
   mc = null; clearTimeout(mcEnvoi);
-  rayonCharge = false; roul.tops = null; roul.deja.clear(); roulRemettre();
+  rayonCharge = false; roul.tops = null; roul.deja.clear(); roulFenetreFermer(); roulRemettre();
   progresDerniersIds = null;
   try{ sessionStorage.removeItem('pageOuverte'); }catch(e){}
   rayonCacheVider(); // ordinateur partagé : les rayons gardés sur l'appareil partent avec la session
@@ -8168,6 +8208,8 @@ document.querySelectorAll('.deals-filter-btn').forEach(btn=>{
 function showExtrasSection(id){
   document.getElementById('extrasHome').style.display = id ? 'none' : 'block';
   document.getElementById('extrasFilms').style.display = id==='extrasFilms' ? 'block' : 'none';
+  document.getElementById('extrasRoulette').style.display = id==='extrasRoulette' ? 'block' : 'none';
+  if(id==='extrasRoulette'){ roulReglages(); if(hcOk) hcCharger().then(roulReglages); }
   document.getElementById('extrasQuiz').style.display = id==='extrasQuiz' ? 'block' : 'none';
   if(id==='extrasFilms') buildExtrasKonbiniGrid();
   if(id==='extrasQuiz') quizAccueil();
@@ -8383,13 +8425,25 @@ async function extrasChercherFilm(f){
     return m;
 }
 
-// ── ROULETTE CINÉ (#roul, en tête des « Films préférés » des Extras) ──
-// Tire un film pas encore vu dans les listes des réalisateurs (KONBINI_LISTS / CRITERION_LISTS) ou dans les tops des
-// membres (profiles.coups_de_coeur). Rien n'est demandé avant le clic. Une bande de ROUL_BANDE films au plus est
-// cherchée sur TMDB ; plateformes et propriétaires seulement pour le film choisi.
+// ── ROULETTE CINÉ (#roul : page « La roulette » des Extras, fenêtre du rayon, vitrine publique) ──
+// Tire un film pas encore vu, au choix : listes des réalisateurs (KONBINI_LISTS / CRITERION_LISTS), mon rayon, les
+// rayons de tous les membres ou leurs tops (profiles.coups_de_coeur) ; filtres genre, époque et format (rayon seulement). Rien n'est demandé avant le clic.
+// Plateformes et propriétaires : seulement pour le film choisi.
 // roul.jeton change à chaque lancement : une réponse arrivée après une relance est ignorée.
 const ROUL_BANDE = 12, ROUL_DEPART = 5, ROUL_CIBLE = 47, ROUL_DUREE = 6200;
-const roul = {jeton: 0, source: 'reals', occupe: false, film: null, deja: new Set(), titres: new Map(), annees: null, tops: null};
+const roul = {jeton: 0, source: 'reals', occupe: false, film: null, deja: new Set(), titres: new Map(), annees: null, tops: null, genre: '', epoque: '', format: ''};
+// Genres de film de TMDB (en français), comme dans collection.genres
+const ROUL_GENRES = {28: 'Action', 16: 'Animation', 12: 'Aventure', 35: 'Comédie', 80: 'Crime', 99: 'Documentaire', 18: 'Drame', 10751: 'Familial', 14: 'Fantastique',
+  10752: 'Guerre', 36: 'Histoire', 27: 'Horreur', 10402: 'Musique', 9648: 'Mystère', 10749: 'Romance', 878: 'Science-Fiction', 53: 'Thriller', 37: 'Western'};
+const ROUL_EPOQUES = [['1800-1959', 'Avant 1960'], ['1960-1969', 'Années 60'], ['1970-1979', 'Années 70'], ['1980-1989', 'Années 80'], ['1990-1999', 'Années 90'],
+  ['2000-2009', 'Années 2000'], ['2010-2019', 'Années 2010'], ['2020-2999', 'Depuis 2020']];
+const roulFiltre = () => !!(roul.genre || roul.epoque || (roul.source === 'rayon' && roul.format));
+function roulEpoqueOk(an){
+  if(!roul.epoque) return true;
+  const [de, a] = roul.epoque.split('-').map(Number), n = parseInt(an);
+  return n >= de && n <= a;
+}
+const roulGenreOk = genres => !roul.genre || String(genres || '').split(',').some(g => g.trim() === roul.genre);
 const roulEl = id => document.getElementById(id);
 const roulPause = ms => new Promise(p => setTimeout(p, ms));
 const roulCalme = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -8409,7 +8463,7 @@ function roulDejaVus(){
   return f => f.id ? ids.has(String(f.id)) || parTitre(sansId, f) : parTitre(vus, f);
 }
 function roulDepuisTmdb(m, titre, an){
-  return {id: m.id, titre: m.title || titre, vo: m.original_title || '', an: (m.release_date || '').slice(0, 4) || an || '',
+  return {id: m.id, genres: (m.genre_ids || []).map(g => ROUL_GENRES[g]).filter(Boolean).join(','), titre: m.title || titre, vo: m.original_title || '', an: (m.release_date || '').slice(0, 4) || an || '',
     affiche: m.poster_path ? 'https://image.tmdb.org/t/p/w185' + m.poster_path : ''};
 }
 // Film TMDB d'un titre de liste, gardé en mémoire pour les relances (seulement s'il a été trouvé)
@@ -8437,8 +8491,11 @@ async function roulFilmsReals(jeton){
   const listes = roulMelange([...KONBINI_LISTS.map(l => ({...l, titres: KONBINI_PREVIEWS[l.slug], source: 'Vidéo Club Konbini'})),
     ...CRITERION_LISTS.map(l => ({...l, titres: CRITERION_PREVIEWS[l.slug], source: 'Criterion Closet Picks'}))].filter(l => (l.titres || []).length));
   const vu = roulDejaVus(), films = new Map();
+  const autres = new Map(); // hors filtre : pour garnir la pellicule seulement
+  const filtre = roulFiltre();
   let trouves = 0;
-  for(let tour = 0; tour < 3 && films.size < 6; tour++){
+  // Avec un filtre, moins de films conviennent : on cherche un peu plus longtemps
+  for(let tour = 0; tour < (filtre ? 6 : 3) && films.size < (filtre ? 4 : 6) && listes.length; tour++){
     const reals = [];
     for(let essai = 0; essai < 10 && reals.length < 4 && listes.length; essai++){
       const lot = listes.splice(0, 4);
@@ -8446,8 +8503,8 @@ async function roulFilmsReals(jeton){
       if(jeton !== roul.jeton) return null;
       lot.forEach((l, i) => { if(oui[i]) reals.push(l); });
     }
-    const choix = reals.slice(0, 4).flatMap(l => roulMelange(l.titres).slice(0, 4).map(t => ({l, f: extrasLireTitre(t)})))
-      .filter(x => !vu({titre: x.f.t, an: x.f.an})).slice(0, 14);
+    const choix = reals.slice(0, 4).flatMap(l => roulMelange(l.titres).map(t => ({l, f: extrasLireTitre(t)}))
+      .filter(x => !vu({titre: x.f.t, an: x.f.an}) && (!x.f.an || roulEpoqueOk(x.f.an))).slice(0, 4)).slice(0, 14);
     const res = await Promise.all(choix.map(x => roulChercher(x.f)));
     if(jeton !== roul.jeton) return null;
     res.forEach((f, i) => {
@@ -8455,14 +8512,77 @@ async function roulFilmsReals(jeton){
       trouves++;
       if(!f.affiche || vu(f)) return;
       const k = roulCle(f), qui = choix[i].l;
+      if(!roulGenreOk(f.genres) || !roulEpoqueOk(f.an)){ autres.set(k, f); return; }
       if(!films.has(k)) films.set(k, {...f, liste: {nom: qui.nom, source: qui.source}});
     });
   }
-  if(!films.size) throw new Error(trouves ? 'vus' : 'reseau');
-  return {films: [...films.values()], decor: []};
+  if(!films.size) throw new Error(filtre ? 'filtre' : trouves ? 'vus' : 'reseau');
+  return {films: [...films.values()], decor: [...autres.values()].slice(0, Math.max(0, 8 - films.size))};
 }
-// Les tops des membres (sans le mien ni ceux des membres bloqués), relus au plus toutes les 10 minutes
+const roulAffiche = url => { const u = String(url || ''); return u.replace(/^(https:\/\/image\.tmdb\.org\/t\/p\/)\w+\//, '$1w185/'); };
+// Films de mon rayon pas encore vus et disponibles (ni séries, ni films prêtés), une seule fois par film même avec
+// plusieurs supports ; genre, époque et format déjà filtrés
+function roulMesFilms(){
+  const vu = roulDejaVus(), films = new Map();
+  collection.forEach(i => {
+    if(i.isSeries || i.watched || i.loanedTo || !roulGenreOk(i.genres) || !roulEpoqueOk(i.year) || (roul.format && i.format !== roul.format)) return;
+    const f = {id: i.tmdbId || null, titre: i.title || '', vo: i.titleOriginal || '', an: String(i.year || ''), affiche: roulAffiche(i.posterUrl), rayon: []};
+    if(vu(f)) return;
+    const k = f.id ? roulCle(f) : 'i:' + i.id;
+    if(!films.has(k)) films.set(k, f);
+    films.get(k).rayon.push(i.id);
+  });
+  return [...films.values()];
+}
+// Ceux qui ne sont pas encore sortis passent d'abord
+const roulPiocher = l => roulMelange(l).sort((a, b) => roul.deja.has(roulCle(a)) - roul.deja.has(roulCle(b))).slice(0, ROUL_BANDE);
+function roulFilmsRayon(){
+  const mes = roulMesFilms();
+  if(!mes.length) throw new Error(!collection.length ? 'vide' : roulFiltre() ? 'filtre' : 'vus');
+  const films = roulPiocher(mes), pris = new Set(mes.map(f => f.affiche));
+  const decor = films.length >= 8 ? [] : roulMelange(collection.filter(i => i.posterUrl && !pris.has(roulAffiche(i.posterUrl)))).slice(0, 8 - films.length)
+    .map(i => ({titre: i.title || '', affiche: roulAffiche(i.posterUrl)}));
+  return {films, decor};
+}
+// Rayons des autres membres : on compte les films qui conviennent, puis on n'en lit que quelques poignées, à des
+// endroits tirés au hasard (200 lignes au plus, sans les photos perso). Jamais toute la table : économie de trafic.
 async function roulFilmsMembres(jeton){
+  const moi = currentUser.id, POIGNEES = 8, TAILLE = 25;
+  const requete = (colonnes, options) => {
+    let q = sb.from('collection').select(colonnes, options).neq('user_id', moi).not('tmdb_id', 'is', null).not('is_series', 'is', true)
+      .like('poster_url', 'https://image.tmdb.org/%');
+    if(roul.genre) q = q.ilike('genres', '%' + roul.genre + '%');
+    if(roul.epoque){ const [de, a] = roul.epoque.split('-'); q = q.gte('year', de).lte('year', a); }
+    return q;
+  };
+  const {count, error} = await requete('id', {count: 'exact', head: true});
+  if(jeton !== roul.jeton) return null;
+  if(error || typeof count !== 'number') throw new Error('reseau');
+  const debuts = count <= POIGNEES * TAILLE ? [0] : Array.from({length: POIGNEES}, () => Math.floor(Math.random() * (count - TAILLE + 1)));
+  const taille = debuts.length > 1 ? TAILLE : POIGNEES * TAILLE;
+  const lots = !count ? [] : await Promise.all(debuts.map(d => requete('id,user_id,tmdb_id,title,title_original,year,genres,poster_url,profiles(username,collection_public)').order('id').range(d, d + taille - 1)));
+  if(jeton !== roul.jeton) return null;
+  if(lots.some(l => l.error)) throw new Error('reseau');
+  const tous = new Map();
+  lots.flatMap(l => l.data || []).forEach(r => {
+    if(estBloque(r.user_id) || r.profiles?.collection_public === false || !roulGenreOk(r.genres) || !roulEpoqueOk(r.year)) return;
+    const f = {id: r.tmdb_id, titre: r.title || '', vo: r.title_original || '', an: String(r.year || ''), affiche: roulAffiche(r.poster_url), membres: []};
+    const k = roulCle(f);
+    if(!tous.has(k)) tous.set(k, f);
+    const m = tous.get(k).membres;
+    if(!m.some(x => x.uid === r.user_id)) m.push({uid: r.user_id, nom: r.profiles?.username || 'Membre'});
+  });
+  if(!tous.size) throw new Error(roulFiltre() ? 'filtre' : 'personne');
+  const vu = roulDejaVus(), l = [...tous.values()], restants = l.filter(f => !vu(f));
+  if(!restants.length) throw new Error('vus');
+  const films = roulPiocher(restants);
+  // Très peu de films restants : des films déjà vus complètent le défilement, sans pouvoir être tirés
+  return {films, decor: l.filter(vu).slice(0, Math.max(0, 8 - films.length))};
+}
+
+// Les tops des membres (profiles.coups_de_coeur, sans le mien ni ceux des membres bloqués), relus au plus toutes les
+// 10 minutes. Un top n'a ni année ni genre : avec un filtre (ou sans numéro TMDB), on les demande à TMDB, par lots.
+async function roulFilmsTops(jeton){
   if(!roul.tops || Date.now() - roul.tops.a > 600000){
     const {data, error} = await sb.from('profiles').select('id,username,coups_de_coeur').not('coups_de_coeur', 'is', null);
     if(jeton !== roul.jeton) return null;
@@ -8473,25 +8593,46 @@ async function roulFilmsMembres(jeton){
   roul.tops.data.filter(p => p.id !== currentUser.id && !estBloque(p.id)).forEach(p => (Array.isArray(p.coups_de_coeur) ? p.coups_de_coeur : []).forEach(c => {
     if(!c || !(c.tmdb_id || c.title)) return;
     const url = safeUrl(c.poster_url);
-    const f = {id: c.tmdb_id || null, titre: c.title || '', vo: '', an: '', affiche: url === '#' ? '' : url.replace(/^(https:\/\/image\.tmdb\.org\/t\/p\/)\w+\//, '$1w185/'), membres: []};
+    const f = {id: c.tmdb_id || null, titre: c.title || '', vo: '', an: '', affiche: url === '#' ? '' : roulAffiche(url), tops: []};
     const k = roulCle(f);
     if(!tous.has(k)) tous.set(k, f);
-    tous.get(k).membres.push({uid: p.id, nom: p.username || 'Membre', mot: c.text || ''});
+    tous.get(k).tops.push({uid: p.id, nom: p.username || 'Membre', mot: c.text || ''});
   }));
-  if(!tous.size) throw new Error('vide');
-  const vu = roulDejaVus();
-  const l = roulMelange([...tous.values()]);
-  let films = l.filter(f => !vu(f)).sort((a, b) => roul.deja.has(roulCle(a)) - roul.deja.has(roulCle(b))).slice(0, ROUL_BANDE);
-  // Film écrit sans son numéro TMDB : on le cherche, puis on revérifie qu'il n'est pas déjà vu
-  films = (await Promise.all(films.map(async f => {
-    if(f.id) return f;
-    const m = await roulChercher({t: f.titre, an: ''});
-    return m && [m.titre, m.vo].some(t => lbCle(t) === lbCle(f.titre)) ? {...m, membres: f.membres} : f;
-  }))).filter(f => !vu(f));
-  if(jeton !== roul.jeton) return null;
-  if(!films.length) throw new Error('vus');
-  // Très peu de films restants : des films déjà vus complètent le défilement, sans pouvoir être tirés
-  return {films, decor: l.filter(vu).slice(0, Math.max(0, 8 - films.length))};
+  if(!tous.size) throw new Error('tops');
+  const vu = roulDejaVus(), filtre = roulFiltre(), l = [...tous.values()];
+  const restants = roulMelange(l.filter(f => !vu(f))).sort((a, b) => roul.deja.has(roulCle(a)) - roul.deja.has(roulCle(b)));
+  if(!restants.length) throw new Error('vus');
+  let pannes = 0, lus = 0;
+  const completer = async f => {
+    if(f.id && !filtre) return f;
+    try{
+      if(!f.id){
+        const m = await roulChercher({t: f.titre, an: ''});
+        return m && [m.titre, m.vo].some(t => lbCle(t) === lbCle(f.titre)) ? {...m, tops: f.tops} : filtre ? null : f;
+      }
+      const cle = 'id:' + f.id;
+      if(!roul.titres.has(cle)){
+        const d = await tmdbFileJson('https://api.themoviedb.org/3/movie/' + encodeURIComponent(f.id) + '?api_key=' + TMDB_KEY + '&language=fr-FR', true);
+        roul.titres.set(cle, {...d, genre_ids: (d.genres || []).map(g => g.id)});
+      }
+      const m = roulDepuisTmdb(roul.titres.get(cle), f.titre, '');
+      return {...m, affiche: f.affiche || m.affiche, tops: f.tops};
+    }catch(e){ pannes++; return filtre ? null : f; }
+  };
+  const films = new Map(), autres = new Map(); // autres : hors filtre, pour garnir la pellicule seulement
+  for(let i = 0; i < restants.length && i < 10 * ROUL_BANDE && films.size < 6; i += ROUL_BANDE){
+    const lot = await Promise.all(restants.slice(i, i + ROUL_BANDE).map(completer));
+    if(jeton !== roul.jeton) return null;
+    lus += lot.length;
+    lot.forEach(f => {
+      if(!f || vu(f)) return; // revérifié : l'année et le titre original sont maintenant connus
+      const k = roulCle(f), ou = filtre && !(roulGenreOk(f.genres) && roulEpoqueOk(f.an)) ? autres : films;
+      if(ou.has(k)) ou.get(k).tops.push(...f.tops.filter(t => !ou.get(k).tops.some(x => x.uid === t.uid)));
+      else ou.set(k, {...f, tops: f.tops.slice()});
+    });
+  }
+  if(!films.size) throw new Error(pannes && pannes === lus ? 'reseau' : filtre ? 'filtre' : 'vus');
+  return {films: [...films.values()].slice(0, ROUL_BANDE), decor: [...autres.values(), ...l.filter(vu)].slice(0, Math.max(0, 8 - films.size))};
 }
 
 function roulCaseHtml(f){
@@ -8531,7 +8672,10 @@ function roulRemettre(message){
 }
 const ROUL_ERREURS = {
   rayon: 'Ton rayon n\'est pas encore chargé, impossible de savoir quels films tu as déjà vus. Réessaie dans un instant.',
-  vide: 'Aucun membre n\'a encore rempli son top 3. Essaie avec les listes des réalisateurs.',
+  vide: 'Ton rayon est vide pour l\'instant. Ajoute des films, ou pioche dans les rayons des membres.',
+  personne: 'Aucun film trouvé dans les rayons des membres. Essaie avec les réalisateurs.',
+  tops: 'Aucun membre n\'a encore rempli son top 3. Pioche dans les rayons des membres ou chez les réalisateurs.',
+  filtre: 'Aucun film pas encore vu trouvé avec ces filtres. Change le genre ou l\'époque.',
   reseau: 'Les films n\'ont pas pu être chargés. Réessaie dans un instant.'
 };
 // ── Son de la roulette : fabriqué par le navigateur (Web Audio), aucun fichier à charger ──
@@ -8622,10 +8766,11 @@ async function roulLancer(){
     for(let i = 0; !visiteur && !rayonCharge && i < 32; i++){ await roulPause(250); if(fini()) return; }
     if(!visiteur && !rayonCharge) throw new Error('rayon');
     if(!visiteur){ await hcCharger(); if(fini()) return; } // les films vus hors collection sont écartés aussi
-    [tirage] = await Promise.all([source === 'membres' ? roulFilmsMembres(jeton) : roulFilmsReals(jeton), roulPause(calme ? 0 : 600)]);
+    [tirage] = await Promise.all([source === 'membres' ? roulFilmsMembres(jeton) : source === 'tops' ? roulFilmsTops(jeton) : source === 'rayon' ? roulFilmsRayon() : roulFilmsReals(jeton), roulPause(calme ? 0 : 600)]);
   }catch(e){
     if(jeton !== roul.jeton) return;
-    if(e.message === 'vus') roulRemettre(source === 'membres' ? 'Tu as déjà vu tous les films des tops des membres. Essaie avec les listes des réalisateurs.'
+    if(e.message === 'vus') roulRemettre(source === 'rayon' ? 'Tu as vu tous les films disponibles de ton rayon, bravo ! Pioche dans les rayons des membres ou chez les réalisateurs.'
+      : source === 'tops' ? 'Tu as déjà vu tous les films des tops des membres. Pioche dans leurs rayons ou chez les réalisateurs.'
       : 'Tu as déjà vu tous les films tirés cette fois-ci. Relance : la pellicule en prendra d\'autres.');
     else{ if(!ROUL_ERREURS[e.message]) console.warn('Roulette :', e); roulRemettre(ROUL_ERREURS[e.message] || ROUL_ERREURS.reseau); }
     return;
@@ -8667,15 +8812,26 @@ async function roulLancer(){
   roulEl('roulLancerTexte').textContent = 'Relancer la roulette';
   roulMontrer(choisi, jeton);
   // Téléphone : remonter un peu pour voir le film, son titre et les boutons d'un coup
-  if(document.querySelector('#roul .roul-actions').getBoundingClientRect().bottom > innerHeight - 90) window.scrollBy({top: roulEl('roulScene').getBoundingClientRect().top - 80, behavior: calme ? 'auto' : 'smooth'});
+  const fenetre = roulEl('roul').closest('.modal');
+  if(document.querySelector('#roul .roul-actions').getBoundingClientRect().bottom > innerHeight - (fenetre ? 20 : 90))
+    (fenetre || window).scrollBy({top: roulEl('roulScene').getBoundingClientRect().top - (fenetre ? fenetre.getBoundingClientRect().top + 8 : 80), behavior: calme ? 'auto' : 'smooth'});
 }
 
 function roulParHtml(f){
   if(f.liste) return 'Dans les films préférés de <b>' + escHtml(f.liste.nom) + '</b> (' + escHtml(f.liste.source) + ')';
-  const m = f.membres || [], mot = m.find(x => x.mot);
-  return (m.length > 1 ? 'Dans les tops de ' : 'Dans le top 3 de ') + m.slice(0, 4).map(x => lienMembre(x.uid, x.nom)).join(', ')
-    + (m.length > 4 ? ' et ' + (m.length - 4) + ' autre' + (m.length > 5 ? 's' : '') : '')
-    + (mot ? '<div class="roul-mot">« ' + escHtml(mot.mot) + ' »</div>' : '');
+  if(f.rayon){
+    const l = collection.filter(i => f.rayon.includes(i.id));
+    return l.length ? 'Dans ton rayon : <b>' + escHtml([...new Set(l.map(i => fmtLabel(i.format) + (i.version ? ' (' + i.version + ')' : '')))].join(', ')) + '</b>'
+      + ([...new Set(l.map(i => i.shelf).filter(Boolean))].map(s => ' · ' + escHtml(s)).join('')) : '';
+  }
+  if(f.tops){
+    const t = f.tops, mot = t.find(x => x.mot);
+    return (t.length > 1 ? 'Dans les tops de ' : 'Dans le top 3 de ') + t.slice(0, 4).map(x => lienMembre(x.uid, x.nom)).join(', ')
+      + (t.length > 4 ? ' et ' + (t.length - 4) + ' autre' + (t.length > 5 ? 's' : '') : '')
+      + (mot ? '<div class="roul-mot">« ' + escHtml(mot.mot) + ' »</div>' : '');
+  }
+  const m = f.membres || [];
+  return m.length ? 'Repéré dans ' + (m.length > 1 ? 'les rayons' : 'le rayon') + ' de ' + m.slice(0, 3).map(x => lienMembre(x.uid, x.nom)).join(', ') : '';
 }
 function roulMontrer(f, jeton){
   roul.film = f;
@@ -8684,14 +8840,12 @@ function roulMontrer(f, jeton){
     + '<div class="roul-meta" id="roulMeta">' + escHtml(f.an) + '</div><div class="roul-par">' + roulParHtml(f) + '</div>';
   const det = roulEl('roulDetails');
   if(!f.id){
-    det.innerHTML = '<div class="roul-synopsis">Ce film est introuvable sur TMDB : pas de fiche, ni de plateformes à te proposer.</div>';
+    det.innerHTML = '<div class="roul-synopsis">Ce film n\'est pas relié à TMDB : pas de fiche, ni de plateformes à te proposer.</div>';
+    roulVuPreparer(f);
     return;
   }
   roulEl('roulFiche').hidden = false;
-  const vu = roulEl('roulVu');
-  vu.hidden = !currentUser || !(hcOk || roulDansRayon(f).length);
-  f.vuFait = false;
-  vu.disabled = false; vu.textContent = 'J\'ai déjà vu ce film';
+  roulVuPreparer(f);
   const attente = '<div class="sq sq-trait"></div><div class="sq sq-trait court"></div>';
   det.innerHTML = '<div class="roul-synopsis" id="roulSynopsis">' + attente + '</div><div class="roul-colonnes">'
     + '<div><h4>Où le voir en France</h4><div id="roulPlats">' + attente + '</div></div>'
@@ -8740,7 +8894,13 @@ async function roulProprietaires(id){
 }
 // « J'ai déjà vu ce film » : coché « vu » s'il est dans mon rayon, sinon rangé hors collection. La roulette ne le
 // proposera plus. Le bouton devient ensuite « Le noter » (f.vuFait).
-const roulDansRayon = f => collection.filter(i => !i.isSeries && String(i.tmdbId) === String(f.id));
+const roulDansRayon = f => collection.filter(i => !i.isSeries && (f.id ? String(i.tmdbId) === String(f.id) : (f.rayon || []).includes(i.id)));
+function roulVuPreparer(f){
+  const vu = roulEl('roulVu');
+  f.vuFait = false;
+  vu.hidden = !currentUser || !((f.id && hcOk) || roulDansRayon(f).length);
+  vu.disabled = false; vu.textContent = 'J\'ai déjà vu ce film';
+}
 async function roulMarquerVu(f){
   const miens = roulDansRayon(f);
   if(miens.length){
@@ -8762,7 +8922,7 @@ async function roulMarquerVu(f){
 }
 roulEl('roulVu').addEventListener('click', async e => {
   const f = roul.film, btn = e.currentTarget;
-  if(!f || !f.id || !currentUser) return;
+  if(!f || !currentUser) return;
   if(f.vuFait){
     const it = roulDansRayon(f)[0], hc = hcFilms.find(x => x.tmdbId === String(f.id));
     if(it){ resetModal(); fillFormFromItem(it); document.getElementById('overlay').classList.add('open'); document.body.classList.add('modal-open'); }
@@ -8774,6 +8934,7 @@ roulEl('roulVu').addEventListener('click', async e => {
   try{
     toast(await roulMarquerVu(f), 'ok');
     f.vuFait = true;
+    roulReglages();
   }catch(err){ console.warn('Roulette, film déjà vu :', err); toast('Enregistrement impossible. Vérifie ta connexion et réessaie.', 'erreur'); }
   if(roul.film !== f) return; // relancée entre-temps
   btn.disabled = false;
@@ -8782,12 +8943,63 @@ roulEl('roulVu').addEventListener('click', async e => {
 roulBandeVierge();
 roulEl('roulLancer').addEventListener('click', roulLancer);
 roulEl('roulFiche').addEventListener('click', () => { const f = roul.film; if(!f || !f.id) return; if(!currentUser) vitrineGarder(f); else ouvrirFicheFilm({tmdbId: f.id, title: f.titre, isSeries: false}); });
+// Boutons, filtres et phrase d'explication, d'après roul.source / genre / epoque / format
+function roulReglages(){
+  roulEl('roulChoix').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.roulSource === roul.source));
+  const formats = [...new Set(collection.filter(i => !i.isSeries && i.format).map(i => i.format))].sort((a, b) => fmtLabel(a).localeCompare(fmtLabel(b), 'fr'));
+  if(!formats.includes(roul.format)) roul.format = '';
+  const option = (v, texte, choisi) => '<option value="' + escHtml(v) + '"' + (v === choisi ? ' selected' : '') + '>' + escHtml(texte) + '</option>';
+  roulEl('roulGenre').innerHTML = option('', 'Genre', roul.genre) + Object.values(ROUL_GENRES).sort((a, b) => a.localeCompare(b, 'fr')).map(g => option(g, g, roul.genre)).join('');
+  roulEl('roulEpoque').innerHTML = option('', 'Époque', roul.epoque) + ROUL_EPOQUES.map(([v, t]) => option(v, t, roul.epoque)).join('');
+  roulEl('roulFormat').innerHTML = option('', 'Format', roul.format) + formats.map(f => option(f, fmtLabel(f), roul.format)).join('');
+  roulEl('roulFormat').style.display = roul.source === 'rayon' ? '' : 'none';
+  let texte = 'Les films cités par les réalisateurs chez Konbini et Criterion, sans ceux que tu as déjà vus.';
+  if(roul.source === 'membres') texte = 'Tous les films rangés chez les autres membres, sans ceux que tu as déjà vus.';
+  if(roul.source === 'tops') texte = 'Les coups de cœur que les membres affichent sur leur profil, sans ceux que tu as déjà vus.';
+  if(roul.source === 'rayon'){
+    const n = rayonCharge ? roulMesFilms().length : -1;
+    texte = n < 0 ? 'Les films de ton rayon que tu n\'as pas encore vus.' : n === 0 ? 'Aucun film pas encore vu' + (roulFiltre() ? ' avec ces filtres.' : ' dans ton rayon.')
+      : n + ' film' + (n > 1 ? 's' : '') + ' de ton rayon ' + (n > 1 ? 'que tu n\'as pas encore vus.' : 'que tu n\'as pas encore vu.');
+  }
+  roulEl('roulAide').textContent = texte;
+}
 roulEl('roulChoix').addEventListener('click', e => {
   const b = e.target.closest('[data-roul-source]');
   if(!b || roul.occupe) return;
   roul.source = b.dataset.roulSource;
-  roulEl('roulChoix').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  roulReglages();
 });
+roulEl('roulFiltres').addEventListener('change', e => {
+  roul[{roulGenre: 'genre', roulEpoque: 'epoque', roulFormat: 'format'}[e.target.id]] = e.target.value;
+  roulReglages();
+});
+// #roul n'existe qu'une fois : on le déplace là où il doit s'afficher
+function roulPlacer(id){
+  const el = roulEl('roul'), hote = roulEl(id);
+  if(el.parentElement === hote) return;
+  hote.appendChild(el);
+  roulRemettre();
+}
+// Depuis le rayon : la même roulette, dans une fenêtre, réglée d'abord sur mon rayon
+function roulFenetreOuvrir(){
+  roulPlacer('roulFenetre');
+  roul.source = 'rayon';
+  roulReglages();
+  if(hcOk) hcCharger().then(roulReglages); // le nombre de films tient compte de ceux vus hors collection
+  roulEl('overlayRoulette').classList.add('open');
+  document.body.classList.add('modal-open');
+  roulEl('roulLancer').focus({preventScroll: true});
+}
+function roulFenetreFermer(){
+  if(!roulEl('overlayRoulette').classList.contains('open')) return;
+  roulEl('overlayRoulette').classList.remove('open');
+  if(!document.querySelector('.overlay.open')) document.body.classList.remove('modal-open');
+  roulPlacer('extrasRoulette');
+}
+roulEl('roulOuvrirBtn').addEventListener('click', roulFenetreOuvrir);
+roulEl('roulFermer').addEventListener('click', roulFenetreFermer);
+roulEl('overlayRoulette').addEventListener('click', e => { if(e.target === e.currentTarget && !roul.occupe) roulFenetreFermer(); });
+roulEl('extrasFilmsRoulette').addEventListener('click', () => { roul.source = 'reals'; showExtrasSection('extrasRoulette'); scrollTo({top: 0}); });
 // Affiche introuvable : le titre du film, écrit dessous, apparaît à sa place
 roulEl('roulBande').addEventListener('error', e => { if(e.target.tagName === 'IMG') e.target.remove(); }, true);
 
@@ -10410,6 +10622,8 @@ function loadCDCFromProfile(profile){
 function showExtrasSection(id){
   document.getElementById('extrasHome').style.display = id ? 'none' : 'block';
   document.getElementById('extrasFilms').style.display = id==='extrasFilms' ? 'block' : 'none';
+  document.getElementById('extrasRoulette').style.display = id==='extrasRoulette' ? 'block' : 'none';
+  if(id==='extrasRoulette'){ roulReglages(); if(hcOk) hcCharger().then(roulReglages); }
   document.getElementById('extrasQuiz').style.display = id==='extrasQuiz' ? 'block' : 'none';
   document.getElementById('extrasCDC').style.display = id==='extrasCDC' ? 'block' : 'none';
   document.getElementById('extrasFlashback').style.display = id==='extrasFlashback' ? 'block' : 'none';
@@ -16496,21 +16710,17 @@ function vitrineActusAfficher(liste){
   document.getElementById('vitActusListe').innerHTML = actus.map(a => actuCarteHtml(a, true)).join('');
 }
 function vitrinePlacerRoulette(){
-  const el = document.getElementById('roul'), visiteur = !currentUser;
-  const dansVitrine = el.parentElement.id === 'vitRoulette';
-  if(visiteur !== dansVitrine){
-    if(visiteur) document.getElementById('vitRoulette').appendChild(el);
-    else document.getElementById('extrasFilms').insertBefore(el, document.getElementById('extrasSearch'));
-    roulRemettre();
+  const visiteur = !currentUser;
+  if(visiteur){ roulFenetreFermer(); roulPlacer('vitRoulette'); }
+  else if(document.getElementById('roul').parentElement.id === 'vitRoulette') roulPlacer('extrasRoulette');
+  if(visiteur){ // rayons réservés aux membres : listes des réalisateurs seulement, sans filtres
+    roul.source = 'reals'; roul.genre = roul.epoque = roul.format = '';
   }
-  if(visiteur){ // les tops des membres sont réservés aux membres
-    roul.source = 'reals';
-    document.querySelectorAll('#roulChoix button').forEach(b => b.setAttribute('aria-pressed', b.dataset.roulSource === 'reals'));
-  }
-  document.getElementById('roulChoix').style.display = visiteur ? 'none' : '';
+  roulReglages();
+  ['roulChoix', 'roulFiltres', 'roulAide'].forEach(id => { document.getElementById(id).style.display = visiteur ? 'none' : ''; });
   document.getElementById('roulIntro').textContent = visiteur
     ? 'Tu ne sais pas quoi regarder ce soir ? Lance la pellicule : elle s\'arrête sur un film qu\'un réalisateur adore.'
-    : 'Tu ne sais pas quoi regarder ? Lance la pellicule : elle s\'arrête sur un film que tu n\'as pas encore vu.';
+    : 'Choisis où piocher, puis lance la pellicule : elle s\'arrête sur un film que tu n\'as pas encore vu.';
   document.getElementById('roulFiche').textContent = visiteur ? 'Garder ce film' : 'Voir la fiche';
 }
 // Clic sur une tranche : le boîtier sort en 3D comme dans le vrai rayon, avec le film et « Garder ce film »
@@ -22960,18 +23170,20 @@ const AIDE_FICHES = [
       AIDE_D.r(131, 38, 58, 84, {f: 'none', s: AIDE_C.rose, sw: 2.5, l: true}) + AIDE_D.aff(135, 42, 50, 76, 1) +
       AIDE_D.btn(95, 142, 130, 'Relancer la roulette', AIDE_C.rose, true, 24)),
     etapes: [
-      `${aideB('Les Extras')} → <b>Films préférés</b> : la roulette est en haut de la page.`,
-      `Choisis où piocher : ${aideB('Listes des réalisateurs')} ou ${aideB('Tops des membres')}.`,
+      `Ouvre ${aideB('Les Extras')} → <b>La roulette</b>, ou clique sur la petite roue en haut de ${aideB('Mon Rayon')} : elle s'ouvre par-dessus, sans quitter ton rayon.`,
+      `Choisis où piocher : ${aideB('Films préférés des réalisateurs')}, ${aideB('Mon rayon')} (tes films pas encore vus), ${aideB('Rayons des membres')} ou ${aideB('Tops des membres')} (les coups de cœur de leur profil).`,
+      `Envie de quelque chose de précis ? Choisis un genre, une époque et, pour ton rayon, un format : une soirée VHS d'horreur des années 80, par exemple.`,
       `Clique sur ${aideB('Lancer la roulette')} : la pellicule défile, ralentit et s'arrête sur un film.`,
       `Tu vois aussitôt sur quelles plateformes il est disponible en France, et quels membres l'ont dans leur rayon. ${aideB('Voir la fiche')} ouvre sa fiche détaillée.`,
       `Tu le connais ? ${aideB('J\'ai déjà vu ce film')} le range dans tes films vus ${aideB('Hors collection')} (ou le coche « vu » s'il est dans ton rayon). Tu peux ensuite ${aideB('Le noter')}.`
     ],
     astuces: [
       `Les films cochés « Déjà vu » dans ton rayon et ceux de ta liste hors collection ne sortent jamais. Plus ton rayon est à jour, mieux elle choisit.`,
+      `Dans ton rayon, elle saute les films que tu as prêtés, et te rappelle le format et l'emplacement du film tiré.`,
       `Le film ne te tente pas ? ${aideB('Relancer la roulette')} en tire un autre.`,
       `Le haut-parleur, en haut à droite de la roulette, coupe ou remet le son.`
     ],
-    action: {label: 'Ouvrir la roulette', fn: aideExtras('extrasFilms')}},
+    action: {label: 'Ouvrir la roulette', fn: aideExtras('extrasRoulette')}},
   {id: 'actus', cat: 'extras', titre: 'Actus ciné et podcast', resume: 'Les dernières news du cinéma et Le Podcast sans visage.',
     illus: () => AIDE_D.svg(
       [0, 1, 2].map(i => AIDE_D.r(16, 14 + i * 52, 180, 44, {rx: 8}) + AIDE_D.aff(24, 20 + i * 52, 26, 32, i + 1) + AIDE_D.lignes(58, 24 + i * 52, 126, 2, '#34344c', 11) +
@@ -23143,6 +23355,9 @@ document.getElementById('aideWrap').addEventListener('input', e => {
 // `aide` = fiche de l'aide dont on reprend le dessin ; `action` = bouton vers la rubrique (facultatif).
 // Dernière entrée vue : métadonnées du compte (nouveautes_vue, tous les appareils) + localStorage nouveautesVue_<id>.
 const MISES_A_JOUR = [
+  {id: '2026-12-31-roulette-rayon', date: '2026-12-31', titre: 'La roulette pioche dans ton rayon', aide: 'roulette',
+    texte: 'Une petite roue en haut de ton rayon : elle choisit pour toi un film que tu n\'as pas encore vu, chez toi, chez les autres membres ou chez les réalisateurs. Avec des filtres par genre, époque et format.',
+    action: {label: 'Ouvrir la roulette', fn: aideExtras('extrasRoulette')}},
   {id: '2026-12-31-hors-collection', date: '2026-12-31', titre: 'Tes films vus hors collection', aide: 'hors-collection',
     texte: 'Note aussi les films que tu as vus sans les avoir : une liste à part dans ton rayon, avec ta note, la date et ton avis. Ton historique Letterboxd s\'y importe en une fois, et la roulette ciné a un bouton « J\'ai déjà vu ce film ».',
     action: {label: 'Ouvrir mon rayon', fn: aideAller('sectionRayon')}},
@@ -23153,8 +23368,8 @@ const MISES_A_JOUR = [
     texte: 'Crée un lien vers les films que tu cherches et envoie-le à qui tu veux : il s\'ouvre même sans compte. La wantlist de chaque membre est aussi sur sa fiche.',
     action: {label: 'Ouvrir ma wantlist', fn: aideAller('sectionWantlist', () => { const b = document.querySelector('.market-subtab[data-markettab="buy"]'); if(b) b.click(); })}},
   {id: '2026-12-25-roulette', date: '2026-12-25', titre: 'La roulette ciné', aide: 'roulette',
-    texte: 'Tu ne sais pas quoi regarder ? La pellicule défile et s\'arrête sur un film que tu n\'as pas encore vu, tiré des listes des réalisateurs ou des tops des membres. Avec les plateformes où le voir et les membres qui l\'ont.',
-    action: {label: 'Ouvrir la roulette', fn: aideExtras('extrasFilms')}},
+    texte: 'Tu ne sais pas quoi regarder ? La pellicule défile et s\'arrête sur un film que tu n\'as pas encore vu, tiré des films préférés des réalisateurs. Avec les plateformes où le voir et les membres qui l\'ont.',
+    action: {label: 'Ouvrir la roulette', fn: aideExtras('extrasRoulette')}},
   {id: '2026-12-25-formats-rares', date: '2026-12-25', titre: 'Tes formats rares dans ton rayon',
     texte: 'HD DVD, Betamax, UMD, Super 8… : choisis-les dans le menu Format en ajoutant un film. Et avec « Autre… », écris le tien.',
     action: {label: 'Ouvrir mon rayon', fn: aideAller('sectionRayon')}},
