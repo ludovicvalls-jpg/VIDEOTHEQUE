@@ -11,7 +11,8 @@
 // Les flux sont gardés en mémoire 30 minutes pour ne pas solliciter ces sites à chaque visite.
 // Aucune clé n'est nécessaire.
 //
-// Seuls les membres connectés peuvent l'appeler (option « Verify JWT » activée).
+// Les membres connectés reçoivent toutes les actus ; un visiteur (page d'accueil publique) n'en reçoit que quelques-unes.
+// Garder l'option « Verify JWT » activée.
 // Installation : voir supabase/2026-12-01_19_actus_cine_installation.md
 
 const CORS = {
@@ -21,7 +22,7 @@ const CORS = {
 };
 
 // « Verify JWT » ne suffit pas : la clé publique (anon) du site est elle aussi un JWT valide,
-// donc n'importe qui pourrait appeler la fonction. On vérifie que le jeton est celui d'un membre connecté.
+// on vérifie donc que le jeton est celui d'un membre connecté avant de donner la liste complète.
 async function membreConnecte(req: Request): Promise<boolean> {
   const auth = req.headers.get('Authorization') || '';
   const url = Deno.env.get('SUPABASE_URL'), anon = Deno.env.get('SUPABASE_ANON_KEY');
@@ -346,13 +347,25 @@ async function actualites(): Promise<Actu[]> {
   return cache.actus;
 }
 
+// Vitrine publique : NB_VISITEUR actus récentes et illustrées, 2 par site au plus, sans l'horreur
+const NB_VISITEUR = 6;
+function pourVisiteur(actus: Actu[]): Actu[] {
+  const parSite: Record<string, number> = {};
+  const films = new Set<string>();   // pas deux fois la même affiche
+  return actus.filter((a) => {
+    if (a.theme || !a.affiche || films.has(a.affiche) || (parSite[a.source] || 0) >= 2) return false;
+    films.add(a.affiche);
+    parSite[a.source] = (parSite[a.source] || 0) + 1;
+    return true;
+  }).slice(0, NB_VISITEUR);
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
-  if (!(await membreConnecte(req))) {
-    return new Response(JSON.stringify({ erreur: 'non_connecte' }), { status: 401, headers: { ...CORS, 'Content-Type': 'application/json' } });
-  }
   try {
-    const actus = await actualites();
+    const membre = await membreConnecte(req);
+    const toutes = await actualites();
+    const actus = membre ? toutes : pourVisiteur(toutes);
     const sources = [...new Map(SOURCES.map((s) => [s.id, { id: s.id, nom: s.nom }])).values()];
     return new Response(JSON.stringify({ actus, sources }), {
       headers: { ...CORS, 'Content-Type': 'application/json' },

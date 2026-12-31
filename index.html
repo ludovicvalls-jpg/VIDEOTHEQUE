@@ -65,7 +65,70 @@ try{
   a:visited{color:var(--cyan);}
 
   /* LOGIN */
-  #loginScreen{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:16px;}
+  /* VITRINE : page publique autour de la connexion (visible sans compte, fonctions vitrine… du script) */
+  #loginScreen{display:block;min-height:100vh;overflow-x:clip;}
+  .vit-largeur{max-width:1120px;margin:0 auto;padding:0 24px;}
+  .vit-barre{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:18px;padding-bottom:18px;}
+  .vit-logo{font-family:'Tilt Neon',sans-serif;font-size:24px;letter-spacing:2px;color:#fff5fa;text-shadow:0 0 6px rgba(255,46,136,.9),0 0 18px rgba(255,46,136,.6);white-space:nowrap;}
+  .vit-barre button,.vit-actions button{min-height:44px;padding:10px 18px;font-size:15px;font-weight:600;border-radius:6px;}
+  .vit-hero{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:56px;align-items:center;padding-top:36px;padding-bottom:56px;}
+  .vit-hero h1{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:clamp(46px,7vw,84px);line-height:.95;letter-spacing:1px;margin:0 0 18px;text-wrap:balance;}
+  .vit-hero p{font-size:18px;line-height:1.55;color:#c9c9d1;max-width:520px;margin:0 0 24px;}
+  .vit-actions{display:flex;flex-wrap:wrap;gap:10px;}
+  .vit-garde{padding:10px 12px;margin-bottom:16px;border:1px solid rgba(46,230,255,.4);border-radius:6px;font-size:14px;line-height:1.45;color:#d8d7d0;}
+  .vit-garde[hidden]{display:none;}
+  .vit-etagere{min-height:458px;overflow:hidden;}
+  #loginScreen .vit-etagere .grid.taille-etagere{flex-wrap:nowrap;justify-content:center;overflow:visible;width:max-content;min-width:100%;}
+  .vit-indice{margin:4px 0 0;padding:0 16px;text-align:center;font-size:14px;color:var(--muted);}
+  .vit-legende{position:absolute;left:50%;width:min(520px,calc(100vw - 32px));transform:translateX(-50%);text-align:center;opacity:0;pointer-events:none;transition:opacity .25s;cursor:default;}
+  .vit-legende.visible{opacity:1;pointer-events:auto;}
+  .vit-legende b{display:block;font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:30px;line-height:1.05;letter-spacing:1px;}
+  .vit-legende p{margin:6px 0 14px;font-size:14.5px;line-height:1.5;color:#c9c9d1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+  .vit-legende button{min-height:44px;padding:10px 18px;font-size:15px;border-radius:6px;}
+  #vitCarteFrance{position:relative;}
+  .vit-qui{position:absolute;padding:7px 13px 8px;border-radius:10px;background:#16161f;border:1.5px solid var(--c);font-size:13.5px;line-height:1.35;color:#c9c9d1;white-space:nowrap;}
+  .vit-qui b{display:block;font-size:14.5px;color:var(--text);}
+  .vit-carte .vit-exemple{margin:10px 0 0;font-size:12.5px;color:var(--muted);}
+  .vit-section{padding-top:64px;}
+  .vit-section h2{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:clamp(32px,4.5vw,46px);line-height:1;letter-spacing:1px;margin:0 0 10px;text-wrap:balance;}
+  .vit-section > p{font-size:16px;line-height:1.55;color:var(--muted);max-width:620px;margin:0 0 26px;}
+  #vitRoulette{max-width:780px;margin:0 auto;}
+  #vitRoulette .roul{margin-bottom:0;}
+  .vit-atouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 28px;}
+  .vit-atouts svg{display:block;width:100%;height:auto;margin-bottom:14px;}
+  .vit-dessin{aspect-ratio:16/9;margin-bottom:14px;}
+  .vit-atouts h3{font-size:17px;font-weight:700;margin:0 0 6px;}
+  .vit-atouts p{font-size:15px;line-height:1.5;color:var(--muted);margin:0;}
+  .vit-carte{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:40px;align-items:center;margin-bottom:44px;}
+  .vit-carte .vit-dessin,.vit-carte svg{margin-bottom:0;}
+  .vit-carte svg{display:block;width:100%;height:auto;}
+  .vit-carte h3{font-size:22px;font-weight:700;line-height:1.25;margin:0 0 10px;text-wrap:balance;}
+  .vit-carte p{font-size:16px;line-height:1.55;color:#c9c9d1;margin:0 0 12px;}
+  .vit-atouts.quatre{grid-template-columns:repeat(4,minmax(0,1fr));gap:32px 24px;}
+  .vit-fin{text-align:center;padding-top:72px;padding-bottom:56px;}
+  .vit-fin p{margin-left:auto;margin-right:auto;}
+  .vit-fin .vit-actions{justify-content:center;}
+  .vit-pied{border-top:1px solid var(--card-border);padding:22px 24px 34px;text-align:center;font-size:12.5px;line-height:1.6;color:var(--muted);}
+  .vit-pied a{color:var(--muted);}
+  @media(max-width:899px){
+    .vit-hero{grid-template-columns:minmax(0,1fr);gap:34px;padding-top:16px;padding-bottom:40px;}
+    .vit-hero .login-box{margin:0 auto;}
+    .vit-atouts,.vit-atouts.quatre{grid-template-columns:repeat(2,minmax(0,1fr));}
+    .vit-carte{grid-template-columns:minmax(0,1fr);gap:20px;margin-bottom:36px;}
+  }
+  @media(max-width:599px){
+    .vit-largeur{padding-left:16px;padding-right:16px;}
+    .vit-barre{padding-top:12px;padding-bottom:12px;}
+    .vit-logo{font-size:18px;letter-spacing:1px;}
+    .vit-barre #vitInscription{display:none;}
+    .vit-hero p{font-size:16.5px;}
+    .vit-actions button{flex:1 1 auto;}
+    .vit-etagere{min-height:350px;}
+    .vit-atouts,.vit-atouts.quatre{grid-template-columns:minmax(0,1fr);gap:30px;}
+    .vit-section{padding-top:48px;}
+    .vit-qui{padding:5px 9px 6px;font-size:11.5px;} .vit-qui b{font-size:12.5px;}
+    body:not(:has(#app[style*="block"])) #remonterBtn{display:none;}
+  }
   .login-box{background:var(--card);border:1px solid var(--card-border);border-radius:10px;overflow:hidden;width:100%;max-width:400px;}
   .login-hero{width:100%;height:200px;object-fit:cover;display:block;background:#1c1c26;}
   .login-content{padding:24px 20px;}
@@ -129,7 +192,7 @@ try{
   .site-footer a{color:var(--muted);text-decoration:underline;cursor:pointer;}
   .site-footer a:hover{color:var(--cyan);}
   .site-footer .tmdb-mention{font-size:10px;margin-top:6px;opacity:.8;}
-  .login-legal{text-align:center;padding:6px 0 2px;font-family:Inter,monospace;font-size:11px;color:var(--muted);}
+  .login-legal{text-align:center;padding:0 0 18px;font-family:Inter,monospace;font-size:11px;color:var(--muted);}
   .login-legal a{color:var(--muted);text-decoration:underline;cursor:pointer;}
   /* Signaler / bloquer / modération */
   .btn-moderation{font-size:11px;padding:6px 10px;color:var(--muted);border-color:var(--card-border);}
@@ -2858,14 +2921,14 @@ try{
   .roul-porte::before{top:-12px;}
   .roul-porte::after{bottom:-12px;}
   .roul-flash{position:absolute;inset:-20px 0;pointer-events:none;opacity:0;background:radial-gradient(ellipse 46% 60% at center,rgba(255,244,220,.95),rgba(255,46,136,.35) 45%,transparent 72%);}
-  .roul.prepare .roul-bande{animation:roulVierge .16s linear infinite;}
+  .roul.prepare .roul-bande{animation:roulVierge calc(var(--n,1) * .16s) linear infinite;}
   .roul.tourne .roul-bande{will-change:transform;}
   .roul.tourne .roul-porte{border-color:var(--pink);}
   .roul.fini .roul-case{opacity:.22;}
   .roul.fini .roul-case.choisi{opacity:1;z-index:2;transform:scale(1.18);box-shadow:0 0 0 2px var(--pink),0 0 26px rgba(255,46,136,.55),0 14px 30px rgba(0,0,0,.7);}
   .roul.fini .roul-porte{opacity:0;}
   .roul.fini .roul-flash{animation:roulFlash 1s ease-out;}
-  @keyframes roulVierge{to{transform:translateX(calc(var(--pas) * (var(--i) + 1) * -1 - var(--cw) / 2));}}
+  @keyframes roulVierge{to{transform:translateX(calc(var(--pas) * (var(--i) + var(--n,1)) * -1 - var(--cw) / 2));}}
   @keyframes roulFlash{0%{opacity:0;transform:scale(.5);}18%{opacity:.85;}100%{opacity:0;transform:scale(1.25);}}
   @keyframes roulMonte{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:none;}}
   .roul-resultat{padding:0 20px;text-align:center;}
@@ -3027,13 +3090,25 @@ try{
 
 <!-- LOGIN -->
 <div id="loginScreen">
-  <div class="login-box">
-    <div id="loginCarousel" style="width:100%;height:100px;overflow:hidden;background:#1c1c26;position:relative;">
-      <div id="loginCarouselTrack" style="display:flex;gap:0;height:100%;will-change:transform;"></div>
+  <div class="vit-barre vit-largeur">
+    <div class="vit-logo">MA VIDÉOTHÈQUE</div>
+    <div class="vit-actions">
+      <button type="button" data-vit="connexion">Se connecter</button>
+      <button type="button" class="primary" id="vitInscription" data-vit="inscription">Créer un compte</button>
     </div>
+  </div>
+  <div class="vit-hero vit-largeur">
+  <div>
+    <h1>Ton vidéoclub, chez toi</h1>
+    <p>Range tes VHS, DVD, Blu-ray, 4K et Laser Disc, et partage-les avec une communauté de collectionneurs passionnés. C'est gratuit et sans pub.</p>
+    <div class="vit-actions">
+      <button type="button" class="primary" data-vit="inscription">Créer mon rayon</button>
+      <button type="button" data-vit="roulette">Essayer la roulette ciné</button>
+    </div>
+  </div>
+  <div class="login-box" id="vitConnexion">
     <div class="login-content">
-    <div class="logo">MA <span>VIDÉO</span>THÈQUE</div>
-    <div class="sub">VHS · DVD · BLU-RAY · 4K · LASER DISC</div>
+    <div class="vit-garde" id="vitGarde" hidden></div>
     <div class="login-tabs">
       <button class="login-tab active" id="tabLogin">Connexion</button>
       <button class="login-tab" id="tabSignup">Créer un compte</button>
@@ -3081,6 +3156,54 @@ try{
     <div class="login-error" id="loginError"></div>
     </div><!-- fin login-content -->
   </div>
+  </div><!-- fin vit-hero -->
+  <div class="vit-etagere" id="vitEtagere" aria-hidden="true"></div>
+  <p class="vit-indice" id="vitIndice" hidden>Clique sur un boîtier pour le sortir de l'étagère.</p>
+  <section class="vit-section vit-largeur">
+    <h2>Un vidéoclub, c'est d'abord des gens</h2>
+    <p>Ceux qui fouillent les bacs, qui te conseillent un film et qui en parlent pendant des heures.</p>
+    <div class="vit-carte">
+      <div><div id="vitCarteFrance" aria-hidden="true"></div><p class="vit-exemple">Carte et prénoms donnés en exemple.</p></div>
+      <div>
+        <h3>Trouve des collectionneurs près de chez toi</h3>
+        <p>La carte des membres montre qui collectionne dans ta ville ou juste à côté. Ouvre une fiche : son rayon, son top 3, ce qu'il vend ou échange.</p>
+        <p>Tu n'apparais sur la carte que si tu indiques ta ville.</p>
+      </div>
+    </div>
+    <div class="vit-atouts quatre">
+      <div><div class="vit-dessin" data-vit-dessin="conseillers"></div><h3>Des conseillers en direct</h3><p>Comme au comptoir : des membres connectés te conseillent un film selon leur spécialité.</p></div>
+      <div><div class="vit-dessin" data-vit-dessin="cinema"></div><h3>Les séances de tes cinémas</h3><p>Choisis tes salles préférées et vois leurs horaires, jour par jour.</p></div>
+      <div><div class="vit-dessin" data-vit-dessin="cineclub"></div><h3>Le Ciné-Club</h3><p>Propose une séance, votez pour le film, puis parlez-en ensemble.</p></div>
+      <div><div class="vit-dessin" data-vit-dessin="vendre"></div><h3>Ventes et échanges</h3><p>Vends, achète ou échange tes films directement avec les autres membres.</p></div>
+    </div>
+  </section>
+  <section class="vit-section vit-largeur" id="vitRouletteSection">
+    <!-- #roul (la roulette des Extras) est déplacé ici tant qu'on n'est pas connecté : vitrinePlacerRoulette() -->
+    <div id="vitRoulette"></div>
+  </section>
+  <section class="vit-section vit-largeur" id="vitActus" hidden>
+    <h2>Les news ciné du moment</h2>
+    <p>Sorties, tournages, Blu-ray, horreur : les membres ont toutes les actus au même endroit, avec des filtres par site.</p>
+    <div class="accueil-actus-liste" id="vitActusListe"></div>
+  </section>
+  <section class="vit-section vit-largeur">
+    <h2>Tout ce que ton étagère ne sait pas faire</h2>
+    <p>Tes films restent chez toi. Le reste est ici.</p>
+    <div class="vit-atouts">
+      <div><div class="vit-dessin" data-vit-dessin="ajouter"></div><h3>Un rayon rempli sans effort</h3><p>Tape un titre : l'affiche, l'année et le casting se remplissent tout seuls. Ou colle toute ta liste d'un coup.</p></div>
+      <div><div class="vit-dessin" data-vit-dessin="valeur"></div><h3>Une idée de ce qu'il vaut</h3><p>Une estimation d'après les prix eBay et ceux des autres membres.</p></div>
+      <div><div class="vit-dessin" data-vit-dessin="wantlist"></div><h3>Les films que tu cherches</h3><p>Note-les dans ta wantlist : tu es prévenu quand un membre en vend un ou qu'il passe en promo.</p></div>
+      <div><div class="vit-dessin" data-vit-dessin="pret"></div><h3>Tes prêts sous contrôle</h3><p>Note à qui tu as prêté un film. Au bout de 30 jours, le site te le rappelle.</p></div>
+      <div><div class="vit-dessin" data-vit-dessin="quiz"></div><h3>Un quiz chaque jour</h3><p>Un film mystère par jour, le même pour tous, et un classement qui repart de zéro chaque mois.</p></div>
+      <div><div class="vit-dessin" data-vit-dessin="album"></div><h3>Des cartes à collectionner</h3><p>Les films de ton rayon te font gagner des boosters et remplissent ton album.</p></div>
+    </div>
+  </section>
+  <section class="vit-section vit-fin vit-largeur">
+    <h2>Il te reste de la place sur l'étagère ?</h2>
+    <p>Crée ton compte en une minute. Ton rayon n'est visible que par les membres connectés, et tu peux le garder privé.</p>
+    <div class="vit-actions"><button type="button" class="primary" data-vit="inscription">Créer mon rayon</button></div>
+  </section>
+  <div class="vit-pied">Données et images de films fournies par <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>. Ce site utilise l'API TMDB mais n'est ni approuvé ni certifié par TMDB.</div>
 </div>
 
 <!-- APP -->
@@ -3489,7 +3612,7 @@ try{
       <button type="button" class="roul-son" id="roulSon" aria-label="Son de la roulette" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="ondes" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="muet" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
       <div class="roul-tete">
         <h3>La roulette ciné</h3>
-        <p>Tu ne sais pas quoi regarder ? Lance la pellicule : elle s'arrête sur un film que tu n'as pas encore vu.</p>
+        <p id="roulIntro">Tu ne sais pas quoi regarder ? Lance la pellicule : elle s'arrête sur un film que tu n'as pas encore vu.</p>
         <div class="roul-choix" id="roulChoix" role="group" aria-label="Où piocher les films">
           <button type="button" data-roul-source="reals" aria-pressed="true">Listes des réalisateurs</button><button type="button" data-roul-source="membres" aria-pressed="false">Tops des membres</button>
         </div>
@@ -5533,9 +5656,9 @@ async function initAuth(){
   let session=null;
   try{ ({data:{session}}=await sb.auth.getSession()); }catch(e){ console.error('getSession', e); }
   if(session){ try{ await onLogin(session.user); }finally{ finAttenteSession(); } }
-  else finAttenteSession();
+  else{ vitrineMontrer(); finAttenteSession(); }
   sb.auth.onAuthStateChange(async(event,session)=>{
-    if(event==='PASSWORD_RECOVERY'){ showResetForm(); return; }
+    if(event==='PASSWORD_RECOVERY'){ showResetForm(); vitrineAller('vitConnexion'); return; }
     // Mise à jour du compte (mot de passe, métadonnées comme le refus de la ville) : pas besoin de tout recharger
     if(event==='USER_UPDATED' && session && currentUser){ currentUser=session.user; return; }
     if(session) await onLogin(session.user); else onLogout();
@@ -5565,6 +5688,7 @@ async function onLogin(user){
   marquerConnexion(true);
   document.getElementById('loginScreen').style.display='none';
   document.getElementById('app').style.display='block';
+  vitrinePlacerRoulette();
   try{ reprisePreparer(); }catch(e){ console.warn('Reprise de la page :', e); } // après un rafraîchissement : même page qu'avant
   finAttenteSession();
 
@@ -5612,6 +5736,7 @@ async function onLogin(user){
   await loadCollection();
   setTimeout(()=>migrerPhotos().catch(e=>bandeauPhotos('Erreur : '+(e.message||e), true)), 3000);
   await loadWantlist();
+  await vitrineAjouterFilm().catch(e=>console.warn('Film gardé sur la vitrine :', e)); // film choisi à la roulette avant l'inscription
   await loadNotifications();
   loadAccueil(); // l'onglet Activité se charge seulement quand on l'ouvre
   checkNewCards(); // cartes à collectionner
@@ -5640,7 +5765,8 @@ function onLogout(){
   membresBloques=new Set();
   document.body.classList.remove('modo-a-traiter', 'maj-a-lire');
   document.getElementById('app').style.display='none';
-  document.getElementById('loginScreen').style.display='flex';
+  document.getElementById('loginScreen').style.display='block';
+  vitrineMontrer();
   finAttenteSession();
 }
 
@@ -6106,6 +6232,7 @@ async function loadCollection(){
     return it;
   });
   render();
+  roulRemplirRepos();
   progresVerifier();
   // Titres « undefined » réparés d'abord (le type série peut changer), puis casting, genres et réalisateur, en arrière-plan
   reparerTitresUndefined().catch(()=>{}).finally(completerCastings);
@@ -8163,10 +8290,21 @@ async function roulFilmsMembres(jeton){
 function roulCaseHtml(f){
   return '<div class="roul-case"><span>' + escHtml(f.titre) + '</span>' + (f.affiche ? '<img src="' + escHtml(f.affiche) + '" alt="">' : '') + '</div>';
 }
+// Pellicule au repos : quelques affiches déjà sous la main (étagère de la vitrine, ou mon rayon), sans rien demander à
+// TMDB ; cases vides s'il y en a trop peu. Répétées 3 fois : l'animation « prepare » avance d'une série (--n) et boucle.
 function roulBandeVierge(){
-  roulEl('roulBande').style.removeProperty('--i');
-  roulEl('roulBande').innerHTML = '<div class="roul-case"></div>'.repeat(12);
+  const bande = roulEl('roulBande');
+  const affiches = [...new Set(currentUser
+    ? collection.map(i => i.posterUrl || '').filter(u => /^https:\/\/image\.tmdb\.org\/t\/p\/\w+\/[\w.]+$/.test(u)).map(u => u.replace(/\/t\/p\/\w+\//, '/t/p/w185/'))
+    : roul.vitrine || [])];
+  const l = affiches.length >= 5 ? roulMelange(affiches).slice(0, 10) : [];
+  bande.style.removeProperty('--i');
+  bande.style.setProperty('--n', l.length || 1);
+  bande.innerHTML = l.length ? l.map(u => '<div class="roul-case"><img src="' + escHtml(u) + '" alt="" loading="lazy"></div>').join('').repeat(3)
+    : '<div class="roul-case"></div>'.repeat(12);
 }
+// Les affiches viennent d'arriver : on remplit la pellicule si elle est au repos, sans toucher à un tirage
+function roulRemplirRepos(){ if(roulEl('roul').className === 'roul') roulBandeVierge(); }
 function roulEtat(etat){
   roul.occupe = etat === 'prepare' || etat === 'tourne';
   roulEl('roul').className = 'roul' + (etat ? ' ' + etat : '') + (roul.occupe ? ' occupe' : '');
@@ -8262,7 +8400,8 @@ roulEl('roulSon').addEventListener('click', () => {
 });
 roulSonBouton();
 async function roulLancer(){
-  if(roul.occupe || !currentUser) return;
+  if(roul.occupe) return;
+  const visiteur = !currentUser; // vitrine : pas de rayon à attendre, listes des réalisateurs seulement
   const jeton = ++roul.jeton, source = roul.source, calme = roulCalme();
   roulSonPreparer();
   // Page quittée ou autre lancement : on s'arrête là, sans rien demander de plus
@@ -8273,8 +8412,8 @@ async function roulLancer(){
   if(cadre.top < 70 || cadre.bottom > innerHeight - 90) roulEl('roulScene').scrollIntoView({block: 'center', behavior: calme ? 'auto' : 'smooth'});
   let tirage;
   try{
-    for(let i = 0; !rayonCharge && i < 32; i++){ await roulPause(250); if(fini()) return; }
-    if(!rayonCharge) throw new Error('rayon');
+    for(let i = 0; !visiteur && !rayonCharge && i < 32; i++){ await roulPause(250); if(fini()) return; }
+    if(!visiteur && !rayonCharge) throw new Error('rayon');
     [tirage] = await Promise.all([source === 'membres' ? roulFilmsMembres(jeton) : roulFilmsReals(jeton), roulPause(calme ? 0 : 600)]);
   }catch(e){
     if(jeton !== roul.jeton) return;
@@ -8344,7 +8483,8 @@ function roulMontrer(f, jeton){
   const attente = '<div class="sq sq-trait"></div><div class="sq sq-trait court"></div>';
   det.innerHTML = '<div class="roul-synopsis" id="roulSynopsis">' + attente + '</div><div class="roul-colonnes">'
     + '<div><h4>Où le voir en France</h4><div id="roulPlats">' + attente + '</div></div>'
-    + '<div><h4>Dans les rayons des membres</h4><div id="roulMembres">' + attente + '</div></div></div>';
+    + (currentUser ? '<div><h4>Dans les rayons des membres</h4><div id="roulMembres">' + attente + '</div></div></div>'
+      : '<div><h4>Envie de le garder ?</h4><p>Crée ton compte gratuit : il t\'attendra dans ta wantlist, et tu seras prévenu si un membre le vend.</p></div></div>');
   const actuel = () => jeton === roul.jeton; // sinon : relancé entre-temps
   ficheTmdb(f.id, false).then(d => {
     if(!actuel()) return;
@@ -8365,7 +8505,7 @@ function roulMontrer(f, jeton){
         + '<p class="roul-source">Données de diffusion : JustWatch, via TMDB</p>'
       : '<p>Aucune plateforme trouvée en France pour le moment. C\'est le moment de le chercher en physique.</p>';
   }).catch(() => { if(actuel()) roulEl('roulPlats').innerHTML = '<p>Les plateformes n\'ont pas pu être chargées.</p>'; });
-  roulProprietaires(f.id).then(html => { if(actuel()) roulEl('roulMembres').innerHTML = html; })
+  if(currentUser) roulProprietaires(f.id).then(html => { if(actuel()) roulEl('roulMembres').innerHTML = html; })
     .catch(() => { if(actuel()) roulEl('roulMembres').innerHTML = '<p>Les rayons des membres n\'ont pas pu être chargés.</p>'; });
 }
 // Membres qui ont le film, avec leurs formats (sans les rayons privés ni les membres bloqués), moi d'abord
@@ -8388,7 +8528,7 @@ async function roulProprietaires(id){
 }
 roulBandeVierge();
 roulEl('roulLancer').addEventListener('click', roulLancer);
-roulEl('roulFiche').addEventListener('click', () => { const f = roul.film; if(f && f.id) ouvrirFicheFilm({tmdbId: f.id, title: f.titre, isSeries: false}); });
+roulEl('roulFiche').addEventListener('click', () => { const f = roul.film; if(!f || !f.id) return; if(!currentUser) vitrineGarder(f); else ouvrirFicheFilm({tmdbId: f.id, title: f.titre, isSeries: false}); });
 roulEl('roulChoix').addEventListener('click', e => {
   const b = e.target.closest('[data-roul-source]');
   if(!b || roul.occupe) return;
@@ -12171,23 +12311,27 @@ function trierParNoteTmdb(groups, sens){
 // Au clic sur une tranche, un boîtier en 3D posé exactement sur elle avance, vient au centre en se tournant de face,
 // puis `ensuite` (ouvrir la fiche) est appelé. Un clic ou une touche pendant l'animation passe directement à la fiche.
 const SORTIE_DUREE = 1150;
+// Vitrine publique : `legende` (élément) à la place d'`ensuite`. Le boîtier reste alors au centre avec sa légende, puis
+// retourne dans l'étagère au clic ou avec Échap ; un bouton [data-sortie-fin] de la légende ferme sans attendre.
 let sortieEnCours = false;
-function etagereSortir(el, it, ensuite){
+function etagereSortir(el, it, ensuite, legende){
   if(sortieEnCours) return;
-  if(!el.animate || matchMedia('(prefers-reduced-motion: reduce)').matches){ ensuite(); return; }
+  const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!el.animate || (calme && !legende)){ if(ensuite) ensuite(); return; }
   const r = el.getBoundingClientRect();
-  if(!r.width || !r.height){ ensuite(); return; }
+  if(!r.width || !r.height){ if(ensuite) ensuite(); return; }
+  const duree = calme ? 1 : SORTIE_DUREE;
   sortieEnCours = true;
   const vw = document.documentElement.clientWidth, vh = window.innerHeight;
   // Boîtier : proportions de l'affiche, profondeur = largeur de la tranche
   const imgT = el.querySelector('.poster-wrap img');
   const image = imgT && imgT.naturalWidth ? imgT : null;
   const ratio = image ? Math.min(1.1, Math.max(.55, image.naturalWidth / image.naturalHeight)) : 2 / 3;
-  const H = Math.min(vh * .7, 560, vw * .72 / ratio), W = H * ratio;
+  const H = legende ? Math.min(vh * .56, 500, vw * .66 / ratio) : Math.min(vh * .7, 560, vw * .72 / ratio), W = H * ratio;
   const e = r.height / H, P = r.width / e;
   const couche = document.createElement('div');
   couche.className = 'sortie-3d';
-  couche.setAttribute('aria-hidden', 'true');
+  if(!legende) couche.setAttribute('aria-hidden', 'true');
   const bande = fmtBannerHtml(it.format);
   const dessin = image ? '<img src="' + escHtml(imgT.src) + '" alt="">' : '<span>' + escHtml(it.title) + '</span>';
   const sans = image ? '' : ' s3-sans';
@@ -12206,16 +12350,16 @@ function etagereSortir(el, it, ensuite){
   el.classList.add('sorti'); // le trou laissé dans le rayon
 
   const x0 = r.left + r.width / 2 - W / 2, y0 = r.top + r.height / 2 - H / 2;
-  const x1 = (vw - W) / 2, y1 = (vh - H) / 2;
+  const x1 = (vw - W) / 2, y1 = legende ? Math.max(16, (vh - H - 190) / 2) : (vh - H) / 2;
   // perspective() dans la transformation : le point de fuite suit le boîtier, on ne voit donc que sa tranche au départ
   const pose = (x, y, z, s, ry) => 'translate(' + x + 'px,' + y + 'px) perspective(1500px) translateZ(' + z + 'px) scale3d(' + s + ',' + s + ',' + s + ') rotateY(' + ry + 'deg)';
-  boite.animate([
+  const vol = boite.animate([
     {transform: pose(x0, y0, -W / 2 * e, e, 90), easing: 'cubic-bezier(.3,0,.3,1)'},
     {transform: pose(x0 + (x1 - x0) * .06, y0 + (y1 - y0) * .06 - 6, W / 2 * e, e, 74), offset: .3, easing: 'cubic-bezier(.4,0,.15,1)'},
     {transform: pose(x1, y1, -P / 2, 1, 0), offset: .86},
     {transform: pose(x1, y1, -P / 2, 1, 0)}
-  ], {duration: SORTIE_DUREE, fill: 'both'});
-  couche.querySelector('.s3-fond').animate([{opacity: 0}, {opacity: 1}], {duration: SORTIE_DUREE * .7, fill: 'both', easing: 'ease-in'});
+  ], {duration: duree, fill: 'both'});
+  const voile = couche.querySelector('.s3-fond').animate([{opacity: 0}, {opacity: 1}], {duration: duree * .7, fill: 'both', easing: 'ease-in'});
 
   let fini = false;
   const finir = () => {
@@ -12234,10 +12378,33 @@ function etagereSortir(el, it, ensuite){
       setTimeout(() => couche.remove(), 280);
     }
   };
-  const touche = ev => { ev.preventDefault(); ev.stopPropagation(); finir(); };
-  const minuteur = setTimeout(finir, SORTIE_DUREE);
+  // Vitrine : le boîtier refait le chemin à l'envers ; `net` = fermer tout de suite (bouton de la légende)
+  const ranger = net => {
+    if(fini) return;
+    fini = true;
+    clearTimeout(minuteur);
+    document.removeEventListener('keydown', touche, true);
+    legende.classList.remove('visible');
+    couche.classList.add('finie');
+    const retirer = () => { if(!couche.isConnected) return; couche.remove(); el.classList.remove('sorti'); sortieEnCours = false; };
+    if(net){ retirer(); return; }
+    [vol, voile].forEach(a => { a.updatePlaybackRate(-1.5); a.play(); });
+    vol.finished.then(retirer, retirer);
+    setTimeout(retirer, duree + 300); // onglet masqué : l'animation peut être en pause
+  };
+  const touche = ev => {
+    if(legende && ev.key !== 'Escape') return; // Tab et Entrée servent au bouton de la légende
+    ev.preventDefault(); ev.stopPropagation();
+    if(legende) ranger(); else finir();
+  };
+  const minuteur = setTimeout(legende ? () => { legende.classList.add('visible'); legende.querySelector('button')?.focus({preventScroll: true}); } : finir, duree);
+  if(legende){
+    legende.style.top = (y1 + H + 18) + 'px';
+    couche.appendChild(legende);
+    ['wheel', 'touchmove'].forEach(t => couche.addEventListener(t, ev => ev.preventDefault(), {passive: false})); // l'étagère ne doit pas bouger dessous
+  }
   document.addEventListener('keydown', touche, true);
-  couche.addEventListener('click', ev => { ev.stopPropagation(); finir(); });
+  couche.addEventListener('click', ev => { ev.stopPropagation(); if(legende) ranger(!!ev.target.closest('[data-sortie-fin]')); else finir(); });
 }
 
 function render(){
@@ -15963,31 +16130,158 @@ document.getElementById('overlayMember').addEventListener('click',e=>{ if(e.targ
 const memberSearch=document.getElementById('memberSearch'),memberSearchWrap=memberSearch.closest('.search-wrap');
 memberSearch.addEventListener('input',()=>{ memberSearchWrap.classList.toggle('has-value',memberSearch.value.length>0); loadMembers(); });
 document.getElementById('clearMemberSearch').addEventListener('click',()=>{ memberSearch.value=''; memberSearchWrap.classList.remove('has-value'); loadMembers(); });
-async function loadLoginCarousel(){
+// ════════ VITRINE (page publique, #loginScreen) ════════
+// Ce que voit un visiteur sans compte : accroche, connexion, étagère de films connus, roulette ciné, fonctions du site.
+// Aucune table Supabase n'est lue et aucune donnée de membre n'est montrée (seul appel : quelques actus, vitrineActus). vitrineMontrer() est appelée quand il n'y a pas
+// de session (initAuth) et à la déconnexion (onLogout) : les membres connectés ne chargent rien de tout ça.
+// La roulette n'existe qu'une fois : #roul est déplacé entre la vitrine et les Extras (vitrinePlacerRoulette).
+const VITRINE_FILM = 'filmGarde', VITRINE_FILM_JOURS = 7;
+let vitrinePrete = false, vitrineFilms = [];
+function vitrineMontrer(){
+  vitrinePlacerRoulette();
+  vitrineAfficherGarde();
+  if(vitrinePrete) return;
+  vitrinePrete = true;
+  document.querySelectorAll('[data-vit-dessin]').forEach(el => { // mêmes dessins que l'Aide
+    const fiche = AIDE_FICHES.find(x => x.id === el.dataset.vitDessin);
+    if(fiche) el.innerHTML = fiche.illus();
+  });
+  document.getElementById('vitCarteFrance').innerHTML = vitrineCarteFrance();
+  vitrineActus().catch(() => {});
+  vitrineEtagere().catch(() => { document.getElementById('vitEtagere').style.display = 'none'; });
+}
+// Une planche de films très connus, avec le style de la vue étagère du rayon
+async function vitrineEtagere(){
+  const pages = await Promise.all([1, 2, 3].map(p => tmdbFileJson('https://api.themoviedb.org/3/discover/movie?api_key=' + TMDB_KEY + '&language=fr-FR&sort_by=vote_count.desc&primary_release_date.lte=2005-12-31&page=' + p)));
+  const films = roulMelange(pages.flatMap(d => (d && d.results) || []).filter(m => m.poster_path));
+  if(!films.length) throw new Error('vide');
+  roul.vitrine = films.map(m => 'https://image.tmdb.org/t/p/w185' + m.poster_path);
+  roulRemplirRepos();
+  const nb = Math.ceil(Math.max(innerWidth, screen.width) / 38) + 2;
+  vitrineFilms = films.slice(0, nb);
+  document.getElementById('vitIndice').hidden = false;
+  document.getElementById('vitEtagere').innerHTML = '<div class="grid taille-etagere">' + vitrineFilms.map((m, i) => {
+    const an = Number((m.release_date || '').slice(0, 4));
+    const formats = an < 2000 ? ['VHS', 'DVD', 'VHS', 'BLURAY'] : ['DVD', 'BLURAY', 'BLURAY4K'];
+    const f = formats[i % formats.length];
+    return '<div class="tape" data-vit-film="' + i + '" data-format="' + f + '" title="' + escHtml(m.title) + '"><div class="poster-wrap">' + fmtBannerHtml(f)
+      + '<img src="https://image.tmdb.org/t/p/w342' + escHtml(m.poster_path) + '" alt=""></div></div>';
+  }).join('') + '</div>';
+}
+// Carte de France décorative : contour [longitude, latitude] et points sur de grandes villes, choisis à la main.
+// Ce n'est PAS la carte des membres : aucune ville de membre n'est lue ni montrée ici.
+const VIT_FRANCE = [
+  [2.55,51.09],[3.15,50.79],[3.6,50.5],[4.15,50.28],[4.2,49.96],[4.7,50],[4.85,50.15],[4.87,49.8],[5.45,49.5],[5.8,49.55],[6.36,49.46],[6.75,49.17],[7.4,49.18],[8.2,48.97],
+  [7.8,48.5],[7.58,47.9],[7.55,47.58],[7,47.4],[6.95,47.25],[6.45,46.8],[6.1,46.4],[5.97,46.2],[6.3,46.25],[6.3,46.4],[6.8,46.42],[6.85,46.1],[7.04,45.92],[6.85,45.7],[7.1,45.45],[7.15,45.2],
+  [6.65,45.1],[6.75,44.9],[7,44.7],[6.9,44.4],[7,44.2],[7.65,44.15],[7.53,43.78],[7.2,43.65],[6.95,43.5],[6.65,43.25],[6.35,43.08],[5.95,43.08],[5.4,43.25],[5.05,43.35],[4.6,43.38],[4.1,43.55],
+  [3.7,43.38],[3.2,43.2],[3.05,42.9],[3.1,42.45],[2.5,42.35],[1.95,42.4],[1.7,42.52],[1.4,42.62],[.7,42.75],[0,42.7],[-.6,42.85],[-1.3,43.07],[-1.75,43.35],[-1.45,43.6],[-1.25,44.6],[-1.2,45.1],
+  [-1.08,45.55],[-.75,45.25],[-1.15,45.75],[-1.1,46],[-1.45,46.3],[-1.9,46.65],[-2.1,47],[-2,47.25],[-2.5,47.3],[-2.85,47.5],[-3.3,47.65],[-3.95,47.85],[-4.35,47.8],[-4.7,48.04],[-4.3,48.15],
+  [-4.55,48.35],[-4.78,48.4],[-4.7,48.57],[-3.95,48.7],[-3.5,48.82],[-3.1,48.85],[-2.7,48.55],[-2.3,48.67],[-1.95,48.68],[-1.5,48.63],[-1.55,48.9],[-1.6,49.2],[-1.9,49.7],[-1.3,49.7],[-1.15,49.37],
+  [-.3,49.3],[.15,49.45],[.2,49.72],[.9,49.93],[1.5,50.2],[1.58,50.75],[1.85,50.96]];
+const VIT_CORSE = [[9.4,43],[9.47,42.65],[9.55,42.1],[9.3,41.6],[9.2,41.37],[8.8,41.6],[8.6,41.9],[8.6,42.35],[8.75,42.57],[9.3,42.7]];
+const VIT_VILLES = [[2.35,48.86,8],[4.84,45.76,7],[3.06,50.63,6],[-1.55,47.22,6],[-.58,44.84,6],[5.38,43.35,6],[1.44,43.6,6],[7.7,48.55,5],[-1.68,48.11,5],[3.88,43.63,4],[7.2,43.75,4],[1.1,49.44,4],
+  [5.04,47.32,4],[3.08,45.78,4],[-4.35,48.4,4],[1.9,47.9,4],[5.72,45.19,4],[6.18,48.69,4],[.35,46.58,3.5],[1.26,45.83,3.5],[4.03,49.25,3.5],[8.85,41.95,3.5],[.7,47.39,3.5],[-.36,43.3,3.5],[-1.15,46.16,3.5]];
+function vitrineCarteFrance(){
+  const x = lon => +((lon + 5) * .69 * 47 + 70).toFixed(1), y = lat => +((51.3 - lat) * 47 + 12).toFixed(1);
+  const trace = l => 'M' + l.map(([a, b]) => x(a) + ' ' + y(b)).join('L') + 'Z';
+  // Collectionneurs inventés (annoncés comme exemples sous la carte) : [lon, lat, fin du trait x, y, couleur, position, prénom, rayon]
+  const gens = [[3.06, 50.63, 540, 28, '#ff2e88', 'right:0;top:0', 'Adrien', '350 VHS dans son rayon'], [4.84, 45.76, 560, 232, '#3ddc84', 'right:0;top:41%', 'Karim', '214 Blu-ray 4K dans son rayon'],
+    [-.58, 44.84, 70, 350, '#ffd23f', 'left:0;top:66%', 'Sarah', '568 DVD dans son rayon'], [5.38, 43.35, 330, 470, '#8a7dff', 'left:30%;bottom:-2%', 'Julie', '42 Laser Disc dans son rayon']];
+  return '<svg viewBox="0 0 640 492">'
+    + '<path d="' + trace(VIT_FRANCE) + trace(VIT_CORSE) + '" fill="#1b1b2c" stroke="#ff2e88" stroke-width="2" stroke-linejoin="round" style="filter:drop-shadow(0 0 7px rgba(255,46,136,.55))"/>'
+    + VIT_VILLES.map(([a, b, r]) => '<circle cx="' + x(a) + '" cy="' + y(b) + '" r="' + r * 2.3 + '" fill="#2ee6ff" opacity=".16"/><circle cx="' + x(a) + '" cy="' + y(b) + '" r="' + r + '" fill="#2ee6ff"/>').join('')
+    + gens.map(([a, b, ex, ey, c]) => '<path d="M' + x(a) + ' ' + y(b) + 'L' + ex + ' ' + ey + '" stroke="' + c + '" stroke-width="1.5" opacity=".75"/>').join('')
+    + '</svg>' + gens.map(g => '<div class="vit-qui" style="--c:' + g[4] + ';' + g[5] + '"><b>' + g[6] + '</b>' + g[7] + '</div>').join('');
+}
+// Quelques actus : sans compte, la fonction actus-cine n'en renvoie que 6. Pas de chargerActus() ici : sa mémoire
+// garderait cette courte liste après la connexion. Bloc masqué si la fonction ne répond pas.
+async function vitrineActus(){
+  const {data, error} = await sb.functions.invoke('actus-cine', {body: {}});
+  if(!error && data && Array.isArray(data.actus)) vitrineActusAfficher(data.actus);
+}
+function vitrineActusAfficher(liste){
+  const actus = liste.filter(a => a && a.titre && ACTUS_SOURCES[a.source] && safeUrl(a.lien) !== '#').slice(0, 6);
+  document.getElementById('vitActus').hidden = !actus.length;
+  document.getElementById('vitActusListe').innerHTML = actus.map(a => actuCarteHtml(a, true)).join('');
+}
+function vitrinePlacerRoulette(){
+  const el = document.getElementById('roul'), visiteur = !currentUser;
+  const dansVitrine = el.parentElement.id === 'vitRoulette';
+  if(visiteur !== dansVitrine){
+    if(visiteur) document.getElementById('vitRoulette').appendChild(el);
+    else document.getElementById('extrasFilms').insertBefore(el, document.getElementById('extrasSearch'));
+    roulRemettre();
+  }
+  if(visiteur){ // les tops des membres sont réservés aux membres
+    roul.source = 'reals';
+    document.querySelectorAll('#roulChoix button').forEach(b => b.setAttribute('aria-pressed', b.dataset.roulSource === 'reals'));
+  }
+  document.getElementById('roulChoix').style.display = visiteur ? 'none' : '';
+  document.getElementById('roulIntro').textContent = visiteur
+    ? 'Tu ne sais pas quoi regarder ce soir ? Lance la pellicule : elle s\'arrête sur un film qu\'un réalisateur adore.'
+    : 'Tu ne sais pas quoi regarder ? Lance la pellicule : elle s\'arrête sur un film que tu n\'as pas encore vu.';
+  document.getElementById('roulFiche').textContent = visiteur ? 'Garder ce film' : 'Voir la fiche';
+}
+// Clic sur une tranche : le boîtier sort en 3D comme dans le vrai rayon, avec le film et « Garder ce film »
+document.getElementById('vitEtagere').addEventListener('click', e => {
+  const el = e.target.closest('[data-vit-film]'), m = el && vitrineFilms[el.dataset.vitFilm];
+  if(!m) return;
+  const an = (m.release_date || '').slice(0, 4), legende = document.createElement('div');
+  legende.className = 'vit-legende';
+  legende.innerHTML = '<b>' + escHtml(m.title) + (an ? ' (' + escHtml(an) + ')' : '') + '</b><p>' + escHtml(m.overview || '') + '</p><button type="button" class="primary" data-sortie-fin>Garder ce film</button>';
+  legende.querySelector('button').addEventListener('click', () => vitrineGarder({id: m.id, titre: m.title, an, affiche: 'https://image.tmdb.org/t/p/w185' + m.poster_path}));
+  etagereSortir(el, {title: m.title, format: el.dataset.format}, null, legende);
+});
+function vitrineAller(id){
+  document.getElementById(id).scrollIntoView({block: id === 'vitConnexion' && innerWidth >= 900 ? 'center' : 'start', behavior: roulCalme() ? 'auto' : 'smooth'});
+}
+function vitrineInscription(){
+  document.getElementById('tabSignup').click();
+  vitrineAller('vitConnexion');
+  document.getElementById('signupUsername').focus({preventScroll: true});
+}
+document.getElementById('loginScreen').addEventListener('click', e => {
+  const b = e.target.closest('[data-vit]');
+  if(!b) return;
+  if(b.dataset.vit === 'inscription') vitrineInscription();
+  else if(b.dataset.vit === 'roulette') vitrineAller('vitRouletteSection');
+  else{
+    document.getElementById('tabLogin').click();
+    vitrineAller('vitConnexion');
+    document.getElementById('loginEmail').focus({preventScroll: true});
+  }
+});
+// « Garder ce film » : noté sur l'appareil, ajouté à la wantlist à la connexion qui suit
+function vitrineLireFilm(){
   try{
-    const pages = [1,2,3];
-    const results = await Promise.all(pages.map(p=>
-      fetch(`https://api.themoviedb.org/3/movie/popular?api_key=${TMDB_KEY}&language=fr-FR&page=${p}`)
-        .then(r=>r.json())
-    ));
-    const films = results.flatMap(d=>d.results||[]).filter(f=>f.poster_path);
-    films.sort(()=>Math.random()-0.5);
-    const track = document.getElementById('loginCarouselTrack');
-    if(!track || films.length===0) return;
-    const makeImgs = ()=> films.map(f=>
-      `<img src="https://image.tmdb.org/t/p/w92${f.poster_path}" style="height:100px;width:auto;display:block;flex-shrink:0;" title="${escHtml(f.title)}">`
-    ).join('');
-    track.innerHTML = makeImgs() + makeImgs();
-    const totalWidth = films.length * 68;
-    track.style.animation = `carouselScroll ${films.length * 1.8}s linear infinite`;
-    const style = document.createElement('style');
-    style.textContent = `@keyframes carouselScroll { from{transform:translateX(0)} to{transform:translateX(-${totalWidth}px)} }`;
-    document.head.appendChild(style);
-  }catch(e){}
+    const f = JSON.parse(localStorage.getItem(VITRINE_FILM) || 'null');
+    return f && f.id && f.titre && Date.now() - f.quand < VITRINE_FILM_JOURS * 86400000 ? f : null;
+  }catch(e){ return null; }
+}
+function vitrineGarder(f){
+  try{ localStorage.setItem(VITRINE_FILM, JSON.stringify({id: f.id, titre: f.titre, an: f.an, affiche: f.affiche, quand: Date.now()})); }catch(e){}
+  vitrineAfficherGarde();
+  vitrineInscription();
+}
+function vitrineAfficherGarde(){
+  const f = vitrineLireFilm(), el = document.getElementById('vitGarde');
+  el.hidden = !f;
+  el.textContent = f ? '« ' + f.titre + ' » ira dans ta wantlist dès ta connexion.' : '';
+}
+async function vitrineAjouterFilm(){
+  const f = vitrineLireFilm();
+  try{ localStorage.removeItem(VITRINE_FILM); }catch(e){} // avant l'envoi : onLogin peut passer deux fois
+  if(!f || !currentUser) return;
+  const id = String(f.id);
+  if(wantlist.some(w => String(w.tmdbId) === id) || collection.some(i => !i.isSeries && String(i.tmdbId) === id)) return;
+  const w = {id: uid(), title: f.titre, tmdbId: id, posterUrl: f.affiche ? f.affiche.replace('/w185/', '/w500/') : null, year: f.an || '', format: ''};
+  const {error} = await sb.from('wantlist').insert({id: w.id, user_id: currentUser.id, title: w.title, tmdb_id: w.tmdbId, poster_url: w.posterUrl, year: w.year || null, format: null});
+  if(error){ try{ localStorage.setItem(VITRINE_FILM, JSON.stringify(f)); }catch(e){} throw error; }
+  wantlist.push({...w, createdAt: new Date().toISOString()});
+  renderWantlist();
+  toast('« ' + f.titre + ' » est ajouté à ta wantlist.', 'ok');
 }
 
-
-loadLoginCarousel();
 
 // ── LIGHTBOX FLASHBACK CINÉ — zoom + drag ────────────────────────────────
 (function(){

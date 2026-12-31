@@ -18,7 +18,8 @@ de résumé, l'image et le lien sont repris ; l'article complet se lit sur le si
 3. Effacer le code d'exemple du fichier `index.ts` et coller tout le contenu de
    `supabase/functions/actus-cine/index.ts`.
 4. Cliquer sur **Deploy function**.
-5. Laisser **Verify JWT** activé : seuls les membres connectés peuvent l'utiliser.
+5. Laisser **Verify JWT** activé. Les membres connectés reçoivent toutes les actus ; un visiteur de la
+   page d'accueil publique n'en reçoit que 6 (`pourVisiteur`).
 
 **Après une mise à jour du code** (par exemple l'ajout de l'horreur et le retrait de
 Blu-ray.com), il faut redéployer : Edge Functions → `actus-cine` → onglet *Code* → coller
