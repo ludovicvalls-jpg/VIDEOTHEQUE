@@ -36,6 +36,10 @@
   ],
   "rewrites": [
     {
+      "source": "/wantlist/:jeton",
+      "destination": "/wantlist.html"
+    },
+    {
       "source": "/podcast-flux.rss",
       "destination": "https://lepodcastsansvisage.fr/feed.rss"
     },

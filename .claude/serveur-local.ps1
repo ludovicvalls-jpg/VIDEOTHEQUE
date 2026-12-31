@@ -29,6 +29,7 @@ while ($ecoute.IsListening) {
       continue
     }
     if ($chemin -eq '') { $chemin = 'index.html' }
+    if ($chemin -match '^wantlist/[^/]+$') { $chemin = 'wantlist.html' } # même réécriture que vercel.json
     $fichier = [IO.Path]::GetFullPath((Join-Path $racine $chemin))
     if ($fichier.StartsWith($racine) -and (Test-Path $fichier -PathType Leaf)) {
       $octets = [IO.File]::ReadAllBytes($fichier)

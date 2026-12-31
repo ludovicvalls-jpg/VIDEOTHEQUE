@@ -91,6 +91,11 @@ try{
   .liste-photo img{width:100%;height:100%;object-fit:cover;}
   .liste-tete h2{margin:22px 0 0;font-family:'Tilt Neon',sans-serif;font-weight:400;font-size:clamp(40px,8vw,88px);line-height:1.05;letter-spacing:4px;text-transform:uppercase;color:#fff5fa;text-shadow:0 0 5px #fff,0 0 16px var(--pink),0 0 42px var(--pink),0 0 80px rgba(255,46,136,.6);}
   .liste-tete p{margin:14px 0 0;max-width:560px;font-size:18px;line-height:1.5;color:var(--text);text-shadow:0 1px 8px #000;overflow-wrap:anywhere;}
+  .liste-signature{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 14px;margin-top:20px;padding:9px 18px;border:1px solid rgba(255,46,136,.7);border-radius:999px;background:rgba(13,13,20,.65);font-size:15px;font-weight:600;color:var(--text);}
+  .liste-signature a{display:inline-flex;align-items:center;gap:6px;color:var(--text);text-decoration:none;}
+  .liste-signature a:hover{color:var(--pink);}
+  .liste-signature svg{width:21px;height:21px;margin:0;color:var(--pink);}
+  .partage-apercu{display:block;width:100%;height:auto;margin-top:14px;border-radius:8px;border:1px solid var(--card-border);}
   .liste-grille{position:relative;max-width:1180px;margin:0 auto;padding:0 24px;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:30px 18px;}
   .liste-film{display:flex;flex-direction:column;min-width:0;}
   .liste-affiche{position:relative;display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:2/3;margin:0;padding:12px;overflow:hidden;border:0;border-radius:6px;background:#1c1c26;color:var(--muted);font-size:15px;font-weight:600;line-height:1.3;text-align:center;box-shadow:0 8px 22px rgba(0,0,0,.5);transition:transform .2s,box-shadow .2s;}
@@ -19315,10 +19320,16 @@ function listeAfficher(){
       + (aMoi ? '' : '<button type="button" class="liste-jai" data-liste-jai="' + i + '">Je l\'ai !</button>') + '</article>';
   }).join('');
   document.getElementById('listeContenu').innerHTML = '<div class="liste-tete"><div class="liste-photo">' + photo + '</div><h2 id="listeTitre">Wantlist</h2><p>'
-    + (n ? '<b>' + escHtml(v.pseudo) + '</b> cherche ' + (n > 1 ? 'ces ' + n + ' films' : 'ce film') + ' pour son rayon.' + (aMoi ? '' : '<br>Tu en as un ? Dis-le-lui.') : '<b>' + escHtml(v.pseudo) + '</b> ne cherche rien pour le moment.') + '</p></div>'
+    + (n ? '<b>' + escHtml(v.pseudo) + '</b> cherche ' + (n > 1 ? 'ces ' + n + ' films' : 'ce film') + ' pour son rayon.' + (aMoi ? '' : '<br>Tu en as un ? Dis-le-lui.') : '<b>' + escHtml(v.pseudo) + '</b> ne cherche rien pour le moment.') + '</p>'
+    + (v.uid && !aMoi ? '' : listeSignature()) + '</div>'
     + (n ? '<div class="liste-grille">' + cartes + '</div>' : '')
     + (currentUser ? '' : '<div class="liste-pied"><b>Et toi, tu cherches quoi ?</b>Range tes films et partage ta propre wantlist sur Ma Vidéothèque. C\'est gratuit.<br><button type="button" class="primary" data-liste-inscription>Créer mon rayon</button></div>');
   listeImage(v).catch(() => {});
+}
+// Page partagée (et ma propre page) : d'où elle vient, pour qui la voit passer ou en fait une capture
+function listeSignature(){
+  return '<div class="liste-signature"><a href="https://www.mavideotheque.fr/">Ma wantlist sur Mavideotheque.fr</a><a href="' + INSTAGRAM_URL + '" target="_blank" rel="noopener" aria-label="Ma Vidéothèque sur Instagram">'
+    + '<svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5v.01"/></svg>@' + INSTAGRAM_COMPTE + '</a></div>';
 }
 // Grande image du haut : celle du premier film de la liste qui en a une. La wantlist ne dit pas si c'est un film ou
 // une série : on vérifie donc le titre, sinon l'image pourrait être celle d'un autre film.
@@ -19368,7 +19379,8 @@ async function listeApresConnexion(){
 
 // ── Mon lien public (Market → Wantlist → « Partager ma wantlist ») ──
 let listeMonLien = null;
-function listeAdresse(){ return (location.protocol === 'https:' ? location.origin : 'https://www.mavideotheque.fr') + '/?liste=' + listeMonLien; }
+// /wantlist/JETON = wantlist.html : son aperçu (« Ma wantlist sur Mavideotheque.fr ») puis passage sur /?liste=JETON
+function listeAdresse(){ return (location.protocol === 'https:' ? location.origin : 'https://www.mavideotheque.fr') + '/wantlist/' + listeMonLien; }
 function listeFermerPartage(){
   document.getElementById('overlayListePartage').classList.remove('open');
   if(!document.querySelector('.overlay.open')) document.body.classList.remove('modal-open');
@@ -19397,7 +19409,8 @@ function listeDessinerPartage(){
   }
   corps.innerHTML = '<p>Ta wantlist est ouverte à tous ceux qui ont ce lien. Elle se met à jour toute seule quand tu ajoutes ou retires un film.</p>'
     + '<div class="partage-lien"><input type="text" id="listeLien" readonly aria-label="Lien de ma wantlist" value="' + escHtml(listeAdresse()) + '"><button type="button" class="primary" data-partage="copier">Copier</button></div>'
-    + '<div class="partage-actions">' + (navigator.share ? '<button type="button" data-partage="envoyer">Envoyer…</button>' : '') + '<button type="button" data-partage="voir">Voir ma page</button><button type="button" data-partage="arreter">Arrêter le partage</button></div>';
+    + '<div class="partage-actions">' + (navigator.share ? '<button type="button" data-partage="envoyer">Envoyer…</button>' : '') + '<button type="button" data-partage="voir">Voir ma page</button><button type="button" data-partage="arreter">Arrêter le partage</button></div>'
+    + '<p style="margin:20px 0 0;font-size:13.5px;color:var(--muted);">L\'aperçu qui s\'affiche avec ton lien sur Facebook, WhatsApp, Discord…</p><img class="partage-apercu" src="/icons/partage-wantlist.jpg" width="1200" height="630" alt="Ma wantlist sur Mavideotheque.fr, Instagram @mavideothequefr" onerror="this.remove()">';
 }
 document.getElementById('listePartageCorps').addEventListener('click', async e => {
   const b = e.target.closest('[data-partage]');
@@ -19408,7 +19421,7 @@ document.getElementById('listePartageCorps').addEventListener('click', async e =
     try{ await navigator.clipboard.writeText(listeAdresse()); toast('Lien copié.', 'ok'); }
     catch(err){ document.getElementById('listeLien').select(); toast('Le lien est sélectionné : copie-le.', 'info'); }
   }
-  else if(quoi === 'envoyer') navigator.share({title: 'Les films que je cherche', url: listeAdresse()}).catch(() => {}); // annulé par le membre
+  else if(quoi === 'envoyer') navigator.share({title: 'Ma wantlist sur Mavideotheque.fr', text: 'Ma wantlist sur Mavideotheque.fr', url: listeAdresse()}).catch(() => {}); // annulé par le membre
   else if(quoi === 'creer'){
     b.disabled = true;
     const {data, error} = await sb.from('wantlist_partages').insert({user_id: currentUser.id}).select('jeton').single();
