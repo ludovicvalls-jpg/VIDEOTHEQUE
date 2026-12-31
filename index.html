@@ -2382,9 +2382,36 @@ try{
   .rayon-mode button{margin:0;border:0;border-radius:0;font-size:12px;padding:6px 12px;background:transparent;color:var(--muted);white-space:nowrap;}
   .rayon-mode button.actif{background:rgba(46,230,255,.12);color:var(--cyan);}
   .rayon-mode button span{font-size:11px;opacity:.8;}
-  #sectionRayon.mode-livres .toolbar, #sectionRayon.mode-livres #stats, #sectionRayon.mode-livres .taille-choix, #sectionRayon.mode-livres #grid{display:none !important;}
-  #sectionRayon.mode-livres .rayon-barre{justify-content:flex-start;}
+  #sectionRayon:is(.mode-livres,.mode-hc) :is(.toolbar,#stats,.taille-choix,#grid){display:none !important;}
+  #sectionRayon:is(.mode-livres,.mode-hc) .rayon-barre{justify-content:flex-start;}
   .lv-rayon{padding:16px;}
+  /* Hors collection : films vus sans être dans le rayon */
+  .hc-tete{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 16px 0;font-family:'Inter',sans-serif;}
+  .hc-tete p{flex:1 1 260px;margin:0;font-size:14px;color:var(--muted);}
+  .hc-tete button{margin:0;}
+  .hc-outils{display:flex;gap:10px;flex-wrap:wrap;padding:12px 16px 0;}
+  .hc-outils input{flex:1 1 200px;max-width:360px;margin:0;}
+  .hc-outils input,#hcCherche{background:#1c1c26;border:1px solid var(--card-border);color:var(--text);border-radius:4px;padding:10px 12px;font-family:'Inter',sans-serif;font-size:16px;}
+  #hcCherche{width:100%;}
+  .hc-outils select{width:auto;margin:0;}
+  .hc-carte,.hc-resultat{display:block;align-self:start;width:100%;min-width:0;margin:0;padding:0;border:0;background:none;color:var(--text);text-align:left;font-family:'Inter',sans-serif;cursor:pointer;}
+  .hc-carte:hover,.hc-resultat:hover{background:none;border:0;color:var(--cyan);}
+  :is(.hc-carte,.hc-resultat) .lv-couv{display:block;border-radius:6px;box-shadow:0 6px 16px rgba(0,0,0,.45);}
+  .hc-carte .lv-carte-auteur,.hc-resultat .lv-carte-auteur{display:block;}
+  .hc-etoiles{display:block;color:#ffd23f;font-size:14px;letter-spacing:.5px;margin-top:2px;}
+  .hc-phrase{grid-column:1/-1;font-family:'Inter',sans-serif;font-size:13px;color:var(--muted);}
+  .hc-modal{max-width:560px;position:relative;}
+  .hc-modal h2{padding-right:44px;}
+  .hc-resultats{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:14px 12px;margin-top:14px;}
+  .hc-film{display:flex;gap:14px;align-items:flex-start;margin-bottom:16px;}
+  .hc-film-affiche{flex:0 0 96px;aspect-ratio:2/3;border-radius:6px;overflow:hidden;background:#1c1c26;}
+  .hc-film-affiche img{width:100%;height:100%;object-fit:cover;display:block;}
+  .hc-film b{display:block;font-size:18px;line-height:1.25;}
+  .hc-film-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+  .hc-film-actions button{margin:0;font-size:13px;padding:7px 12px;}
+  .hc-avis{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.55;margin:10px 0 0;}
+  #hcLectureBloc .hc-etoiles{font-size:20px;}
+  .lb-hc{display:flex;gap:8px;align-items:flex-start;margin-bottom:8px;}
 
   /* ════════ BIBLIOTHÈQUE CINÉ ════════ */
   .lv-tete{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:14px;}
@@ -2452,7 +2479,7 @@ try{
   .taille-choix button:hover{color:var(--text);border-color:var(--card-border);}
   .taille-choix button.active{background:rgba(46,230,255,.14);color:var(--cyan);}
   .taille-choix svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;}
-  @media(max-width:599px){.rayon-barre{padding:6px 8px 0;} .taille-choix button{width:34px;height:30px;}}
+  @media(max-width:599px){.rayon-barre{padding:6px 8px 0;flex-wrap:wrap;} .rayon-mode{flex:1 1 100%;} .rayon-mode button{flex:1 1 auto;} .taille-choix button{width:34px;height:30px;}}
   /* Grandes */
   .grid.taille-grande{grid-template-columns:repeat(2,1fr);gap:8px;}
   @media(min-width:600px){.grid.taille-grande{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;}}
@@ -3669,6 +3696,7 @@ try{
       <div class="roul-actions">
         <button type="button" class="primary" id="roulLancer"><svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="7.5" r="1.6"/><circle cx="12" cy="16.5" r="1.6"/><circle cx="7.5" cy="12" r="1.6"/><circle cx="16.5" cy="12" r="1.6"/></svg><span id="roulLancerTexte">Lancer la roulette</span></button>
         <button type="button" id="roulFiche" hidden>Voir la fiche</button>
+        <button type="button" id="roulVu" hidden>J'ai déjà vu ce film</button>
       </div>
       <div class="roul-details" id="roulDetails"></div>
     </div>
@@ -3974,10 +4002,11 @@ try{
     </div>
   </div>
   <div class="rayon-barre">
-    <!-- Films / Livres ciné (bibliothèque ciné des Extras), masqué tant que la table livres n'existe pas -->
+    <!-- Films / Hors collection / Livres ciné : chaque bouton est masqué tant que sa table n'existe pas -->
     <div class="rayon-mode" id="rayonMode" style="display:none;" role="group" aria-label="Afficher">
-      <button type="button" data-mode="films" class="actif">🎬 Films</button>
-      <button type="button" data-mode="livres">📚 Livres ciné <span id="rayonLivresNb"></span></button>
+      <button type="button" data-mode="films" class="actif">Films</button>
+      <button type="button" data-mode="hc" id="rayonHcBtn" style="display:none;">Hors collection <span id="rayonHcNb"></span></button>
+      <button type="button" data-mode="livres" id="rayonLivresBtn" style="display:none;">Livres ciné <span id="rayonLivresNb"></span></button>
     </div>
     <div class="stats" id="stats"></div>
     <!-- Taille des affiches du rayon (mémorisée sur l'appareil : localStorage tailleRayon) -->
@@ -3991,6 +4020,24 @@ try{
   </div>
   <div class="grid" id="grid"></div>
   <div class="lv-grille lv-rayon" id="rayonLivres" style="display:none;"></div>
+  <!-- Hors collection : films vus sans être dans le rayon (table films_hors_collection) -->
+  <div id="rayonHc" style="display:none;">
+    <div class="hc-tete">
+      <p>Les films que tu as vus sans les avoir dans ton rayon.</p>
+      <button type="button" class="primary" id="hcAjouter">Ajouter un film</button>
+      <button type="button" id="hcImporter">Importer de Letterboxd</button>
+    </div>
+    <div class="hc-outils" id="hcOutils" style="display:none;">
+      <input type="search" id="hcRecherche" placeholder="Rechercher..." aria-label="Rechercher un film hors collection">
+      <select id="hcTri" aria-label="Trier">
+        <option value="vus">Vus récemment</option>
+        <option value="note">Ma note</option>
+        <option value="alpha">A → Z</option>
+        <option value="ajout">Ajout récent</option>
+      </select>
+    </div>
+    <div class="lv-grille lv-rayon" id="hcListe"></div>
+  </div>
 </div>
 
 <!-- SECTION WANTLIST -->
@@ -4402,13 +4449,63 @@ try{
   </div>
 </div>
 
+<!-- Film hors collection : recherche, note ★, date et avis (ou lecture, pour celui d'un autre membre) -->
+<div class="overlay" id="overlayHc" style="z-index:100001;" role="dialog" aria-modal="true" aria-labelledby="hcTitreFenetre">
+  <div class="modal hc-modal">
+    <button type="button" class="modal-close-x" id="hcFermer" title="Fermer" aria-label="Fermer">✕</button>
+    <h2 id="hcTitreFenetre"></h2>
+    <div id="hcEtapeCherche">
+      <input type="search" id="hcCherche" name="search_film" autocomplete="off" placeholder="Titre du film" aria-label="Titre du film">
+      <div class="hc-resultats" id="hcResultats"></div>
+    </div>
+    <div id="hcEtapeFiche" style="display:none;">
+      <div class="hc-film">
+        <div class="hc-film-affiche" id="hcAffiche"></div>
+        <div>
+          <b id="hcFilmTitre"></b><span class="hint" id="hcFilmAnnee"></span>
+          <div class="hc-film-actions">
+            <button type="button" id="hcFicheDetail">Fiche détaillée</button>
+            <button type="button" id="hcChanger">Autre film</button>
+          </div>
+          <div id="hcLectureBloc"></div>
+        </div>
+      </div>
+      <div id="hcSaisie">
+        <div class="avis-ligne">
+          <div class="field" style="margin:0;">
+            <label>Ma note</label>
+            <div class="note-saisie" id="hcNoteEtoiles" role="slider" tabindex="0" aria-label="Ma note sur 5" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0"></div>
+            <input type="hidden" id="hcNote">
+          </div>
+          <div class="field" style="margin:0;">
+            <label for="hcVuLe">Vu le</label>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <input type="date" id="hcVuLe" style="width:160px;">
+              <button type="button" id="hcAujourdhui" class="note-mini">Aujourd'hui</button>
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <label for="hcAvis">Mon avis (facultatif)</label>
+          <textarea id="hcAvis" rows="3" maxlength="2000" placeholder="Visible par les autres membres sur ta fiche" style="width:100%;resize:vertical;"></textarea>
+        </div>
+        <div class="hint" id="hcOffertLigne" style="margin-bottom:4px;">Tu viens de te l'offrir ? <button type="button" class="note-mini" id="hcVersRayon">Je l'ai maintenant</button></div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="danger" id="hcSupprimer" style="display:none;">Retirer</button>
+      <button type="button" class="primary" id="hcEnregistrer" style="display:none;">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
 <!-- Import Letterboxd : notes ★, dates de visionnage (et critiques) du fichier d'export, sur les films du rayon -->
 <div class="overlay" id="overlayLetterboxd">
   <div class="modal lb-modal">
     <button type="button" class="modal-close-x" id="lbFermer" title="Fermer" aria-label="Fermer">✕</button>
     <h2>🎬 Importer depuis Letterboxd</h2>
     <div id="lbEtape1">
-      <p class="lb-texte">Tes notes ★, tes dates de visionnage et, si tu veux, tes critiques Letterboxd se mettent sur les films <b>déjà dans ton rayon</b>. Rien n'est ajouté au rayon.</p>
+      <p class="lb-texte">Tes notes ★, tes dates de visionnage et, si tu veux, tes critiques Letterboxd se mettent sur les films <b>déjà dans ton rayon</b>. Les autres films que tu as vus peuvent rejoindre ta liste <b>Hors collection</b>. Rien n'est ajouté au rayon.</p>
       <ol class="lb-etapes">
         <li>Sur Letterboxd (site web) : <a href="https://letterboxd.com/settings/data/" target="_blank" rel="noopener">Settings → Data → <b>Export your data</b></a>. Letterboxd te donne un fichier <code>.zip</code>.</li>
         <li>Choisis ce fichier ici (ou les fichiers <code>diary.csv</code>, <code>ratings.csv</code>, <code>reviews.csv</code>, <code>watched.csv</code> qu'il contient).</li>
@@ -4427,6 +4524,7 @@ try{
         <span><button type="button" class="note-mini" id="lbToutCocher">Tout cocher</button> <button type="button" class="note-mini" id="lbRienCocher">Tout décocher</button></span>
       </div>
       <div class="lb-liste" id="lbListe"></div>
+      <label class="card-speciale-case lb-hc" id="lbHcLigne" style="display:none;margin-top:12px;"><input type="checkbox" id="lbHc" checked> <span id="lbHcTexte"></span></label>
       <details class="lb-absents" id="lbAbsentsBloc"><summary id="lbAbsentsTitre"></summary><div id="lbAbsents"></div></details>
     </div>
     <div class="card-admin-msg" id="lbMsg"></div>
@@ -5182,6 +5280,7 @@ try{
       <div class="fm-onglets" role="tablist">
         <button type="button" class="member-filter-btn fm-onglet active" data-filter="all">Collection</button>
         <button type="button" class="member-filter-btn fm-onglet" data-filter="market">Ventes et échanges</button>
+        <button type="button" class="member-filter-btn fm-onglet" data-filter="hc" id="memberHcBtn" style="display:none;">Hors collection</button>
         <button type="button" class="member-filter-btn fm-onglet" data-filter="annotations">💬 Annotations</button>
         <button type="button" class="member-filter-btn fm-onglet" data-filter="critiques" id="memberCritiquesBtn" style="display:none;">🎬 Critiques</button>
       </div>
@@ -5220,6 +5319,7 @@ try{
       <div id="memberCollCount" class="fm-compte"></div>
       <div id="memberModalContent">
         <div class="grid" style="padding:0;" id="memberGrid"></div>
+        <div class="lv-grille" id="memberHc" style="display:none;"></div>
         <div id="memberLetterboxd" style="display:none;padding:12px 0;">
           <div id="memberLetterboxdContent"></div>
         </div>
@@ -5799,6 +5899,7 @@ async function onLogin(user){
   await chargerModeration(); // membres bloqués (avant le fil et les messages) + signalements pour les admins
   try{ repriseCharger(); }catch(e){ console.warn('Reprise de la page :', e); }
   try{ conseillersDemarrer(); }catch(e){ console.warn('Conseillers non démarrés :', e); } // conseillers du vidéoclub en ligne (et moi, si je le suis)
+  hcVerifier().then(hcReprendre).catch(e=>console.warn('Hors collection :', e)); // bouton « Hors collection » du rayon
   await loadCollection();
   setTimeout(()=>migrerPhotos().catch(e=>bandeauPhotos('Erreur : '+(e.message||e), true)), 3000);
   await loadWantlist();
@@ -5807,7 +5908,7 @@ async function onLogin(user){
   await loadNotifications();
   loadAccueil(); // l'onglet Activité se charge seulement quand on l'ouvre
   checkNewCards(); // cartes à collectionner
-  livresCharger().catch(e=>console.warn('Bibliothèque ciné :', e)); // bouton 📚 Livres ciné du rayon
+  livresCharger().catch(e=>console.warn('Bibliothèque ciné :', e)); // bouton « Livres ciné » du rayon
   // Vérifier les messages non lus
   const {data:unread} = await sb.from('messages').select('id').eq('to_user_id',user.id).eq('seen',false);
   updateMsgBadge((unread||[]).length);
@@ -5827,7 +5928,7 @@ function onLogout(){
   quizArreterChrono(); quizQuestion=null; quizMoi=null; quizJourVu=null; quizJourOk=null; extrasQuizState=null;
   currentUser=null; currentProfile=null; collection=[]; wantlist=[];
   pastilleNb.notifs = 0; pastilleNb.msgs = 0; majPastilleAppli(); pushAfficherPropositions();
-  livresOk=null; livresTous=[]; livresMiens=new Set(); livresNbProprios=new Map(); rayonChoisirMode('films');
+  livresOk=null; livresTous=[]; livresMiens=new Set(); livresNbProprios=new Map(); hcOublier(); hcFermer(); rayonChoisirMode('films');
   document.getElementById('rayonMode').style.display='none';
   membresBloques=new Set();
   document.body.classList.remove('modo-a-traiter', 'maj-a-lire');
@@ -6764,7 +6865,11 @@ history.replaceState({section:'sectionRayon'}, '', '#sectionRayon');
 // La page ouverte est notée quand on quitte ou masque l'onglet (sessionStorage « pageOuverte » : propre à l'onglet,
 // donc une nouvelle visite arrive toujours sur l'accueil). onLogin la rouvre en deux temps, une seule fois par
 // chargement : reprisePreparer() montre la section tout de suite, repriseCharger() la remplit.
-let repriseFaite = false, reprisePage = null;
+let repriseFaite = false, reprisePage = null, hcAReprendre = false;
+function hcReprendre(){
+  if(hcAReprendre && hcOk && document.getElementById('sectionRayon').classList.contains('active')) rayonChoisirMode('hc');
+  hcAReprendre = false;
+}
 function repriseNoter(){
   if(!currentUser || !repriseFaite || reprisePage) return; // reprise pas terminée : garder ce qui est noté
   const section = (document.querySelector('.section.active') || {}).id;
@@ -6772,7 +6877,10 @@ function repriseNoter(){
   const p = {uid: currentUser.id, section};
   if(section==='sectionExtras') p.extras = ([...document.querySelectorAll('#sectionExtras > [id^="extras"]')].find(e => e.id!=='extrasHome' && e.style.display==='block') || {}).id || null;
   if(section==='sectionWantlist') p.market = (document.querySelector('.market-subtab.active') || {dataset:{}}).dataset.markettab;
-  if(section==='sectionRayon') p.livres = document.getElementById('sectionRayon').classList.contains('mode-livres');
+  if(section==='sectionRayon') {
+    const c = document.getElementById('sectionRayon').classList;
+    p.livres = c.contains('mode-livres'); p.hc = c.contains('mode-hc');
+  }
   if(section==='sectionAide') p.aide = aideEtat.ouvert;
   if(section==='sectionAlbum') p.album = albumViewUser;
   if(section==='sectionMessages' && activeConvUserId) p.conv = {id: activeConvUserId, nom: activeConvUsername};
@@ -6809,6 +6917,7 @@ function repriseCharger(){
     const b = [...document.querySelectorAll('.market-subtab')].find(x => x.dataset.markettab===p.market) || document.querySelector('.market-subtab');
     b.click();
   }
+  hcAReprendre = p.section==='sectionRayon' && !!p.hc; // rouvert par hcReprendre(), une fois la table vérifiée
   if(p.section==='sectionRayon' && p.livres) livresCharger().then(ok => { if(ok) rayonChoisirMode('livres'); }).catch(()=>{});
 }
 
@@ -8289,7 +8398,7 @@ const roulCle = f => f.id ? 'id:' + f.id : 't:' + lbCle(f.titre);
 
 // Renvoie une fonction film → déjà vu ? : même tmdbId, sinon même titre (et même année à un an près quand on a les deux)
 function roulDejaVus(){
-  const vus = collection.filter(i => i.watched && !i.isSeries);
+  const vus = [...collection.filter(i => i.watched && !i.isSeries), ...hcFilms];
   const ids = new Set(vus.filter(i => i.tmdbId).map(i => String(i.tmdbId)));
   const parTitre = (liste, f) => {
     const noms = [f.titre, f.vo].map(lbCle).filter(Boolean);
@@ -8410,7 +8519,7 @@ function roulEtat(etat){
 }
 function roulVider(){
   roulEl('roulResultat').innerHTML = ''; roulEl('roulDetails').innerHTML = '';
-  roulEl('roulFiche').hidden = true; roulEl('roulFond').classList.remove('visible');
+  roulEl('roulFiche').hidden = true; roulEl('roulVu').hidden = true; roulEl('roulFond').classList.remove('visible');
   roul.film = null;
 }
 // Retour à l'état de départ (page quittée pendant le défilement, erreur, déconnexion)
@@ -8512,6 +8621,7 @@ async function roulLancer(){
   try{
     for(let i = 0; !visiteur && !rayonCharge && i < 32; i++){ await roulPause(250); if(fini()) return; }
     if(!visiteur && !rayonCharge) throw new Error('rayon');
+    if(!visiteur){ await hcCharger(); if(fini()) return; } // les films vus hors collection sont écartés aussi
     [tirage] = await Promise.all([source === 'membres' ? roulFilmsMembres(jeton) : roulFilmsReals(jeton), roulPause(calme ? 0 : 600)]);
   }catch(e){
     if(jeton !== roul.jeton) return;
@@ -8578,6 +8688,10 @@ function roulMontrer(f, jeton){
     return;
   }
   roulEl('roulFiche').hidden = false;
+  const vu = roulEl('roulVu');
+  vu.hidden = !currentUser || !(hcOk || roulDansRayon(f).length);
+  f.vuFait = false;
+  vu.disabled = false; vu.textContent = 'J\'ai déjà vu ce film';
   const attente = '<div class="sq sq-trait"></div><div class="sq sq-trait court"></div>';
   det.innerHTML = '<div class="roul-synopsis" id="roulSynopsis">' + attente + '</div><div class="roul-colonnes">'
     + '<div><h4>Où le voir en France</h4><div id="roulPlats">' + attente + '</div></div>'
@@ -8624,6 +8738,47 @@ async function roulProprietaires(id){
       + '<small>' + escHtml([...m.formats].join(', ')) + '</small>' + (m.vente ? ' <span class="sale-badge">VENTE</span>' : '') + (m.echange ? ' <span class="trade-badge">ÉCHANGE</span>' : '') + '</div>').join('')
     + (l.length > 8 ? '<p>et ' + (l.length - 8) + ' autre' + (l.length > 9 ? 's' : '') + ', à voir dans la fiche</p>' : '') + '</div>';
 }
+// « J'ai déjà vu ce film » : coché « vu » s'il est dans mon rayon, sinon rangé hors collection. La roulette ne le
+// proposera plus. Le bouton devient ensuite « Le noter » (f.vuFait).
+const roulDansRayon = f => collection.filter(i => !i.isSeries && String(i.tmdbId) === String(f.id));
+async function roulMarquerVu(f){
+  const miens = roulDansRayon(f);
+  if(miens.length){
+    const {error} = await sb.from('collection').update({watched: true}).in('id', miens.map(i => i.id)).eq('user_id', currentUser.id);
+    if(error) throw error;
+    miens.forEach(i => { i.watched = true; });
+    render();
+    return '« ' + f.titre + ' » est coché « vu » dans ton rayon.';
+  }
+  if(!await hcCharger()) throw new Error('liste non lue'); // sans elle, on pourrait effacer une note déjà mise
+  if(!hcFilms.some(x => x.tmdbId === String(f.id))){
+    const {data, error} = await sb.from(HC_TABLE).insert(hcVersLigne(hcDepuisTmdb(await ficheTmdb(f.id, false)))).select(HC_COLONNES).single();
+    if(error) throw error;
+    hcRanger([data]);
+    livresMajRayonBouton();
+    if(document.getElementById('sectionRayon').classList.contains('mode-hc')) hcAfficherRayon();
+  }
+  return '« ' + f.titre + ' » est dans tes films vus hors collection.';
+}
+roulEl('roulVu').addEventListener('click', async e => {
+  const f = roul.film, btn = e.currentTarget;
+  if(!f || !f.id || !currentUser) return;
+  if(f.vuFait){
+    const it = roulDansRayon(f)[0], hc = hcFilms.find(x => x.tmdbId === String(f.id));
+    if(it){ resetModal(); fillFormFromItem(it); document.getElementById('overlay').classList.add('open'); document.body.classList.add('modal-open'); }
+    else if(hc) hcOuvrir(hc);
+    else toast('Ce film n\'est plus dans ta liste.', 'info');
+    return;
+  }
+  btn.disabled = true;
+  try{
+    toast(await roulMarquerVu(f), 'ok');
+    f.vuFait = true;
+  }catch(err){ console.warn('Roulette, film déjà vu :', err); toast('Enregistrement impossible. Vérifie ta connexion et réessaie.', 'erreur'); }
+  if(roul.film !== f) return; // relancée entre-temps
+  btn.disabled = false;
+  if(f.vuFait) btn.textContent = 'Le noter';
+});
 roulBandeVierge();
 roulEl('roulLancer').addEventListener('click', roulLancer);
 roulEl('roulFiche').addEventListener('click', () => { const f = roul.film; if(!f || !f.id) return; if(!currentUser) vitrineGarder(f); else ouvrirFicheFilm({tmdbId: f.id, title: f.titre, isSeries: false}); });
@@ -10025,15 +10180,22 @@ lvChamp('lvEditEnregistrer').addEventListener('click', async () => {
   livreOuvrir(id);
 });
 
-// ── Rayon : bouton 🎬 Films / 📚 Livres ciné ──
+// ── Rayon : boutons Films / Hors collection / Livres ciné ──
 function livresMajRayonBouton(){
-  document.getElementById('rayonMode').style.display = livresOk ? '' : 'none';
+  const section = document.getElementById('sectionRayon');
+  document.getElementById('rayonMode').style.display = livresOk || hcOk ? '' : 'none';
+  document.getElementById('rayonLivresBtn').style.display = livresOk ? '' : 'none';
   document.getElementById('rayonLivresNb').textContent = livresOk ? '(' + livresMiens.size + ')' : '';
-  if(!livresOk && document.getElementById('sectionRayon').classList.contains('mode-livres')) rayonChoisirMode('films');
+  document.getElementById('rayonHcBtn').style.display = hcOk ? '' : 'none';
+  document.getElementById('rayonHcNb').textContent = '(' + (hcLu ? hcSansRayon(hcFilms, collection).length : hcNb) + ')';
+  if((!livresOk && section.classList.contains('mode-livres')) || (!hcOk && section.classList.contains('mode-hc'))) rayonChoisirMode('films');
 }
 function rayonChoisirMode(mode){
-  const livres = mode === 'livres';
+  const livres = mode === 'livres', hc = mode === 'hc';
   document.getElementById('sectionRayon').classList.toggle('mode-livres', livres);
+  document.getElementById('sectionRayon').classList.toggle('mode-hc', hc);
+  document.getElementById('rayonHc').style.display = hc ? '' : 'none';
+  if(hc) hcAfficherRayon();
   document.querySelectorAll('#rayonMode [data-mode]').forEach(b => b.classList.toggle('actif', b.dataset.mode === mode));
   document.getElementById('rayonLivres').style.display = livres ? '' : 'none';
   if(livres) livresAfficherRayon();
@@ -12506,6 +12668,7 @@ function etagereSortir(el, it, ensuite, legende){
 }
 
 function render(){
+  if(document.getElementById('sectionRayon').classList.contains('mode-hc')) hcAfficherRayon();
   const search=document.getElementById('searchBox').value.toLowerCase();
   fmtFiltreMaj(document.getElementById('filterFormat'), collection);
   const filterFormat=document.getElementById('filterFormat').value;
@@ -14621,6 +14784,9 @@ async function openMemberCollection(userId, username, onClose){
   chiffres(null, null, 0);
 
   document.getElementById('memberCritiquesBtn').style.display = 'none';
+  document.getElementById('memberHcBtn').style.display = 'none';
+  document.getElementById('memberHc').style.display = 'none'; document.getElementById('memberHc')._uid = null;
+  hcMembreOnglet(userId, jeton).catch(()=>{});
   document.getElementById('memberLetterboxd').style.display = 'none';
 
   const {data} = await lireRayon(userId);
@@ -14676,9 +14842,17 @@ async function openMemberCollection(userId, username, onClose){
     const lbBlock = document.getElementById('memberLetterboxd');
     const annotationsBlock = document.getElementById('memberAnnotations');
     // Recherche et filtres ne concernent que les films (pas les annotations)
-    const surFilms = filter !== 'annotations' && filter !== 'critiques';
+    const surFilms = filter !== 'annotations' && filter !== 'critiques' && filter !== 'hc';
+    document.getElementById('memberHc').style.display = filter === 'hc' ? '' : 'none';
     document.getElementById('memberOutils').style.display = surFilms ? '' : 'none';
     if(!surFilms){ filtresPanneau.style.display = 'none'; filtresBtn.setAttribute('aria-expanded', 'false'); }
+
+    if(filter === 'hc'){
+      memberGrid.style.display = lbBlock.style.display = annotationsBlock.style.display = 'none';
+      memberCollCount.textContent = '';
+      hcMembreAfficher(userId, username, allItems, jeton);
+      return;
+    }
 
     if(filter === 'critiques'){
       memberGrid.style.display = 'none';
@@ -14956,23 +15130,24 @@ document.getElementById('saveProfileBtn').addEventListener('click',async()=>{
 // ── MA NOTE ★ (demi-étoiles) ET DATE DE VISIONNAGE (fiche d'un film) ──
 // Clic sur la moitié gauche d'une étoile = demi-étoile ; recliquer la même note l'efface.
 // Noter ou dater un film coche « Déjà vu ».
-function noteSaisieDessiner(v){
-  const box = document.getElementById('inputMaNoteEtoiles');
+// Sert aussi à la fenêtre « Hors collection » : boxId = les étoiles, champId = le champ caché qui garde la note.
+function noteSaisieDessiner(v, boxId = 'inputMaNoteEtoiles'){
+  const box = document.getElementById(boxId);
   box.querySelectorAll('.note-etoile').forEach((e, i) => {
     e.querySelector('.plein').style.width = Math.max(0, Math.min(1, v - i)) * 100 + '%';
   });
   box.querySelector('.note-valeur').textContent = v ? String(v).replace('.', ',') + ' / 5' : 'Pas noté';
 }
-function noteSaisieMettre(n){
+function noteSaisieMettre(n, boxId = 'inputMaNoteEtoiles', champId = 'inputMaNote'){
   const v = noteValide(n) || 0;
-  document.getElementById('inputMaNote').value = v || '';
-  const box = document.getElementById('inputMaNoteEtoiles');
+  document.getElementById(champId).value = v || '';
+  const box = document.getElementById(boxId);
   box.setAttribute('aria-valuenow', v);
   box.querySelector('.note-effacer').style.visibility = v ? '' : 'hidden';
-  noteSaisieDessiner(v);
+  noteSaisieDessiner(v, boxId);
 }
-(function(){
-  const box = document.getElementById('inputMaNoteEtoiles');
+function noteSaisieInstaller(boxId, champId, quandNote){
+  const box = document.getElementById(boxId);
   box.innerHTML = Array.from({length:5}, () => '<span class="note-etoile"><span class="fond">★</span><span class="plein">★</span></span>').join('')
     + '<button type="button" class="note-effacer" title="Effacer ma note" aria-label="Effacer ma note">✕</button><span class="note-valeur"></span>';
   const valeurAuPoint = e => {
@@ -14981,24 +15156,28 @@ function noteSaisieMettre(n){
     const i = [...box.querySelectorAll('.note-etoile')].indexOf(etoile), r = etoile.getBoundingClientRect();
     return i + (e.clientX - r.left < r.width / 2 ? 0.5 : 1);
   };
-  const actuelle = () => noteValide(document.getElementById('inputMaNote').value) || 0;
+  const actuelle = () => noteValide(document.getElementById(champId).value) || 0;
   const choisir = v => {
-    noteSaisieMettre(v);
-    if(v) document.getElementById('inputWatched').checked = true;
+    noteSaisieMettre(v, boxId, champId);
+    if(v && quandNote) quandNote();
   };
   box.addEventListener('click', e => {
-    if(e.target.closest('.note-effacer')){ noteSaisieMettre(null); return; }
+    if(e.target.closest('.note-effacer')){ choisir(null); return; }
     const v = valeurAuPoint(e);
     if(v !== null) choisir(v === actuelle() ? null : v);
   });
-  box.addEventListener('mousemove', e => { const v = valeurAuPoint(e); noteSaisieDessiner(v !== null ? v : actuelle()); });
-  box.addEventListener('mouseleave', () => noteSaisieDessiner(actuelle()));
+  box.addEventListener('mousemove', e => { const v = valeurAuPoint(e); noteSaisieDessiner(v !== null ? v : actuelle(), boxId); });
+  box.addEventListener('mouseleave', () => noteSaisieDessiner(actuelle(), boxId));
   box.addEventListener('keydown', e => {
     const pas = {ArrowRight:0.5, ArrowUp:0.5, ArrowLeft:-0.5, ArrowDown:-0.5}[e.key];
     if(pas === undefined) return;
     e.preventDefault();
     choisir(Math.max(0, Math.min(5, actuelle() + pas)) || null);
   });
+  noteSaisieMettre(null, boxId, champId);
+}
+(function(){
+  noteSaisieInstaller('inputMaNoteEtoiles', 'inputMaNote', () => { document.getElementById('inputWatched').checked = true; });
   const vuLe = document.getElementById('inputVuLe');
   const aujourdhui = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
   vuLe.addEventListener('focus', () => { vuLe.max = aujourdhui(); });
@@ -15010,7 +15189,6 @@ function noteSaisieMettre(n){
     vuLe.value = aujourdhui();
     document.getElementById('inputWatched').checked = true;
   });
-  noteSaisieMettre(null);
 })();
 
 function resetModal(){
@@ -16787,9 +16965,10 @@ document.getElementById('conseilsFermer').addEventListener('click', fermerConsei
 // Fichier d'export de Letterboxd (Settings → Data → Export your data) : un .zip avec diary.csv (journal :
 // date de visionnage, note), ratings.csv (note actuelle), reviews.csv (critiques) et watched.csv (films vus).
 // Les films sont retrouvés dans MON rayon par titre + année (titre du site, titre original, puis titre anglais
-// demandé à TMDB pour les films qui ont un tmdbId). Ne touche qu'aux films de mon rayon, jamais n'en ajoute.
+// demandé à TMDB pour les films qui ont un tmdbId). N'ajoute jamais de film au rayon : les absents vont hors collection.
 let lbFilms = [];   // films Letterboxd : {nom, annee, note, vuLe, critique}
 let lbTrouves = []; // {lb, items, coche, douteux}
+let lbAbsentsFilms = []; // films de l'export absents du rayon : proposés pour la liste « Hors collection » (lbHcAppliquer)
 let lbEnCours = false;
 
 // CSV complet (champs entre guillemets, sauts de ligne dans les critiques)
@@ -16940,7 +17119,8 @@ function lbFermer(){
 }
 function lbMessage(t, couleur){ const m = document.getElementById('lbMsg'); m.textContent = t || ''; m.style.color = couleur || 'var(--muted)'; }
 function lbRecommencer(){
-  lbFilms = []; lbTrouves = [];
+  lbFilms = []; lbTrouves = []; lbAbsentsFilms = [];
+  document.getElementById('lbHc').checked = true;
   document.getElementById('lbEtape1').style.display = '';
   document.getElementById('lbEtape2').style.display = 'none';
   document.getElementById('lbAppliquer').style.display = 'none';
@@ -17113,6 +17293,289 @@ document.getElementById('sagasListe').addEventListener('click', e => {
     sagasAfficher();
   }
 });
+// ── HORS COLLECTION (Mon Rayon) ──
+// Films vus sans être dans le rayon : table films_hors_collection (script supabase/2026-12-31_47), une ligne par
+// membre et par film TMDB. Rangés à part de collection : ni compteurs, ni Market, ni cartes, ni « qui possède ce film ».
+// Un film hors collection qui est aussi dans le rayon n'est pas affiché (hcSansRayon) : sa ligne est gardée, il
+// réapparaît donc s'il quitte le rayon. À la connexion, on ne demande que leur nombre ; la liste est lue à l'ouverture.
+const HC_TABLE = 'films_hors_collection';
+const HC_COLONNES = 'id,tmdb_id,title,year,poster_url,ma_note,vu_le,avis,created_at';
+let hcOk = false, hcFilms = [], hcNb = 0, hcLu = false, hcLecture = null;
+let hcFiche = null, hcRequete = 0, hcAttente = null; // film ouvert dans la fenêtre, recherche en cours
+const hcDepuisLigne = r => ({id: r.id, tmdbId: String(r.tmdb_id), title: r.title, year: r.year || '', posterUrl: r.poster_url || null,
+  maNote: noteValide(r.ma_note), vuLe: r.vu_le || null, avis: r.avis || '', createdAt: r.created_at || ''});
+const hcVersLigne = f => ({user_id: currentUser.id, tmdb_id: Number(f.tmdbId), title: f.title.slice(0, 300), year: /^\d{4}$/.test(f.year) ? f.year : null,
+  poster_url: f.posterUrl || null, ma_note: f.maNote || null, vu_le: f.vuLe || null, avis: (f.avis || '').trim().slice(0, 2000) || null});
+const hcDepuisTmdb = m => ({tmdbId: String(m.id), title: m.title || m.original_title || '', year: (m.release_date || '').slice(0, 4),
+  posterUrl: m.poster_path ? 'https://image.tmdb.org/t/p/w500' + m.poster_path : null, maNote: null, vuLe: null, avis: ''});
+const hcAujourdhui = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+function hcSansRayon(films, rayon){
+  const ids = new Set(rayon.filter(i => i.tmdbId && !i.isSeries).map(i => String(i.tmdbId)));
+  return films.filter(f => !ids.has(f.tmdbId));
+}
+// Nombre de films d'un membre, ou null si la table n'existe pas (dans ce cas, count est vide sans qu'il y ait d'erreur)
+async function hcCompter(userId){
+  const {count, error} = await sb.from(HC_TABLE).select('id', {count: 'exact', head: true}).eq('user_id', userId);
+  return error || typeof count !== 'number' ? null : count;
+}
+async function hcVerifier(){
+  const n = await hcCompter(currentUser.id);
+  hcOk = n !== null; hcNb = n || 0;
+  livresMajRayonBouton();
+}
+function hcCharger(){
+  if(hcLu || !hcOk || !currentUser) return Promise.resolve(hcLu);
+  if(!hcLecture){
+    const moi = currentUser.id;
+    hcLecture = lireTout(() => sb.from(HC_TABLE).select(HC_COLONNES).eq('user_id', moi)).then(({data, error}) => {
+      if(error || !currentUser || currentUser.id !== moi) return false;
+      hcFilms = data.map(hcDepuisLigne); hcLu = true;
+      return true;
+    }).catch(() => false).finally(() => { hcLecture = null; });
+  }
+  return hcLecture;
+}
+function hcOublier(){ hcOk = false; hcFilms = []; hcNb = 0; hcLu = false; hcLecture = null; }
+// Remplace (ou ajoute) les lignes que la base vient d'enregistrer
+function hcRanger(lignes){
+  const par = new Map(hcFilms.map(f => [f.tmdbId, f]));
+  lignes.map(hcDepuisLigne).forEach(f => par.set(f.tmdbId, f));
+  hcFilms = [...par.values()];
+}
+const HC_TRIS = {
+  vus: (a, b) => (b.vuLe || '').localeCompare(a.vuLe || '') || b.createdAt.localeCompare(a.createdAt),
+  note: (a, b) => (b.maNote || 0) - (a.maNote || 0) || a.title.localeCompare(b.title, 'fr'),
+  alpha: (a, b) => a.title.localeCompare(b.title, 'fr'),
+  ajout: (a, b) => b.createdAt.localeCompare(a.createdAt)
+};
+function hcCarteHtml(f){
+  return '<button type="button" class="lv-carte hc-carte" data-hc="' + escHtml(f.tmdbId) + '">'
+    + '<span class="lv-couv">' + (f.posterUrl ? '<img src="' + escHtml(safeUrl(f.posterUrl).replace('/w500/', '/w342/')) + '" alt="" loading="lazy">' : '<span class="lv-couv-vide">' + escHtml(f.title) + '</span>') + '</span>'
+    + '<span class="lv-carte-titre">' + escHtml(f.title) + '</span>'
+    + '<span class="lv-carte-auteur">' + escHtml(f.year || '') + (f.avis ? (f.year ? ' · ' : '') + 'avis' : '') + '</span>'
+    + (f.maNote ? '<span class="hc-etoiles" aria-label="' + String(f.maNote).replace('.', ',') + ' sur 5">' + etoilesTexte(f.maNote) + '</span>' : '')
+    + (f.vuLe ? '<span class="lv-carte-auteur">Vu le ' + escHtml(dateVisionnage(f.vuLe)) + '</span>' : '') + '</button>';
+}
+async function hcAfficherRayon(){
+  const liste = document.getElementById('hcListe');
+  if(!hcLu){
+    liste.innerHTML = squelette('affiche', 8);
+    if(!await hcCharger()){ if(hcOk) liste.innerHTML = '<div class="lv-vide">Ta liste n\'a pas pu être lue. Réessaie dans un instant.</div>'; return; }
+  }
+  const tous = hcSansRayon(hcFilms, collection), q = lbCle(document.getElementById('hcRecherche').value);
+  const films = tous.filter(f => !q || lbCle(f.title).includes(q)).sort(HC_TRIS[document.getElementById('hcTri').value] || HC_TRIS.vus);
+  document.getElementById('hcOutils').style.display = tous.length ? '' : 'none';
+  liste.innerHTML = films.length ? films.map(hcCarteHtml).join('') : '<div class="lv-vide">' + (tous.length ? 'Aucun film ne correspond.'
+    : 'Ta liste est vide. Ajoute un film vu au cinéma, en streaming ou chez des amis, ou importe ton historique Letterboxd.') + '</div>';
+  livresMajRayonBouton();
+}
+document.getElementById('hcRecherche').addEventListener('input', hcAfficherRayon);
+document.getElementById('hcTri').addEventListener('change', hcAfficherRayon);
+document.getElementById('hcAjouter').addEventListener('click', () => hcOuvrir());
+document.getElementById('hcImporter').addEventListener('click', () => lbOuvrir());
+document.getElementById('hcListe').addEventListener('click', e => {
+  const c = e.target.closest('[data-hc]'), f = c && hcFilms.find(x => x.tmdbId === c.dataset.hc);
+  if(f) hcOuvrir(f);
+});
+
+// Fenêtre : chercher un film (sans argument), ou modifier le mien ; avec « pseudo », celui d'un autre membre (lecture)
+function hcOuvrir(film, pseudo){
+  hcRequete++;
+  document.getElementById('hcCherche').value = '';
+  document.getElementById('hcResultats').innerHTML = '';
+  hcMontrer(film || null, pseudo);
+  document.getElementById('overlayHc').classList.add('open');
+  document.getElementById('overlayHc').querySelector('.modal').scrollTop = 0;
+  document.body.classList.add('modal-open');
+  if(!film) document.getElementById('hcCherche').focus();
+}
+function hcFermer(){
+  hcRequete++; hcFiche = null; clearTimeout(hcAttente);
+  document.getElementById('overlayHc').classList.remove('open');
+  if(!document.querySelector('.overlay.open')) document.body.classList.remove('modal-open');
+}
+function hcMontrer(f, pseudo){
+  hcFiche = f;
+  const montrer = (id, oui) => { document.getElementById(id).style.display = oui ? '' : 'none'; };
+  document.getElementById('hcTitreFenetre').textContent = pseudo ? 'Vu par ' + pseudo : f && f.id ? 'Film hors collection' : 'Ajouter un film hors collection';
+  montrer('hcEtapeCherche', !f); montrer('hcEtapeFiche', f); montrer('hcSaisie', f && !pseudo); montrer('hcLectureBloc', f && pseudo);
+  montrer('hcEnregistrer', f && !pseudo); montrer('hcSupprimer', f && !pseudo && f.id); montrer('hcChanger', f && !pseudo && !f.id); montrer('hcOffertLigne', f && f.id);
+  if(!f) return;
+  document.getElementById('hcAffiche').innerHTML = f.posterUrl ? '<img src="' + escHtml(safeUrl(f.posterUrl)) + '" alt="">' : '';
+  document.getElementById('hcFilmTitre').textContent = f.title;
+  document.getElementById('hcFilmAnnee').textContent = f.year || '';
+  if(pseudo){
+    document.getElementById('hcLectureBloc').innerHTML = (f.maNote ? '<div class="hc-etoiles">' + etoilesTexte(f.maNote) + '</div>' : '')
+      + (f.vuLe ? '<div class="hint">Vu le ' + escHtml(dateVisionnage(f.vuLe)) + '</div>' : '') + (f.avis ? '<p class="hc-avis"></p>' : '');
+    if(f.avis) document.querySelector('#hcLectureBloc .hc-avis').textContent = f.avis;
+    return;
+  }
+  noteSaisieMettre(f.maNote, 'hcNoteEtoiles', 'hcNote');
+  document.getElementById('hcVuLe').value = f.vuLe || '';
+  document.getElementById('hcVuLe').max = hcAujourdhui();
+  document.getElementById('hcAvis').value = f.avis || '';
+}
+async function hcChercher(){
+  const q = document.getElementById('hcCherche').value.trim(), box = document.getElementById('hcResultats'), n = ++hcRequete;
+  if(q.length < 2){ box.innerHTML = ''; return; }
+  let films;
+  try{ films = ((await tmdbFileJson('https://api.themoviedb.org/3/search/movie?api_key=' + TMDB_KEY + '&language=fr-FR&query=' + encodeURIComponent(q), true)).results || []).slice(0, 12); }
+  catch(e){ if(n === hcRequete) box.innerHTML = '<div class="lv-vide">La recherche ne répond pas. Réessaie dans un instant.</div>'; return; }
+  if(n !== hcRequete) return; // une recherche plus récente est partie
+  const miens = new Set(collection.filter(i => i.tmdbId && !i.isSeries).map(i => String(i.tmdbId)));
+  const dejaHc = new Set(hcFilms.map(f => f.tmdbId));
+  box._films = films.map(hcDepuisTmdb);
+  box.innerHTML = films.length ? box._films.map((f, i) => '<button type="button" class="hc-resultat" data-i="' + i + '">'
+    + '<span class="lv-couv">' + (f.posterUrl ? '<img src="' + escHtml(f.posterUrl.replace('/w500/', '/w185/')) + '" alt="" loading="lazy">' : '<span class="lv-couv-vide">' + escHtml(f.title) + '</span>')
+    + (miens.has(f.tmdbId) ? '<span class="lv-badge-lai">Dans ton rayon</span>' : dejaHc.has(f.tmdbId) ? '<span class="lv-badge-lai">Déjà ajouté</span>' : '') + '</span>'
+    + '<span class="lv-carte-titre">' + escHtml(f.title) + '</span><span class="lv-carte-auteur">' + escHtml(f.year) + '</span></button>').join('')
+    : '<div class="lv-vide">Aucun film trouvé.</div>';
+}
+async function hcChoisir(f){
+  // Déjà dans le rayon : c'est sa fiche qu'on ouvre, pour ne pas le ranger deux fois
+  const it = collection.find(i => !i.isSeries && String(i.tmdbId) === f.tmdbId);
+  if(it){
+    hcFermer(); resetModal(); fillFormFromItem(it);
+    document.getElementById('overlay').classList.add('open'); document.body.classList.add('modal-open');
+    toast('Ce film est dans ton rayon : note-le directement dans sa fiche.', 'info');
+    return;
+  }
+  const n = ++hcRequete;
+  await hcCharger();
+  if(n === hcRequete) hcMontrer(hcFilms.find(x => x.tmdbId === f.tmdbId) || f);
+}
+document.getElementById('hcCherche').addEventListener('input', () => { clearTimeout(hcAttente); hcAttente = setTimeout(hcChercher, 350); });
+document.getElementById('hcCherche').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); clearTimeout(hcAttente); hcChercher(); } });
+document.getElementById('hcResultats').addEventListener('click', e => {
+  const b = e.target.closest('[data-i]'); if(b) hcChoisir(e.currentTarget._films[+b.dataset.i]);
+});
+noteSaisieInstaller('hcNoteEtoiles', 'hcNote');
+document.getElementById('hcAujourdhui').addEventListener('click', () => { document.getElementById('hcVuLe').value = hcAujourdhui(); });
+document.getElementById('hcFermer').addEventListener('click', hcFermer);
+document.getElementById('hcChanger').addEventListener('click', () => { hcMontrer(null); document.getElementById('hcCherche').focus(); });
+document.getElementById('hcFicheDetail').addEventListener('click', () => { if(hcFiche) ouvrirFicheFilm({tmdbId: Number(hcFiche.tmdbId), title: hcFiche.title}); });
+// Ce qui est saisi dans la fenêtre
+function hcSaisieLire(){
+  const vuLe = document.getElementById('hcVuLe').value || null;
+  return {...hcFiche, maNote: noteValide(document.getElementById('hcNote').value), vuLe: vuLe && vuLe > hcAujourdhui() ? hcAujourdhui() : vuLe, avis: document.getElementById('hcAvis').value.trim()};
+}
+document.getElementById('hcEnregistrer').addEventListener('click', async e => {
+  if(!hcFiche || !currentUser) return;
+  const btn = e.currentTarget, f = hcSaisieLire();
+  btn.disabled = true;
+  const {data, error} = await sb.from(HC_TABLE).upsert(hcVersLigne(f), {onConflict: 'user_id,tmdb_id'}).select(HC_COLONNES).single();
+  btn.disabled = false;
+  if(error || !data){ toast('Enregistrement impossible. Vérifie ta connexion et réessaie.', 'erreur'); return; }
+  hcRanger([data]);
+  hcFermer();
+  hcAfficherRayon();
+  toast(f.id ? 'Modifications enregistrées.' : '« ' + f.title + ' » est dans ta liste hors collection.', 'ok');
+});
+document.getElementById('hcSupprimer').addEventListener('click', async () => {
+  const f = hcFiche;
+  if(!f || !f.id || !await confirmer('Retirer « ' + f.title + ' » de ta liste hors collection ? Ta note et ton avis sur ce film seront effacés.', {ok: 'Retirer', danger: true})) return;
+  const {error} = await sb.from(HC_TABLE).delete().eq('id', f.id).eq('user_id', currentUser.id);
+  if(error){ toast('Suppression impossible. Vérifie ta connexion et réessaie.', 'erreur'); return; }
+  hcFilms = hcFilms.filter(x => x.id !== f.id);
+  hcFermer();
+  hcAfficherRayon();
+});
+// « Je l'ai maintenant » : la fiche d'ajout du rayon, déjà remplie. Rien ne change tant qu'elle n'est pas enregistrée.
+document.getElementById('hcVersRayon').addEventListener('click', () => {
+  if(!hcFiche) return;
+  const f = hcSaisieLire();
+  hcFermer(); resetModal();
+  fillFormFromItem({title: f.title, year: f.year, format: formatSaisieLire() || 'DVD', version: '', watched: true, maNote: f.maNote, vuLe: f.vuLe,
+    publicNote: f.avis, posterUrl: f.posterUrl, tmdbId: f.tmdbId});
+  editingId = null;
+  document.getElementById('modalTitle').textContent = 'Ajouter un titre';
+  document.getElementById('deleteBtn').style.display = 'none';
+  document.getElementById('overlay').classList.add('open'); document.body.classList.add('modal-open');
+});
+// Onglet « Hors collection » de la fiche d'un membre (masqué s'il n'a rien) ; la liste n'est lue qu'au clic
+async function hcMembreOnglet(userId, jeton){
+  const n = hcOk ? await hcCompter(userId) : null;
+  if(jeton === memberFicheJeton) document.getElementById('memberHcBtn').style.display = n ? '' : 'none';
+}
+async function hcMembreAfficher(userId, pseudo, rayon, jeton){
+  const box = document.getElementById('memberHc');
+  if(box._uid === userId) return;
+  box._uid = userId;
+  box.innerHTML = squelette('affiche', 8);
+  const {data, error} = await lireTout(() => sb.from(HC_TABLE).select(HC_COLONNES).eq('user_id', userId));
+  if(jeton !== memberFicheJeton) return;
+  if(error){ box._uid = null; box.innerHTML = '<div class="lv-vide">Cette liste n\'a pas pu être lue.</div>'; return; }
+  const films = hcSansRayon(data.map(hcDepuisLigne), rayon).sort(HC_TRIS.vus);
+  box.innerHTML = '<div class="hc-phrase">' + films.length + ' film' + (films.length > 1 ? 's vus' : ' vu') + ' par ' + escHtml(pseudo) + ', sans être dans son rayon.</div>' + films.map(hcCarteHtml).join('');
+  box.onclick = e => {
+    const c = e.target.closest('[data-hc]'), f = c && films.find(x => x.tmdbId === c.dataset.hc);
+    if(f) hcOuvrir(f, pseudo);
+  };
+}
+
+// Import Letterboxd : films de l'export absents du rayon. Chaque film est cherché sur TMDB par titre + année ; dans le
+// doute, il n'est pas ajouté et reste dans la liste affichée. Films trouvés gardés sur l'appareil (localStorage lbTmdb1).
+const lbTmdb = sagasLs('lbTmdb1', {});
+const lbHcCle = f => f.nom + '|' + f.annee;
+const lbHcMaj = (f, lb, garder, critiques) => lbChangement({maNote: f.maNote, vuLe: f.vuLe, watched: true, publicNote: f.avis}, lb, garder, critiques);
+async function lbHcTrouver(lb){
+  if(lbTmdb[lbHcCle(lb)]) return hcDepuisTmdb(lbTmdb[lbHcCle(lb)]);
+  const cle = s => lbCle(s) || String(s || '').trim().toLowerCase(), cible = cle(lb.nom), an = parseInt(lb.annee, 10) || null;
+  const anDe = m => parseInt(m.release_date, 10) || null;
+  const lire = async langue => (await tmdbFileJson('https://api.themoviedb.org/3/search/movie?api_key=' + TMDB_KEY + '&language=' + langue + '&query=' + encodeURIComponent(lb.nom) + (an ? '&year=' + an : ''))).results || [];
+  const bon = m => [m.title, m.original_title].some(t => cle(t) === cible) && (!an || !anDe(m) || Math.abs(anDe(m) - an) <= 1);
+  const fr = await lire('fr-FR');
+  let bons = fr.filter(bon);
+  if(!bons.length){ // titre anglais d'un film étranger : reconnu en anglais, affiché en français
+    const en = (await lire('en-US')).filter(bon);
+    bons = en.map(m => fr.find(x => x.id === m.id) || m);
+  }
+  const exacts = bons.filter(m => anDe(m) === an);
+  const choix = (exacts.length ? exacts : bons).sort((a, b) => (b.vote_count || 0) - (a.vote_count || 0));
+  if(!choix.length || (choix.length > 1 && (choix[0].vote_count || 0) < 5 * Math.max(1, choix[1].vote_count || 0))) return null;
+  const m = choix[0];
+  lbTmdb[lbHcCle(lb)] = {id: m.id, title: m.title, release_date: m.release_date, poster_path: m.poster_path};
+  return hcDepuisTmdb(m);
+}
+// Films de l'export encore à ranger hors collection (ceux déjà reconnus et à jour ne comptent plus)
+function lbHcAFaire(garder, critiques){
+  return lbAbsentsFilms.filter(lb => {
+    const m = lbTmdb[lbHcCle(lb)], f = m && hcFilms.find(x => x.tmdbId === String(m.id));
+    return !f || lbHcMaj(f, lb, garder, critiques);
+  });
+}
+// Par paquets de 60 : une page fermée en route ne perd que le paquet en cours
+async function lbHcAppliquer(garder, critiques, avancer){
+  const bilan = {ranges: 0, rayon: [], restants: [], erreur: false};
+  if(!await hcCharger()) return {...bilan, erreur: true};
+  const films = lbHcAFaire(garder, critiques), aujourdhui = hcAujourdhui();
+  for(let d = 0; d < films.length; d += 60){
+    const paquet = films.slice(d, d + 60), aEcrire = new Map();
+    const trouves = await Promise.all(paquet.map(lb => lbHcTrouver(lb).catch(() => null)));
+    sagasLsEcrire('lbTmdb1', lbTmdb);
+    paquet.forEach((lb0, i) => {
+      const m = trouves[i];
+      if(!m || !m.title){ bilan.restants.push(lb0); return; }
+      const lb = {...lb0, vuLe: lb0.vuLe && lb0.vuLe >= '1900-01-01' && lb0.vuLe <= aujourdhui ? lb0.vuLe : null}; // une date impossible ferait refuser tout le paquet
+      const possedes = collection.filter(x => !x.isSeries && String(x.tmdbId) === m.tmdbId);
+      if(possedes.length){ // dans le rayon sous un autre titre
+        possedes.forEach(it => { const maj = lbChangement(it, lb, garder, critiques); if(maj) bilan.rayon.push({it, maj}); });
+        return;
+      }
+      const deja = aEcrire.get(m.tmdbId) || hcFilms.find(x => x.tmdbId === m.tmdbId), f = deja || m, maj = lbHcMaj(f, lb, garder, critiques);
+      if(deja && !maj) return;
+      aEcrire.set(m.tmdbId, {...f, ...(maj?.ma_note ? {maNote: maj.ma_note} : {}), ...(maj?.vu_le ? {vuLe: maj.vu_le} : {}), ...(maj?.public_note ? {avis: maj.public_note} : {})});
+    });
+    if(aEcrire.size){
+      const {data, error} = await sb.from(HC_TABLE).upsert([...aEcrire.values()].map(hcVersLigne), {onConflict: 'user_id,tmdb_id'}).select(HC_COLONNES);
+      if(error){ console.warn('Hors collection : import interrompu', error.message); bilan.erreur = true; bilan.restants.push(...films.slice(d).filter(x => !bilan.restants.includes(x))); break; }
+      hcRanger(data || []); bilan.ranges += aEcrire.size;
+    }
+    avancer(Math.min(d + 60, films.length), films.length);
+  }
+  return bilan;
+}
+
 document.getElementById('overlayLetterboxd').addEventListener('click', e => { if(e.target.id === 'overlayLetterboxd') lbFermer(); });
 document.getElementById('lbRecommencer').addEventListener('click', lbRecommencer);
 document.getElementById('lbFichier').addEventListener('change', async e => {
@@ -17132,10 +17595,19 @@ document.getElementById('lbFichier').addEventListener('change', async e => {
     lbMessage('Recherche de tes ' + lbFilms.length + ' films Letterboxd dans ton rayon…');
     const {trouves, absents} = await lbRapprocher(lbFilms, (fait, total) => lbMessage('Recherche des titres anglais de ton rayon sur TMDB… ' + fait + ' / ' + total));
     lbTrouves = trouves;
+    await hcCharger();
     lbAfficher(absents);
   }catch(err){ lbMessage('❌ ' + err.message + '.', '#ff8080'); }
 });
 
+function lbAfficherAbsents(absents){
+  lbAbsentsFilms = absents;
+  document.getElementById('lbAbsentsBloc').style.display = absents.length ? '' : 'none';
+  document.getElementById('lbAbsentsTitre').textContent = absents.length > 1
+    ? absents.length + ' films vus sur Letterboxd ne sont pas dans ton rayon'
+    : '1 film vu sur Letterboxd n\'est pas dans ton rayon';
+  document.getElementById('lbAbsents').textContent = absents.map(f => f.nom + (f.annee ? ' (' + f.annee + ')' : '')).join(' · ');
+}
 function lbAfficher(absents){
   document.getElementById('lbEtape1').style.display = 'none';
   document.getElementById('lbEtape2').style.display = '';
@@ -17143,11 +17615,7 @@ function lbAfficher(absents){
   const nbNotes = lbFilms.filter(f => f.note).length, nbDates = lbFilms.filter(f => f.vuLe).length;
   document.getElementById('lbResume').innerHTML = '<b>' + lbFilms.length + '</b> films dans ton export Letterboxd (' + nbNotes + ' notés, ' + nbDates + ' avec une date de visionnage). '
     + '<b>' + lbTrouves.length + '</b> sont dans ton rayon' + (lbTrouves.some(t => t.douteux) ? ', dont ' + lbTrouves.filter(t => t.douteux).length + ' à vérifier (plusieurs films possibles, décochés)' : '') + '.';
-  document.getElementById('lbAbsentsBloc').style.display = absents.length ? '' : 'none';
-  document.getElementById('lbAbsentsTitre').textContent = absents.length > 1
-    ? absents.length + ' films vus sur Letterboxd ne sont pas dans ton rayon'
-    : '1 film vu sur Letterboxd n\'est pas dans ton rayon';
-  document.getElementById('lbAbsents').textContent = absents.map(f => f.nom + (f.annee ? ' (' + f.annee + ')' : '')).join(' · ');
+  lbAfficherAbsents(absents);
   lbMessage(lbTrouves.length ? '' : 'Aucun film de ton export n\'a été retrouvé dans ton rayon.');
   lbAfficherListe();
 }
@@ -17174,29 +17642,27 @@ function lbMajCompte(){
   const n = lbTrouves.filter(t => t.coche && t.items.some(x => lbChangement(x, t.lb, garder, critiques))).length;
   document.getElementById('lbNbCoches').textContent = n + ' film' + (n > 1 ? 's' : '') + ' à mettre à jour';
   const b = document.getElementById('lbAppliquer');
-  b.style.display = lbTrouves.length ? '' : 'none';
-  b.disabled = !n;
-  b.textContent = 'Appliquer à ' + n + ' film' + (n > 1 ? 's' : '');
+  // Films absents du rayon : proposés pour la liste « Hors collection »
+  const hc = hcOk ? lbHcAFaire(garder, critiques).length : 0, avecHc = hc && document.getElementById('lbHc').checked;
+  document.getElementById('lbHcLigne').style.display = hc ? '' : 'none';
+  document.getElementById('lbHcTexte').textContent = hc > 1 ? 'Ajouter les ' + hc + ' autres films à ma liste « Hors collection » (visible par les membres)' : 'Ajouter l\'autre film à ma liste « Hors collection » (visible par les membres)';
+  b.style.display = lbTrouves.length || hc ? '' : 'none';
+  b.disabled = !n && !avecHc;
+  b.textContent = avecHc ? (n ? 'Appliquer à ' + n + ' film' + (n > 1 ? 's' : '') + ' et en ajouter ' + hc : 'Ajouter ' + hc + ' film' + (hc > 1 ? 's' : ''))
+    : 'Appliquer à ' + n + ' film' + (n > 1 ? 's' : '');
 }
 document.getElementById('lbListe').addEventListener('change', e => {
   const c = e.target.closest('[data-lb]');
   if(c){ lbTrouves[+c.dataset.lb].coche = c.checked; lbMajCompte(); }
 });
 ['lbGarderNotes', 'lbCritiques'].forEach(id => document.getElementById(id).addEventListener('change', lbAfficherListe));
+document.getElementById('lbHc').addEventListener('change', lbMajCompte);
 document.getElementById('lbToutCocher').addEventListener('click', () => { lbTrouves.forEach(t => { t.coche = true; }); lbAfficherListe(); });
 document.getElementById('lbRienCocher').addEventListener('click', () => { lbTrouves.forEach(t => { t.coche = false; }); lbAfficherListe(); });
-document.getElementById('lbAppliquer').addEventListener('click', async () => {
-  if(lbEnCours || !currentUser) return;
-  const garder = document.getElementById('lbGarderNotes').checked, critiques = document.getElementById('lbCritiques').checked;
-  const travail = [];
-  lbTrouves.filter(t => t.coche).forEach(t => t.items.forEach(it => { const maj = lbChangement(it, t.lb, garder, critiques); if(maj) travail.push({it, maj}); }));
-  if(!travail.length) return;
-  lbEnCours = true;
-  const btn = document.getElementById('lbAppliquer'); btn.disabled = true;
-  const uid = currentUser.id;
+// 4 mises à jour à la fois, ciblées sur MES films ; renvoie le nombre d'erreurs
+async function lbMajRayon(travail){
+  const uid = currentUser.id, file = travail.slice();
   let fait = 0, erreurs = 0;
-  // 4 mises à jour à la fois, ciblées sur MES films
-  const file = travail.slice();
   await Promise.all(Array.from({length:4}, async () => {
     while(file.length){
       const {it, maj} = file.shift();
@@ -17211,10 +17677,40 @@ document.getElementById('lbAppliquer').addEventListener('click', async () => {
       lbMessage('Mise à jour… ' + (++fait) + ' / ' + travail.length);
     }
   }));
+  return erreurs;
+}
+document.getElementById('lbAppliquer').addEventListener('click', async () => {
+  if(lbEnCours || !currentUser) return;
+  const garder = document.getElementById('lbGarderNotes').checked, critiques = document.getElementById('lbCritiques').checked;
+  const travail = [];
+  lbTrouves.filter(t => t.coche).forEach(t => t.items.forEach(it => { const maj = lbChangement(it, t.lb, garder, critiques); if(maj) travail.push({it, maj}); }));
+  const avecHc = hcOk && document.getElementById('lbHc').checked && lbHcAFaire(garder, critiques).length > 0;
+  if(!travail.length && !avecHc) return;
+  lbEnCours = true;
+  const btn = document.getElementById('lbAppliquer'); btn.disabled = true;
+  let bilan = null, erreurs = 0;
+  try{
+    erreurs = await lbMajRayon(travail);
+    if(avecHc){
+      lbMessage('Recherche des autres films sur TMDB… Laisse cette fenêtre ouverte.');
+      bilan = await lbHcAppliquer(garder, critiques, (fait, total) => lbMessage('Films hors collection… ' + fait + ' / ' + total + '. Laisse cette fenêtre ouverte.'));
+      erreurs += await lbMajRayon(bilan.rayon);
+      travail.push(...bilan.rayon);
+      lbAfficherAbsents(bilan.restants);
+      if(!bilan.erreur) lbAbsentsFilms = []; // cherchés une fois : ne pas les reproposer tant qu'on ne recharge pas le fichier
+      if(bilan.restants.length) document.getElementById('lbAbsentsTitre').textContent = bilan.restants.length + (bilan.restants.length > 1 ? ' films non ajoutés' : ' film non ajouté') + ' (introuvables ou à vérifier)';
+    }
+  }catch(e){ console.warn('Import Letterboxd :', e); bilan = {...(bilan || {ranges: 0, restants: []}), erreur: true}; }
   lbEnCours = false;
-  render();
-  lbMessage(erreurs ? '⚠️ ' + (travail.length - erreurs) + ' éditions mises à jour, ' + erreurs + ' en erreur (réessaie plus tard).'
-                    : '✓ ' + travail.length + ' édition' + (travail.length > 1 ? 's' : '') + ' de ton rayon mise' + (travail.length > 1 ? 's' : '') + ' à jour.', erreurs ? '#ffd23f' : 'var(--cyan)');
+  render(); // redessine aussi la liste hors collection si elle est ouverte
+  livresMajRayonBouton();
+  const s = n => n > 1 ? 's' : '', ok = travail.length - erreurs, phrases = [];
+  if(ok) phrases.push('✓ ' + ok + ' édition' + s(ok) + ' de ton rayon mise' + s(ok) + ' à jour.');
+  if(bilan && bilan.ranges) phrases.push('✓ ' + bilan.ranges + ' film' + s(bilan.ranges) + ' rangé' + s(bilan.ranges) + ' hors collection.');
+  if(bilan && bilan.restants.length && !bilan.erreur) phrases.push(bilan.restants.length + ' non ajouté' + s(bilan.restants.length) + ' : cherche-les à la main avec « Ajouter un film ».');
+  if(erreurs) phrases.push('⚠️ ' + erreurs + ' en erreur (réessaie plus tard).');
+  if(bilan && bilan.erreur) phrases.push('⚠️ L\'ajout hors collection s\'est arrêté en route : relance pour continuer.');
+  lbMessage(phrases.join(' ') || 'Tout était déjà à jour.', erreurs || (bilan && bilan.erreur) ? '#ffd23f' : 'var(--cyan)');
   lbAfficherListe();
 });
 document.getElementById('overlayConseils').addEventListener('click', e => {
@@ -22115,7 +22611,25 @@ const AIDE_FICHES = [
       'Tu veux vérifier chaque film avant de l\'ajouter ? Copie ta colonne de titres dans « Plusieurs films » : chaque film est contrôlé, et tu peux cocher « Vu ».'
     ],
     action: {label: '📄 Ouvrir le menu d\'import', fn: aideAller('sectionRayon', () => { const m = document.getElementById('moreMenu'); m.open = true; m.scrollIntoView({block: 'center'}); })}},
-  {id: 'letterboxd', cat: 'rayon', titre: 'Importer tes notes et avis Letterboxd', resume: 'Tes étoiles, tes dates de visionnage et tes critiques, sur les films de ton rayon.',
+  {id: 'hors-collection', cat: 'rayon', titre: 'Garder les films vus hors collection', resume: 'Vu au cinéma, en streaming ou chez des amis : note-le, même si tu ne l\'as pas.',
+    illus: () => AIDE_D.svg(
+      AIDE_D.r(16, 14, 56, 22, {rx: 11, f: '#1c1c2b'}) + AIDE_D.t(44, 29, 'Films', {a: 'middle', t: 10, c: AIDE_C.gris}) +
+      AIDE_D.r(78, 14, 110, 22, {rx: 11, f: '#1c1c2b', s: AIDE_C.cyan}) + AIDE_D.t(133, 29, 'Hors collection', {a: 'middle', t: 10, g: 700, c: AIDE_C.cyan}) +
+      AIDE_D.btn(208, 13, 96, 'Ajouter un film', AIDE_C.rose, true) +
+      [[1, 4.5], [2, 3], [3, 5], [4, 3.5]].map(([n, note], i) => AIDE_D.aff(18 + i * 73, 50, 60, 88, n) + AIDE_D.etoiles(26 + i * 73, 156, note, 5)).join('')),
+    etapes: [
+      `Dans ${aideB('Mon Rayon')}, choisis ${aideB('Hors collection')}, à côté de ${aideB('Films')}.`,
+      `Clique sur ${aideB('Ajouter un film')}, tape son titre et choisis-le. Mets ta note, la date et ton avis si tu veux, puis ${aideB('Enregistrer')}.`,
+      `Tu viens de Letterboxd ? ${aideB('Importer de Letterboxd')} ajoute d'un coup tous les films vus que tu n'as pas.`,
+      `Tu finis par l'acheter ? Ouvre le film et clique sur ${aideB('Je l\'ai maintenant')} : la fiche du rayon s'ouvre, déjà remplie avec ta note et ton avis.`
+    ],
+    astuces: [
+      'Ces films ne comptent pas dans ton nombre de titres, ni dans le Market, ni pour les cartes à collectionner.',
+      'Les autres membres les voient dans l\'onglet « Hors collection » de ta fiche, sauf si ta collection est privée.',
+      'La roulette ciné ne te les propose plus.'
+    ],
+    action: {label: 'Ouvrir ma liste', fn: aideAller('sectionRayon', () => rayonChoisirMode('hc')), si: () => hcOk}},
+  {id: 'letterboxd', cat: 'rayon', titre: 'Importer tes notes et avis Letterboxd', resume: 'Tes étoiles, tes dates de visionnage et tes critiques, sur les films de ton rayon et hors collection.',
     illus: () => AIDE_D.svg(
       [AIDE_C.orange, AIDE_C.vert, AIDE_C.cyan].map((c, i) => AIDE_D.rond(30 + i * 15, 34, 9, c)).join('') + AIDE_D.t(45, 62, 'Letterboxd', {a: 'middle', t: 9.5, c: AIDE_C.gris}) +
       `<path d="M24 82h30l10 10v40H24z" fill="#1c1c2b" stroke="${AIDE_C.jaune}" stroke-width="1.6"/><path d="M54 82v10h10" fill="none" stroke="${AIDE_C.jaune}" stroke-width="1.6"/>` +
@@ -22133,10 +22647,12 @@ const AIDE_FICHES = [
       `Ici, dans ${aideB('Mon Rayon')} → ${aideB('• • •')} → ${aideB('Mes notes et visionnages')}, clique sur ${aideB('📂 Choisir le fichier d\'export')} et prends ce .zip.`,
       `Le site retrouve tes films Letterboxd <b>qui sont dans ton rayon</b> (par titre et année, même quand le titre Letterboxd est en anglais) et les liste avec la ★ note, 👁️ la date de visionnage et 📝 la critique.`,
       `Choisis tes options : « Ne pas changer les notes que j'ai déjà mises sur le site » (coché d'office), et si tu veux « Mettre mes critiques dans Mon avis public » (seulement là où il est vide).`,
+      `Les films vus mais absents de ton rayon peuvent rejoindre ta liste <b>Hors collection</b> : laisse la case cochée, ou décoche-la.`,
       `Vérifie la liste : les films marqués ⚠️ (plusieurs films possibles dans ton rayon) sont décochés, coche-les si c'est le bon. Puis clique sur ${aideB('Appliquer à … films')}.`
     ],
     astuces: [
-      'Rien n\'est ajouté à ton rayon : seuls les films que tu possèdes déjà reçoivent tes notes. Les films vus sur Letterboxd mais absents de ton rayon sont listés en bas de la fenêtre.',
+      'Rien n\'est ajouté à ton rayon : seuls les films que tu possèdes déjà y reçoivent tes notes.',
+      'Hors collection, un film dont le site n\'est pas sûr (deux films du même titre la même année) n\'est pas ajouté : il est listé en bas de la fenêtre.',
       'Tu possèdes certains de ces films ? Ajoute-les (par exemple avec « Plusieurs films »), puis refais l\'import : les films déjà à jour sont ignorés.',
       'Les critiques mises dans « Mon avis public » sont visibles par tous et apparaissent dans l\'accueil.',
       'Une date de visionnage n\'est remplacée que si celle de Letterboxd est plus récente. Refais l\'import de temps en temps pour reprendre tes derniers films vus.'
@@ -22422,7 +22938,7 @@ const AIDE_FICHES = [
       `${aideB('Les Extras')} → <b>Bibliothèque ciné</b> : un catalogue commun, rempli par tous les membres.`,
       `Filtre par thème (BD, fanzine, beau livre, roman, biographie, making-of…) ou cherche un titre.`,
       `Tu as un livre ? Ouvre sa fiche et ${aideB('Je l\'ai')}. Il manque ? ${aideB('Ajouter un livre')} : les infos viennent du catalogue de la BnF.`,
-      `Dans ${aideB('Mon Rayon')}, le bouton ${aideB('📚 Livres ciné')} affiche tes livres.`
+      `Dans ${aideB('Mon Rayon')}, le bouton ${aideB('Livres ciné')} affiche tes livres.`
     ],
     action: {label: '📚 Ouvrir la bibliothèque', fn: aideExtras('extrasLivres')}},
   {id: 'films-preferes', cat: 'extras', titre: 'Les films préférés des personnalités', resume: 'Les films favoris de grands réalisateurs et acteurs.',
@@ -22447,10 +22963,11 @@ const AIDE_FICHES = [
       `${aideB('Les Extras')} → <b>Films préférés</b> : la roulette est en haut de la page.`,
       `Choisis où piocher : ${aideB('Listes des réalisateurs')} ou ${aideB('Tops des membres')}.`,
       `Clique sur ${aideB('Lancer la roulette')} : la pellicule défile, ralentit et s'arrête sur un film.`,
-      `Tu vois aussitôt sur quelles plateformes il est disponible en France, et quels membres l'ont dans leur rayon. ${aideB('Voir la fiche')} ouvre sa fiche détaillée.`
+      `Tu vois aussitôt sur quelles plateformes il est disponible en France, et quels membres l'ont dans leur rayon. ${aideB('Voir la fiche')} ouvre sa fiche détaillée.`,
+      `Tu le connais ? ${aideB('J\'ai déjà vu ce film')} le range dans tes films vus ${aideB('Hors collection')} (ou le coche « vu » s'il est dans ton rayon). Tu peux ensuite ${aideB('Le noter')}.`
     ],
     astuces: [
-      `Les films cochés « Déjà vu » dans ton rayon ne sortent jamais. Plus ton rayon est à jour, mieux elle choisit.`,
+      `Les films cochés « Déjà vu » dans ton rayon et ceux de ta liste hors collection ne sortent jamais. Plus ton rayon est à jour, mieux elle choisit.`,
       `Le film ne te tente pas ? ${aideB('Relancer la roulette')} en tire un autre.`,
       `Le haut-parleur, en haut à droite de la roulette, coupe ou remet le son.`
     ],
@@ -22563,7 +23080,7 @@ function aideOuvrir(id){
 // Réutilise les fiches de l'aide (dessin, titre, résumé) : rien à maintenir en double. Même astuce pour tous
 // ce jour-là (heure de Paris, quizJourCle). L'import Letterboxd revient un jour sur quatre (ASTUCES_JOUR).
 // « Autre astuce » passe à la suivante sans rien garder. Fiche absente ou action indisponible ici (si) : suivante.
-const ASTUCES_AUTRES = ['sagas', 'scan', 'liste', 'csv', 'wantlist', 'pret', 'valeur', 'objectifs', 'quiz', 'cineclub', 'album', 'conseillers',
+const ASTUCES_AUTRES = ['sagas', 'hors-collection', 'scan', 'liste', 'csv', 'wantlist', 'pret', 'valeur', 'objectifs', 'quiz', 'cineclub', 'album', 'conseillers',
   'notifs', 'vendre', 'bonsplans-web', 'livres', 'films-preferes', 'installer', 'noter', 'trier', 'confiance', 'mur', 'actus', 'cinema'];
 const ASTUCES_JOUR = ASTUCES_AUTRES.flatMap((id, i) => i % 3 === 0 ? ['letterboxd', id] : [id]);
 let astuceDecalage = 0;
@@ -22626,6 +23143,9 @@ document.getElementById('aideWrap').addEventListener('input', e => {
 // `aide` = fiche de l'aide dont on reprend le dessin ; `action` = bouton vers la rubrique (facultatif).
 // Dernière entrée vue : métadonnées du compte (nouveautes_vue, tous les appareils) + localStorage nouveautesVue_<id>.
 const MISES_A_JOUR = [
+  {id: '2026-12-31-hors-collection', date: '2026-12-31', titre: 'Tes films vus hors collection', aide: 'hors-collection',
+    texte: 'Note aussi les films que tu as vus sans les avoir : une liste à part dans ton rayon, avec ta note, la date et ton avis. Ton historique Letterboxd s\'y importe en une fois, et la roulette ciné a un bouton « J\'ai déjà vu ce film ».',
+    action: {label: 'Ouvrir mon rayon', fn: aideAller('sectionRayon')}},
   {id: '2026-12-31-versions', date: '2026-12-31', titre: 'Version longue, director\'s cut… précise-le', aide: 'ajouter',
     texte: 'Un nouveau champ « Version » dans la fiche d\'un film. Tu peux enfin ranger Apocalypse Now et sa version Redux côte à côte, et les acheteurs savent quelle version tu vends.',
     action: {label: 'Ouvrir mon rayon', fn: aideAller('sectionRayon')}},
