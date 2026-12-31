@@ -79,6 +79,42 @@ try{
   .vit-garde[hidden]{display:none;}
   .vit-etagere{min-height:458px;overflow:hidden;}
   #loginScreen .vit-etagere .grid.taille-etagere{flex-wrap:nowrap;justify-content:center;overflow:visible;width:max-content;min-width:100%;}
+  /* Wantlist d'un membre (page partagée ou depuis sa fiche) : image de film en grand, enseigne néon et affiches, comme l'accueil */
+  #overlayListe{z-index:100001;padding:0;align-items:flex-start;background:var(--bg);}
+  .liste-mur{position:relative;width:100%;min-height:100%;padding-bottom:64px;}
+  .liste-mur > .modal-close-x{position:fixed;top:14px;right:22px;}
+  .liste-fond{position:absolute;top:0;left:0;right:0;height:560px;background:center 22%/cover no-repeat;opacity:0;transition:opacity .8s;}
+  .liste-fond.charge{opacity:1;}
+  .liste-fond::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,13,20,.5),rgba(13,13,20,.38) 35%,rgba(13,13,20,.82) 72%,var(--bg)),radial-gradient(ellipse 60% 70% at 50% 45%,rgba(13,13,20,.55),transparent);}
+  .liste-tete{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding:56px 24px 44px;}
+  .liste-photo{width:104px;height:104px;border-radius:50%;overflow:hidden;background:#1c1c26;border:3px solid #ffc4dc;display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:44px;color:var(--cyan);box-shadow:0 0 4px #fff,0 0 12px var(--pink),0 0 28px rgba(255,46,136,.75);animation:fmNeon 1.3s linear 1 both;}
+  .liste-photo img{width:100%;height:100%;object-fit:cover;}
+  .liste-tete h2{margin:22px 0 0;font-family:'Tilt Neon',sans-serif;font-weight:400;font-size:clamp(40px,8vw,88px);line-height:1.05;letter-spacing:4px;text-transform:uppercase;color:#fff5fa;text-shadow:0 0 5px #fff,0 0 16px var(--pink),0 0 42px var(--pink),0 0 80px rgba(255,46,136,.6);}
+  .liste-tete p{margin:14px 0 0;max-width:560px;font-size:18px;line-height:1.5;color:var(--text);text-shadow:0 1px 8px #000;overflow-wrap:anywhere;}
+  .liste-grille{position:relative;max-width:1180px;margin:0 auto;padding:0 24px;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:30px 18px;}
+  .liste-film{display:flex;flex-direction:column;min-width:0;}
+  .liste-affiche{position:relative;display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:2/3;margin:0;padding:12px;overflow:hidden;border:0;border-radius:6px;background:#1c1c26;color:var(--muted);font-size:15px;font-weight:600;line-height:1.3;text-align:center;box-shadow:0 8px 22px rgba(0,0,0,.5);transition:transform .2s,box-shadow .2s;}
+  .liste-film:hover .liste-affiche{transform:translateY(-4px);box-shadow:0 0 0 2px var(--pink),0 0 26px rgba(255,46,136,.5);}
+  .liste-affiche img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+  .liste-affiche .fmt-banner{height:24px;font-size:12px;}
+  .liste-titre{margin-top:12px;font-size:15px;font-weight:600;line-height:1.3;overflow-wrap:anywhere;}
+  .liste-detail{margin:3px 0 12px;font-size:13px;color:var(--muted);}
+  .liste-possede{color:var(--cyan);font-weight:600;}
+  .liste-film .liste-jai{margin-top:auto;min-height:44px;font-weight:600;}
+  .liste-vide{position:relative;padding:20px 24px;text-align:center;font-size:16px;color:var(--muted);}
+  .liste-pied{position:relative;margin:64px auto 0;padding:0 24px;max-width:560px;text-align:center;font-size:15.5px;line-height:1.55;color:var(--muted);}
+  .liste-pied b{display:block;margin-bottom:6px;font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:34px;letter-spacing:1px;color:var(--text);}
+  .liste-pied button{margin-top:18px;min-height:44px;}
+  @media(max-width:599px){
+    .liste-fond{height:440px;}
+    .liste-tete{padding:44px 18px 32px;} .liste-photo{width:84px;height:84px;font-size:36px;} .liste-tete p{font-size:16px;}
+    .liste-grille{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 12px;padding:0 14px;}
+    .liste-mur > .modal-close-x{right:14px;}
+  }
+  @media(prefers-reduced-motion:reduce){.liste-photo{animation:none;} .liste-affiche,.liste-fond{transition:none;}}
+  .partage-lien{display:flex;gap:8px;margin:16px 0;}
+  .partage-lien input{flex:1;min-width:0;margin:0;font-size:14px;}
+  .partage-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;}
   .vit-indice{margin:4px 0 0;padding:0 16px;text-align:center;font-size:14px;color:var(--muted);}
   .vit-legende{position:absolute;left:50%;width:min(520px,calc(100vw - 32px));transform:translateX(-50%);text-align:center;opacity:0;pointer-events:none;transition:opacity .25s;cursor:default;}
   .vit-legende.visible{opacity:1;pointer-events:auto;}
@@ -1394,6 +1430,7 @@ try{
   .fm-plus-menu #memberAdminToggle:not(:empty){border-top:1px solid var(--card-border);margin-top:4px;padding-top:4px;}
   .fm-chiffres{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-top:16px;}
   .fm-chiffre{background:#1c1c26;border:1px solid var(--card-border);border-radius:8px;padding:10px 8px;text-align:center;font-family:'Inter',sans-serif;}
+  button.fm-chiffre{width:100%;margin:0;color:inherit;cursor:pointer;} button.fm-chiffre:hover,button.fm-chiffre:focus-visible{border-color:var(--cyan);color:inherit;} button.fm-chiffre span{text-decoration:underline;text-underline-offset:3px;}
   .fm-chiffre b{display:block;font-size:24px;font-weight:800;color:var(--cyan);line-height:1.1;}
   .fm-chiffre span{font-size:12.5px;color:#b9b9c9;}
   .fm-bloc{margin-top:26px;}
@@ -4066,6 +4103,7 @@ try{
   <div id="marketTabBuy" style="display:none;">
     <div class="toolbar">
       <button id="addWantBtn" class="primary">+ Ajouter à ma wantlist</button>
+      <button id="listePartagerBtn" onclick="listeOuvrirPartage()"><svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.7l7.4-4.4M8.3 13.3l7.4 4.4"/></svg> Partager ma wantlist</button>
       <button id="allWantlistsBtn">Voir toutes les wantlists</button>
       <button id="allTitlesBtn">📚 Tous les titres du site</button>
       <button id="wantBulkFormatBtn">🎯 Définir un support en masse</button>
@@ -5207,6 +5245,22 @@ try{
   <div class="tmdb-mention">Données et images de films fournies par <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>. Ce site utilise l'API TMDB mais n'est ni approuvé ni certifié par TMDB.</div>
 </footer>
 
+<!-- WANTLIST D'UN MEMBRE : page partagée (?liste=…) ou ouverte depuis sa fiche. Déplacée dans <body> au chargement : visible sans compte -->
+<div class="overlay" id="overlayListe" role="dialog" aria-modal="true" aria-labelledby="listeTitre">
+  <div class="liste-mur">
+    <button type="button" class="modal-close-x" title="Fermer" aria-label="Fermer" onclick="listeFermer()">✕</button>
+    <div class="liste-fond" id="listeFond" aria-hidden="true"></div>
+    <div id="listeContenu"></div>
+  </div>
+</div>
+<div class="overlay" id="overlayListePartage" role="dialog" aria-modal="true" aria-labelledby="listePartageTitre">
+  <div class="modal" style="position:relative;">
+    <button type="button" class="modal-close-x" title="Fermer" aria-label="Fermer" onclick="listeFermerPartage()">✕</button>
+    <h2 id="listePartageTitre" style="padding-right:40px;">Partager ma wantlist</h2>
+    <div id="listePartageCorps"></div>
+  </div>
+</div>
+
 <!-- MODAL CGU -->
 <div class="overlay" id="cguOverlay" style="z-index:100001;">
   <div class="modal cgu-modal">
@@ -5278,7 +5332,7 @@ try{
 <div class="overlay" id="confidOverlay" style="z-index:100001;">
   <div class="modal cgu-modal">
     <h1>Politique de confidentialité</h1>
-    <p class="update-date">Dernière mise à jour : novembre 2026</p>
+    <p class="update-date">Dernière mise à jour : décembre 2026</p>
 
     <h2>Qui est responsable de tes données ?</h2>
     <p>Ma Vidéothèque est un site personnel et non commercial. Le responsable du traitement est son administrateur (« l'Éditeur »), joignable par la messagerie du site.</p>
@@ -5297,7 +5351,7 @@ try{
     <p>Uniquement pour faire fonctionner le site (exécution des CGU que tu as acceptées). Aucune donnée n'est vendue, louée ni utilisée pour de la publicité.</p>
 
     <h2>Qui peut les voir ?</h2>
-    <p>Les membres connectés voient ton profil, ta collection (sauf si tu la rends privée), tes publications et tes notes de films. Tes messages privés ne sont lisibles que par toi et ton interlocuteur. Les visiteurs non connectés ne voient rien.</p>
+    <p>Les membres connectés voient ton profil, ta collection (sauf si tu la rends privée), tes publications et tes notes de films. Tes messages privés ne sont lisibles que par toi et ton interlocuteur. Les visiteurs non connectés ne voient rien, sauf ta wantlist si tu choisis de la partager : toute personne qui a le lien voit alors ton pseudo, ta photo et les films que tu cherches. Tu peux arrêter ce partage à tout moment.</p>
     <p>Le site s'appuie sur des prestataires techniques : <strong>Supabase</strong> (base de données, comptes et fichiers) et <strong>Vercel</strong> (hébergement du site). Ces prestataires peuvent stocker des données hors de l'Union européenne, notamment aux États-Unis, dans le cadre des garanties prévues par le RGPD (clauses contractuelles types).</p>
     <p>Quand tu utilises certaines fonctions, ton navigateur contacte directement des services tiers, qui reçoivent alors ton adresse IP : TMDB (recherche de films et images), Giphy (GIF), OpenStreetMap Nominatim (localisation de ta ville), Esri (fond de carte), Wikipédia (chiffres du box-office), MesSeances.fr (horaires de cinéma), le catalogue de la BnF (recherche de livres et couvertures), Google Fonts, jsDelivr et unpkg (polices et bibliothèques). L'estimation des prix interroge eBay depuis notre serveur, sans te transmettre.</p>
 
@@ -5736,6 +5790,7 @@ async function onLogin(user){
   await loadCollection();
   setTimeout(()=>migrerPhotos().catch(e=>bandeauPhotos('Erreur : '+(e.message||e), true)), 3000);
   await loadWantlist();
+  listeApresConnexion().catch(e=>console.warn('Wantlist partagée :', e)); // page partagée ouverte, ou « Je l'ai » cliqué avant l'inscription
   await vitrineAjouterFilm().catch(e=>console.warn('Film gardé sur la vitrine :', e)); // film choisi à la roulette avant l'inscription
   await loadNotifications();
   loadAccueil(); // l'onglet Activité se charge seulement quand on l'ouvre
@@ -14408,9 +14463,10 @@ async function openMemberCollection(userId, username, onClose){
   document.querySelectorAll('.member-filter-btn').forEach(b=>b.classList.toggle('active', b.dataset.filter==='all'));
 
   // Profil (select * : certaines colonnes, comme conseiller, n'existent que si leur script a été exécuté)
-  const [{data:profile}, {count:countExact}] = await Promise.all([
+  const [{data:profile}, {count:countExact}, {count:nbWantlist}] = await Promise.all([
     sb.from('profiles').select('*').eq('id',userId).single(),
-    sb.from('collection').select('id', {count:'exact', head:true}).eq('user_id',userId)
+    sb.from('collection').select('id', {count:'exact', head:true}).eq('user_id',userId),
+    sb.from('wantlist').select('id', {count:'exact', head:true}).eq('user_id',userId)
   ]);
   if(jeton !== memberFicheJeton) return; // une autre fiche a été ouverte entre-temps
   const count = countExact || 0;
@@ -14453,9 +14509,12 @@ async function openMemberCollection(userId, username, onClose){
   }
   renderMemberAlbumBtn(userId, username);
   document.getElementById('memberExternalLinks').innerHTML = [
+    `<button type="button" id="memberWantlistBtn" title="Les films que ${escHtml(username)} recherche"><svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg> Wantlist${nbWantlist ? ' (' + nbWantlist + ')' : ''}</button>`,
     profile?.letterboxd_username ? `<a href="https://letterboxd.com/${encodeURIComponent(profile.letterboxd_username)}/" target="_blank" rel="noopener" title="Letterboxd" aria-label="Letterboxd">${ICO_LETTERBOXD} <span class="fm-lien-txt">Letterboxd</span></a>` : '',
     profile?.senscritique_username ? `<a href="https://www.senscritique.com/${encodeURIComponent(profile.senscritique_username)}" target="_blank" rel="noopener" title="SensCritique">🌟 <span class="fm-lien-txt">SensCritique</span></a>` : ''
   ].join('');
+
+  document.getElementById('memberWantlistBtn').onclick = () => listeOuvrirMembre(userId, username, profile);
 
   // Menu « • • • » : Signaler / Bloquer, et Droits admin pour les admins
   renderMemberModoBtns(userId, username);
@@ -14504,8 +14563,15 @@ async function openMemberCollection(userId, username, onClose){
     document.getElementById('memberChiffres').innerHTML =
       t(count, 'film' + (count>1?'s':''))
       + t(vus ?? '…', 'vu' + (vus>1?'s':''))
-      + t(marche ?? '…', 'vente / échange')
+      + (marche ? `<button type="button" class="fm-chiffre" id="memberVoirMarche" title="Voir ces films"><b>${marche}</b><span>vente / échange</span></button>` : t(marche ?? '…', 'vente / échange'))
       + (serie ? t('🔥 ' + serie + ' j', 'série du quiz') : '');
+    const voir = document.getElementById('memberVoirMarche');
+    if(voir) voir.onclick = () => { // directement sur ces films : onglet « Ventes et échanges », sans filtre resté d'une recherche
+      memberSB.value = ''; memberFormatFilter.value = ''; optSteel.checked = false; optVus.checked = false;
+      document.querySelector('.member-filter-btn[data-filter="market"]').click();
+      refreshMemberGrid();
+      document.querySelector('#overlayMember .fm-onglets').scrollIntoView({block: 'start', behavior: roulCalme() ? 'auto' : 'smooth'});
+    };
   };
   chiffres(null, null, 0);
 
@@ -19180,7 +19246,185 @@ document.getElementById('cguOverlay').addEventListener('click',e=>{
   if(e.target===document.getElementById('cguOverlay')) closeCGU();
 });
 
+// ══ WANTLIST D'UN MEMBRE, ET SA PAGE PARTAGÉE ══
+// La même page sert au lien public (?liste=JETON, lisible sans compte par la fonction SQL wantlist_publique)
+// et au bouton « Wantlist » de la fiche d'un membre. listeVue = ce qui est affiché ; uid vide = venu du lien.
+const LISTE_REPONSE = 'listeReponse', LISTE_REPONSE_JOURS = 7;
+let listeVue = null, listeJeton = 0;
+document.body.appendChild(document.getElementById('overlayListe')); // hors de #app, masqué sans compte
+function listeMontrer(){
+  document.getElementById('overlayListe').classList.add('open');
+  document.getElementById('overlayListe').scrollTop = 0;
+  document.body.classList.add('modal-open');
+}
+function listeMessage(texte){
+  document.getElementById('listeFond').classList.remove('charge');
+  document.getElementById('listeContenu').innerHTML = '<div class="liste-tete"><h2 id="listeTitre">Wantlist</h2></div><p class="liste-vide">' + escHtml(texte) + '</p>';
+}
+function listeFermer(){
+  listeJeton++; listeVue = null;
+  document.getElementById('overlayListe').classList.remove('open');
+  if(!document.querySelector('.overlay.open')) document.body.classList.remove('modal-open');
+  // Le lien quitte l'adresse, après le retour d'historique de la fenêtre : un rafraîchissement ne doit pas la rouvrir
+  setTimeout(() => {
+    const p = new URLSearchParams(location.search);
+    if(!p.has('liste')) return;
+    p.delete('liste');
+    history.replaceState(history.state, '', location.pathname + (p.toString() ? '?' + p : '') + location.hash);
+  }, 300);
+}
+async function listeDepuisAdresse(){
+  const lien = new URLSearchParams(location.search).get('liste');
+  if(!lien) return;
+  const jeton = ++listeJeton;
+  const robots = document.createElement('meta'); // la page d'un membre n'a rien à faire dans les moteurs de recherche
+  robots.name = 'robots'; robots.content = 'noindex'; document.head.appendChild(robots);
+  listeMessage('Chargement…');
+  listeMontrer();
+  let reponse;
+  try{ reponse = await sb.rpc('wantlist_publique', {p_jeton: lien}); }catch(e){ reponse = {error: e}; }
+  if(jeton !== listeJeton) return;
+  const d = reponse.data;
+  if(reponse.error){ console.warn('Wantlist partagée :', reponse.error.message); listeMessage('Cette wantlist ne se charge pas. Réessaie dans un instant.'); return; }
+  if(!d){ listeMessage('Cette wantlist n\'est plus partagée.'); return; }
+  listeVue = {pseudo: d.pseudo || 'Membre', avatar: d.avatar, position: d.avatar_position, films: d.films || []};
+  listeAfficher();
+}
+async function listeOuvrirMembre(uid, pseudo, profil){
+  const jeton = ++listeJeton;
+  listeMessage('Chargement…');
+  listeMontrer();
+  const {data, error} = await lireTout(() => sb.from('wantlist').select('id,title,year,format,poster_url,tmdb_id,created_at').eq('user_id', uid));
+  if(jeton !== listeJeton) return;
+  if(error){ listeMessage('Cette wantlist ne se charge pas. Réessaie dans un instant.'); return; }
+  const films = (data || []).slice().sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''));
+  listeVue = {uid, pseudo, avatar: profil?.avatar_url, position: profil?.avatar_position, films};
+  listeAfficher();
+}
+function listeAfficher(){
+  const v = listeVue, n = v.films.length;
+  const aMoi = currentUser && (v.uid ? v.uid === currentUser.id : v.pseudo === currentProfile?.username);
+  const possede = f => currentUser && !aMoi && f.tmdb_id && collection.some(i => String(i.tmdbId) === String(f.tmdb_id));
+  const photo = v.avatar ? '<img src="' + escHtml(safeUrl(v.avatar)) + '" alt="" style="object-position:' + escHtml(v.position || '50% 25%') + '">' : escHtml(v.pseudo.slice(0, 1).toUpperCase());
+  const cartes = v.films.map((f, i) => {
+    const affiche = escHtml(f.title) + (f.poster_url ? '<img src="' + escHtml(safeUrl(f.poster_url)) + '" alt="" loading="lazy" onerror="this.remove()">' : '') + (f.format ? fmtBannerHtml(f.format) : '');
+    const detail = [f.year ? escHtml(String(f.year)) : '', f.format ? '' : 'Tous formats', possede(f) ? '<span class="liste-possede">Dans ton rayon</span>' : ''].filter(Boolean).join(' · ');
+    return '<article class="liste-film">'
+      + (currentUser && f.tmdb_id ? '<button type="button" class="liste-affiche" data-liste-fiche="' + i + '" title="Voir la fiche du film">' + affiche + '</button>' : '<div class="liste-affiche">' + affiche + '</div>')
+      + '<div class="liste-titre">' + escHtml(f.title) + '</div><div class="liste-detail">' + detail + '</div>'
+      + (aMoi ? '' : '<button type="button" class="liste-jai" data-liste-jai="' + i + '">Je l\'ai !</button>') + '</article>';
+  }).join('');
+  document.getElementById('listeContenu').innerHTML = '<div class="liste-tete"><div class="liste-photo">' + photo + '</div><h2 id="listeTitre">Wantlist</h2><p>'
+    + (n ? '<b>' + escHtml(v.pseudo) + '</b> cherche ' + (n > 1 ? 'ces ' + n + ' films' : 'ce film') + ' pour son rayon.' + (aMoi ? '' : '<br>Tu en as un ? Dis-le-lui.') : '<b>' + escHtml(v.pseudo) + '</b> ne cherche rien pour le moment.') + '</p></div>'
+    + (n ? '<div class="liste-grille">' + cartes + '</div>' : '')
+    + (currentUser ? '' : '<div class="liste-pied"><b>Et toi, tu cherches quoi ?</b>Range tes films et partage ta propre wantlist sur Ma Vidéothèque. C\'est gratuit.<br><button type="button" class="primary" data-liste-inscription>Créer mon rayon</button></div>');
+  listeImage(v).catch(() => {});
+}
+// Grande image du haut : celle du premier film de la liste qui en a une. La wantlist ne dit pas si c'est un film ou
+// une série : on vérifie donc le titre, sinon l'image pourrait être celle d'un autre film.
+async function listeImage(v){
+  for(const f of v.films.filter(x => x.tmdb_id).slice(0, 5)){
+    const d = await ficheTmdb(f.tmdb_id).catch(() => null);
+    if(listeVue !== v) return;
+    if(!d || !d.backdrop_path || ![d.title, d.original_title].includes(f.title)) continue;
+    const url = 'https://image.tmdb.org/t/p/' + (innerWidth > 800 ? 'w1280' : 'w780') + d.backdrop_path, img = new Image();
+    img.onload = () => { if(listeVue !== v) return; const fond = document.getElementById('listeFond'); fond.style.backgroundImage = 'url("' + url + '")'; fond.classList.add('charge'); };
+    img.src = url;
+    return;
+  }
+}
+document.getElementById('listeContenu').addEventListener('click', e => {
+  const fiche = e.target.closest('[data-liste-fiche]'), jai = e.target.closest('[data-liste-jai]');
+  if(e.target.closest('[data-liste-inscription]')){ listeFermer(); vitrineInscription(); return; }
+  if(!listeVue) return;
+  if(fiche){ const f = listeVue.films[fiche.dataset.listeFiche]; ouvrirFicheFilm({tmdbId: Number(f.tmdb_id), title: f.title}); return; }
+  if(!jai) return;
+  const f = listeVue.films[jai.dataset.listeJai], {uid, pseudo} = listeVue;
+  if(currentUser){ listeRepondre(uid, pseudo, f.title).catch(err => { console.warn(err); toast('Impossible d\'ouvrir la conversation.', 'erreur'); }); return; }
+  // Visiteur : la réponse est gardée sur l'appareil, le message sera prêt à sa connexion
+  try{ localStorage.setItem(LISTE_REPONSE, JSON.stringify({pseudo, titre: f.title, quand: Date.now()})); }catch(err){}
+  listeFermer();
+  vitrineInscription();
+  toast('Crée ton compte ou connecte-toi : ton message pour ' + pseudo + ' sera prêt.', 'info');
+});
+async function listeRepondre(uid, pseudo, titre){
+  if(!uid){
+    const {data} = await sb.from('profiles').select('id').eq('username', pseudo).maybeSingle();
+    uid = data && data.id;
+  }
+  if(!uid){ toast('Ce membre est introuvable.', 'erreur'); return; }
+  if(uid === currentUser.id) return;
+  listeFermer();
+  document.getElementById('overlayMember').classList.remove('open');
+  document.body.classList.remove('modal-open');
+  ouvrirConversationAvec(uid, pseudo, 'Salut ! J\'ai vu que tu cherches « ' + titre + ' » : je l\'ai. Ça t\'intéresse ?');
+}
+async function listeApresConnexion(){
+  let r = null;
+  try{ r = JSON.parse(localStorage.getItem(LISTE_REPONSE) || 'null'); localStorage.removeItem(LISTE_REPONSE); }catch(e){} // retirée avant : onLogin peut passer deux fois
+  if(r && r.pseudo && r.titre && Date.now() - r.quand < LISTE_REPONSE_JOURS * 86400000) await listeRepondre(null, r.pseudo, r.titre);
+  else if(listeVue) listeAfficher(); // la page a été dessinée avant de savoir qui regarde
+}
+
+// ── Mon lien public (Market → Wantlist → « Partager ma wantlist ») ──
+let listeMonLien = null;
+function listeAdresse(){ return (location.protocol === 'https:' ? location.origin : 'https://www.mavideotheque.fr') + '/?liste=' + listeMonLien; }
+function listeFermerPartage(){
+  document.getElementById('overlayListePartage').classList.remove('open');
+  if(!document.querySelector('.overlay.open')) document.body.classList.remove('modal-open');
+}
+async function listeOuvrirPartage(){
+  const corps = document.getElementById('listePartageCorps');
+  corps.innerHTML = '<p>Chargement…</p>';
+  document.getElementById('overlayListePartage').classList.add('open');
+  document.body.classList.add('modal-open');
+  const {data, error} = await sb.from('wantlist_partages').select('jeton').eq('user_id', currentUser.id).maybeSingle();
+  if(error){
+    console.warn('Partage de la wantlist :', error.message);
+    corps.innerHTML = '<p>' + (/does not exist|schema cache/i.test(error.message) ? 'Le partage n\'est pas encore installé sur le site.' : 'Impossible de lire ton lien. Réessaie dans un instant.') + '</p>';
+    return;
+  }
+  listeMonLien = data ? data.jeton : null;
+  listeDessinerPartage();
+}
+function listeDessinerPartage(){
+  const corps = document.getElementById('listePartageCorps');
+  if(!listeMonLien){
+    corps.innerHTML = '<p>Crée un lien vers ta wantlist, à envoyer à qui tu veux. Tous ceux qui l\'ont peuvent l\'ouvrir, même sans compte.</p>'
+      + '<p style="color:var(--muted);">On y voit ton pseudo, ta photo et les films que tu cherches. Ta ville et ton rayon n\'y sont pas. Tu peux arrêter le partage quand tu veux.</p>'
+      + '<div class="partage-actions"><button type="button" class="primary" data-partage="creer">Créer mon lien</button><button type="button" data-partage="voir">Voir le résultat</button></div>';
+    return;
+  }
+  corps.innerHTML = '<p>Ta wantlist est ouverte à tous ceux qui ont ce lien. Elle se met à jour toute seule quand tu ajoutes ou retires un film.</p>'
+    + '<div class="partage-lien"><input type="text" id="listeLien" readonly aria-label="Lien de ma wantlist" value="' + escHtml(listeAdresse()) + '"><button type="button" class="primary" data-partage="copier">Copier</button></div>'
+    + '<div class="partage-actions">' + (navigator.share ? '<button type="button" data-partage="envoyer">Envoyer…</button>' : '') + '<button type="button" data-partage="voir">Voir ma page</button><button type="button" data-partage="arreter">Arrêter le partage</button></div>';
+}
+document.getElementById('listePartageCorps').addEventListener('click', async e => {
+  const b = e.target.closest('[data-partage]');
+  if(!b) return;
+  const quoi = b.dataset.partage;
+  if(quoi === 'voir'){ listeFermerPartage(); listeOuvrirMembre(currentUser.id, currentProfile.username, currentProfile); }
+  else if(quoi === 'copier'){
+    try{ await navigator.clipboard.writeText(listeAdresse()); toast('Lien copié.', 'ok'); }
+    catch(err){ document.getElementById('listeLien').select(); toast('Le lien est sélectionné : copie-le.', 'info'); }
+  }
+  else if(quoi === 'envoyer') navigator.share({title: 'Les films que je cherche', url: listeAdresse()}).catch(() => {}); // annulé par le membre
+  else if(quoi === 'creer'){
+    b.disabled = true;
+    const {data, error} = await sb.from('wantlist_partages').insert({user_id: currentUser.id}).select('jeton').single();
+    if(error){ b.disabled = false; toast('Impossible de créer le lien : ' + error.message, 'erreur'); return; }
+    listeMonLien = data.jeton; listeDessinerPartage();
+  }
+  else if(quoi === 'arreter'){
+    if(!await confirmer('Le lien que tu as envoyé ne marchera plus. Si tu partages de nouveau ta wantlist, tu auras un autre lien.', {titre: 'Arrêter le partage ?', ok: 'Arrêter le partage', danger: true})) return;
+    const {error} = await sb.from('wantlist_partages').delete().eq('user_id', currentUser.id);
+    if(error){ toast('Impossible d\'arrêter le partage : ' + error.message, 'erreur'); return; }
+    listeMonLien = null; listeDessinerPartage(); toast('Ta wantlist n\'est plus partagée.', 'ok');
+  }
+});
+
 initAuth();
+listeDepuisAdresse();
 
 // ═══════════════════════════════════════════════
 // BONS PLANS
@@ -21907,9 +22151,10 @@ const AIDE_FICHES = [
       `Va dans ${aideB('Market')} → ${aideB('🔎 Wantlist')} → ${aideB('+ Ajouter à ma wantlist')}, cherche le film et choisis un format si tu en veux un précis.`,
       `Dès qu'un membre met ce film <b>en vente ou à l'échange</b>, tu reçois une notification 🔔.`,
       `Tu es aussi prévenu quand ce film apparaît dans les <b>bons plans du web</b> (promos Dealabs). Dans ${aideB('Bons Plans')}, il est mis en tête avec l'étiquette « 🎯 Dans ta wantlist ».`,
-      `${aideB('Voir toutes les wantlists')} montre ce que cherchent les autres : peut-être l'as-tu en double ?`
+      `${aideB('Voir toutes les wantlists')} montre ce que cherchent les autres : peut-être l'as-tu en double ?`,
+      `${aideB('Partager ma wantlist')} crée un lien à envoyer à tes amis ou à poster sur tes réseaux : ils voient les films que tu cherches, même sans compte. ${aideB('Arrêter le partage')} coupe ce lien.`
     ],
-    action: {label: '🔎 Ouvrir ma wantlist', fn: aideAller('sectionWantlist', () => { const b = document.querySelector('.market-subtab[data-markettab="wantlist"]'); if(b) b.click(); })}},
+    action: {label: '🔎 Ouvrir ma wantlist', fn: aideAller('sectionWantlist', () => { const b = document.querySelector('.market-subtab[data-markettab="buy"]'); if(b) b.click(); })}},
   {id: 'confiance', cat: 'market', titre: 'Acheter et vendre en confiance', resume: 'Les avis entre membres et les bons réflexes anti-arnaque.',
     illus: () => AIDE_D.svg(
       `<path d="M80 20l46 16v36c0 34-22 58-46 70-24-12-46-36-46-70V36z" fill="none" stroke="${AIDE_C.vert}" stroke-width="3" filter="url(#aideLueur)"/><path d="M60 84l14 14 28-30" fill="none" stroke="${AIDE_C.vert}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>` +
@@ -22009,7 +22254,7 @@ const AIDE_FICHES = [
     etapes: [
       `Menu ${aideB('☰')} → ${aideB('Membres')} : cherche un membre par son pseudo, ou parcours la liste.`,
       `${aideB('🗺️ Carte des membres')} montre les collectionneurs près de chez toi (ceux qui ont indiqué leur ville).`,
-      `La fiche d'un membre : sa collection, ses ventes et échanges, son top 3, ses avis, et ${aideB('⚙️ Filtres')} pour fouiller son rayon.`,
+      `La fiche d'un membre : sa collection, ses ventes et échanges, son top 3, ses avis, et ${aideB('⚙️ Filtres')} pour fouiller son rayon. Le bouton ${aideB('Wantlist')} montre ce qu'il cherche, et un clic sur le nombre « vente / échange » mène à ces films.`,
       `${aideB('Derniers Ajouts')} liste les films ajoutés récemment par tout le monde.`
     ],
     action: {label: '👥 Voir les membres', fn: aideAller('sectionMembers')}},
@@ -22325,6 +22570,9 @@ document.getElementById('aideWrap').addEventListener('input', e => {
 // `aide` = fiche de l'aide dont on reprend le dessin ; `action` = bouton vers la rubrique (facultatif).
 // Dernière entrée vue : métadonnées du compte (nouveautes_vue, tous les appareils) + localStorage nouveautesVue_<id>.
 const MISES_A_JOUR = [
+  {id: '2026-12-31-wantlist-publique', date: '2026-12-31', titre: 'Partage ta wantlist', aide: 'wantlist',
+    texte: 'Crée un lien vers les films que tu cherches et envoie-le à qui tu veux : il s\'ouvre même sans compte. La wantlist de chaque membre est aussi sur sa fiche.',
+    action: {label: 'Ouvrir ma wantlist', fn: aideAller('sectionWantlist', () => { const b = document.querySelector('.market-subtab[data-markettab="buy"]'); if(b) b.click(); })}},
   {id: '2026-12-25-roulette', date: '2026-12-25', titre: 'La roulette ciné', aide: 'roulette',
     texte: 'Tu ne sais pas quoi regarder ? La pellicule défile et s\'arrête sur un film que tu n\'as pas encore vu, tiré des listes des réalisateurs ou des tops des membres. Avec les plateformes où le voir et les membres qui l\'ont.',
     action: {label: 'Ouvrir la roulette', fn: aideExtras('extrasFilms')}},
