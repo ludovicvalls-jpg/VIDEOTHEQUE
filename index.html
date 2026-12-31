@@ -389,6 +389,7 @@ try{
   .trade-badge{display:inline-block;font-family:'Inter',monospace;font-size:11px;font-weight:700;padding:3px 6px;border-radius:2px;background:#ffd23f;color:#1a0410;}
   .sale-badge{display:inline-block;font-family:'Inter',monospace;font-size:11px;font-weight:700;padding:3px 6px;border-radius:2px;background:#2fae5e;color:#fff;}
   .loan-badge{display:inline-block;font-family:'Inter',monospace;font-size:11px;font-weight:700;padding:3px 6px;border-radius:2px;background:#ff8c42;color:#1a0410;}
+  .version-badge{display:inline-block;max-width:100%;font-family:'Inter',sans-serif;font-size:11px;font-weight:700;line-height:1.3;padding:2px 6px;border-radius:2px;border:1px solid var(--cyan);color:var(--cyan);overflow-wrap:anywhere;}
   .loan-badge.late{background:#ff4d4d;color:#fff;}
   .member-seen{font-family:'Inter',monospace;font-size:12px;color:var(--muted);margin-top:2px;}
   .modal-close-x{position:absolute;top:10px;right:10px;z-index:5;width:36px;height:36px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:19px;line-height:1;background:rgba(13,13,20,0.75);border:1px solid var(--cyan);color:var(--cyan);}
@@ -4944,6 +4945,12 @@ try{
             </div>
             <div class="field fiche-annee"><label>Année</label><input type="text" id="inputYear" placeholder="1995" inputmode="numeric"></div>
           </div>
+          <div class="field version-champ" style="display:none;">
+            <label for="inputVersion">Version (facultatif)</label>
+            <select id="inputVersion"></select>
+            <input type="text" id="inputVersionAutre" maxlength="30" placeholder="Ex: Version 1979 restaurée" aria-label="Nom de la version" autocomplete="off" style="display:none;margin-top:6px;width:100%;">
+            <div class="hint">Tu as deux versions du même film ? Ajoute-le deux fois, avec une version différente.</div>
+          </div>
           <div class="field" style="margin-bottom:0;">
             <label>Titre original (VO)</label>
             <input type="text" id="inputTitleOriginal" placeholder="Rempli tout seul quand tu choisis le film">
@@ -6142,9 +6149,39 @@ function toRow(it){
     // marchent encore si la colonne n'a pas été créée (script 2026-12-01_17)
     ...(it.barcode ? {barcode:it.barcode} : {}),
     // Ma note ★ et date de visionnage (script 2026-12-15_38) : envoyées seulement si les colonnes existent
-    ...(visionnageOk ? {ma_note:noteValide(it.maNote), vu_le:it.vuLe||null} : {})};
+    ...(visionnageOk ? {ma_note:noteValide(it.maNote), vu_le:it.vuLe||null} : {}),
+    // Version du film (script 2026-12-31_46) : même précaution
+    ...(versionOk ? {version_film:it.version||null} : {})};
 }
 // Colonnes ma_note / vu_le présentes en base ? (vérifié par loadCollection)
+// ── VERSION DU FILM (cinéma, longue, director's cut…) ──
+// Texte libre enregistré en clair (collection.version_film) : toujours escHtml(). Le film garde la même fiche TMDB
+// quelle que soit sa version, donc casting, sagas, cartes et alertes ne changent pas.
+const VERSIONS_FILM = ['Version cinéma', 'Version longue', 'Cinéma + longue', 'Director\'s cut', 'Final cut', 'Redux', 'Non censurée'];
+let versionOk = false;
+async function verifierVersion(){
+  const {error} = await sb.from('collection').select('version_film').limit(1);
+  versionOk = !error;
+  document.querySelectorAll('.version-champ').forEach(el => { el.style.display = versionOk ? '' : 'none'; });
+}
+function versionSaisieLire(){
+  const v = document.getElementById('inputVersion').value;
+  return (v === '__autre' ? document.getElementById('inputVersionAutre').value : v).trim().slice(0, 30);
+}
+function versionSaisieMettre(v){
+  const sel = document.getElementById('inputVersion'), champ = document.getElementById('inputVersionAutre');
+  const connue = !v || VERSIONS_FILM.includes(v);
+  sel.value = connue ? (v || '') : '__autre';
+  champ.value = connue ? '' : v;
+  champ.style.display = connue ? 'none' : '';
+}
+function versionBadgeHtml(it){ return it.version ? '<span class="version-badge">' + escHtml(it.version) + '</span>' : ''; }
+document.getElementById('inputVersion').innerHTML = '<option value="">Non précisée</option>' + VERSIONS_FILM.map(v => '<option>' + escHtml(v) + '</option>').join('') + '<option value="__autre">Autre…</option>';
+document.getElementById('inputVersion').addEventListener('change', e => {
+  const champ = document.getElementById('inputVersionAutre'), autre = e.target.value === '__autre';
+  champ.style.display = autre ? '' : 'none';
+  if(autre) champ.focus();
+});
 let visionnageOk = false;
 async function verifierVisionnage(){
   const {error} = await sb.from('collection').select('ma_note,vu_le').limit(1);
@@ -6173,7 +6210,7 @@ function fromRow(r){
     estimatedValue:r.estimated_value||null,forTrade:r.for_trade||false,forSale:r.for_sale||false,salePrice:r.sale_price||null,isSteelbook:r.is_steelbook||false,
     castCrew:r.cast_crew||'',loanedTo:r.loaned_to||'',loanedAt:r.loaned_at||null,
     isSeries:r.is_series||false,seasons:r.seasons||'',episodes:r.episodes||'',createdAt:r.created_at||null,updatedAt:r.updated_at||null,
-    barcode:r.barcode||null, maNote:noteValide(r.ma_note), vuLe:r.vu_le||null};
+    barcode:r.barcode||null, maNote:noteValide(r.ma_note), vuLe:r.vu_le||null, version:r.version_film||''};
 }
 // Rappel des prêts : au-delà de ce nombre de jours, le badge PRÊTÉ passe en rouge
 const PRET_RAPPEL_JOURS=30;
@@ -6277,7 +6314,8 @@ async function loadCollection(){
   const [{data, error:colErr}, {data:prets, error:pretsErr}] = await Promise.all([
     lireRayon(currentUser.id),
     lireTout(()=>sb.from('collection_prets').select('collection_id,loaned_to,loaned_at'), 'collection_id'),
-    verifierVisionnage()
+    verifierVisionnage(),
+    verifierVersion()
   ]);
   rayonCharge = !colErr;
   if(colErr) console.warn('Collection non chargée :', colErr.message);
@@ -7622,7 +7660,7 @@ function openMemberFilm(it, memberUserId, memberUsername, onClose){
   document.getElementById('mfMeta').textContent = [it.year||'', fmtLabel(it.format)].filter(Boolean).join(' · ');
 
   const tagsEl = document.getElementById('mfTags');
-  tagsEl.innerHTML = '';
+  tagsEl.innerHTML = versionBadgeHtml(it);
   if(it.isSteelbook) tagsEl.innerHTML += `<span style="font-family:Inter,monospace;font-size:11px;padding:2px 6px;border-radius:2px;background:linear-gradient(90deg,#ff2e88,#2ee6ff);color:#0d0d14;font-weight:700;">STEELBOOK®</span>`;
   if(it.forSale) tagsEl.innerHTML += `<span class="sale-badge">VENTE${it.salePrice?' '+escHtml(it.salePrice)+'€':''}</span>`;
   if(it.forTrade) tagsEl.innerHTML += `<span class="trade-badge">ÉCHANGE</span>`;
@@ -7664,7 +7702,7 @@ function openMemberFilm(it, memberUserId, memberUsername, onClose){
     msgBtn.style.display='inline-block';
     msgBtn.onclick=()=>{
       const type=it.forSale?"en vente":"à l'échange";
-      const msg=`Bonjour ${memberUsername}, je suis intéressé par "${it.title}" que tu as ${type}, est-il toujours disponible ?`;
+      const msg=`Bonjour ${memberUsername}, je suis intéressé par "${it.title}"${it.version ? ' (' + it.version + ')' : ''} que tu as ${type}, est-il toujours disponible ?`;
       document.getElementById('overlayMemberFilm').classList.remove('open');
       document.getElementById('overlayMember').classList.remove('open');
       document.body.classList.remove('modal-open');
@@ -12475,7 +12513,7 @@ function render(){
   const filterSort=document.getElementById('filterSort').value;
 
   let items=collection.filter(it=>{
-    const hay=[it.title,it.titleOriginal,it.shelf,it.notes,it.castCrew].filter(Boolean).join(' ').toLowerCase();
+    const hay=[it.title,it.titleOriginal,it.version,it.shelf,it.notes,it.castCrew].filter(Boolean).join(' ').toLowerCase();
     const matchSearch=!search||hay.includes(search);
     const matchFormat=!filterFormat||(filterFormat==='steelbook_flag'?it.isSteelbook:it.format===filterFormat);
     const matchWatched=!filterWatched||(filterWatched==='watched'&&it.watched)||(filterWatched==='unwatched'&&!it.watched);
@@ -12566,6 +12604,7 @@ function render(){
     // Tri « Ma note » / « Vus récemment » : ma note ★ sur l'affiche
     const maNote=(filterSort==='ma_note'||filterSort==='vu_le')?Math.max(0,...g.items.map(i=>i.maNote||0)):0;
     const badgesHtml=[
+      versionBadgeHtml(it),
       maNote?'<span class="note-tmdb-badge" title="Ma note : '+String(maNote).replace('.',',')+' / 5">'+etoilesTexte(maNote)+'</span>':'',
       noteT?'<span class="note-tmdb-badge'+(noteT.votes<NOTES_TMDB_VOTES_MIN?' peu':'')+'" title="Note des spectateurs TMDB · '+noteT.votes.toLocaleString('fr-FR')+' vote'+(noteT.votes>1?'s':'')+'">★ '+noteT.note.toFixed(1).replace('.',',')+'</span>':'',
       isSteelbook?'<span style="font-family:Inter,monospace;font-size:11px;font-weight:700;padding:2px 6px;border-radius:2px;background:linear-gradient(90deg,#ff2e88,#2ee6ff);color:#0d0d14;">STEELBOOK®</span>':'',
@@ -12574,7 +12613,7 @@ function render(){
       it.isSeries?'<span class="series-badge">SÉRIE</span>':''
     ].filter(Boolean).join('');
     const seasonsHtml=(it.isSeries&&it.seasons)?'<div style="font-family:Inter,monospace;font-size:11px;color:var(--muted);padding:0 0 4px;">'+it.seasons+(it.episodes?' · '+it.episodes+' ép.':'')+'</div>':'';
-    return '<div class="tape '+(selectionMode?'selectable':'')+(it.title.length>24?' titre-long':'')+' '+(isSelected?'selected':'')+' '+(isSteelbook?'steelbook':'')+'" data-key="'+g.key+'" style="--teinte:'+teinteDuTitre(it.title)+'" data-format="'+escHtml(it.format||'')+'" title="'+escHtml(it.title+(it.year?' ('+it.year+')':''))+'">'
+    return '<div class="tape '+(selectionMode?'selectable':'')+(it.title.length>24?' titre-long':'')+' '+(isSelected?'selected':'')+' '+(isSteelbook?'steelbook':'')+'" data-key="'+g.key+'" style="--teinte:'+teinteDuTitre(it.title)+'" data-format="'+escHtml(it.format||'')+'" title="'+escHtml(it.title+(it.year?' ('+it.year+')':'')+(it.version?' · '+it.version:''))+'">'
       +'<div class="poster-wrap">'
       +fmtBannerHtml(it.format)
       +(selectionMode?'<div class="select-mark">&#x2713;</div>':'')
@@ -12676,6 +12715,7 @@ async function loadMarketListings(kind){
       +adminBtn
       +'<div class="poster-wrap">'+fmtBannerHtml(it.format)+(it.posterUrl?'<img src="'+escHtml(it.posterUrl)+'">':'<div class="poster-placeholder">'+escHtml(it.title)+'</div>')+'</div>'
       +'<div class="tape-info"><p class="tape-title">'+escHtml(it.title)+'</p>'+(it.year?'<span class="tape-year">'+escHtml(it.year)+'</span>':'')+'</div>'
+      +(it.version?'<div class="tape-bottom">'+versionBadgeHtml(it)+'</div>':'')
       +'<div class="want-owners">'+priceLine+'</div>'
       +'</div>';
   }).join('');
@@ -14672,7 +14712,7 @@ async function openMemberCollection(userId, username, onClose){
     if(optVus.checked) items=items.filter(i=>i.watched);
     if(fmt) items=items.filter(i=>i.format===fmt);
     if(search) items=items.filter(i=>{
-      const hay=[i.title,i.titleOriginal,i.notes,i.castCrew,i.shelf].filter(Boolean).join(' ').toLowerCase();
+      const hay=[i.title,i.titleOriginal,i.version,i.notes,i.castCrew,i.shelf].filter(Boolean).join(' ').toLowerCase();
       return hay.includes(search);
     });
 
@@ -14694,6 +14734,7 @@ async function openMemberCollection(userId, username, onClose){
     memberGrid.innerHTML=items.map(it=>{
       const contactable = (it.forSale||it.forTrade) && userId!==currentUser.id;
       const badgesHtml=[
+        versionBadgeHtml(it),
         it.forSale?'<span class="sale-badge">VENTE'+(it.salePrice?' '+escHtml(it.salePrice)+'€':'')+'</span>':(it.forTrade?'<span class="trade-badge">ÉCHANGE</span>':''),
         it.isSteelbook?'<span style="font-family:Inter,monospace;font-size:11px;font-weight:700;padding:2px 6px;border-radius:2px;background:linear-gradient(90deg,#ff2e88,#2ee6ff);color:#0d0d14;">STEELBOOK®</span>':'',
         contactable?'<span style="font-family:Inter,monospace;font-size:11px;color:var(--cyan);">✉️ Contacter</span>':''
@@ -14976,7 +15017,7 @@ function resetModal(){
   editingId=null; pendingPoster=null; pendingTmdbId=null;
   document.getElementById('modalTitle').textContent='Ajouter un titre';
   ['inputTitle','inputTitleOriginal','inputYear','inputShelf','inputValue','inputNotes','inputPublicNote','inputSalePrice','inputDirector','inputLoanedTo','inputLoanedAt','inputSeasons','inputEpisodes','inputPosterUrl','inputVuLe'].forEach(id=>document.getElementById(id).value='');
-  noteSaisieMettre(null);
+  noteSaisieMettre(null); versionSaisieMettre('');
   setMediaType('film');
   document.getElementById('loanHint').textContent="Laisse vide si le film n'est pas prêté. Efface le nom quand on te le rend.";
   const lastFormat = localStorage.getItem('lastUsedFormat');
@@ -15023,6 +15064,7 @@ function fillFormFromItem(it){
   document.getElementById('inputTitle').value=it.title;
   document.getElementById('inputTitleOriginal').value=it.titleOriginal||'';
   formatSaisieMettre(it.format);
+  versionSaisieMettre(it.version);
   document.getElementById('inputYear').value=it.year||'';
   document.getElementById('inputWatched').checked=!!it.watched;
   noteSaisieMettre(it.maNote);
@@ -15429,7 +15471,7 @@ async function saveItemModal(){
   if(loanedTo&&!loanedAt) loanedAt=new Date().toISOString().slice(0,10); // date du jour par défaut
   if(!loanedTo) loanedAt=null; // pas de nom = pas de prêt
   const titleOriginal=document.getElementById('inputTitleOriginal').value.trim();
-  const it={title,titleOriginal:titleOriginal||null,format,year:document.getElementById('inputYear').value.trim(),
+  const it={title,titleOriginal:titleOriginal||null,format,version:versionSaisieLire(),year:document.getElementById('inputYear').value.trim(),
     watched:document.getElementById('inputWatched').checked,forTrade:document.getElementById('inputForTrade').checked,
     maNote:noteValide(document.getElementById('inputMaNote').value),vuLe:document.getElementById('inputVuLe').value||null,
     forSale:document.getElementById('inputForSale').checked,salePrice:parseFloat(document.getElementById('inputSalePrice').value)||null,
@@ -15754,10 +15796,10 @@ document.addEventListener('click',e=>{ if(!e.target.closest('.dd')) document.que
 
 function exportCsv(){
   if(collection.length===0){ toast('Ton rayon est vide.'); return; }
-  const rows = [['titre','format','année','vu','emplacement','notes','à l\'échange','à vendre','prix vente']];
+  const rows = [['titre','format','version','année','vu','emplacement','notes','à l\'échange','à vendre','prix vente']];
   collection.forEach(it=>{
     rows.push([
-      it.title, fmtLabel(it.format), it.year||'',
+      it.title, fmtLabel(it.format), it.version||'', it.year||'',
       it.watched?'oui':'non', it.shelf||'', it.notes||'',
       it.forTrade?'oui':'non', it.forSale?'oui':'non', it.salePrice||''
     ]);
@@ -21930,6 +21972,7 @@ const AIDE_FICHES = [
     etapes: [
       `Dans ${aideB('Mon Rayon')}, clique sur ${aideB('+ Ajouter un titre')}. Choisis ${aideB('🎬 Film')} ou ${aideB('📺 Série')}.`,
       `<b>① Le film</b> : tape le titre puis ${aideB('🔍 Chercher')} et choisis le bon dans la liste. Indique le <b>format</b> (VHS, DVD, Blu-ray, 4K, Laser Disc, ou un format rare : HD DVD, Betamax, Super 8…). Le tien n'est pas dans la liste ? Choisis <b>Autre…</b> et écris son nom.`,
+      `Tu as une <b>version longue</b>, un <b>director's cut</b>… ? Précise-le dans <b>Version</b>. Pour ranger deux versions du même film, ajoute-le deux fois.`,
       `<b>② Mon exemplaire</b> : coche 👁️ <b>Déjà vu</b>, et si tu veux l'emplacement, la valeur, des notes perso (« jaquette abîmée »…).`,
       `<b>③ Vente, échange & prêt</b> et <b>④ Mon avis public</b> sont facultatifs (voir leurs fiches).`,
       `Clique sur ${aideB('Enregistrer')} : le film rejoint ton rayon.`
@@ -22132,7 +22175,7 @@ const AIDE_FICHES = [
       `Dans ${aideB('Mon Rayon')} → ${aideB('• • •')} → ${aideB('Exporter mon rayon')} : un fichier <b>videotheque-(date).json</b> est téléchargé avec tous tes films et leurs infos. Range-le en lieu sûr.`,
       `Pour le remettre : ${aideB('• • •')} → ${aideB('Importer mon rayon')} et choisis ce fichier.`,
       `Le site te pose alors une question. <b>OK = remplacer</b> : ton rayon actuel est <b>effacé</b>, puis remplacé par le fichier. <b>Annuler = ajouter</b> : les films du fichier s'ajoutent à ceux déjà présents.`,
-      `${aideB('Exporter en CSV')} donne un tableau à ouvrir dans Excel ou Google Sheets (titre, format, année, vu, emplacement, notes, échange, vente, prix) : pratique pour imprimer ou envoyer ta liste.`
+      `${aideB('Exporter en CSV')} donne un tableau à ouvrir dans Excel ou Google Sheets (titre, format, version, année, vu, emplacement, notes, échange, vente, prix) : pratique pour imprimer ou envoyer ta liste.`
     ],
     astuces: [
       '⚠️ Lis bien la question avant de cliquer : « OK » efface ton rayon actuel. Dans le doute, exporte d\'abord ton rayon tel qu\'il est.',
@@ -22583,6 +22626,9 @@ document.getElementById('aideWrap').addEventListener('input', e => {
 // `aide` = fiche de l'aide dont on reprend le dessin ; `action` = bouton vers la rubrique (facultatif).
 // Dernière entrée vue : métadonnées du compte (nouveautes_vue, tous les appareils) + localStorage nouveautesVue_<id>.
 const MISES_A_JOUR = [
+  {id: '2026-12-31-versions', date: '2026-12-31', titre: 'Version longue, director\'s cut… précise-le', aide: 'ajouter',
+    texte: 'Un nouveau champ « Version » dans la fiche d\'un film. Tu peux enfin ranger Apocalypse Now et sa version Redux côte à côte, et les acheteurs savent quelle version tu vends.',
+    action: {label: 'Ouvrir mon rayon', fn: aideAller('sectionRayon')}},
   {id: '2026-12-31-wantlist-publique', date: '2026-12-31', titre: 'Partage ta wantlist', aide: 'wantlist',
     texte: 'Crée un lien vers les films que tu cherches et envoie-le à qui tu veux : il s\'ouvre même sans compte. La wantlist de chaque membre est aussi sur sa fiche.',
     action: {label: 'Ouvrir ma wantlist', fn: aideAller('sectionWantlist', () => { const b = document.querySelector('.market-subtab[data-markettab="buy"]'); if(b) b.click(); })}},
