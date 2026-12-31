@@ -2,8 +2,8 @@
 
 Les **📰 Actus ciné** (onglet « Actus », menu ☰, barre du bas sur téléphone, carte dans
 Les Extras + bloc « À la une » sur l'accueil) affichent les derniers articles d'**Écran Large**,
-**AlloCiné** et **Première**, plus un coin **🩸 Horreur** (rubrique horreur d'Écran Large et
-**Horreur Québec**). Blu-ray.com (en anglais) a été retiré le 2 décembre 2026. Elles passent par une fonction
+**Première**, **Franceinfo**, **DVDClassik** et **DigitalCiné**, plus un coin **🩸 Horreur** (rubrique horreur d'Écran Large et
+**Horreur Québec**). Blu-ray.com (en anglais) a été retiré le 2 décembre 2026, AlloCiné (trop de feuilletons et de séries) le 30 décembre 2026. Elles passent par une fonction
 relais Supabase nommée **`actus-cine`**, dont le code est dans
 `supabase/functions/actus-cine/index.ts`.
 
@@ -35,6 +35,8 @@ par source. Tant que la fonction n'est pas installée, le bloc ne s'affiche simp
 - Les flux sont relus au plus toutes les 30 minutes (côté fonction), et le site garde la
   liste 10 minutes en mémoire.
 - 15 articles par source au plus, de moins de 14 jours, triés du plus récent au plus ancien.
+- DigitalCiné : seulement sa rubrique 4K / Blu-ray / DVD, gardée 45 jours car elle publie peu.
+  Les jeux-concours et les simples fiches de films ne sont jamais repris (`EXCLUS_TITRE`, `EXCLUS_LIEN`).
 - Le flux de Première a une date d'origine fausse : la vraie date est lue dans son texte.
   Il n'a pas de vrai résumé (titre + image seulement). Sa case « paywall » ne veut rien dire
   (les articles vérifiés sont en accès libre) : elle est ignorée.

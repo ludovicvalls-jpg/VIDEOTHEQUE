@@ -1,6 +1,7 @@
 // Fonction relais « actus-cine » (Supabase Edge Function)
 // -------------------------------------------------------
-// Lit les flux RSS publics d'actualité cinéma (Écran Large, AlloCiné, Première) et d'horreur
+// Lit les flux RSS publics d'actualité cinéma (Écran Large, Première, Franceinfo),
+// de films de patrimoine et de Blu-ray (DVDClassik, DigitalCiné) et d'horreur
 // (rubrique horreur d'Écran Large, Horreur Québec, HorreurNews), et renvoie les articles récents :
 // titre, source, date, court résumé, lien, thème (« horreur » pour les flux horreur).
 // Seuls le titre, quelques lignes et le lien sont repris : l'article se lit sur le site d'origine.
@@ -35,17 +36,24 @@ async function membreConnecte(req: Request): Promise<boolean> {
 
 // cle = le flux ; id = le site affiché (un même site peut avoir plusieurs flux) ;
 // theme « horreur » = flux consacré à l'horreur (filtre 🩸 Horreur sur le site)
-const SOURCES = [
+// jours = durée de garde propre à un flux (sinon JOURS_MAX)
+const SOURCES: { cle: string; id: string; nom: string; url: string; domaine: string; langue: string; theme: string | null; jours?: number }[] = [
   { cle: 'ecranlarge', id: 'ecranlarge', nom: 'Écran Large', url: 'https://www.ecranlarge.com/rss', domaine: 'ecranlarge.com', langue: 'fr', theme: null },
   { cle: 'ecranlarge-horreur', id: 'ecranlarge', nom: 'Écran Large', url: 'https://www.ecranlarge.com/films/horreur/feed', domaine: 'ecranlarge.com', langue: 'fr', theme: 'horreur' },
-  { cle: 'allocine', id: 'allocine', nom: 'AlloCiné', url: 'https://www.allocine.fr/rss/news.xml', domaine: 'allocine.fr', langue: 'fr', theme: null },
   { cle: 'premiere', id: 'premiere', nom: 'Première', url: 'https://www.premiere.fr/rss.xml', domaine: 'premiere.fr', langue: 'fr', theme: null },
+  { cle: 'franceinfo', id: 'franceinfo', nom: 'Franceinfo', url: 'https://www.francetvinfo.fr/culture/cinema.rss', domaine: 'franceinfo.fr', langue: 'fr', theme: null },
+  { cle: 'dvdclassik', id: 'dvdclassik', nom: 'DVDClassik', url: 'https://www.dvdclassik.com/feed', domaine: 'dvdclassik.com', langue: 'fr', theme: null },
+  // Rubrique 4K / Blu-ray / DVD seulement (un article tous les 8 à 10 jours : gardé plus longtemps que les autres)
+  { cle: 'digitalcine', id: 'digitalcine', nom: 'DigitalCiné', url: 'https://digitalcine.fr/4k-bluray-dvd/feed/', domaine: 'digitalcine.fr', langue: 'fr', theme: null, jours: 45 },
   { cle: 'horreurquebec', id: 'horreurquebec', nom: 'Horreur Québec', url: 'https://www.horreur.quebec/feed/', domaine: 'horreur.quebec', langue: 'fr', theme: 'horreur' },
   { cle: 'horreurnews', id: 'horreurnews', nom: 'HorreurNews', url: 'https://horreurnews.com/feed/', domaine: 'horreurnews.com', langue: 'fr', theme: 'horreur' },
 ];
 const PAR_SOURCE = 15;            // articles gardés par source
 const DUREE_CACHE = 30 * 60 * 1000;
 const JOURS_MAX = 14;             // on ne garde que l'actualité récente
+// Jamais repris : jeux-concours (toutes sources) et simples fiches de films (DigitalCiné)
+const EXCLUS_TITRE = /\bjeux?[ -]concours\b|^\s*concours\b|^\s*fiche film\b/i;
+const EXCLUS_LIEN = /\/(?:jeux-concours|fiches-films)\//i;
 
 type Actu = {
   titre: string; lien: string; date: string; resume: string | null;
@@ -91,11 +99,11 @@ async function lireSource(src: typeof SOURCES[number]): Promise<Actu[]> {
   const actus: Actu[] = [];
   for (const it of items) {
     const titre = sansBalises(decoder(champ(it, /<title>([\s\S]*?)<\/title>/) || ''));
-    const lien = decoder(champ(it, /<link>([\s\S]*?)<\/link>/) || '').trim();
+    const lien = decoder(champ(it, /<link>([\s\S]*?)<\/link>/) || '').trim().replace(/#xtor=.*$/, ''); // sans le suivi publicitaire de Franceinfo
     // Sécurité : lien en https vers le site de la source uniquement
     let ok = false;
     try { const u = new URL(lien); ok = u.protocol === 'https:' && (u.hostname === src.domaine || u.hostname.endsWith('.' + src.domaine)); } catch { ok = false; }
-    if (!titre || !ok) continue;
+    if (!titre || !ok || EXCLUS_TITRE.test(titre) || EXCLUS_LIEN.test(lien)) continue;
     const descBrute = decoder(decoder(champ(it, /<description>([\s\S]*?)<\/description>/) || ''));
     let date: string | null = null;
     let resume: string | null = null;
@@ -147,7 +155,9 @@ const ACCROCHES = /^(?:bonne|mauvaise|grosse|triste) nouvelle|^(?:c'est )?offici
 // Mots en majuscule qui ouvrent souvent une phrase sans faire partie d'un nom
 const MOTS_DEBUT = new Set(['dans', 'pour', 'avec', 'sans', 'quand', 'pourquoi', 'comment', 'apres', 'avant', 'selon', 'chez', 'depuis', 'pendant', 'le', 'la', 'les', 'un', 'une', 'des', 'ce', 'cette', 'ces', 'son', 'sa', 'ses', 'mon', 'ma', 'mes', 'si', 'et', 'ou', 'mais', 'enfin', 'encore', 'deja', 'oui', 'non', 'exclu', 'critique', 'video', 'bande', 'affaire', 'deces', 'mort', 'hommage', 'festival', 'box', 'top', 'netflix', 'disney', 'marvel', 'dc', 'warner', 'universal', 'paramount', 'amazon', 'apple', 'hbo', 'sony', 'hollywood', 'oscars', 'cesar', 'cannes', 'tv', 'smart', 'bonne', 'mauvaise']);
 const MAJ = /^[A-ZÀ-ÖØ-Þ][\p{L}\p{M}’'.\-]*$/u;
-type Candidat = { texte: string; fort: boolean };
+// annee : film de cette année-là (à un an près) ; film : titre de film sûr, mais ambigu si plusieurs films le portent
+type Candidat = { texte: string; fort: boolean; annee?: number; film?: boolean };
+const cleCandidat = (c: Candidat) => normal(c.texte) + (c.annee ? '|' + c.annee : '') + (c.film ? '|film' : '');
 // Petits mots qui peuvent être en minuscule au milieu d'un titre ou d'un nom
 const LIAISONS = new Set(['de', 'des', 'du', 'la', 'le', 'les', 'of', 'the', 'and', 'et', 'a', 'à', "d'", "l'"]);
 function candidats(titre: string): Candidat[] {
@@ -158,7 +168,7 @@ function candidats(titre: string): Candidat[] {
     if (!/[a-zà-ÿ].*[a-zà-ÿ]/i.test(s) || s.length < 2 || s.length > 70 || s.split(/\s+/).length > 10 || ACCROCHES.test(s)) return;
     if (!out.some((x) => normal(x.texte) === normal(s))) out.push({ texte: s, fort });
   };
-  // Guillemets « » et “ ” seulement : les guillemets droits " " servent surtout aux citations (AlloCiné)
+  // Guillemets « » et “ ” seulement : les guillemets droits " " servent surtout aux citations
   for (const m of t.matchAll(/[«“]\s*([^«»“”"]{2,80}?)\s*[»”]/g)) if (MAJ.test(m[1].trim().split(/\s+/)[0])) ajouter(m[1], true);
   const tete = t.split(/\s+[–—]\s+|\s+-\s+/)[0];
   const parties = tete.split(/\s+:\s+/);
@@ -208,7 +218,26 @@ function candidats(titre: string): Candidat[] {
   finir();
   return out.slice(0, 10);
 }
-async function tmdbChercher(cand: string): Promise<Trouvailles | undefined> {
+// Indices d'une actu, selon la façon dont le site écrit ses titres
+function indicesDe(a: Actu): Candidat[] {
+  let m: RegExpMatchArray | null;
+  // Franceinfo met les titres de films entre guillemets droits
+  if (a.source === 'franceinfo') return candidats(a.titre.replace(/"\s*([^"]{2,80}?)\s*"/g, '« $1 »'));
+  // « La Clepsydre (1973) en Blu-ray chez Malavida »
+  if (a.source === 'digitalcine') {
+    m = a.titre.match(/^(.+?)\s+\((\d{4})\)/);
+    return m ? [{ texte: m[1], fort: true, annee: Number(m[2]) }] : [];
+  }
+  // « Critique de film : Titre de Réalisateur », « Tests Blu-Ray : Titre - Éditeur », « Cinéma : Titre »
+  if (a.source === 'dvdclassik' && (m = a.titre.match(/^([^:]{3,40}?)\s*:\s+(.+)$/))) {
+    if (!/^critique/i.test(m[1])) return [{ texte: m[2].split(/\s+-\s+/)[0], fort: true, film: true }];
+    const c = m[2].match(/^(.+)\s+(?:de\s+|d['’])(\p{Lu}\S*\s+.+)$/u) || m[2].match(/^(.+)\s+(?:de\s+|d['’])(\p{Lu}\S*)$/u);
+    return c ? [{ texte: c[1], fort: true, film: true }, { texte: c[2], fort: false }] : [{ texte: m[2], fort: true, film: true }];
+  }
+  return candidats(a.titre);
+}
+async function tmdbChercher(c: Candidat): Promise<Trouvailles | undefined> {
+  const cand = c.texte;
   const ctrl = new AbortController();
   const minuteur = setTimeout(() => ctrl.abort(), 5000);
   try {
@@ -227,9 +256,16 @@ async function tmdbChercher(cand: string): Promise<Trouvailles | undefined> {
       pop: r.popularity || 0, votes: r.vote_count || 0,
       recent: String(r.release_date || r.first_air_date || '') >= new Date(Date.now() - 2 * 365 * 864e5).toISOString().slice(0, 10) } : null;
     const oeuvres = res.filter((r: any) => (r.media_type === 'movie' || r.media_type === 'tv') && r.poster_path);
-    const exacte = oeuvre(plusPopulaire(oeuvres.filter((r: any) => noms(r).some((x) => normal(x) === cle))));
+    let exactes = oeuvres.filter((r: any) => noms(r).some((x) => normal(x) === cle));
+    if (c.annee) exactes = exactes.filter((r: any) => r.media_type === 'movie' && Math.abs(Number(String(r.release_date || '').slice(0, 4)) - c.annee!) <= 1);
+    if (c.film) {
+      // Film de patrimoine sans année connue : si plusieurs films portent ce titre, on ne devine pas
+      exactes = exactes.filter((r: any) => r.media_type === 'movie');
+      if (exactes.filter((r: any) => (r.vote_count || 0) >= 3).length > 1) exactes = [];
+    }
+    const exacte = oeuvre(plusPopulaire(exactes));
     // « Narnia » pour « Narnia : Le neveu du magicien » (sans les documentaires, talk-shows, infos)
-    const prefixe = cle.split(' ').length <= 4 ? oeuvre(plusPopulaire(oeuvres.filter((r: any) =>
+    const prefixe = !c.annee && !c.film && cle.split(' ').length <= 4 ? oeuvre(plusPopulaire(oeuvres.filter((r: any) =>
       !(r.genre_ids || []).some((g: number) => g === 99 || g === 10767 || g === 10763)
       && noms(r).some((x) => /\s*:\s*/.test(x) && normal(x.split(/\s*:\s*/)[0]) === cle)))) : null;
     const metier = (r: any) => ['Acting', 'Directing', 'Writing', 'Production'].includes(r.known_for_department);
@@ -254,7 +290,8 @@ function illustrationDe(c: Candidat, t: Trouvailles): { oeuvre: Illustration | n
   // Une œuvre récente ou à venir (celle dont on parle) n'a pas encore beaucoup de votes : acceptée si l'indice est fort
   const connue = (r: Resultat | null, pop: number, votes: number, recente = false) => !!r && (r.pop >= pop || r.votes >= votes || (recente && !!r.recent && r.pop >= 0.5));
   let o: Resultat | null = null;
-  if (c.fort) o = connue(t.exacte, 2, 30, true) ? t.exacte : connue(t.prefixe, 5, 100) ? t.prefixe : null;
+  if (c.annee) o = t.exacte;                            // titre et année identiques : sûr, même peu connu
+  else if (c.fort) o = connue(t.exacte, 2, 30, true) ? t.exacte : connue(t.prefixe, 5, 100) ? t.prefixe : null;
   // Indice faible : seulement une œuvre très connue (« … le réalisateur de Pirates des Caraïbes »)
   else o = connue(t.exacte, 8, 300) ? t.exacte : connue(t.prefixe, 15, 3000) ? t.prefixe : null;
   const p = t.personne && t.personne.pop >= 0.8 ? t.personne : null;
@@ -262,10 +299,10 @@ function illustrationDe(c: Candidat, t: Trouvailles): { oeuvre: Illustration | n
   return { oeuvre: o ? o.illu : null, personne: p ? p.illu : null };
 }
 async function completerAffiches(actus: Actu[]) {
-  const aChercher: string[] = [];
-  for (const a of actus) for (const c of candidats(a.titre)) {
-    const k = normal(c.texte);
-    if (k && !trouvaillesTitres.has(k) && !aChercher.some((x) => normal(x) === k)) aChercher.push(c.texte);
+  const aChercher: Candidat[] = [];
+  for (const a of actus) for (const c of indicesDe(a)) {
+    const k = cleCandidat(c);
+    if (normal(c.texte) && !trouvaillesTitres.has(k) && !aChercher.some((x) => cleCandidat(x) === k)) aChercher.push(c);
   }
   const limite = Date.now() + 9000;   // on ne fait pas attendre la réponse plus de 9 s
   let i = 0;
@@ -273,12 +310,12 @@ async function completerAffiches(actus: Actu[]) {
     while (i < aChercher.length && Date.now() < limite) {
       const c = aChercher[i++];
       const r = await tmdbChercher(c);
-      if (r !== undefined) trouvaillesTitres.set(normal(c), r);
+      if (r !== undefined) trouvaillesTitres.set(cleCandidat(c), r);
     }
   };
   await Promise.all(Array.from({ length: 8 }, ouvrier)); // 8 recherches à la fois
   for (const a of actus) {
-    const l = candidats(a.titre).map((c) => { const t = trouvaillesTitres.get(normal(c.texte)); return t ? illustrationDe(c, t) : null; })
+    const l = indicesDe(a).map((c) => { const t = trouvaillesTitres.get(cleCandidat(c)); return t ? illustrationDe(c, t) : null; })
       .filter(Boolean) as { oeuvre: Illustration | null; personne: Illustration | null }[];
     const choix = l.map((x) => x.oeuvre).find(Boolean) || l.map((x) => x.personne).find(Boolean);
     if (choix) Object.assign(a, choix);
@@ -297,11 +334,12 @@ async function actualites(): Promise<Actu[]> {
     if (!deja) parLien.set(a.lien, a);
     else if (!deja.theme && a.theme) deja.theme = a.theme;
   }
-  const limite = Date.now() - JOURS_MAX * 86400000;
+  const jours = new Map(SOURCES.map((s) => [s.id, s.jours || JOURS_MAX]));
+  const limite = (a: Actu) => Date.now() - (jours.get(a.source) || JOURS_MAX) * 86400000;
   const actus = [...parLien.values()]
-    .filter((a) => new Date(a.date).getTime() >= limite && new Date(a.date).getTime() <= Date.now() + 3600000)
+    .filter((a) => new Date(a.date).getTime() >= limite(a) && new Date(a.date).getTime() <= Date.now() + 3600000)
     .sort((a, b) => b.date.localeCompare(a.date))
-    .slice(0, 70);
+    .slice(0, 110);
   await completerAffiches(actus).catch(() => {}); // affiches TMDB des films reconnus (sans bloquer)
   // On ne remplace le cache que si on a bien reçu quelque chose
   if (actus.length || !cache) cache = { quand: Date.now(), actus };

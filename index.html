@@ -1046,7 +1046,9 @@ try{
   .actu-texte{flex:1;min-width:0;font-family:'Inter',sans-serif;}
   .actu-meta{font-size:12px;color:var(--muted);margin-bottom:4px;}
   .actu-source{font-weight:700;color:var(--cyan);}
-  .actu-source.s-allocine{color:#ffd23f;}
+  .actu-source.s-franceinfo{color:#ffd23f;}
+  .actu-source.s-dvdclassik{color:#7fe0a8;}
+  .actu-source.s-digitalcine{color:#c9a0ff;}
   .actu-source.s-premiere{color:#ff8a8a;}
   .actu-source.s-horreurquebec{color:#ff5c5c;}
   .actu-source.s-horreurnews{color:#ff7a3d;}
@@ -3420,7 +3422,7 @@ try{
       <div class="extras-card" id="extrasCardActus" onclick="showSection('sectionActus')">
         <div class="extras-card-icon">📰</div>
         <div class="extras-card-title">Actus ciné</div>
-        <div class="extras-card-desc">Les dernières actualités d'Écran Large, AlloCiné et Première, avec un coin 🩸 Horreur</div>
+        <div class="extras-card-desc">Les dernières actualités d'Écran Large, Première et Franceinfo, les Blu-ray de DVDClassik et DigitalCiné, avec un coin 🩸 Horreur</div>
       </div>
       <div class="extras-card" id="extrasCardCinema" onclick="showSection('sectionCinema')">
         <div class="extras-card-icon">🎟️</div>
@@ -16815,13 +16817,13 @@ document.getElementById('overlayConseils').addEventListener('click', e => {
 
 // ════════ ACTUS CINÉ ════════
 // Edge Function « actus-cine » (supabase/functions/actus-cine, notice 2026-12-01_19) : flux RSS
-// d'Écran Large, AlloCiné, Première, plus l'horreur (rubrique d'Écran Large, Horreur Québec, HorreurNews, theme
+// d'Écran Large, Première, Franceinfo, DVDClassik, DigitalCiné, plus l'horreur (rubrique d'Écran Large, Horreur Québec, HorreurNews, theme
 // « horreur ») → titre, source, date, court résumé, image, lien. On n'affiche que ça : l'article se
 // lit sur le site d'origine (nouvel onglet). Gardé 10 min en mémoire. Page #sectionActus (onglet
 // « Actus », menu ☰, barre du bas ; filtres Tout / 🩸 Horreur / par site) + bloc « À la une »
 // (#accueilActus, 3 actus). Silencieux si la fonction ne répond pas : ne jamais bloquer l'accueil.
 // Seules les sources de ACTUS_SOURCES sont affichées (une source retirée disparaît tout de suite).
-const ACTUS_SOURCES = {ecranlarge: 'Écran Large', allocine: 'AlloCiné', premiere: 'Première', horreurquebec: 'Horreur Québec', horreurnews: 'HorreurNews'};
+const ACTUS_SOURCES = {ecranlarge: 'Écran Large', premiere: 'Première', franceinfo: 'Franceinfo', dvdclassik: 'DVDClassik', digitalcine: 'DigitalCiné', horreurquebec: 'Horreur Québec', horreurnews: 'HorreurNews'};
 let actusCache = null, actusQuand = 0, actusEnCours = null, actusFiltre = 'tout';
 function chargerActus(){
   if(actusCache && Date.now() - actusQuand < 10 * 60 * 1000) return Promise.resolve(actusCache);
@@ -21866,7 +21868,7 @@ const AIDE_FICHES = [
       AIDE_D.r(214, 98, 20, 34, {rx: 6, f: AIDE_C.vert, s: AIDE_C.vert}) + AIDE_D.r(286, 98, 20, 34, {rx: 6, f: AIDE_C.vert, s: AIDE_C.vert}) +
       AIDE_D.t(260, 158, '▶ Podcast', {a: 'middle', t: 11, g: 700, c: AIDE_C.vert})),
     etapes: [
-      `${aideB('Actus')} rassemble les articles d'Écran Large, AlloCiné et Première, avec un filtre 🩸 <b>Horreur</b>. Un clic ouvre l'article sur le site d'origine.`,
+      `${aideB('Actus')} rassemble les articles d'Écran Large, Première et Franceinfo, les tests Blu-ray et critiques de DVDClassik et DigitalCiné, avec un filtre 🩸 <b>Horreur</b>. Un clic ouvre l'article sur le site d'origine.`,
       `Sur l'accueil, sous « À la une », <b>Box-office France</b> montre le n°1 de la semaine et les films toujours en haut de l'affiche. Un clic ouvre la fiche du film.`,
       `Le casque 🎧 en haut de l'écran ouvre <b>Le Podcast sans visage</b>.`,
       `Le lecteur reste affiché quand tu changes de page, et reprend là où tu t'étais arrêté.`
