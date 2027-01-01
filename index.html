@@ -1429,36 +1429,13 @@ try{
   .activity-username{font-family:'Inter',monospace;font-size:12px;color:var(--cyan);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .activity-badges{display:flex;gap:4px;margin-top:4px;flex-wrap:wrap;}
   .activity-empty{text-align:center;padding:60px 20px;color:var(--muted);font-family:'Inter',monospace;font-size:14px;}
-  .forum-compose{padding:12px 16px;border-bottom:1px solid var(--card-border);max-width:640px;margin:0 auto;width:100%;box-sizing:border-box;}
-  .forum-compose textarea{width:100%;resize:none;background:#1c1c26;border:1px solid var(--card-border);color:var(--text);padding:8px 10px;border-radius:4px;font-family:'Inter',sans-serif;font-size:15px;}
-  .forum-compose textarea:focus{outline:1px solid var(--cyan);border-color:var(--cyan);}
   .mention-list{background:var(--card);border:1px solid var(--cyan);border-radius:4px;max-height:160px;overflow-y:auto;position:absolute;z-index:100;min-width:200px;}
   .mention-item{padding:8px 14px;cursor:pointer;font-family:'Inter',monospace;font-size:14px;color:var(--text);}
   .mention-item:hover{background:var(--card-border);color:var(--cyan);}
-  .forum-posts{padding:16px;display:flex;flex-direction:column;gap:14px;max-width:640px;margin:0 auto;width:100%;box-sizing:border-box;}
-  .post-avatar{width:40px;height:40px;border-radius:50%;overflow:hidden;background:#1c1c26;border:1px solid var(--card-border);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:17px;color:var(--cyan);position:relative;}
-  .post-avatar img{width:100%;height:100%;object-fit:cover;position:absolute;top:0;left:0;}
-  .post-card{background:var(--card);border:1px solid var(--card-border);border-radius:8px;padding:16px;display:flex;gap:12px;}
-  /* min-width:0 : sans lui, un GIF large ou le champ de commentaire pousse la colonne hors du cadre sur téléphone */
-  .post-corps{flex:1;min-width:0;}
-  .post-corps img{max-width:100%;}
-  .post-header{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center;justify-content:space-between;margin-bottom:10px;}
-  .post-author{font-family:'Bebas Neue',sans-serif;font-size:19px;color:var(--cyan);letter-spacing:1px;}
-  .post-date{font-family:'Inter',monospace;font-size:12px;color:var(--muted);}
-  .post-content{font-size:16px;line-height:1.6;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;}
-  .post-content .mention{color:var(--pink);font-weight:600;cursor:pointer;}
   .post-delete{font-size:13px;color:var(--muted);cursor:pointer;border:none;background:transparent;padding:4px 8px;}
-  .post-actions{display:flex;align-items:center;gap:6px;margin-top:10px;}
-  /* Commentaires sous les publications du Mur (mêmes bulles que le fil d'accueil) */
-  .post-card{--accent:var(--pink);}
   /* Élément montré après un clic sur une notification */
   .notif-cible{animation:notifCible 2.6s ease-out;}
   @keyframes notifCible{0%,55%{box-shadow:0 0 0 2px var(--pink),0 0 26px rgba(255,46,136,.45);}100%{box-shadow:0 0 0 2px transparent,0 0 26px transparent;}}
-  .mur-coms:empty{display:none;}
-  .mur-com-btn:hover{border-color:var(--cyan);color:var(--cyan);}
-  .post-like-btn{font-family:'Inter',monospace;font-size:13px;color:var(--muted);cursor:pointer;border:1px solid var(--card-border);background:transparent;padding:4px 10px;border-radius:14px;display:inline-flex;align-items:center;gap:5px;transition:border-color .15s,color .15s;}
-  .post-like-btn:hover{border-color:var(--pink);color:var(--pink);}
-  .post-like-btn.liked{border-color:var(--pink);color:var(--pink);background:rgba(255,46,136,0.08);}
   .post-delete:hover{color:#ff8080;}
   .notif-card{background:var(--card);border:1px solid var(--pink);border-radius:6px;padding:12px 16px;font-size:15px;display:flex;gap:10px;align-items:center;}
   .notif-card .notif-text{flex:1;line-height:1.5;}
@@ -2470,20 +2447,10 @@ try{
   .nouveaute-plus .nouveaute-affiche{font-family:'Inter',sans-serif;font-size:15px;font-weight:700;letter-spacing:0;box-shadow:0 0 0 1px #2a2a35;background:#15151d;}
   .nouveaute-plus-icone{text-shadow:none;}
   /* Fil : cartes illustrées par l'affiche du film, sur 3 colonnes */
-  @media(min-width:760px){
-    #accueilFeed{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start;}
-    #accueilFeed .feed-card{margin-bottom:0;}
-    #accueilFeed .activity-empty{grid-column:1/-1;}
-  }
-  @media(min-width:1150px){#accueilFeed{grid-template-columns:repeat(3,minmax(0,1fr));}}
   .feed-card{background:#121218;border:1px solid #1f1f27;border-left-width:1px;border-radius:12px;padding:14px 16px;}
   .feed-card:hover{box-shadow:none;border-color:#2c2c38;}
-  .feed-card.a-bandeau{overflow:hidden;}
-  .feed-bandeau{height:150px;margin:-14px -16px -26px;background-size:cover;background-position:center 22%;position:relative;}
-  .feed-bandeau::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,18,24,0) 35%,#121218 100%);}
-  .feed-card.a-bandeau .feed-head{position:relative;}
   .feed-type{top:12px;left:12px;right:auto;z-index:2;font-family:'Inter',sans-serif;font-size:11px;letter-spacing:1px;color:#fff;border:none;background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-radius:4px;padding:4px 8px;}
-  .feed-card:not(.a-bandeau) .feed-type{position:static;display:inline-block;margin-bottom:10px;background:color-mix(in srgb, var(--accent) 16%, transparent);color:var(--accent);}
+  .feed-card .feed-type{position:static;display:inline-block;margin-bottom:10px;background:color-mix(in srgb, var(--accent) 16%, transparent);color:var(--accent);}
   .feed-card .feed-head{padding-right:0;}
   .feed-card .feed-poster{box-shadow:0 6px 18px rgba(0,0,0,.6);}
   #accueilFlashback .feed-type{position:absolute;left:auto;right:14px;}
@@ -2506,6 +2473,87 @@ try{
   :is(#accueilFlashback,#accueilIna) .feed-flashback > div > div:first-child{font-family:'Bebas Neue',sans-serif;font-size:clamp(28px,3.4vw,42px);font-weight:400;letter-spacing:1px;line-height:1;margin-bottom:14px;}
   :is(#accueilFlashback,#accueilIna) .feed-flashback .feed-sub{display:inline-block;background:#ffd23f;color:#141008 !important;font-family:'Inter',sans-serif;font-weight:700;font-size:14px;padding:10px 18px;border-radius:6px;}
   /* Rendez-vous du jour (jours sans Flashback) : films préférés d'une personnalité, top 3 d'un membre */
+  /* LE FIL : un fil néon vertical relie les membres ; pas de cartes ni de cadres (--accent = couleur du type d'actualité) */
+  #fil{--axe:22px;--retrait:66px;margin-top:34px;}
+  #filPage #fil{margin-top:10px;}
+  #fil [hidden]{display:none;}
+  .fil-titre{margin:0;font-family:'Tilt Neon',sans-serif;font-weight:400;font-size:40px;line-height:1.1;letter-spacing:2px;color:#fff5fa;text-shadow:0 0 4px rgba(255,255,255,.7),0 0 14px var(--pink),0 0 34px rgba(255,46,136,.6);}
+  .fil-tete{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:16px;}
+  .fil-tete button{margin:0;padding:8px 0;border:none;background:none;color:var(--muted);font:500 13px/1.3 Inter,sans-serif;}
+  .fil-tete button:hover{color:var(--cyan);}
+  .forum-compose{position:relative;}
+  .forum-compose textarea{display:block;width:100%;resize:none;box-sizing:border-box;background:rgba(255,255,255,.05);border:none;border-bottom:2px solid var(--pink);border-radius:8px 8px 0 0;color:var(--text);padding:12px 14px;font:16px/1.45 Inter,sans-serif;}
+  .forum-compose textarea:focus{outline:none;border-color:var(--cyan);background:rgba(255,255,255,.08);}
+  .forum-compose-actions{display:none;gap:8px;margin-top:10px;flex-wrap:wrap;}
+  .forum-compose.ouvert .forum-compose-actions{display:flex;}
+  .forum-compose-actions button{margin:0;}
+  .forum-compose-actions .primary{margin-left:auto;}
+  .fil-filtres{display:flex;gap:22px;overflow-x:auto;scrollbar-width:none;margin:14px 0 0;}
+  .fil-filtres::-webkit-scrollbar{display:none;}
+  .fil-filtres button{flex:none;margin:0;padding:0;min-height:44px;border:none;border-bottom:2px solid transparent;border-radius:0;background:none;color:var(--muted);font:400 21px/1 'Bebas Neue',sans-serif;letter-spacing:1px;text-align:left;}
+  .fil-filtres button:hover{color:var(--text);}
+  .fil-filtres button.active{color:#fff5fa;border-color:var(--pink);}
+  .fil-vue{display:flex;gap:18px;margin:14px 0 0;}
+  .fil-vue button{margin:0;padding:4px 0;min-height:36px;border:none;border-radius:0;background:none;color:var(--muted);font:500 14px/1.3 Inter,sans-serif;}
+  .fil-vue button.active{color:var(--cyan);}
+  #accueilFeed{position:relative;margin-top:22px;}
+  #accueilFeed:has(.fil-date)::before{content:"";position:absolute;top:10px;bottom:0;left:calc(var(--axe) - 1px);width:2px;background:linear-gradient(180deg,#ff6fae,var(--pink) 85%,transparent);box-shadow:0 0 8px rgba(255,46,136,.75);}
+  .fil-date{position:relative;margin:0 0 24px;padding-left:var(--retrait);font:400 24px/1 'Bebas Neue',sans-serif;letter-spacing:1px;color:var(--text);}
+  .fil-date::before{content:"";position:absolute;left:calc(var(--axe) - 6px);top:5px;width:12px;height:12px;border-radius:50%;background:#fff5fa;box-shadow:0 0 10px 2px var(--pink);}
+  #accueilFeed .feed-card{margin:0 0 42px;padding:0 0 0 var(--retrait);border:none;border-radius:0;background:none;overflow:visible;}
+  #accueilFeed .feed-head{min-height:44px;margin-bottom:12px;}
+  #accueilFeed .feed-head > .user-link{position:absolute;left:0;top:0;border-radius:50%;box-shadow:0 0 0 2px var(--accent),0 0 0 6px var(--bg);}
+  #accueilFeed .feed-head .feed-avatar{width:44px !important;height:44px !important;border:none;}
+  #accueilFeed .feed-action{font-size:16px;color:#b9b9c6;}
+  #accueilFeed .feed-action :is(.user-link,b){color:var(--text);}
+  #accueilFeed .feed-ajouts-lien{text-decoration:none;}
+  #accueilFeed .feed-when{font-size:13px;}
+  #accueilFeed .feed-posters{gap:10px;padding-bottom:4px;}
+  #accueilFeed .feed-poster{width:112px;height:168px;border-radius:5px;}
+  #accueilFeed .feed-poster.feed-more{font-size:34px;}
+  .fil-film{display:flex;gap:18px;align-items:flex-end;cursor:pointer;}
+  #accueilFeed .fil-film .feed-poster{width:132px;height:198px;}
+  .fil-film-titre{font:400 32px/1.02 'Bebas Neue',sans-serif;letter-spacing:.5px;color:var(--text);overflow-wrap:anywhere;}
+  #accueilFeed .feed-sub{font-size:14px;margin-top:8px;}
+  #accueilFeed .feed-note{gap:18px;align-items:center;}
+  #accueilFeed .feed-note > img{width:96px;height:144px;border-radius:5px;box-shadow:0 6px 18px rgba(0,0,0,.6);}
+  #accueilFeed .feed-quote{font-size:18px;line-height:1.5;}
+  #accueilFeed .feed-posters + .feed-quote{margin-top:12px;font-size:16px;}
+  #accueilFeed .feed-quote.fil-texte{font-style:normal;font-size:20px;line-height:1.45;-webkit-line-clamp:10;overflow-wrap:anywhere;}
+  #filPage .feed-quote.fil-texte{display:block;overflow:visible;}
+  #accueilFeed .feed-image{max-height:420px;border-radius:8px;margin-top:14px;}
+  .fil-prix{font:400 34px/1 'Bebas Neue',sans-serif;letter-spacing:.5px;color:var(--accent);}
+  #accueilFeed .reac-bar{margin:10px 0 0 -9px;padding:0;border:none;}
+  #accueilFeed .feed-coms{border:none;padding-top:0;}
+  .fil-outils{margin-left:auto;align-self:flex-start;display:flex;flex:none;}
+  #accueilFeed .fil-jour{margin-bottom:22px;}
+  .fil-jour .activity-day{border:none;font:400 24px/1 'Bebas Neue',sans-serif;letter-spacing:1px;color:var(--text);text-transform:none;}
+  .fil-jour .activity-day::first-letter{text-transform:uppercase;}
+  .activity-sans-affiche{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;color:var(--muted);font-size:14px;padding:8px;text-align:center;box-sizing:border-box;}
+  .fil-tout{display:block;margin:0 0 28px var(--retrait);padding:12px 22px;}
+  @media(min-width:1000px){
+    #fil{display:grid;grid-template-columns:290px minmax(0,720px);column-gap:64px;justify-content:center;align-items:start;}
+    .fil-cote{position:sticky;top:84px;}
+    .fil-titre{font-size:54px;}
+    .fil-filtres{flex-direction:column;gap:0;margin-top:22px;}
+    .fil-filtres button{padding-left:16px;border-bottom:none;border-left:2px solid rgba(255,255,255,.1);font-size:24px;}
+    .fil-filtres button.active{border-color:var(--pink);text-shadow:0 0 14px rgba(255,46,136,.8);}
+    .fil-vue{padding-left:18px;}
+    #accueilFeed{margin-top:8px;}
+  }
+  @media(max-width:599px){
+    #fil{--axe:19px;--retrait:52px;}
+    #accueilFeed .feed-head .feed-avatar{width:38px !important;height:38px !important;}
+    #accueilFeed .feed-posters{margin-right:-12px;}
+    #accueilFeed .feed-poster{width:96px;height:144px;}
+    #accueilFeed .fil-film .feed-poster{width:112px;height:168px;}
+    .fil-film-titre{font-size:27px;}
+    #accueilFeed .feed-com-saisie{flex-wrap:wrap;justify-content:flex-end;}
+    #accueilFeed .feed-com-saisie textarea{flex:1 0 100%;}
+    #accueilFeed .feed-note{gap:14px;}
+    #accueilFeed .feed-note > img{width:80px;height:120px;}
+    #accueilFeed .feed-quote.fil-texte{font-size:18px;}
+  }
   .feed-card.t-vedette{--accent:#ff4fa3;}
   #accueilFlashback .vedette-jour{border-color:rgba(255,79,163,.35);background:linear-gradient(135deg,#16101a,#0c0c10 60%);}
   .vj-tete{display:flex;align-items:center;gap:16px;margin:0 0 16px;padding-right:110px;}
@@ -3568,8 +3616,7 @@ try{
         <div class="hm-groupe"><div class="hm-titre">Communauté</div>
           <div class="hamburger-item nav-mobile-item" data-section="sectionMembers"><svg class="hm-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.7a3.5 3.5 0 0 1 0 6.6M18 14.6a6.5 6.5 0 0 1 3.5 5.4"/></svg>Membres</div>
           <div class="hamburger-item nav-mobile-item" data-section="sectionMessages"><svg class="hm-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Messages<span id="msgBadgeMenu" class="hm-badge" style="display:none;"></span></div>
-          <div class="hamburger-item nav-mobile-item" data-section="sectionForum"><svg class="hm-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>Le Mur<span id="notifBadge" class="hm-badge" style="display:none;"></span></div>
-          <div class="hamburger-item nav-mobile-item" data-section="sectionActivity"><svg class="hm-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Derniers Ajouts</div>
+          <div class="hamburger-item nav-mobile-item" data-section="sectionForum"><svg class="hm-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>Le Fil<span id="notifBadge" class="hm-badge" style="display:none;"></span></div>
         </div>
         <div class="hm-groupe"><div class="hm-titre">Découvrir</div>
           <div class="hamburger-item" id="menuQuiz"><svg class="hm-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.3 9.3a2.8 2.8 0 1 1 4 2.5c-.9.5-1.3 1-1.3 2M12 17v.1"/></svg>Quiz du jour<span class="quiz-point" title="Pas encore joué aujourd'hui"></span></div>
@@ -4193,9 +4240,6 @@ try{
 </div>
 
 <!-- SECTION ACTIVITÉ -->
-<div class="section" id="sectionActivity">
-  <div id="activityFeed" style="padding:24px;display:flex;flex-direction:column;gap:20px;"></div>
-</div>
 
 <!-- SECTION MON RAYON -->
 <div class="section active" id="sectionAccueil">
@@ -4217,7 +4261,47 @@ try{
       <button type="button" class="nouveautes-fleche droite" data-defile="1" aria-label="Films suivants">›</button>
     </div>
     <div id="accueilActus" class="accueil-actus" style="display:none;"></div>
-    <div id="accueilBoxOffice"></div>
+    <div id="filAccueil"><div id="fil">
+      <div class="fil-cote">
+      <div class="fil-tete"><h2 class="fil-titre">Le Fil</h2><button type="button" id="filActualiser">Actualiser</button></div>
+    <div class="forum-compose">
+      <textarea id="forumInput" placeholder="Écris à tout le monde… (@pseudo)" aria-label="Écrire une publication" rows="1"></textarea>
+      <div id="mentionList" class="mention-list" style="display:none;"></div>
+      <div id="imageUrlWrap" style="display:none;margin-top:8px;">
+        <div style="display:flex;gap:8px;">
+          <input type="text" id="imageUrlInput" placeholder="Colle un lien d'image (https://...)" style="flex:1;font-size:14px;">
+          <button id="imageUrlConfirmBtn" type="button">Ajouter</button>
+          <button id="imageUrlCancelBtn" type="button">✕</button>
+        </div>
+      </div>
+      <div id="imagePreviewWrap" style="margin-top:8px;display:none;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <img id="imagePreview" style="max-width:180px;max-height:120px;border-radius:4px;border:1px solid var(--card-border);">
+          <button id="removeImageBtn" type="button" style="font-size:13px;padding:4px 8px;">✕ Retirer</button>
+        </div>
+      </div>
+      <div id="giphyWrap" style="display:none;margin-top:8px;">
+        <div style="display:flex;gap:8px;">
+          <input type="text" id="giphyInput" placeholder="Cherche un GIF..." style="flex:1;font-size:14px;">
+          <button id="giphySearchBtn" type="button">Chercher</button>
+          <button id="giphyCancelBtn" type="button">✕</button>
+        </div>
+        <div id="giphyResults" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;max-height:200px;overflow-y:auto;"></div>
+      </div>
+      <div class="forum-compose-actions">
+        <button id="addImageBtn" type="button">Image</button>
+        <button id="addGifBtn" type="button">GIF</button>
+        <button id="forumPostBtn" type="button" class="primary">Publier</button>
+      </div>
+    </div>
+      <div class="fil-filtres" id="filFiltres" hidden></div>
+      <div class="fil-vue" id="filVue" hidden><button type="button" data-vue="membres">Par membre</button><button type="button" data-vue="films">Film par film</button></div>
+      </div>
+      <div>
+        <div id="accueilFeed"></div>
+        <button type="button" class="fil-tout" id="filTout" hidden>Voir tout Le Fil</button>
+      </div>
+    </div></div>
     <div class="accueil-duo">
       <div id="accueilPodcast" class="pod-accueil" style="display:none;"></div>
       <div id="accueilAstuce" class="astuce-accueil" style="display:none;"></div>
@@ -4226,14 +4310,13 @@ try{
     <div id="accueilInsta"></div>
     <div id="accueilFlashback"></div>
     <div id="accueilIna"></div>
-    <div class="feed-actions">
-      <button onclick="showSection('sectionForum')">✏️ Publier sur Le Mur</button>
-      <button onclick="showSection('sectionDeals')">🔥 Bons plans</button>
-      <button onclick="loadAccueil()" title="Actualiser">↻</button>
-    </div>
-    <div class="feed-section-title">Dans la communauté</div>
-    <div id="accueilFeed"></div>
+    <div id="accueilBoxOffice"></div>
   </div>
+</div>
+
+<!-- SECTION LE FIL : le même bloc #fil que sur l'accueil (filPlacer l'y déplace), en entier et avec ses filtres -->
+<div class="section" id="sectionForum">
+  <div class="feed" id="filPage"></div>
 </div>
 
 <div class="section" id="sectionRayon">
@@ -4527,39 +4610,6 @@ try{
 </div>
 
 <!-- SECTION FORUM -->
-<div class="section" id="sectionForum">
-  <div class="forum-compose">
-    <textarea id="forumInput" placeholder="Écris un message... Utilise @ pour mentionner un membre" rows="3"></textarea>
-    <div id="mentionList" class="mention-list" style="display:none;"></div>
-    <div id="imageUrlWrap" style="display:none;margin-top:8px;">
-      <div style="display:flex;gap:8px;">
-        <input type="text" id="imageUrlInput" placeholder="Colle un lien d'image (https://...)" style="flex:1;font-size:14px;">
-        <button id="imageUrlConfirmBtn" type="button">Ajouter</button>
-        <button id="imageUrlCancelBtn" type="button">✕</button>
-      </div>
-    </div>
-    <div id="imagePreviewWrap" style="margin-top:8px;display:none;">
-      <div style="display:flex;align-items:center;gap:8px;">
-        <img id="imagePreview" style="max-width:180px;max-height:120px;border-radius:4px;border:1px solid var(--card-border);">
-        <button id="removeImageBtn" type="button" style="font-size:13px;padding:4px 8px;">✕ Retirer</button>
-      </div>
-    </div>
-    <div id="giphyWrap" style="display:none;margin-top:8px;">
-      <div style="display:flex;gap:8px;">
-        <input type="text" id="giphyInput" placeholder="Cherche un GIF..." style="flex:1;font-size:14px;">
-        <button id="giphySearchBtn" type="button">Chercher</button>
-        <button id="giphyCancelBtn" type="button">✕</button>
-      </div>
-      <div id="giphyResults" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;max-height:200px;overflow-y:auto;"></div>
-    </div>
-    <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
-      <button id="forumPostBtn" class="primary">Publier</button>
-      <button id="addImageBtn" type="button">🖼️ Image</button>
-      <button id="addGifBtn" type="button">GIF</button>
-    </div>
-  </div>
-  <div id="forumPosts" class="forum-posts"></div>
-</div>
 <!-- MODAL FICHE DÉTAILLÉE D'UN FILM (infos TMDB + membres qui le possèdent) -->
 <!-- TA VIDÉOTHÈQUE DE L'ANNÉE : bilan plein écran, façon story -->
 <div class="overlay wrapped-overlay" id="overlayWrapped">
@@ -5237,7 +5287,7 @@ try{
       <div class="field">
         <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
           <input type="checkbox" id="notifyMentions" style="width:16px;height:16px;">
-          <span style="text-transform:none;font-size:15px;color:var(--text);letter-spacing:normal;">Mentions dans Le Mur (@toi)</span>
+          <span style="text-transform:none;font-size:15px;color:var(--text);letter-spacing:normal;">Mentions dans Le Fil (@toi)</span>
         </label>
       </div>
       <div class="field">
@@ -7198,6 +7248,8 @@ document.getElementById('overlayInstall').addEventListener('click', e=>{ if(e.ta
 
 // Gestion du bouton retour mobile
 function showSection(section, pushHistory=true){
+  // « Derniers Ajouts » est devenu le filtre Ajouts du Fil, film par film (anciens liens et historique)
+  if(section==='sectionActivity'){ section = 'sectionForum'; accueilEtat.filtre = 'ajouts'; accueilEtat.filmParFilm = true; }
   document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
   document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
   // Onglet actif dans le menu du haut et dans la barre du bas (mobile) ; sur mobile, l'onglet est ramené dans la zone visible
@@ -7208,11 +7260,13 @@ function showSection(section, pushHistory=true){
       t.parentElement.scrollTo({left:t.offsetLeft - (t.parentElement.clientWidth - t.offsetWidth)/2, behavior:'smooth'});
   });
   document.getElementById(section).classList.add('active');
-  // Accueil et Activité : rechargés au plus toutes les 2 minutes en changeant d'onglet (le bouton ↻ recharge toujours)
-  if(section==='sectionAccueil' && Date.now()-accueilChargeA > 120000) loadAccueil();
+  // Accueil et Le Fil : rechargés au plus toutes les 2 minutes en changeant d'onglet (le bouton ↻ recharge toujours)
+  if(section==='sectionAccueil' || section==='sectionForum'){
+    filPlacer(section==='sectionForum');
+    if(Date.now()-accueilChargeA > 120000) loadAccueil();
+  }
   if(section==='sectionMembers') loadMembers();
-  if(section==='sectionForum') loadForum();
-  if(section==='sectionActivity' && Date.now()-activiteChargeeA > 120000) loadActivity();
+
   if(section==='sectionMessages') loadMessages();
   if(section==='sectionDeals') loadDeals();
   if(section==='sectionAlbum') loadAlbum();
@@ -7247,6 +7301,7 @@ function repriseNoter(){
   }
   if(section==='sectionAide') p.aide = aideEtat.ouvert;
   if(section==='sectionAlbum') p.album = albumViewUser;
+  if(section==='sectionForum') p.fil = [accueilEtat.filtre, accueilEtat.filmParFilm];
   if(section==='sectionMessages' && activeConvUserId) p.conv = {id: activeConvUserId, nom: activeConvUsername};
   try{ sessionStorage.setItem('pageOuverte', JSON.stringify(p)); }catch(e){}
 }
@@ -7264,6 +7319,7 @@ function reprisePreparer(){
   document.querySelectorAll('.section').forEach(s => s.classList.toggle('active', s===el));
   document.querySelectorAll('.nav-tab').forEach(t => t.classList.toggle('active', t.dataset.section===p.section));
   if(p.extras) document.getElementById('extrasHome').style.display = 'none';
+  if(p.section==='sectionForum'){ if(Array.isArray(p.fil)) [accueilEtat.filtre, accueilEtat.filmParFilm] = p.fil; filPlacer(true); }
   history.replaceState({section: p.section}, '', '#' + p.section);
   reprisePage = p;
 }
@@ -12516,90 +12572,27 @@ document.getElementById('flashbackVoirBtn').addEventListener('click',()=>{
 });
 
 // ── ACTIVITÉ RÉCENTE ──
-async function loadActivity(){
-  activiteChargeeA = Date.now();
-  const feed = document.getElementById('activityFeed');
-  feed.innerHTML = squelette('bloc', 3);
-  try{
-    const {data} = await sb.from('public_activity').select('*').limit(200);
-    if(!data || data.length === 0){
-      feed.innerHTML = '<div class="activity-empty">Pas encore d\'activité dans la communauté.<br>Sois le premier à ajouter des films !</div>';
-      return;
-    }
-
-    // Grouper par jour
-    const byDay = new Map();
-    data.forEach(item=>{
-      const day = new Date(item.created_at).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
-      if(!byDay.has(day)) byDay.set(day,[]);
-      byDay.get(day).push(item);
-    });
-
-    feed.innerHTML = Array.from(byDay.entries()).map(([day, items])=>{
-      const cards = items.map(item=>{
-        const avatarPos = item.avatar_position || '50% 25%';
-        const avatarHtml = item.avatar_url
-          ? `<img src="${safeUrl(item.avatar_url)}" style="object-position:${escHtml(avatarPos)};">`
-          : `<span>${escHtml((item.username||'?').slice(0,1).toUpperCase())}</span>`;
-        const forTrade = item.for_trade;
-        const forSale = item.for_sale;
-        return `<div class="activity-card" style="cursor:pointer;"
-          data-film="${escHtml(String(item.id))}"
-          data-uid="${escHtml(item.user_id)}"
-          data-uname="${escHtml(item.username||'Membre')}">
-          <div class="activity-poster">
-            ${fmtBannerHtml(item.format)}
-            ${item.poster_url
-              ? `<img src="${safeUrl(item.poster_url)}" alt="${escHtml(item.title)}">`
-              : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;color:var(--muted);font-size:14px;padding:8px;text-align:center;">${escHtml(item.title)}</div>`}
-          </div>
-          <div class="activity-info">
-            <div class="activity-title" title="${escHtml(item.title)}">${escHtml(item.title)}</div>
-            ${forSale||forTrade ? `<div class="activity-badges">${forSale?'<span class="sale-badge">VENTE</span>':''}${forTrade?'<span class="trade-badge">ÉCHANGE</span>':''}</div>` : ''}
-            <div class="activity-member">
-              <div class="activity-avatar">${avatarHtml}</div>
-              <span class="activity-username" data-uid="${escHtml(item.user_id)}" data-uname="${escHtml(item.username||'Membre')}" style="cursor:pointer;text-decoration:underline;">${escHtml(item.username||'Membre')}</span>
-            </div>
-          </div>
-        </div>`;
-      }).join('');
-      return `<div>
-        <div class="activity-day">${day}</div>
-        <div class="activity-grid">${cards}</div>
-      </div>`;
-    }).join('');
-
-    // Clic sur une carte → ouvre la vraie fiche du film (relue en base : synopsis, fiche détaillée, discussion)
-    feed.querySelectorAll('.activity-card').forEach(card=>{
-      card.addEventListener('click', async e=>{
-        if(e.target.closest('.activity-username')) return; // le pseudo gère son propre clic
-        if(!await ouvrirFilmDuFil(card.dataset.film, card.dataset.uname)) toast('Ce film n\'est plus dans la collection.', 'info');
-      });
-    });
-
-    // Clic sur le pseudo → ouvre le profil du membre
-    feed.querySelectorAll('.activity-username[data-uid]').forEach(el=>{
-      el.addEventListener('click', e=>{
-        e.stopPropagation();
-        openMemberCollection(el.dataset.uid, el.dataset.uname);
-      });
-    });
-
-  }catch(e){
-    feed.innerHTML = '<div class="activity-empty">Impossible de charger l\'activité.</div>';
-  }
+// Filtre « Ajouts » du Fil, vue « Film par film » : tous les films des 30 derniers jours, jour par jour
+// (accueilEtat.ajouts, déjà lus par loadAccueil : aucune requête en plus)
+function filGrilleHtml(){
+  const parJour = new Map();
+  accueilEtat.ajouts.filter(f=>!estBloque(f.user_id)).forEach(f=>{
+    const jour = new Date(f.created_at).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+    if(!parJour.has(jour)) parJour.set(jour,[]);
+    parJour.get(jour).push(f);
+  });
+  return [...parJour].map(([jour, films])=>'<div class="fil-jour"><div class="activity-day">'+jour+'</div><div class="activity-grid">'
+    + films.map(f=>'<div class="activity-card" style="cursor:pointer;" data-film="'+escHtml(String(f.id))+'"><div class="activity-poster">'+fmtBannerHtml(f.format)
+      + (f.poster_url ? '<img src="'+escHtml(f.poster_url)+'" alt="'+escHtml(f.title)+'" loading="lazy">' : '<div class="activity-sans-affiche">'+escHtml(f.title)+'</div>')+'</div>'
+      + '<div class="activity-info"><div class="activity-title" title="'+escHtml(f.title)+'">'+escHtml(f.title)+'</div>'
+      + (f.for_sale||f.for_trade ? '<div class="activity-badges">'+(f.for_sale?'<span class="sale-badge">VENTE</span>':'')+(f.for_trade?'<span class="trade-badge">ÉCHANGE</span>':'')+'</div>' : '')
+      + '<div class="activity-member">'+avatarMembre(f.avatar_url,f.avatar_position,f.username,20)+'<span class="activity-username">'+lienMembre(f.user_id,f.username)+'</span></div></div></div>').join('')
+    + '</div></div>').join('');
 }
 
-// ── FORUM ──
-let allProfiles = [];
+// ── PUBLIER DANS LE FIL ──
+let allProfiles = []; // pour les @mentions (rempli par loadAccueil)
 
-async function loadForum(){
-  const {data:profiles} = await sb.from('profiles').select('id,username');
-  allProfiles = profiles || [];
-  const {data:posts} = await sb.from('posts').select('*,profiles(username,avatar_url,avatar_position)').order('created_at', {ascending:false}).limit(50);
-  await renderPosts(posts || []);
-  loadNotifications();
-}
 
 // ── PASTILLE DE L'ICÔNE ET NOTIFICATIONS PUSH ──
 // Pastille : nombre de messages + notifications non lus, sur l'icône de l'appli installée
@@ -12761,7 +12754,7 @@ async function loadNotifications(){
     return true;
   });
 
-  // Petit badge rose à côté de "Le Mur" : seulement les mentions non lues (comme avant)
+  // Petit badge rose à côté de « Le Fil » : seulement les mentions non lues (comme avant)
   const mentionUnread = notifs.filter(n=>!n.seen && (n.type||'mention')==='mention').length;
   const badge = document.getElementById('notifBadge');
   if(mentionUnread > 0){ badge.style.display = 'inline'; badge.textContent = mentionUnread; }
@@ -12818,7 +12811,7 @@ function renderNotifDropdown(notifs){
       const quoi = n.film ? (n.film.for_sale ? 'met en vente' : (n.film.for_trade ? 'propose à l\'échange' : 'proposait')) : 'propose';
       text = '🎯 <b>'+lienMembre(n.from_user_id, from)+'</b> '+quoi+' « '+escHtml(n.film ? n.film.title : 'un film')+' », qui est dans ta wantlist';
     } else {
-      text = '<b>'+lienMembre(n.from_user_id, from)+'</b> t\'a mentionné dans Le Mur';
+      text = '<b>'+lienMembre(n.from_user_id, from)+'</b> t\'a mentionné dans Le Fil';
     }
     return '<div class="notif-item '+(n.seen?'':'unseen')+'" data-id="'+n.id+'" data-type="'+escHtml(n.type||'mention')+'">'
       +text
@@ -12867,7 +12860,7 @@ async function ouvrirNotif(n){
     if(m.cible_type==='note' && cible && AVIS_GROUPES.test(m.titre||'') && await ouvrirAvisGroupes(cible, m.films)) return;
     await ouvrirCibleNotif(m.cible_type, cible, type==='commentaire');
   } else {
-    notifVersMur(n.post_id, false);
+    await notifVersPost(n.post_id, false);
   }
 }
 // Anciennes notifications de réaction, sans identifiant : on retrouve la réaction elle-même, enregistrée
@@ -12910,32 +12903,23 @@ async function ouvrirAvisGroupes(cible, ids){
 }
 async function ouvrirCibleNotif(type, cible, commentaires){
   if(!cible){ showSection('sectionAccueil'); toast('Cette publication n\'est plus disponible.', 'info'); return; }
-  if(type==='post'){ notifVersMur(cible, commentaires); return; }
+  if(type==='post'){ await notifVersPost(cible, commentaires); return; }
   if(type==='seance'){ await ouvrirSeance(cible); return; }
   if(type==='note'){ // un avis : la fiche du film, avec la critique et sa discussion
     if(!await ouvrirFilmDuFil(cible, currentProfile?.username)) toast('Ce film n\'est plus dans la collection.', 'info');
     return;
   }
-  // Les autres ont leur carte dans le fil d'accueil (relu : le commentaire vient peut-être d'arriver)
-  const cle = type+'|'+cible;
-  if(commentaires) accueilEtat.ouverts.add(cle);
-  accueilChargeA = Date.now(); // showSection ne le recharge pas une seconde fois
-  showSection('sectionAccueil');
-  await loadAccueil();
-  const carte = [...document.querySelectorAll('#accueilFeed .feed-card, #accueilFlashback .feed-card')].find(el=>el.dataset.cle===cle);
-  if(carte){ notifMontrer(carte); return; }
+  // Les autres ont leur carte dans Le Fil (relu : le commentaire vient peut-être d'arriver)
+  if(await filMontrerCarte(type, cible, commentaires)) return;
   // Carte sortie du fil (plus de 30 jours) : le contenu lui-même
   if(type==='deal'){ dealFocus = d => String(d.id)===cible; showSection('sectionDeals'); }
   else if(type==='sondage'){ showSection('sectionExtras'); showExtrasSection('extrasSondage'); window.scrollTo(0,0); }
   else if(type==='ajouts' && await ouvrirAjoutsDuJour(cible)) return;
   else toast('Cette publication n\'est plus dans le fil.', 'info');
 }
-function notifVersMur(postId, commentaires){
-  if(postId){
-    murEtat.focus = String(postId);
-    if(commentaires) murEtat.ouverts.add(murEtat.focus);
-  }
-  showSection('sectionForum');
+async function notifVersPost(postId, commentaires){
+  if(!postId){ showSection('sectionForum'); return; }
+  if(!await filMontrerCarte('post', String(postId), commentaires)) toast('Cette publication n\'est plus affichée dans Le Fil.', 'info');
 }
 // Amène un élément au milieu de l'écran et l'entoure un instant. Les blocs du dessus peuvent finir de
 // charger après coup et le décaler : on le recentre une fois, sauf si le membre a déjà bougé la page.
@@ -12981,244 +12965,36 @@ document.getElementById('notifMarkAllBtn').addEventListener('click', async e=>{
   loadNotifications();
 });
 
-async function renderPosts(posts){
-  const container = document.getElementById('forumPosts');
-  posts = (posts || []).filter(p => !estBloque(p.user_id)); // membres que j'ai bloqués
-  if(posts.length === 0){
-    container.innerHTML = '<div style="text-align:center;padding:40px;color:var(--muted);font-family:Inter,monospace;font-size:14px;">Pas encore de message. Sois le premier !</div>';
-    return;
-  }
-
-  // Récupère tous les likes des posts affichés, pour compter et savoir si j'ai déjà liké
-  const postIds = posts.map(p => p.id);
-  const {data:likes} = await sb.from('post_likes').select('post_id,user_id').in('post_id', postIds);
-  const likeCounts = {};
-  const likedByMe = {};
-  (likes || []).forEach(l => {
-    likeCounts[l.post_id] = (likeCounts[l.post_id] || 0) + 1;
-    if(l.user_id === currentUser.id) likedByMe[l.post_id] = true;
-  });
-  await murChargerCommentaires(posts);
-
-  container.innerHTML = posts.map(p => {
-    const date = new Date(p.created_at).toLocaleDateString('fr-FR', {day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
-    const isOwn = p.user_id === currentUser.id || currentProfile?.is_admin;
-    const contentHtml = escHtml(p.content).replace(/@(\w+)/g, '<span class="mention user-link" data-link-uid="" data-link-uname="$1">@$1</span>');
-    const username = p.profiles ? p.profiles.username : 'Membre';
-    const avatarUrl = p.profiles ? p.profiles.avatar_url : null;
-    const avatarPos = p.profiles ? (p.profiles.avatar_position || '50% 25%') : '50% 25%';
-    const avatarHtml = avatarUrl
-      ? `<img src="${safeUrl(avatarUrl)}" style="width:100%;height:100%;object-fit:cover;object-position:${escHtml(avatarPos)};">`
-      : `<span>${username.slice(0,1).toUpperCase()}</span>`;
-    const count = likeCounts[p.id] || 0;
-    const iLiked = !!likedByMe[p.id];
-    return `<div class="post-card" data-pid="${p.id}">
-      <div class="post-avatar">${avatarHtml}</div>
-      <div class="post-corps">
-        <div class="post-header">
-          <span class="post-author">${lienMembre(p.user_id, username)}</span>
-          <div style="display:flex;align-items:center;gap:8px;">
-            <span class="post-date">${date}</span>
-            ${p.user_id !== currentUser.id ? `<button class="post-signaler" data-signaler-post="${escHtml(String(p.id))}" title="Signaler cette publication">🚩</button>` : ''}
-            ${isOwn ? `<button class="post-delete" data-pid="${p.id}">✕</button>` : ''}
-          </div>
-        </div>
-        <div class="post-content">${contentHtml}</div>
-        ${p.image_url ? `<img src="${safeUrl(p.image_url)}" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" style="max-width:100%;max-height:300px;border-radius:6px;margin-top:8px;display:block;"><span style="display:none;font-family:Inter,monospace;font-size:12px;color:var(--muted);font-style:italic;">Image non disponible</span>` : ''}
-        <div class="post-actions">
-          <button class="post-like-btn ${iLiked ? 'liked' : ''}" data-pid="${p.id}">${iLiked ? '❤️' : '🤍'} <span>${count > 0 ? count : ''}</span></button>
-          ${murEtat.ok ? murBoutonCommenterHtml(p.id) : ''}
-        </div>
-        <div class="mur-coms" data-mur-zone="${escHtml(String(p.id))}">${murZoneHtml(p.id)}</div>
-      </div>
-    </div>`;
-  }).join('');
-
-  container.querySelectorAll('.post-delete').forEach(btn => {
-    btn.addEventListener('click', () => deletePost(btn.dataset.pid));
-  });
-  container.querySelectorAll('[data-signaler-post]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const p = posts.find(x => String(x.id) === btn.dataset.signalerPost);
-      if(p) signaler('post', p.id, p.user_id, 'La publication de ' + (p.profiles?.username || 'ce membre') + ' sur Le Mur', p.content);
-    });
-  });
-  container.querySelectorAll('.post-like-btn').forEach(btn => {
-    btn.addEventListener('click', () => toggleLike(btn.dataset.pid));
-  });
-  // Ouvert depuis une notification de commentaire : amener la publication à l'écran
-  if(murEtat.focus){
-    const zone = murZone(murEtat.focus);
-    murEtat.focus = null;
-    if(zone) setTimeout(() => notifMontrer(zone.closest('.post-card')), 50);
-    else toast('Cette publication n\'est plus affichée sur Le Mur.', 'info');
-  }
-}
-
-// ── COMMENTAIRES SOUS LES PUBLICATIONS DU MUR ──
-// Même table que le fil d'accueil (commentaires, cible_type 'post', cible_id = id du post) :
-// un commentaire écrit ici apparaît aussi sous la carte du post dans l'accueil, et inversement.
-// La zone d'un post est redessinée seule (murMajZone), le reste du Mur ne bouge pas.
-const murEtat = {ok:true, coms:[], profils:new Map(), ouverts:new Set(), brouillons:new Map(), posts:[], envoi:false, focus:null};
-async function murChargerCommentaires(posts){
-  murEtat.posts = posts;
-  const ids = posts.map(p => String(p.id));
-  const {data, error} = await sb.from('commentaires').select('id,cible_id,user_id,content,created_at')
-    .eq('cible_type', 'post').in('cible_id', ids).order('created_at', {ascending:true});
-  murEtat.ok = !error; // table absente : rien n'est proposé
-  murEtat.coms = data || [];
-  await murChargerProfils(murEtat.coms.map(c => c.user_id));
-}
-async function murChargerProfils(uids){
-  const manquants = [...new Set(uids)].filter(u => !murEtat.profils.has(u));
-  if(!manquants.length) return;
-  const {data} = await sb.from('profiles').select('id,username,avatar_url,avatar_position').in('id', manquants);
-  (data || []).forEach(p => murEtat.profils.set(p.id, p));
-}
-function murComsDe(pid){ return murEtat.coms.filter(c => c.cible_id === String(pid) && !estBloque(c.user_id)); }
-function murBoutonCommenterHtml(pid){
-  const n = murComsDe(pid).length;
-  return '<button class="post-like-btn mur-com-btn" data-mur-commenter="' + escHtml(String(pid)) + '">💬 ' + (n ? n : 'Commenter') + '</button>';
-}
-function murZone(pid){ return [...document.querySelectorAll('#forumPosts [data-mur-zone]')].find(z => z.dataset.murZone === String(pid)); }
-// 2 derniers commentaires en aperçu ; publication dépliée = tous + champ de saisie
-function murZoneHtml(pid){
-  if(!murEtat.ok) return '';
-  const cle = String(pid), ouvert = murEtat.ouverts.has(cle), tous = murComsDe(pid);
-  if(!tous.length && !ouvert) return '';
-  const attr = escHtml(cle);
-  let h = '<div class="feed-coms">';
-  if(!ouvert && tous.length > 2) h += '<div class="feed-sub feed-coms-plus" data-mur-commenter="' + attr + '">Voir les ' + tous.length + ' commentaires</div>';
-  h += (ouvert ? tous : tous.slice(-2)).map(c => {
-    const p = murEtat.profils.get(c.user_id) || {};
-    const peutSuppr = c.user_id === currentUser.id || currentProfile?.is_admin;
-    return '<div class="feed-com">'
-      + '<span class="user-link" data-link-uid="' + escHtml(c.user_id) + '" data-link-uname="' + escHtml(p.username || 'Membre') + '">' + avatarMembre(p.avatar_url, p.avatar_position, p.username, 26) + '</span>'
-      + '<div class="feed-com-bulle"><b>' + lienMembre(c.user_id, p.username || 'Membre') + '</b> <span class="feed-when">' + ilYa(c.created_at) + '</span>'
-      + '<span class="feed-com-actions">'
-      + (peutSuppr ? '<button class="feed-com-suppr" data-mur-suppr="' + escHtml(String(c.id)) + '" title="Supprimer ce commentaire">✕</button>' : '')
-      + (c.user_id !== currentUser.id ? '<button class="feed-com-suppr" data-mur-signaler="' + escHtml(String(c.id)) + '" title="Signaler ce commentaire">🚩</button>' : '')
-      + '</span>'
-      + '<div class="feed-com-texte">' + texteCommentaireHtml(c.content) + '</div></div></div>';
-  }).join('');
-  if(ouvert) h += '<div class="feed-com-saisie"><textarea data-mur-texte="' + attr + '" maxlength="480" rows="1" placeholder="Écrire un commentaire…">' + escHtml(murEtat.brouillons.get(cle) || '') + '</textarea>'
-    + '<button class="primary" data-mur-envoyer="' + attr + '">Envoyer</button></div>';
-  return h + '</div>';
-}
-function murMajZone(pid, focus){
-  const zone = murZone(pid);
-  if(!zone) return;
-  zone.innerHTML = murZoneHtml(pid);
-  const btn = zone.closest('.post-card')?.querySelector('[data-mur-commenter].mur-com-btn');
-  if(btn) btn.outerHTML = murBoutonCommenterHtml(pid);
-  if(focus){
-    const t = zone.querySelector('[data-mur-texte]');
-    // pas de clavier qui saute tout seul sur téléphone
-    if(t && !matchMedia('(pointer:coarse)').matches) t.focus();
-    else if(t) t.scrollIntoView({block:'nearest'});
-  }
-}
-async function murEnvoyerCommentaire(pid){
-  const cle = String(pid), post = murEtat.posts.find(p => String(p.id) === cle);
-  const content = validateText(murEtat.brouillons.get(cle) || '', 500);
-  if(!post || !content || murEtat.envoi) return;
-  murEtat.envoi = true;
-  const dejaLa = murComsDe(pid).map(c => c.user_id); // participants avant ce commentaire
-  const {data, error} = await sb.from('commentaires')
-    .insert({user_id:currentUser.id, cible_type:'post', cible_id:cle, content})
-    .select('id,cible_id,user_id,content,created_at').single();
-  murEtat.envoi = false;
-  if(error){ console.warn('Commentaire non envoyé :', error.message); toast("Le commentaire n'a pas pu être envoyé. Réessaie dans un instant."); return; }
-  murEtat.coms.push(data);
-  murEtat.profils.set(currentUser.id, {id:currentUser.id, username:currentProfile?.username, avatar_url:currentProfile?.avatar_url, avatar_position:currentProfile?.avatar_position});
-  murEtat.brouillons.delete(cle);
-  murMajZone(pid, true);
-  // Prévenir l'auteur de la publication et les membres qui ont déjà commenté (sauf moi), comme dans l'accueil
-  const dest = new Set(dejaLa); dest.add(post.user_id); dest.delete(currentUser.id);
-  if(dest.size){
-    const texte = post.content || '';
-    const titre = texte.length > 40 ? texte.slice(0, 40) + '…' : texte;
-    const {error:nErr} = await sb.from('notifications').insert([...dest].map(uid => ({
-      user_id:uid, from_user_id:currentUser.id, type:'commentaire',
-      meta:{cible_type:'post', cible_id:cle, titre, auteur:uid === post.user_id}
-    })));
-    if(nErr) console.warn('Notification de commentaire non envoyée :', nErr.message);
-  }
-}
-async function murSupprimerCommentaire(id){
-  const com = murEtat.coms.find(c => String(c.id) === String(id));
-  if(!com) return;
-  if(!await confirmer(com.user_id !== currentUser.id ? 'Supprimer ce commentaire (action admin) ?' : 'Supprimer ce commentaire ?', {ok: 'Supprimer', danger: true})) return;
-  const {error} = await sb.from('commentaires').delete().eq('id', com.id);
-  if(error){ console.warn('Commentaire non supprimé :', error.message); return; }
-  murEtat.coms = murEtat.coms.filter(c => c !== com);
-  murMajZone(com.cible_id);
-}
-document.getElementById('forumPosts').addEventListener('click', e => {
-  const ouvrir = e.target.closest('[data-mur-commenter]');
-  if(ouvrir){
-    const cle = ouvrir.dataset.murCommenter;
-    if(murEtat.ouverts.has(cle) && ouvrir.classList.contains('mur-com-btn')) murEtat.ouverts.delete(cle);
-    else murEtat.ouverts.add(cle);
-    murMajZone(cle, murEtat.ouverts.has(cle));
-    return;
-  }
-  const envoyer = e.target.closest('[data-mur-envoyer]');
-  if(envoyer){ murEnvoyerCommentaire(envoyer.dataset.murEnvoyer); return; }
-  const suppr = e.target.closest('[data-mur-suppr]');
-  if(suppr){ murSupprimerCommentaire(suppr.dataset.murSuppr); return; }
-  const signal = e.target.closest('[data-mur-signaler]');
-  if(signal){
-    const c = murEtat.coms.find(x => String(x.id) === signal.dataset.murSignaler);
-    if(c) signaler('commentaire', c.id, c.user_id, 'Le commentaire de ' + (murEtat.profils.get(c.user_id)?.username || 'ce membre') + ' sur Le Mur', c.content);
-  }
-});
-// Le texte en cours est gardé de côté (le Mur est redessiné après un like ou une publication)
-document.getElementById('forumPosts').addEventListener('input', e => {
-  const t = e.target.closest('[data-mur-texte]');
-  if(!t) return;
-  murEtat.brouillons.set(t.dataset.murTexte, t.value);
-  t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 140) + 'px';
-});
-// Entrée envoie, Maj+Entrée va à la ligne
-document.getElementById('forumPosts').addEventListener('keydown', e => {
-  const t = e.target.closest('[data-mur-texte]');
-  if(!t || e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
-  e.preventDefault();
-  murEnvoyerCommentaire(t.dataset.murTexte);
-});
-
-async function toggleLike(postId){
-  const {data:existing} = await sb.from('post_likes').select('id').eq('post_id', postId).eq('user_id', currentUser.id).maybeSingle();
-  if(existing){
-    await sb.from('post_likes').delete().eq('id', existing.id);
-  } else {
-    await sb.from('post_likes').insert({post_id: postId, user_id: currentUser.id});
-  }
-  const {data:posts} = await sb.from('posts').select('*,profiles(username,avatar_url,avatar_position)').order('created_at', {ascending:false}).limit(50);
-  await renderPosts(posts || []);
-}
-
 async function publishPost(){
   const content = validateText(document.getElementById('forumInput').value.trim(), 2000);
   const imageUrl = pendingImageUrl || null;
   if(!content && !imageUrl){ toast("Écris quelque chose ou ajoute une image avant de publier."); return; }
 
+  const btn = document.getElementById('forumPostBtn');
+  if(btn.disabled) return;
+  btn.disabled = true;
   const {data:post, error} = await sb.from('posts').insert({
     user_id: currentUser.id,
     content: content || '',
     image_url: imageUrl
-  }).select('*,profiles(username)').single();
+  }).select('*,profiles(username,avatar_url,avatar_position)').single();
+  btn.disabled = false;
 
   if(error){ toast("Erreur à la publication."); return; }
 
   document.getElementById('forumInput').value = '';
+  filSaisieMaj(false);
   pendingImageUrl = null;
   document.getElementById('imageUrlWrap').style.display = 'none';
   document.getElementById('giphyWrap').style.display = 'none';
   document.getElementById('imageUrlInput').value = '';
   document.getElementById('imagePreviewWrap').style.display = 'none';
   document.getElementById('giphyResults').innerHTML = '';
+
+  // En tête du fil, sans tout relire
+  accueilEtat.items.unshift(filItemPost(post, true));
+  if(!['tout', 'post'].includes(accueilEtat.filtre)) accueilEtat.filtre = 'tout';
+  renderAccueil();
 
   // Détecter les mentions @pseudo
   const mentions = [...new Set(content.match(/@(\w+)/g) || [])];
@@ -13234,21 +13010,29 @@ async function publishPost(){
       });
     }
   }
-
-  const {data:posts} = await sb.from('posts').select('*,profiles(username,avatar_url,avatar_position)').order('created_at', {ascending:false}).limit(50);
-  await renderPosts(posts || []);
 }
+// La zone s'ouvre (boutons, plus de place) quand on y écrit, et se referme vide quand on clique ailleurs
+function filSaisieMaj(ouvert){
+  const t = document.getElementById('forumInput');
+  t.closest('.forum-compose').classList.toggle('ouvert', ouvert);
+  t.style.height = 'auto';
+  t.style.height = ouvert ? Math.min(Math.max(t.scrollHeight, 72), 260)+'px' : '';
+}
+document.getElementById('forumInput').addEventListener('focus', () => filSaisieMaj(true));
 
 async function deletePost(postId){
-  const msg = currentProfile?.is_admin ? "Supprimer ce message (action admin) ?" : "Supprimer ce message ?";
-  if(!await confirmer(msg, {ok: 'Supprimer', danger: true})) return;
-  await sb.from('posts').delete().eq('id', postId);
-  const {data:posts} = await sb.from('posts').select('*,profiles(username,avatar_url,avatar_position)').order('created_at', {ascending:false}).limit(50);
-  await renderPosts(posts || []);
+  const item = accueilEtat.items.find(i=>i.type==='post' && String(i.cible)===String(postId));
+  if(!item) return;
+  if(!await confirmer(item.uid!==currentUser.id ? 'Supprimer cette publication (action admin) ?' : 'Supprimer cette publication ?', {ok: 'Supprimer', danger: true})) return;
+  const {error} = await sb.from('posts').delete().eq('id', item.cible);
+  if(error){ toast('La publication n\'a pas pu être supprimée.', 'erreur'); return; }
+  accueilEtat.items = accueilEtat.items.filter(i=>i!==item);
+  renderAccueil();
 }
 
 // Autocomplétion des mentions @
 document.getElementById('forumInput').addEventListener('input', function(){
+  filSaisieMaj(true);
   const text = this.value;
   const cursorPos = this.selectionStart;
   const textBefore = text.slice(0, cursorPos);
@@ -13286,7 +13070,9 @@ document.getElementById('forumInput').addEventListener('input', function(){
 });
 
 document.addEventListener('click', e => {
-  if(!e.target.closest('.forum-compose')) document.getElementById('mentionList').style.display = 'none';
+  if(e.target.closest('.forum-compose')) return;
+  document.getElementById('mentionList').style.display = 'none';
+  if(!document.getElementById('forumInput').value && !pendingImageUrl) filSaisieMaj(false);
 });
 
 let pendingImageUrl = null;
@@ -14320,7 +14106,7 @@ function wrappedEcrans(S){
   // Côté communauté (moi)
   const so = S.social;
   const tuiles = [[so.coms,'commentaire','commentaires'],[so.reacs,'réaction donnée','réactions données'],[so.msgs,'message envoyé','messages envoyés'],
-                  [so.posts,'publication sur Le Mur','publications sur Le Mur'],[so.cartes,'carte dans ton album','cartes dans ton album']].filter(t=>t[0]>0);
+                  [so.posts,'publication dans Le Fil','publications dans Le Fil'],[so.cartes,'carte dans ton album','cartes dans ton album']].filter(t=>t[0]>0);
   if(tuiles.length || S.rang){
     let html = wrappedAnim('<div class="w-sur">Toi et la communauté</div>',0);
     if(S.rang) html += wrappedAnim('<div class="w-grand">n°'+S.rang+'</div>',.15)
@@ -14742,8 +14528,67 @@ const REACTIONS = [
 // Les cartes « note » ont déjà leur discussion sur la fiche du film (film_note_comments).
 const COMMENTABLES = ['ajouts','post','deal','sondage','flashback','seance'];
 // ouverts : cartes dont la zone de commentaire est dépliée ; brouillons : texte en cours de saisie par carte
-let accueilEtat = {reactions:[], profils:new Map(), items:[], commentaires:[], commentairesOk:false, ouverts:new Set(), brouillons:new Map()};
+let accueilEtat = {filtre:'tout', filmParFilm:false, surPage:false, ajouts:[], reactions:[], profils:new Map(), items:[], commentaires:[], commentairesOk:false, ouverts:new Set(), brouillons:new Map()};
 function cleItem(item){ return item.type+'|'+item.cible; }
+
+// ── LE FIL ──
+// Un seul bloc #fil (écrire, filtres, cartes), déplacé entre l'accueil (les FIL_APERCU dernières cartes) et sa page
+// #sectionForum (tout, avec les filtres). Il remplace Le Mur et Derniers Ajouts.
+const FIL_APERCU = 6;
+const FIL_FILTRES = [
+  {id:'tout',   nom:'Tout'},
+  {id:'post',   nom:'Publications', types:['post']},
+  {id:'ajouts', nom:'Ajouts',       types:['ajouts']},
+  {id:'avis',   nom:'Avis',         types:['avis','note']},
+  {id:'deal',   nom:'Bons plans',   types:['deal']},
+  {id:'club',   nom:'Ciné-Club',    types:['seance','sondage']}
+];
+function filFiltreDe(type){ return FIL_FILTRES.find(f=>f.types && f.types.includes(type)); }
+function filPlacer(surPage){
+  accueilEtat.surPage = surPage;
+  const fil = document.getElementById('fil'), ici = document.getElementById(surPage ? 'filPage' : 'filAccueil');
+  if(fil.parentElement === ici) return;
+  ici.appendChild(fil);
+  if(accueilEtat.items.length) renderAccueil();
+}
+function filJour(jour){
+  const d = new Date(jour+'T12:00'), hier = new Date(); hier.setDate(hier.getDate()-1);
+  if(jour===jourLocal(new Date())) return "Aujourd'hui";
+  if(jour===jourLocal(hier)) return 'Hier';
+  const t = d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}); return t[0].toUpperCase()+t.slice(1);
+}
+function filItemPost(p, tout){
+  return {type:'post', cible:p.id, date:p.created_at, uid:p.user_id, username:p.profiles?.username, avatar_url:p.profiles?.avatar_url, avatar_position:p.profiles?.avatar_position, data:p, tout};
+}
+// Ouvre Le Fil sur une carte précise (notification). Faux si elle n'y est plus.
+async function filMontrerCarte(type, cible, commentaires){
+  const cle = type+'|'+cible;
+  if(commentaires) accueilEtat.ouverts.add(cle);
+  accueilChargeA = Date.now(); // showSection ne le recharge pas une seconde fois
+  showSection('sectionForum');
+  await loadAccueil();
+  const item = accueilEtat.items.find(i=>cleItem(i)===cle);
+  accueilEtat.filtre = item && !item.tout ? filFiltreDe(type).id : 'tout'; // trop ancienne pour « Tout » : son filtre
+  accueilEtat.filmParFilm = false;
+  renderAccueil();
+  const carte = item && [...document.querySelectorAll('#accueilFeed .feed-card')].find(el=>el.dataset.cle===cle);
+  if(carte) notifMontrer(carte);
+  return !!carte;
+}
+document.getElementById('filFiltres').addEventListener('click', e=>{
+  const b = e.target.closest('[data-fil]');
+  if(!b) return;
+  accueilEtat.filtre = b.dataset.fil; accueilEtat.filmParFilm = false;
+  renderAccueil();
+});
+document.getElementById('filVue').addEventListener('click', e=>{
+  const b = e.target.closest('[data-vue]');
+  if(!b) return;
+  accueilEtat.filmParFilm = b.dataset.vue==='films';
+  renderAccueil();
+});
+document.getElementById('filTout').addEventListener('click', ()=>{ accueilEtat.filtre = 'tout'; showSection('sectionForum'); window.scrollTo(0,0); });
+document.getElementById('filActualiser').addEventListener('click', ()=>loadAccueil());
 function commentairesDe(item){ return accueilEtat.commentaires.filter(c=>c.cible_type===item.type && c.cible_id===String(item.cible) && !estBloque(c.user_id)); }
 // Titre court d'une carte, pour les notifications
 function titreItem(item){
@@ -14776,7 +14621,7 @@ function avatarMembre(url, pos, nom, taille=36){
 }
 function jourLocal(iso){ const d=new Date(iso); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 
-var accueilChargeA = 0, activiteChargeeA = 0; // heure du dernier chargement
+var accueilChargeA = 0; // heure du dernier chargement
 async function loadAccueil(){
   accueilChargeA = Date.now();
   const feed = document.getElementById('accueilFeed');
@@ -14799,7 +14644,7 @@ async function loadAccueil(){
   };
   const [act, posts, notes, deals, polls, profs, fils] = await Promise.all([
     sb.from('public_activity').select('*').gte('created_at', depuis).order('created_at',{ascending:false}).limit(300),
-    sb.from('posts').select('*,profiles(username,avatar_url,avatar_position)').gte('created_at', depuis).order('created_at',{ascending:false}).limit(20),
+    sb.from('posts').select('*,profiles(username,avatar_url,avatar_position)').order('created_at',{ascending:false}).limit(50), // même anciennes : filtre « Publications »
     notesReq(),
     sb.from('deals').select('*').gte('created_at', depuis).order('created_at',{ascending:false}).limit(15),
     sb.from('movie_polls').select('*,profiles(username,avatar_url,avatar_position)').gte('created_at', depuis).order('created_at',{ascending:false}).limit(10),
@@ -14810,6 +14655,8 @@ async function loadAccueil(){
   if(fils.error) console.warn('Discussions non chargées :', fils.error.message);
   const profils = new Map((profs.data||[]).map(p=>[p.id,p]));
   accueilEtat.profils = profils;
+  allProfiles = (profs.data||[]).filter(p=>p.username);
+  accueilEtat.ajouts = act.data||[];
   const items = [];
 
   // 1. Ajouts groupés par membre et par jour
@@ -14878,7 +14725,7 @@ async function loadAccueil(){
       reacType:'note', reacCible:p.cible, data:{films:liste.map(i=>i.data)}});
   });
   // 3. Posts du Mur
-  (posts.data||[]).forEach(p=>items.push({type:'post', cible:p.id, date:p.created_at, uid:p.user_id, username:p.profiles?.username, avatar_url:p.profiles?.avatar_url, avatar_position:p.profiles?.avatar_position, data:p}));
+  (posts.data||[]).forEach(p=>items.push(filItemPost(p)));
   // 4. Bons plans
   (deals.data||[]).forEach(d=>{ const p=profils.get(d.user_id)||{}; items.push({type:'deal', cible:d.id, date:d.created_at, uid:d.user_id, username:d.username||p.username, avatar_url:p.avatar_url, avatar_position:p.avatar_position, data:d}); });
   // 5 bis. Séances du Ciné-Club (silencieux tant que les tables n'existent pas)
@@ -14897,7 +14744,10 @@ async function loadAccueil(){
   (polls.data||[]).forEach(s=>items.push({type:'sondage', cible:s.id, date:s.created_at, uid:s.created_by, username:s.profiles?.username, avatar_url:s.profiles?.avatar_url, avatar_position:s.profiles?.avatar_position, data:s}));
 
   items.sort((a,b)=> (b.date||'').localeCompare(a.date||''));
-  accueilEtat.items = items.slice(0,59);
+  // « Tout » : les 59 plus récentes des 30 jours ; chaque filtre en garde 50 des siennes, même plus anciennes
+  items.filter(i=>i.date>=depuis).slice(0,59).forEach(i=>{ i.tout = true; });
+  const parFiltre = {};
+  accueilEtat.items = items.filter(i=>{ const f = filFiltreDe(i.type).id; parFiltre[f] = (parFiltre[f]||0)+1; return i.tout || parFiltre[f]<=50; });
 
   // 6. Rendez-vous du jour (#accueilFlashback, sous les nouveautés) : le Flashback un jour sur trois ;
   // sa carte reste dans items pour ses réactions et commentaires. Les autres jours : afficherVedetteJour().
@@ -14907,14 +14757,20 @@ async function loadAccueil(){
   else afficherVedetteJour();
 
   // Réactions et likes des éléments affichés
+  // Par paquets de 80 : la liste des cartes part dans l'adresse de la requête
+  const parPaquets = async (ids, lire)=>{
+    const lots = []; for(let i=0; i<ids.length; i+=80) lots.push(ids.slice(i, i+80));
+    const r = await Promise.all(lots.map(lire));
+    return {data:r.flatMap(x=>x.data||[]), error:(r.find(x=>x.error)||{}).error||null};
+  };
   const cibles = accueilEtat.items.filter(i=>i.type!=='post').map(i=>String(i.reacCible||i.cible));
   const postIds = accueilEtat.items.filter(i=>i.type==='post').map(i=>i.cible);
   const [reacs, likes, fbFilms, coms] = await Promise.all([
-    cibles.length ? sb.from('reactions').select('cible_type,cible_id,emoji,user_id').in('cible_id', cibles) : {data:[]},
+    parPaquets(cibles, l=>sb.from('reactions').select('cible_type,cible_id,emoji,user_id').in('cible_id', l)),
     postIds.length ? sb.from('post_likes').select('post_id,user_id').in('post_id', postIds) : {data:[]},
     (FLASHBACK_VISIBLE && fb.tmdb && vedetteDuJour() === 'flashback') ? sb.from('collection').select('user_id').eq('tmdb_id', fb.tmdb) : {data:[]},
-    sb.from('commentaires').select('id,cible_type,cible_id,user_id,content,created_at')
-      .in('cible_id', accueilEtat.items.filter(i=>COMMENTABLES.includes(i.type)).map(i=>String(i.cible))).order('created_at')
+    parPaquets(accueilEtat.items.filter(i=>COMMENTABLES.includes(i.type)).map(i=>String(i.cible)),
+      l=>sb.from('commentaires').select('id,cible_type,cible_id,user_id,content,created_at').in('cible_id', l).order('created_at'))
   ]);
   // Commentaires sous les cartes ; si la table n'existe pas encore, le bouton « Commenter » reste masqué
   if(coms.error) console.warn('Commentaires non chargés :', coms.error.message);
@@ -14998,7 +14854,6 @@ const REAC_ICONES = {
   feu:   '<path d="M12 21c-3.9 0-6.5-2.6-6.5-6.1 0-3.4 2.4-5.4 3.6-8.4.6 1.9 1.6 3 2.7 3.6C12 6.8 13.4 4.4 15.6 3c-.3 3 1 4.8 2.2 6.6.9 1.4 1.7 2.9 1.7 5.1 0 3.6-2.9 6.3-7.5 6.3z"/>',
   aussi: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.2"/>',
   com:   '<path d="M20 12.2c0 4-3.6 7.1-8 7.1-1.1 0-2.2-.2-3.1-.6L4.5 20l1.2-3.5A6.7 6.7 0 0 1 4 12.2C4 8.3 7.6 5 12 5s8 3.3 8 7.2z"/>',
-  mur:   '<path d="M5 12h13M13 6l6 6-6 6"/>',
   gif:   '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 10H8.5A1.5 1.5 0 0 0 7 11.5v1A1.5 1.5 0 0 0 8.5 14H10v-2H9M12.5 10v4M15 14v-4h2.5M15 12h2"/>'
 };
 function reacIcone(code){ return '<svg class="reac-ico" viewBox="0 0 24 24" aria-hidden="true">'+(REAC_ICONES[code]||'')+'</svg>'; }
@@ -15014,8 +14869,7 @@ function barreReactions(item){
     const mien = likes.some(l=>l.user_id===currentUser.id);
     const pop = accueilEtat.reacPop === 'post:'+item.cible ? ' pop' : '';
     return '<div class="reac-bar"><button class="reac reac-coeur'+(mien?' mine':'')+pop+'" data-like-post="'+escHtml(item.cible)+'" title="J\'aime">'+reacIcone('coeur')+(likes.length?'<span class="reac-nb">'+likes.length+'</span>':'')+'</button>'
-      + boutonCommenter(item)
-      + '<button class="reac reac-mur" data-aller="sectionForum" title="Voir sur Le Mur"><span class="reac-label">Le Mur</span>'+reacIcone('mur')+'</button></div>';
+      + boutonCommenter(item) + '</div>';
   }
   // Seul le cœur est proposé (Pépite et « Je l'ai aussi » retirés : personne ne s'en servait)
   const choix = REACTIONS.filter(r=> r.code==='coeur');
@@ -15062,19 +14916,35 @@ function zoneCommentaires(item){
 
 function renderAccueil(){
   const feed = document.getElementById('accueilFeed');
-  if(!accueilEtat.items.length){
-    feed.innerHTML = '<div class="activity-empty">Rien de neuf ces 30 derniers jours.<br>Ajoute un film, donne ton avis ou publie sur Le Mur pour lancer la discussion !</div>';
-    return;
-  }
+  const surPage = accueilEtat.surPage, montrables = accueilEtat.items.filter(i=>i.type!=='flashback' && !estBloque(i.uid)); // sans les membres que j'ai bloqués
+  // Filtres : seulement ceux qui ont quelque chose (Publications toujours, pour donner envie d'écrire)
+  const filtres = FIL_FILTRES.filter(f=>!f.types || f.id==='post' || f.id===accueilEtat.filtre || montrables.some(i=>f.types.includes(i.type)));
+  const filtre = (surPage && filtres.find(f=>f.id===accueilEtat.filtre)) || filtres[0];
+  document.getElementById('filFiltres').hidden = !surPage;
+  document.getElementById('filFiltres').innerHTML = filtres.map(f=>'<button type="button" class="'+(f===filtre?'active':'')+'" data-fil="'+f.id+'" aria-pressed="'+(f===filtre)+'">'+f.nom+'</button>').join('');
+  const vue = document.getElementById('filVue'), films = filtre.id==='ajouts' && accueilEtat.filmParFilm;
+  vue.hidden = filtre.id!=='ajouts';
+  vue.querySelectorAll('[data-vue]').forEach(b=>{ const oui = (b.dataset.vue==='films')===films; b.classList.toggle('active', oui); b.setAttribute('aria-pressed', oui); });
+
+  const choisis = montrables.filter(i=>filtre.types ? filtre.types.includes(i.type) : i.tout);
+  const montres = new Set(films ? [] : surPage ? choisis : choisis.slice(0, FIL_APERCU));
+  document.getElementById('filTout').hidden = surPage || choisis.length <= FIL_APERCU;
+  let jourVu = '';
   const cartes = accueilEtat.items.map((item,idx)=>{
-    if(estBloque(item.uid)) return ''; // membres que j'ai bloqués
+    if(item.type!=='flashback' && !montres.has(item)) return '';
     const d = item.data;
     let action='', corps='';
     if(item.type==='ajouts'){
       const n = d.films.length, ventes = d.films.filter(f=>f.for_sale||f.for_trade).length;
       action = n===1 ? 'a ajouté un film à sa collection' : '<span class="feed-ajouts-lien" data-ajouts="'+escHtml(item.cible)+'">a ajouté '+n+' films à sa collection</span>';
       const visibles = d.films.slice(0,8);
-      corps = '<div class="feed-posters">'+visibles.map(f=>'<div class="feed-poster" data-film="'+escHtml(f.id)+'" title="'+escHtml(f.title)+'">'
+      if(n===1){
+        const f = d.films[0];
+        corps = '<div class="fil-film" data-film="'+escHtml(f.id)+'"><div class="feed-poster">'
+          + (f.poster_url ? '<img src="'+escHtml(f.poster_url)+'" alt="" loading="lazy">' : '<span>'+escHtml(f.title)+'</span>')+'</div>'
+          + '<div style="min-width:0;"><div class="fil-film-titre">'+escHtml(f.title)+'</div>'
+          + (ventes ? '<div class="feed-sub" style="color:var(--cyan);">'+(f.for_sale ? 'À vendre' : 'À échanger')+'</div>' : '')+'</div></div>';
+      } else corps = '<div class="feed-posters">'+visibles.map(f=>'<div class="feed-poster" data-film="'+escHtml(f.id)+'" title="'+escHtml(f.title)+'">'
           + (f.poster_url ? '<img src="'+escHtml(f.poster_url)+'" loading="lazy">' : '<span>'+escHtml(f.title)+'</span>')
           + ((f.for_sale||f.for_trade)?'<em>'+(f.for_sale?'VENTE':'ÉCHANGE')+'</em>':'')+'</div>').join('')
         + (n>8?'<div class="feed-poster feed-more" data-ajouts="'+escHtml(item.cible)+'" title="Voir les '+n+' films">+'+(n-8)+'</div>':'')
@@ -15090,7 +14960,7 @@ function renderAccueil(){
         + (n>8?'<div class="feed-poster feed-more" data-ajouts="'+escHtml(item.cible)+'" title="Voir les '+n+' avis">+'+(n-8)+'</div>':'')
         + '</div>'
         + (extrait?'<div class="feed-quote" data-film="'+escHtml(String(dernier.id))+'" style="cursor:pointer;"><b style="font-style:normal;">« '+escHtml(dernier.title)+' »</b> : '+escHtml(extrait.length>180?extrait.slice(0,180)+'…':extrait)+'</div>':'')
-        + '<div class="feed-sub feed-ajouts-lien" data-ajouts="'+escHtml(item.cible)+'" style="color:var(--cyan);">💬 Lire ses '+n+' avis</div>';
+        + '<div class="feed-sub feed-ajouts-lien" data-ajouts="'+escHtml(item.cible)+'" style="color:var(--cyan);">Lire ses '+n+' avis</div>';
     } else if(item.type==='note'){
       const fil = d.fil;
       if(item.aff){
@@ -15103,32 +14973,32 @@ function renderAccueil(){
         + '<div style="min-width:0;">'
         + (d.public_note?'<div class="feed-quote">'+escHtml(d.public_note)+'</div>':'')
         + (fil?'<div class="feed-fil">'+fil.derniers.map(c=>'<div><b style="color:var(--cyan);">'+nomDe(c.user_id)+'</b> : '+escHtml(c.content)+'</div>').join('')+'</div>':'')
-        + '<div class="feed-sub" style="color:var(--cyan);">💬 '+(fil ? fil.total+(fil.total>1?' notes':' note')+' · Rejoindre la discussion' : 'Lire et commenter')+'</div>'
+        + '<div class="feed-sub" style="color:var(--cyan);">'+(fil ? fil.total+(fil.total>1?' notes':' note')+' · Rejoindre la discussion' : 'Lire et commenter')+'</div>'
         + '</div></div>';
     } else if(item.type==='post'){
-      action = 'a publié sur Le Mur';
+      action = 'a publié';
       const txt = escHtml(d.content||'').replace(/@(\w+)/g,'<span class="mention user-link" data-link-uid="" data-link-uname="$1">@$1</span>');
-      corps = '<div class="feed-quote" style="font-style:normal;">'+txt+'</div>'
-        + (d.image_url?'<img src="'+escHtml(d.image_url)+'" class="feed-image" loading="lazy">':'');
+      corps = '<div class="feed-quote fil-texte">'+txt+'</div>'
+        + (d.image_url?'<img src="'+escHtml(d.image_url)+'" class="feed-image" loading="lazy" alt="" onerror="this.style.display=\'none\'">':'');
     } else if(item.type==='deal'){
-      action = 'a signalé un bon plan 🔥';
+      action = 'a signalé un bon plan';
       corps = '<div class="feed-note" data-aller="sectionDeals">'
         + (d.poster_url?'<img src="'+escHtml(d.poster_url)+'" loading="lazy">':'')
-        + '<div><div style="font-weight:600;">'+escHtml(d.title)+'</div>'
-        + '<div class="feed-sub"><b style="color:var(--pink);font-size:16px;">'+escHtml(String(d.price_deal))+' €</b>'
+        + '<div style="min-width:0;"><div class="fil-film-titre">'+escHtml(d.title)+'</div>'
+        + '<div class="feed-sub"><span class="fil-prix">'+escHtml(String(d.price_deal))+' €</span>'
         + (d.price_normal?' <s>'+escHtml(String(d.price_normal))+' €</s>':'')+(d.merchant?' · '+escHtml(d.merchant):'')+'</div></div></div>';
     } else if(item.type==='seance'){
       const etat = ccEtatSeance(d), films = d.films||[];
       action = 'organise une séance au Ciné-Club';
       corps = '<div class="feed-note" data-seance-ouvrir="'+escHtml(d.id)+'"><div style="min-width:0;">'
-        + '<div style="font-weight:600;">🍿 '+escHtml(d.titre)+'</div>'
-        + '<div class="feed-sub">📅 '+escHtml(ccDateLongue(d.date_seance))+' · '+(CC_MODES[d.mode]||'')+'</div>'
+        + '<div class="fil-film-titre">'+escHtml(d.titre)+'</div>'
+        + '<div class="feed-sub">'+escHtml(ccDateLongue(d.date_seance))+' · '+(CC_MODES[d.mode]||'')+'</div>'
         + (films.length ? '<div class="cc-mini-affiches" style="margin-top:8px;">'+films.slice(0,7).map(f=>ccImg(f.poster_url)).join('')+'</div>' : '')
-        + '<div class="feed-sub" style="color:var(--cyan);margin-top:6px;">'+(etat==='vote' ? '🗳️ Voter pour le film →' : etat==='programmee' ? '🎟️ Je viens →' : 'Voir la séance →')+'</div>'
+        + '<div class="feed-sub" style="color:var(--cyan);margin-top:6px;">'+(etat==='vote' ? 'Voter pour le film →' : etat==='programmee' ? 'Je viens →' : 'Voir la séance →')+'</div>'
         + '</div></div>';
     } else if(item.type==='sondage'){
       action = 'a lancé un sondage';
-      corps = '<div class="feed-note" data-sondage="1"><div><div style="font-weight:600;">📊 '+escHtml(d.question||'Sondage')+'</div><div class="feed-sub" style="color:var(--cyan);">Voter</div></div></div>';
+      corps = '<div class="feed-note" data-sondage="1"><div><div class="fil-film-titre">'+escHtml(d.question||'Sondage')+'</div><div class="feed-sub" style="color:var(--cyan);">Voter</div></div></div>';
     } else if(item.type==='flashback'){
       // Carte sans auteur : vignette de l'article, titre, et membres qui possèdent le film
       const moi = d.proprios.includes(currentUser.id);
@@ -15145,27 +15015,28 @@ function renderAccueil(){
         + '<div class="feed-sub" style="color:var(--cyan);">'+(d.ina?'▶ Regarder l\'archive INA':'🔍 Ouvrir pour lire')+'</div></div></div>'
         + (rayons?'<div class="feed-sub" style="margin-top:8px;">🎬 '+rayons+'</div>':'');
     }
-    // Bandeau illustré en haut de la carte : l'affiche du film, recadrée (aucune requête en plus)
-    const imgBandeau = (item.type==='ajouts' || item.type==='avis') ? (d.films.find(f=>f.poster_url)||{}).poster_url
-      : (item.type==='note' || item.type==='deal') ? d.poster_url
-      : item.type==='seance' ? ((d.films||[])[0]||{}).backdrop_url || ((d.films||[])[0]||{}).poster_url : null;
-    const urlBandeau = imgBandeau && safeUrl(imgBandeau)!=='#' ? safeUrl(imgBandeau).replace(/["'()\\\s<>]/g, c=>encodeURIComponent(c)) : '';
-    const bandeau = urlBandeau ? '<div class="feed-bandeau" style="background-image:url(&quot;'+escHtml(urlBandeau)+'&quot;)"></div>' : '';
     const qui = item.aff || item; // personne affichée en tête de carte
-    const etiquette = {ajouts:'🎞️ Ajout', avis:'💬 Avis', note:(d.fil?'💬 Discussion':'💬 Avis'), post:'📝 Le Mur', deal:'🔥 Bon plan', sondage:'📊 Sondage', seance:'🍿 Ciné-Club', flashback:'⏪ Flashback'}[item.type]||'';
     const tete = item.type==='flashback'
       ? '<div class="feed-head"><div class="feed-avatar" style="width:36px;height:36px;"><span>⏪</span></div>'
         + '<div style="min-width:0;"><div class="feed-action"><b>Le Flashback du jour</b></div><div class="feed-when">'+escHtml(getFlashbackDateStr())+'</div></div></div>'
       : '<div class="feed-head"><span class="user-link" data-link-uid="'+escHtml(qui.uid||'')+'" data-link-uname="'+escHtml(qui.username||'Membre')+'">'+avatarMembre(qui.avatar_url,qui.avatar_position,qui.username)+'</span>'
-        + '<div style="min-width:0;"><div class="feed-action">'+lienMembre(qui.uid,qui.username)+' '+action+'</div><div class="feed-when">'+ilYa(item.date)+'</div></div></div>';
-    return '<div class="feed-card t-'+item.type+(bandeau?' a-bandeau':'')+'" data-idx="'+idx+'" data-cle="'+escHtml(cleItem(item))+'"><span class="feed-type">'+etiquette+'</span>'
-      + bandeau + tete + corps + barreReactions(item) + zoneCommentaires(item) + '</div>';
+        + '<div style="min-width:0;"><div class="feed-action">'+lienMembre(qui.uid,qui.username)+' '+action+'</div><div class="feed-when">'+ilYa(item.date)+'</div></div>'
+        + (item.type==='post' ? '<div class="fil-outils">'
+          + (item.uid!==currentUser.id ? '<button type="button" class="post-signaler" data-post-signaler="'+escHtml(String(item.cible))+'" title="Signaler cette publication" aria-label="Signaler cette publication">🚩</button>' : '')
+          + (item.uid===currentUser.id || currentProfile?.is_admin ? '<button type="button" class="post-delete" data-post-suppr="'+escHtml(String(item.cible))+'" title="Supprimer cette publication" aria-label="Supprimer cette publication">✕</button>' : '')+'</div>' : '')
+        + '</div>';
+    const fb = item.type==='flashback';
+    // Un nouveau jour : sa date sur le fil
+    const jour = jourLocal(item.date), date = !fb && jour!==jourVu ? '<div class="fil-date">'+filJour(jour)+'</div>' : '';
+    if(!fb) jourVu = jour;
+    return date + '<div class="feed-card t-'+item.type+'" data-idx="'+idx+'" data-cle="'+escHtml(cleItem(item))+'">'+(fb ? '<span class="feed-type">Flashback</span>' : '')
+      + tete + corps + barreReactions(item) + zoneCommentaires(item) + '</div>';
   });
   // Le Flashback a sa propre place, en grand sous les nouveautés des membres
   const iFb = accueilEtat.items.findIndex(i=>i.type==='flashback');
   document.getElementById('accueilFlashback').innerHTML = iFb>=0 ? cartes[iFb] : vedetteJourHtml; // autres jours : rendez-vous du jour
-  const reste = cartes.filter((c,i)=>i!==iFb);
-  feed.innerHTML = reste.length ? reste.join('') : '<div class="activity-empty">Rien de neuf ces 30 derniers jours.<br>Ajoute un film, donne ton avis ou publie sur Le Mur pour lancer la discussion !</div>';
+  feed.innerHTML = (films ? filGrilleHtml() : cartes.filter((c,i)=>i!==iFb).join(''))
+    || '<div class="activity-empty">'+(filtre.id==='post' ? 'Pas encore de publication.<br>Écris la première !' : 'Rien de neuf ces 30 derniers jours.<br>Ajoute un film, donne ton avis ou écris un mot pour lancer la discussion !')+'</div>';
 }
 
 // Clics dans le fil (un seul écouteur pour toutes les cartes)
@@ -15204,6 +15075,14 @@ document.addEventListener('click', async e=>{
     return;
   }
   if(e.target.closest('.feed-coms')) return; // un clic dans les commentaires n'ouvre pas la carte
+  const postSuppr = e.target.closest('[data-post-suppr]');
+  if(postSuppr){ deletePost(postSuppr.dataset.postSuppr); return; }
+  const postSignal = e.target.closest('[data-post-signaler]');
+  if(postSignal){
+    const p = accueilEtat.items.find(i=>i.type==='post' && String(i.cible)===postSignal.dataset.postSignaler);
+    if(p) signaler('post', p.cible, p.uid, 'La publication de '+(p.username||'ce membre'), p.data.content);
+    return;
+  }
   const reac = e.target.closest('[data-reac]');
   // reacPop : le bouton qu'on vient d'activer rebondit une fois au redessin (rien sur les autres)
   if(reac){
@@ -15226,7 +15105,7 @@ document.addEventListener('click', async e=>{
   const ajouts = e.target.closest('[data-ajouts]');
   if(ajouts){ ouvrirAjouts(ajouts.dataset.ajouts); return; }
   const film = e.target.closest('[data-film]');
-  if(film) ouvrirFilmDuFil(film.dataset.film);
+  if(film && !await ouvrirFilmDuFil(film.dataset.film)) toast('Ce film n\'est plus dans la collection.', 'info');
 });
 async function ouvrirFilmDuFil(id, pseudo){
   const {data:r} = await sb.from('collection').select('*').eq('id', id).maybeSingle();
@@ -15288,7 +15167,7 @@ document.getElementById('ajoutsCollection').addEventListener('click', ()=>{
 });
 
 // ── Commentaires sous les cartes du fil ──
-// ── GIF dans les commentaires du fil (Giphy, comme sur Le Mur) ──
+// ── GIF dans les commentaires du fil (Giphy, comme pour une publication) ──
 // Un GIF est gardé dans le texte du commentaire sous la forme « [gif:ID] » à la fin (pas de colonne en plus) ;
 // à l'affichage, seul un identifiant Giphy (lettres et chiffres) devient une image media.giphy.com.
 const GIF_MARQUE = /\n?\[gif:([A-Za-z0-9]{3,40})\]\s*$/;
@@ -24103,7 +23982,7 @@ const AIDE_FICHES = [
       ['⌂', '▥', '✎', '★', '☰'].map((s, i) => AIDE_D.t(228 + i * 16, 154, s, {a: 'middle', t: 11, c: i === 4 ? AIDE_C.cyan : AIDE_C.gris, l: i === 4})).join('') +
       AIDE_D.curseur(292, 150)),
     etapes: [
-      `<b>Sur ordinateur</b>, la barre du haut donne les rubriques principales : ${aideB('Accueil')} ${aideB('Mon Rayon')} ${aideB('Market')} ${aideB('Les Extras')} ${aideB('Actus ciné')}. Toutes les autres (Messages, Le Mur, Membres, Bons Plans, Album…) sont dans le menu ☰ (ton avatar en haut à droite), rangées par thème : Ma collection, Acheter et échanger, Communauté, Découvrir.`,
+      `<b>Sur ordinateur</b>, la barre du haut donne les rubriques principales : ${aideB('Accueil')} ${aideB('Mon Rayon')} ${aideB('Market')} ${aideB('Les Extras')} ${aideB('Actus ciné')}. Toutes les autres (Messages, Le Fil, Membres, Bons Plans, Album…) sont dans le menu ☰ (ton avatar en haut à droite), rangées par thème : Ma collection, Acheter et échanger, Communauté, Découvrir.`,
       `<b>Sur téléphone</b>, la barre du bas donne ${aideB('Accueil')} ${aideB('Rayon')} ${aideB('Actus')} ${aideB('Extras')}, et ${aideB('Plus')} ouvre le menu ☰ avec toutes les autres rubriques.`,
       `En haut à droite : 🔔 tes notifications, ✉️ tes messages, 🎧 le podcast, et ton avatar ☰. En tête du menu, ton pseudo ouvre ton profil ; tout en bas : Nouveautés (un point rose quand le site a changé), Aide, Installer l'appli, Plein écran, Déconnexion.`,
       `Le logo <b>MA VIDÉOTHÈQUE</b> te ramène toujours à l'accueil. Sur téléphone, la flèche retour ferme la dernière fenêtre ouverte.`
@@ -24475,7 +24354,7 @@ const AIDE_FICHES = [
     action: {label: '+ Signaler un bon plan', fn: aideAller('sectionDeals')}},
 
   // ───────── COMMUNAUTÉ ─────────
-  {id: 'accueil', cat: 'commu', titre: 'Le fil d\'accueil', resume: 'Tout ce que font les membres : ajouts, avis, bons plans, séances…',
+  {id: 'accueil', cat: 'commu', titre: 'Le Fil', resume: 'Tout ce que font les membres : ajouts, avis, bons plans, séances…',
     illus: () => AIDE_D.svg(
       [0, 1].map(k => {
         const y = 14 + k * 82;
@@ -24485,26 +24364,27 @@ const AIDE_FICHES = [
           AIDE_D.coeur(214, y + 46, 6) + AIDE_D.t(226, y + 50, k ? '12' : '5', {t: 10}) + AIDE_D.t(250, y + 50, '💬 ' + (k ? '4' : '2'), {t: 10});
       }).join('') + AIDE_D.curseur(214, 60)),
     etapes: [
-      `L'${aideB('Accueil')} montre l'activité des 30 derniers jours : nouveaux films, avis, publications, bons plans, séances…`,
+      `${aideB('Le Fil')} (menu ☰) réunit l'activité de tout le monde : nouveaux films, avis, publications, bons plans, séances… L'${aideB('Accueil')} en montre les dernières cartes.`,
+      `En haut du Fil, choisis ce que tu veux voir : ${aideB('Publications')} ${aideB('Ajouts')} ${aideB('Avis')}… Dans ${aideB('Ajouts')}, ${aideB('Film par film')} montre toutes les affiches, jour par jour.`,
       `Touche ❤️ pour réagir (l'auteur est prévenu) et 💬 pour commenter. Tu peux ajouter un <b>GIF</b> avec le bouton à côté d'« Envoyer ».`,
       `Clique sur une affiche pour ouvrir la fiche du film, ou sur un pseudo pour voir le profil du membre.`,
-      `En haut : « Les nouveautés des membres », les actus du jour et les encarts du jour (top d'un membre, d'un réalisateur).`
+      `En haut de l'accueil : « Les nouveautés des membres », les actus du jour et les encarts du jour (top d'un membre, d'un réalisateur).`
     ],
-    action: {label: '🏠 Aller à l\'accueil', fn: aideAller('sectionAccueil')}},
-  {id: 'mur', cat: 'commu', titre: 'Publier sur Le Mur', resume: 'Discuter avec tout le monde, mentionner un membre, partager une image.',
+    action: {label: 'Ouvrir Le Fil', fn: aideAller('sectionForum')}},
+  {id: 'mur', cat: 'commu', titre: 'Publier dans Le Fil', resume: 'Discuter avec tout le monde, mentionner un membre, partager une image.',
     illus: () => AIDE_D.svg(
       AIDE_D.r(16, 14, 288, 70, {rx: 10}) + AIDE_D.t(28, 36, 'Qui a vu le dernier Carpenter ?', {t: 10.5}) +
       AIDE_D.t(28, 54, '@', {t: 11, c: AIDE_C.cyan, g: 800}) + AIDE_D.t(40, 54, 'CinéphileDu69 tu en penses quoi ?', {t: 10.5, c: AIDE_C.cyan}) +
-      AIDE_D.btn(28, 60, 56, '🖼️ Image', AIDE_C.gris) + AIDE_D.btn(90, 60, 36, 'GIF', AIDE_C.gris) + AIDE_D.btn(234, 60, 60, 'Publier', AIDE_C.violet, true) +
+      AIDE_D.btn(28, 60, 56, 'Image', AIDE_C.gris) + AIDE_D.btn(90, 60, 36, 'GIF', AIDE_C.gris) + AIDE_D.btn(234, 60, 60, 'Publier', AIDE_C.violet, true) +
       AIDE_D.r(16, 96, 288, 70, {rx: 10}) + AIDE_D.rond(36, 114, 10, 'url(#aideAff3)') + AIDE_D.t(52, 118, 'Sam', {t: 10, g: 700}) +
       `<rect x="52" y="126" width="110" height="32" rx="6" fill="url(#aideAff2)" opacity=".7"/>` + AIDE_D.coeur(190, 146, 6) + AIDE_D.t(202, 150, '7', {t: 10}) + AIDE_D.t(222, 150, '💬 Commenter', {t: 9.5, c: AIDE_C.gris})),
     etapes: [
-      `Ouvre ${aideB('Le Mur')} et écris ton message dans la zone en haut.`,
+      `Ouvre ${aideB('Le Fil')} et écris ton message dans la zone en haut (elle est aussi sur l'accueil).`,
       `Tape <b>@</b> suivi d'un pseudo pour <b>mentionner</b> un membre : il reçoit une notification.`,
-      `Ajoute une image (${aideB('🖼️ Image')}, avec un lien) ou un ${aideB('GIF')}, puis ${aideB('Publier')}.`,
+      `Ajoute une image (${aideB('Image')}, avec un lien) ou un ${aideB('GIF')}, puis ${aideB('Publier')}.`,
       `Sous chaque publication : ❤️ pour aimer, ${aideB('💬 Commenter')} pour répondre.`
     ],
-    action: {label: '🧱 Ouvrir Le Mur', fn: aideAller('sectionForum')}},
+    action: {label: 'Ouvrir Le Fil', fn: aideAller('sectionForum')}},
   {id: 'messages', cat: 'commu', titre: 'Les messages privés', resume: 'Écrire à un membre, en tête à tête.',
     illus: () => AIDE_D.svg(
       AIDE_D.tel(100, 8, 120, 166) + AIDE_D.rond(122, 30, 8, 'url(#aideAff1)') + AIDE_D.t(136, 34, 'Léa', {t: 10, g: 700}) + AIDE_D.t(200, 34, '⭐', {t: 10}) +
@@ -24534,7 +24414,7 @@ const AIDE_FICHES = [
       `Menu ${aideB('☰')} → ${aideB('Membres')} : cherche un membre par son pseudo, ou parcours la liste.`,
       `${aideB('🗺️ Carte des membres')} montre les collectionneurs près de chez toi (ceux qui ont indiqué leur ville).`,
       `La fiche d'un membre : sa collection, ses ventes et échanges, son top 3, ses avis, et ${aideB('⚙️ Filtres')} pour fouiller son rayon. Le bouton ${aideB('Wantlist')} montre ce qu'il cherche, et un clic sur le nombre « vente / échange » mène à ces films.`,
-      `${aideB('Derniers Ajouts')} liste les films ajoutés récemment par tout le monde.`
+      `Pour voir les films ajoutés récemment par tout le monde : ${aideB('Le Fil')}, puis ${aideB('Ajouts')}.`
     ],
     action: {label: '👥 Voir les membres', fn: aideAller('sectionMembers')}},
   {id: 'discuter', cat: 'commu', titre: 'Discuter d\'un film', resume: 'Laisser un mot sur le film d\'un membre et voir la fiche détaillée.',
@@ -24705,7 +24585,7 @@ const AIDE_FICHES = [
       AIDE_D.t(260, 158, '▶ Podcast', {a: 'middle', t: 11, g: 700, c: AIDE_C.vert})),
     etapes: [
       `${aideB('Actus')} rassemble les articles d'Écran Large, Première et Franceinfo, les tests Blu-ray et critiques de DVDClassik et DigitalCiné, avec un filtre 🩸 <b>Horreur</b>. Un clic ouvre l'article sur le site d'origine.`,
-      `Sur l'accueil, sous « À la une », <b>Box-office France</b> montre le n°1 de la semaine et les films toujours en haut de l'affiche. Un clic ouvre la fiche du film.`,
+      `En bas de l'accueil, <b>Box-office France</b> montre le n°1 de la semaine et les films toujours en haut de l'affiche. Un clic ouvre la fiche du film.`,
       `Le casque 🎧 en haut de l'écran ouvre <b>Le Podcast sans visage</b>.`,
       `Le lecteur reste affiché quand tu changes de page, et reprend là où tu t'étais arrêté.`
     ],
@@ -24867,6 +24747,9 @@ document.getElementById('aideWrap').addEventListener('input', e => {
 // `aide` = fiche de l'aide dont on reprend le dessin ; `action` = bouton vers la rubrique (facultatif).
 // Dernière entrée vue : métadonnées du compte (nouveautes_vue, tous les appareils) + localStorage nouveautesVue_<id>.
 const MISES_A_JOUR = [
+  {id: '2027-01-02-le-fil', date: '2027-01-02', titre: 'Le Fil : tout au même endroit', aide: 'accueil',
+    texte: 'Le Mur et Derniers Ajouts sont réunis dans Le Fil. Publications, films ajoutés, avis, bons plans et séances : choisis ce que tu veux voir, réagis et commente partout de la même façon. Rien n\'a été effacé.',
+    action: {label: 'Ouvrir Le Fil', fn: aideAller('sectionForum')}},
   {id: '2027-01-01-boosters', date: '2027-01-01', titre: 'Gagne des boosters de cartes', aide: 'boosters',
     texte: 'Un booster tous les 7 jours de quiz d\'affilée, et un pour toi et un pour ton ami quand il s\'inscrit avec ton lien et range 10 films. Dedans, des cartes de la saison introuvables autrement.',
     action: {label: 'Voir comment en gagner', fn: aideAller('sectionBoosters')}},

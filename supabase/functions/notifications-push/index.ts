@@ -41,7 +41,7 @@ function texteNotification(n: any, de: string): { titre: string; texte: string; 
   const m = n.meta || {};
   const t = m.titre ? ' « ' + court(m.titre, 60) + ' »' : '';
   switch (n.type) {
-    case 'mention': return { titre: de + ' t\'a mentionné', texte: 'Sur Le Mur', ouvrir: 'mur', tag: 'mention' };
+    case 'mention': return { titre: de + ' t\'a mentionné', texte: 'Dans Le Fil', ouvrir: 'mur', tag: 'mention' };
     case 'note_comment': return { titre: de + ' a commenté ta note', texte: 'Va voir sa réponse', ouvrir: 'messages', tag: 'note' };
     case 'reaction': return { titre: '❤️ ' + de + ' a aimé', texte: (m.cible_type === 'note' ? 'Ton avis' : m.cible_type === 'ajouts' ? 'Ton ajout' : m.cible_type === 'deal' ? 'Ton bon plan' : 'Ta publication') + t, ouvrir: 'accueil', tag: 'reaction' };
     case 'commentaire': return { titre: '💬 ' + de + ' a ' + (m.auteur ? '' : 'aussi ') + 'commenté', texte: (m.auteur ? 'Ta publication' : 'Une publication que tu as commentée') + t, ouvrir: 'accueil', tag: 'commentaire' };
