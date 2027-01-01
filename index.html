@@ -1865,55 +1865,59 @@ try{
   .quiz-jour-score{font-family:'Bebas Neue',sans-serif;font-size:52px;line-height:1;color:var(--cyan);}
   .quiz-jour-points{font-family:'Inter',sans-serif;font-size:14px;color:var(--text);margin:6px 0 14px;}
   .quiz-jour-demain{font-family:'Inter',sans-serif;font-size:13px;color:var(--muted);margin:14px 0 12px;}
-  .quiz-tuiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px;}
-  .quiz-tuile{background:var(--card);border:1px solid var(--card-border);border-radius:8px;padding:10px 8px;text-align:center;font-family:'Inter',sans-serif;}
-  .quiz-tuile-val{font-size:20px;font-weight:800;color:var(--cyan);white-space:nowrap;}
-  .quiz-tuile-lib{font-size:12px;color:var(--text);margin-top:2px;}
-  .quiz-tuile-sous{font-size:11px;color:var(--muted);margin-top:3px;}
-  .quiz-histo-titre{font-family:'Inter',sans-serif;font-size:12px;color:var(--muted);margin-bottom:6px;}
-  .quiz-histo{display:flex;gap:4px;margin-bottom:16px;}
-  .quiz-jour-case{flex:1;height:14px;border-radius:3px;background:#1c1c26;border:1px solid var(--card-border);}
-  .quiz-jour-case.bof{background:rgba(255,68,68,.55);border-color:transparent;}
-  .quiz-jour-case.bien{background:rgba(46,230,255,.45);border-color:transparent;}
-  .quiz-jour-case.top{background:var(--cyan);border-color:transparent;}
-  .quiz-jour-case.auj{outline:1px solid var(--pink);outline-offset:1px;}
-  @media(max-width:599px){ .quiz-tuiles{grid-template-columns:repeat(2,1fr);} }
+  /* Classements : un onglet par période (mois en cours, mois précédents, général, aujourd'hui), chacun avec mes chiffres puis le classement */
+  .quiz-classement-bloc{margin-top:32px;font-family:'Inter',sans-serif;}
+  .quiz-cl-h{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:1px;font-weight:400;margin:0 0 12px;}
+  .quiz-onglets{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px;margin-bottom:18px;border:1px solid var(--card-border);border-radius:14px;background:var(--card);}
+  .quiz-onglets.sans-mois{grid-template-columns:repeat(2,1fr);}
+  .quiz-onglet{margin:0;min-height:40px;padding:4px 6px;border:none;border-radius:10px;background:none;color:var(--muted);font-size:13.5px;font-weight:600;line-height:1.2;}
+  .quiz-onglet:hover{color:var(--text);}
+  .quiz-onglet.actif{background:#fff;color:#0d0d14;}
+  .quiz-periode{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;}
+  .quiz-periode b{flex:none;font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:1px;font-weight:400;line-height:1.1;}
+  .quiz-periode span{font-size:13px;color:var(--muted);text-align:right;}
+  .quiz-mois-choix{display:flex;align-items:center;gap:8px;margin-bottom:14px;}
+  .quiz-mois-choix select{flex:1;min-width:0;height:44px;margin:0;padding:0 14px;border-radius:12px;border:1px solid var(--card-border);background:var(--card);color:var(--text);font-family:inherit;font-size:16px;font-weight:600;}
+  .quiz-mois-choix button{width:44px;height:44px;flex:none;margin:0;padding:0;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;}
+  .quiz-mois-choix button:disabled{opacity:.35;cursor:default;}
+  .quiz-mois-choix svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+  .quiz-tuiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px;}
+  .quiz-tuile{background:var(--card);border:1px solid var(--card-border);border-radius:12px;padding:12px 8px;text-align:center;}
+  .quiz-tuile-val{font-size:22px;font-weight:800;color:var(--text);white-space:nowrap;font-variant-numeric:tabular-nums;}
+  .quiz-tuile:first-child .quiz-tuile-val{color:var(--cyan);}
+  .quiz-tuile-lib{font-size:13px;color:var(--text);margin-top:2px;line-height:1.3;}
+  .quiz-tuile-sous{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.35;}
   .quiz-tuile[title]{cursor:help;}
-  .quiz-legende{font-family:'Inter',sans-serif;font-size:11px;color:var(--muted);line-height:1.5;margin:-4px 0 12px;}
-  .quiz-res-serie{font-family:'Inter',sans-serif;font-size:13px;color:#ffb36b;margin-top:2px;}
-  .quiz-res-serie.perdue{color:var(--muted);}
-  .quiz-classement-bloc{margin-top:20px;}
-  .quiz-onglets{display:flex;gap:6px;margin-bottom:8px;}
-  .quiz-onglet{margin:0;font-size:13px;padding:6px 12px;}
-  .quiz-onglet.actif{border-color:var(--cyan);color:var(--cyan);}
-  .quiz-ligne{display:flex;align-items:center;gap:12px;padding:9px 10px;border-bottom:1px solid var(--card-border);font-family:'Inter',sans-serif;}
-  .quiz-ligne.moi{background:rgba(46,230,255,.06);}
-  .quiz-rang{width:30px;text-align:center;font-size:15px;color:var(--muted);flex-shrink:0;}
-  .quiz-avatar{width:34px;height:34px;border-radius:50%;overflow:hidden;background:#1c1c26;border:2px solid var(--card-border);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:17px;color:var(--cyan);}
+  .quiz-mot{margin:0 0 16px;font-size:14px;line-height:1.5;color:var(--text);}
+  .quiz-sous-titre{margin:0 0 8px;font-size:13.5px;font-weight:600;color:var(--muted);}
+  .quiz-jours{display:grid;grid-template-columns:repeat(auto-fill,minmax(28px,1fr));gap:4px;margin-bottom:8px;}
+  .quiz-jour-case{height:28px;display:flex;align-items:center;justify-content:center;border-radius:7px;background:#1c1c26;color:var(--muted);font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;}
+  .quiz-jour-case.bien{background:var(--cyan);color:#0d0d14;} .quiz-jour-case.rate{background:#4a2028;color:#ffb3b3;text-decoration:line-through;}
+  .quiz-jour-case.futur{background:none;border:1px solid var(--card-border);opacity:.6;} .quiz-jour-case.auj{outline:2px solid var(--pink);outline-offset:1px;}
+  .quiz-legende{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:var(--muted);line-height:1.5;margin:0 0 20px;}
+  .quiz-legende i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:#1c1c26;} .quiz-legende i.bien{background:var(--cyan);} .quiz-legende i.rate{background:#7a303c;}
+  .quiz-saisons{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 20px;}
+  .quiz-saison-puce{margin:0;min-height:38px;font-size:13px;font-weight:500;padding:6px 14px;border-radius:999px;border:1px solid var(--card-border);background:var(--card);color:var(--text);white-space:nowrap;}
+  .quiz-saison-puce b{color:var(--cyan);font-weight:700;} .quiz-saison-puce.champion{border-color:#ffd23f;} .quiz-saison-puce.champion b{color:#ffd23f;}
+  .quiz-podium{display:grid;grid-template-columns:repeat(3,1fr);align-items:end;gap:8px;margin:4px 0 12px;}
+  .quiz-marche{min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;--m:#e0955a;} .quiz-marche.m0{order:2;} .quiz-marche.m1{order:1;} .quiz-marche.m2{order:3;} .quiz-marche.r1{--m:#ffd23f;} .quiz-marche.r2{--m:#c9ced8;}
+  .quiz-marche .feed-avatar{border:2px solid var(--m);}
+  .quiz-marche .quiz-nom{flex:none;width:100%;margin-top:6px;font-size:14px;}
+  .quiz-socle{width:100%;margin-top:8px;padding:10px 4px;border-radius:10px 10px 0 0;border-top:3px solid var(--m);background:var(--card);} .m0 .quiz-socle{padding-bottom:38px;} .m1 .quiz-socle{padding-bottom:20px;}
+  .quiz-marche.moi .quiz-socle{background:rgba(46,230,255,.12);}
+  .quiz-socle b{display:block;font-size:17px;font-variant-numeric:tabular-nums;} .quiz-socle span{display:block;font-size:12px;color:var(--muted);line-height:1.4;} .quiz-socle .rang{color:var(--m);font-weight:700;font-size:13px;}
+  .quiz-ligne{display:flex;align-items:center;gap:12px;padding:10px;border-bottom:1px solid var(--card-border);}
+  .quiz-ligne.moi{background:rgba(46,230,255,.1);border-radius:10px;border-bottom-color:transparent;}
+  .quiz-rang{width:30px;text-align:center;font-size:14px;font-weight:700;color:var(--muted);flex-shrink:0;font-variant-numeric:tabular-nums;}
+  .quiz-rang.r1{color:#ffd23f;} .quiz-rang.r2{color:#c9ced8;} .quiz-rang.r3{color:#e0955a;}
   .quiz-nom{flex:1;min-width:0;font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .quiz-moi{font-size:12px;color:var(--muted);font-weight:400;}
-  .quiz-sous{font-size:12px;color:var(--muted);font-weight:400;}
-  .quiz-val{font-size:15px;color:var(--cyan);flex-shrink:0;font-weight:700;}
-  /* Saisons mensuelles : bloc du mois (rose) puis bloc « depuis le début » (cyan) */
-  .quiz-bloc{border:1px solid var(--card-border);border-radius:12px;padding:14px 14px 4px;margin-bottom:14px;
-    background:linear-gradient(180deg,rgba(255,255,255,.025),rgba(255,255,255,0));}
-  .quiz-bloc.saison{border-color:rgba(255,46,151,.45);box-shadow:0 0 24px -12px rgba(255,46,151,.6);}
-  .quiz-bloc.global{border-color:rgba(46,230,255,.3);}
-  .quiz-bloc-tete{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;}
-  .quiz-bloc-titre{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:1px;line-height:1;}
-  .quiz-bloc.saison .quiz-bloc-titre{color:var(--pink);}
-  .quiz-bloc.global .quiz-bloc-titre{color:var(--cyan);}
-  .quiz-bloc-badge{display:inline-block;font-family:'Inter',sans-serif;font-size:10px;font-weight:700;letter-spacing:1.5px;
-    padding:2px 7px;border-radius:10px;margin-right:6px;vertical-align:3px;background:var(--pink);color:#fff;}
-  .quiz-bloc-info{font-family:'Inter',sans-serif;font-size:12px;color:var(--muted);}
-  .quiz-bloc.saison .quiz-tuile-val{color:var(--pink);}
-  .quiz-saisons{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px;}
-  .quiz-saison-puce{font-family:'Inter',sans-serif;font-size:12px;padding:4px 9px;border-radius:14px;border:1px solid var(--card-border);
-    background:rgba(255,255,255,.03);color:var(--text);white-space:nowrap;}
-  .quiz-saison-puce b{color:var(--cyan);font-weight:700;}
-  .quiz-saison-puce.champion{border-color:rgba(255,210,63,.6);background:rgba(255,210,63,.08);}
-  .quiz-saison-groupe{margin-bottom:14px;}
-  .quiz-saison-nom{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:1px;color:var(--pink);margin:6px 0 2px;}
+  .quiz-sous{font-size:12.5px;color:var(--muted);font-weight:400;}
+  .quiz-val{font-size:15px;color:var(--cyan);flex-shrink:0;font-weight:700;font-variant-numeric:tabular-nums;}
+  .quiz-tout{width:100%;margin:12px 0 0;min-height:42px;}
+  @media(max-width:599px){ .quiz-tuiles{grid-template-columns:repeat(2,1fr);} .quiz-onglet{font-size:13px;padding:4px 2px;} }
+  .quiz-res-serie{font-family:'Inter',sans-serif;font-size:13px;color:#ffb36b;margin-top:2px;}
+  .quiz-res-serie.perdue{color:var(--muted);}
   .quiz-rappel{display:flex;align-items:center;gap:8px;margin-top:16px;font-family:'Inter',sans-serif;font-size:13px;color:var(--muted);cursor:pointer;}
   .quiz-rappel input{width:auto;margin:0;}
 
@@ -3439,7 +3443,7 @@ try{
   <button class="nav-tab" data-section="sectionRayon">Mon Rayon</button>
   <button class="nav-tab" data-section="sectionWantlist">Market</button>
   <button class="nav-tab" data-section="sectionExtras">Les Extras</button>
-  <button class="nav-tab" data-section="sectionMessages">Messages <span id="msgBadge" style="display:none;background:#0d0d14;color:var(--cyan);font-size:12px;padding:1px 6px;border-radius:10px;margin-left:4px;font-weight:700;"></span></button>
+  <button class="nav-tab" data-section="sectionActus">Actus ciné</button>
 </div>
 
 <!-- LECTEUR DU PODCAST : reste affiché d'une page à l'autre (fonctions pod… du script) -->
@@ -3970,13 +3974,13 @@ try{
     <div id="extrasQuizCard" style="background:var(--card);border:1px solid var(--card-border);border-radius:8px;padding:20px;">
       <button onclick="initExtrasQuiz()" class="primary">Lancer le quiz</button>
     </div>
-    <div id="quizJourBloc" style="display:none;margin-top:16px;"><div id="quizStats"></div></div>
     <div id="quizClassementBloc" class="quiz-classement-bloc">
+      <h3 class="quiz-cl-h">Classements</h3>
       <div class="quiz-onglets">
-        <button type="button" class="quiz-onglet actif" data-qc="mois" id="quizOngletMois">📅 Ce mois-ci</button>
-        <button type="button" class="quiz-onglet" data-qc="general">🏆 Général</button>
-        <button type="button" class="quiz-onglet" data-qc="jour">☀️ Aujourd'hui</button>
-        <button type="button" class="quiz-onglet" data-qc="saisons" id="quizOngletSaisons">🏅 Saisons</button>
+        <button type="button" class="quiz-onglet actif" data-qc="mois" id="quizOngletMois">Ce mois-ci</button>
+        <button type="button" class="quiz-onglet" data-qc="passes" id="quizOngletPasses">Mois précédents</button>
+        <button type="button" class="quiz-onglet" data-qc="general">Général</button>
+        <button type="button" class="quiz-onglet" data-qc="jour">Aujourd'hui</button>
       </div>
       <div id="quizClassement"></div>
       <label class="quiz-rappel"><input type="checkbox" id="quizRappelCase"> Me rappeler le quiz chaque jour (petit bouton 🎯 en bas à gauche)</label>
@@ -6029,7 +6033,7 @@ function onLogout(){
   if(document.getElementById("scanEcran")?.classList.contains("ouvert")) scanFermer();
   conseillersArreter(); msgOublier();
   document.body.classList.remove('quiz-a-faire', 'quiz-dispo');
-  quizArreterChrono(); quizQuestion=null; quizMoi=null; quizJourVu=null; quizJourOk=null; extrasQuizState=null;
+  quizArreterChrono(); quizQuestion=null; quizMoi=null; quizJourVu=null; quizJourOk=null; quizMemo={}; extrasQuizState=null;
   currentUser=null; currentProfile=null; collection=[]; wantlist=[];
   pastilleNb.notifs = 0; pastilleNb.msgs = 0; majPastilleAppli(); pushAfficherPropositions();
   livresOk=null; livresTous=[]; livresMiens=new Set(); livresNbProprios=new Map(); hcOublier(); hcFermer(); rayonChoisirMode('films');
@@ -7584,15 +7588,12 @@ document.getElementById('msgRecherche').addEventListener('input', async e => {
 });
 
 function updateMsgBadge(count){
-  const badge = document.getElementById('msgBadge');
   const badgeMenu = document.getElementById('msgBadgeMenu');
   const badgeBas = document.getElementById('msgBadgeBas');
   if(count > 0){
-    if(badge){ badge.style.display='inline'; badge.textContent=count; }
     if(badgeMenu){ badgeMenu.style.display='inline'; badgeMenu.textContent=count; }
     if(badgeBas){ badgeBas.style.display='inline'; badgeBas.textContent=count; }
   } else {
-    if(badge) badge.style.display='none';
     if(badgeMenu) badgeMenu.style.display='none';
     if(badgeBas) badgeBas.style.display='none';
   }
@@ -9405,7 +9406,6 @@ async function quizAccueil(){
   card.innerHTML = '<div class="quiz-attente">Chargement du quiz du jour…</div>';
   await quizChargerQuestion();
   const avecJour = quizJourOk === true;
-  document.getElementById('quizJourBloc').style.display = avecJour ? '' : 'none';
   document.getElementById('quizClassementBloc').style.display = avecJour ? '' : 'none';
   const affiche = avecJour && quizQuestion && quizQuestion.theme === 'affiche';
   document.getElementById('quizTitre').textContent = affiche ? '🎯 Le Quiz du jour · Affiche mystère' : '🎯 Le Quiz du jour · Synopsis mystère';
@@ -9418,6 +9418,7 @@ async function quizAccueil(){
   quizMajBouton();
   quizAfficherCarteJour();
   quizAfficherStats();
+  quizOngletClassement = 'mois'; quizMoisVu = null; quizToutVoir = false; // on arrive toujours sur le mois en cours
   quizAfficherClassement();
 }
 
@@ -9976,189 +9977,190 @@ function renderExtrasQuizFin(){
     </div>`;
 }
 
-// ── Stats : la saison du mois (remise à zéro le 1er) puis « depuis le début » ──
-// Rien n'est effacé en base : le mois n'est qu'un filtre (quiz_classement_mois / quiz_palmares).
-const quizMedaille = rang => rang===0?'🥇':rang===1?'🥈':rang===2?'🥉':'#'+(rang+1);
+// ── Classements : un onglet par période, avec mes chiffres puis le classement ──
+// Rien n'est effacé en base : un mois n'est qu'un filtre (quiz_classement_mois / quiz_palmares).
+// quizLire() garde chaque réponse jusqu'à la prochaine partie ou la prochaine visite : changer d'onglet est immédiat.
+let quizMemo = {}, quizMoisVu = null, quizToutVoir = false; // quizMoisVu : mois ouvert dans « Mois précédents » (AAAA-MM-01)
+function quizLire(cle, demande){
+  if(!quizMemo[cle]){
+    const memo = quizMemo;
+    memo[cle] = Promise.resolve(demande()).then(r => { if(r.error) delete memo[cle]; return r; });
+  }
+  return quizMemo[cle];
+}
+const quizRangTexte = rang => rang === 1 ? '1er' : rang + 'e';
 function quizTuile(val, lib, sous='', aide=''){
   return `<div class="quiz-tuile"${aide?` title="${escHtml(aide)}"`:''}><div class="quiz-tuile-val">${val}</div><div class="quiz-tuile-lib">${lib}</div>${sous?`<div class="quiz-tuile-sous">${sous}</div>`:''}</div>`;
 }
 function quizPluriel(n, mot){ return n + ' ' + mot + (n>1?'s':''); }
-// Classe les lignes (points puis bonnes réponses), sans les membres bloqués
+// Classe les lignes (points puis bonnes réponses, même rang à égalité), puis retire les membres bloqués
 function quizTrier(lignes){
-  return (lignes||[]).filter(r=>!estBloque(r.user_id) || r.user_id===currentUser.id).sort((a,b)=>b.points-a.points || b.bonnes-a.bonnes);
+  const l = [...(lignes||[])].sort((a,b)=>b.points-a.points || b.bonnes-a.bonnes);
+  l.forEach((r, i)=>{ const d = l[i-1]; r.rang = d && d.points === r.points && d.bonnes === r.bonnes ? d.rang : i + 1; });
+  return l.filter(r=>!estBloque(r.user_id) || r.user_id===currentUser.id);
 }
+// Relit mes séries (bouton flottant, carte du jour) et oublie les classements gardés
 async function quizAfficherStats(){
-  const el = document.getElementById('quizStats');
-  if(!currentUser || !quizJourOk){ el.innerHTML = ''; return; }
-  const jour = quizJourCle(), depuis = quizDecalerJour(jour, -13);
-  const [{data:tous}, {data:recents}, mois, palm] = await Promise.all([
-    sb.rpc('quiz_classement'),
-    sb.from('quiz_parties').select('jour,ok,points,repondu_at').eq('user_id', currentUser.id).gte('jour', depuis),
-    sb.rpc('quiz_classement_mois'),
-    sb.rpc('quiz_palmares')
-  ]);
-  quizMoisOk = !mois.error;
-  quizMajOngletsSaison();
-  quizMoi = (tous||[]).find(r=>r.user_id === currentUser.id) || null;
-  const g = quizMoi || {parties:0, points:0, bonnes:0, erreurs:0, indices:0, serie_actuelle:0, serie_record:0};
-  const classesG = quizTrier(tous);
-  const rangG = classesG.findIndex(r=>r.user_id===currentUser.id);
-
-  // Les 14 derniers jours
-  const parJour = new Map((recents||[]).filter(r=>r.repondu_at).map(r=>[r.jour, r]));
-  let histo = '';
-  for(let i=13;i>=0;i--){
-    const j = quizDecalerJour(jour, -i), r = parJour.get(j);
-    const titre = quizDateLisible(j) + (r ? (r.ok ? ` : trouvé (+${r.points})` : ' : raté') : ' : pas joué');
-    histo += `<div class="quiz-jour-case${r ? (r.ok ? ' top' : ' bof') : ''}${j===jour?' auj':''}" title="${escHtml(titre)}"></div>`;
-  }
-
-  // La saison du mois
-  let blocMois = '';
-  if(quizMoisOk){
-    const classesM = quizTrier(mois.data);
-    const rangM = classesM.findIndex(r=>r.user_id===currentUser.id);
-    const m = classesM[rangM] || {parties:0, points:0, bonnes:0, erreurs:0, abandons:0, indices:0, serie_actuelle:0, serie_record:0};
-    const reste = quizJoursRestantsMois(jour);
-    const pctM = m.parties ? Math.round(m.bonnes / m.parties * 100) : 0;
-    blocMois = `
-      <div class="quiz-bloc saison">
-        <div class="quiz-bloc-tete">
-          <div class="quiz-bloc-titre"><span class="quiz-bloc-badge">SAISON</span>${escHtml(quizMoisLisible(jour))}</div>
-          <div class="quiz-bloc-info">${reste ? `encore ${quizPluriel(reste, 'jour')} · nouvelle saison le 1er` : 'dernier jour de la saison !'}</div>
-        </div>
-        <div class="quiz-tuiles">
-          ${quizTuile(m.points||0, 'points du mois', rangM >= 0 ? `${quizMedaille(rangM)} sur ${classesM.length}` : 'pas encore classé',
-            'Le classement du mois repart de zéro le 1er de chaque mois.')}
-          ${quizTuile(pctM + ' %', 'de réussite', `${m.bonnes||0}/${m.parties||0} trouvé${(m.bonnes||0)>1?'s':''}`)}
-          ${quizTuile('✅ ' + (m.bonnes||0) + ' · ❌ ' + (m.erreurs||0), 'trouvés · ratés',
-            `${quizPluriel(m.abandons||0, 'abandon')} · ${quizPluriel(m.indices||0, 'indice')}`)}
-          ${quizTuile('🔥 ' + (m.serie_record||0), 'meilleure série du mois', `🎯 ${m.reussite_record||0} bonne${(m.reussite_record||0)>1?'s':''} d'affilée`,
-            'Plus longues séries réalisées pendant ce mois-ci.')}
-        </div>
-      </div>`;
-  }
-
-  // Mes saisons passées (chaque mois terminé : rang et points)
-  const debutMois = jour.slice(0, 7) + '-01';
-  const mesSaisons = (palm && !palm.error ? palm.data || [] : [])
-    .filter(r=>r.user_id===currentUser.id && r.mois < debutMois).sort((a,b)=>b.mois.localeCompare(a.mois));
-  const titres = mesSaisons.filter(r=>r.rang===1).length;
-  const puces = mesSaisons.slice(0, 12).map(r=>
-    `<span class="quiz-saison-puce${r.rang===1?' champion':''}" title="${escHtml(quizMoisLisible(r.mois))} : ${r.points} points, ${r.rang}e">${escHtml(quizMoisLisible(r.mois))} · ${quizMedaille(r.rang-1)} · <b>${r.points} pts</b></span>`).join('');
-
-  const nbS = g.serie_actuelle||0, nbR = g.reussite_actuelle||0;
-  const pctG = g.parties ? Math.round(g.bonnes / g.parties * 100) : 0;
-  el.innerHTML = blocMois + `
-    <div class="quiz-bloc global">
-      <div class="quiz-bloc-tete">
-        <div class="quiz-bloc-titre">🏆 Depuis le début</div>
-        <div class="quiz-bloc-info">${quizPluriel(g.parties||0, 'partie')}${titres ? ` · ${titres > 1 ? titres + ' titres' : '1 titre'} de champion du mois` : ''}</div>
-      </div>
-      <div class="quiz-tuiles">
-        ${quizTuile('🔥 ' + nbS, 'jour' + (nbS>1?'s':'') + ' joué' + (nbS>1?'s':'') + ' d\'affilée', 'record : ' + (g.serie_record||0),
-          'Régularité : chaque jour joué compte, trouvé ou non. S\'arrête un jour sans jouer. Continue d\'un mois à l\'autre et donne le bonus de points.')}
-        ${quizTuile('🎯 ' + nbR, 'bonne' + (nbR>1?'s':'') + ' réponse' + (nbR>1?'s':'') + ' d\'affilée', 'record : ' + (g.reussite_record||0),
-          'Réussite : repart à zéro au premier film raté, abandonné, ou au premier jour sans jouer.')}
-        ${quizTuile(g.points||0, 'points au total', rangG >= 0 ? `${quizMedaille(rangG)} sur ${classesG.length}` : 'pas encore classé')}
-        ${quizTuile(pctG + ' %', 'de réussite', `${g.bonnes||0}/${g.parties||0} trouvé${(g.bonnes||0)>1?'s':''} · ${quizPluriel(g.indices||0, 'indice')}`)}
-      </div>
-      ${puces ? `<div class="quiz-histo-titre">Mes saisons</div><div class="quiz-saisons">${puces}</div>` : ''}
-      <div class="quiz-histo-titre">Mes 14 derniers jours</div>
-      <div class="quiz-histo">${histo}</div>
-      <div class="quiz-legende">🔥 chaque jour joué compte, même raté (et donne le bonus de points) · 🎯 repart à zéro au premier raté ou abandon</div>
-    </div>`;
+  quizMemo = {};
+  if(!currentUser || !quizJourOk) return;
+  const moi = currentUser.id, {data} = await quizLire('general', ()=>sb.rpc('quiz_classement'));
+  if(!currentUser || currentUser.id !== moi) return;
+  if(data) quizMoi = data.find(r=>r.user_id === moi) || null;
   quizMajBouton();
 }
-
-// Onglets « Ce mois-ci » / « Saisons » : seulement si le script des saisons est exécuté
+// Onglets « Ce mois-ci » / « Mois précédents » : seulement si le script des saisons est exécuté
 function quizMajOngletsSaison(){
   const ok = quizMoisOk !== false;
   document.getElementById('quizOngletMois').style.display = ok ? '' : 'none';
-  document.getElementById('quizOngletSaisons').style.display = ok ? '' : 'none';
-  if(!ok && (quizOngletClassement === 'mois' || quizOngletClassement === 'saisons')) quizAfficherClassement('general');
+  document.getElementById('quizOngletPasses').style.display = ok ? '' : 'none';
+  document.querySelector('.quiz-onglets').classList.toggle('sans-mois', !ok);
 }
 
-// Lignes d'un classement : [{uid, val, sous, rang}] → HTML (avatars et pseudos chargés en une fois)
-async function quizLignesHtml(lignes){
-  const {data:profils} = await sb.from('profiles').select('id,username,avatar_url,avatar_position').in('id', [...new Set(lignes.map(l=>l.uid))]);
-  const parId = new Map((profils||[]).map(p=>[p.id, p]));
-  return lignes.map(l=>{
-    const p = parId.get(l.uid) || {};
-    const av = p.avatar_url
-      ? `<img src="${safeUrl(p.avatar_url)}" alt="" style="width:100%;height:100%;object-fit:cover;object-position:${escHtml(p.avatar_position || '50% 25%')};">`
-      : `<span>${escHtml((p.username||'?').slice(0,1).toUpperCase())}</span>`;
-    return `<div class="quiz-ligne${l.uid===currentUser.id?' moi':''}">
-      <div class="quiz-rang">${quizMedaille(l.rang)}</div>
-      <div class="quiz-avatar">${av}</div>
-      <div class="quiz-nom">${lienMembre(l.uid, p.username)}${l.uid===currentUser.id?' <span class="quiz-moi">(moi)</span>':''}<div class="quiz-sous">${escHtml(l.sous)}</div></div>
-      <div class="quiz-val">${escHtml(l.val)}</div>
-    </div>`;
-  }).join('');
+// Mes chiffres sur un mois
+function quizTuilesMois(l){
+  const m = l.find(r=>r.user_id===currentUser.id);
+  if(!m) return '';
+  return '<div class="quiz-tuiles">'
+    + quizTuile(m.points, 'point' + (m.points>1?'s':''), `${quizRangTexte(m.rang)} sur ${l.length}`)
+    + quizTuile(Math.round(m.bonnes / m.parties * 100) + ' %', 'de réussite', `${m.bonnes} sur ${m.parties} trouvé${m.bonnes>1?'s':''}`)
+    + quizTuile(m.erreurs, 'raté' + (m.erreurs>1?'s':''), `${quizPluriel(m.abandons||0, 'abandon')}, ${quizPluriel(m.indices||0, 'indice')}`)
+    + quizTuile(m.serie_record||0, (m.serie_record>1?'jours':'jour') + ' d\'affilée', `${quizPluriel(m.reussite_record||0, 'bonne')} de suite`, 'Meilleures séries de ce mois : jours joués d\'affilée, et bonnes réponses de suite.')
+    + '</div>';
 }
+// Mes parties du mois, une case par jour
+async function quizJoursMois(mois){
+  const auj = quizJourCle(), nb = quizJoursRestantsMois(mois) + 1, fin = quizDecalerJour(mois, nb - 1);
+  const {data} = await quizLire('jours' + mois, ()=>sb.from('quiz_parties').select('jour,ok,points,repondu_at').eq('user_id', currentUser.id).gte('jour', mois).lte('jour', fin));
+  const parJour = new Map((data||[]).filter(r=>r.repondu_at).map(r=>[r.jour, r]));
+  if(!parJour.size) return '';
+  let cases = '';
+  for(let i=0;i<nb;i++){
+    const j = quizDecalerJour(mois, i), r = parJour.get(j);
+    const titre = quizDateLisible(j) + (r ? (r.ok ? ` : trouvé, ${quizPluriel(r.points, 'point')}` : ' : raté') : j > auj ? ' : à venir' : j === auj ? ' : pas encore joué' : ' : pas joué');
+    cases += `<div class="quiz-jour-case${r ? (r.ok ? ' bien' : ' rate') : j > auj ? ' futur' : ''}${j===auj?' auj':''}" role="img" aria-label="${escHtml(titre)}" title="${escHtml(titre)}">${i+1}</div>`;
+  }
+  return `<div class="quiz-sous-titre">Mes parties</div><div class="quiz-jours">${cases}</div><div class="quiz-legende"><span><i class="bien"></i>Trouvé</span><span><i class="rate"></i>Raté</span><span><i></i>Pas joué</span></div>`;
+}
+// Le classement : podium des trois premiers, puis la liste (20 lignes, ou tout). Avatars et pseudos lus en une fois.
+async function quizListeHtml(lignes, podium){
+  const moi = currentUser.id, limite = quizToutVoir ? lignes.length : 20, vues = lignes.slice(0, limite);
+  const maLigne = lignes.find(l=>l.uid===moi);
+  if(maLigne && !vues.includes(maLigne)) vues.push(maLigne);
+  const ids = [...new Set(vues.map(l=>l.uid))], parId = new Map();
+  for(let i=0;i<ids.length;i+=100){
+    const {data} = await sb.from('profiles').select('id,username,avatar_url,avatar_position').in('id', ids.slice(i, i+100));
+    (data||[]).forEach(p=>parId.set(p.id, p));
+  }
+  const nom = l => lienMembre(l.uid, parId.get(l.uid)?.username || 'Membre'), av = (l, t) => { const p = parId.get(l.uid) || {}; return avatarMembre(p.avatar_url, p.avatar_position, p.username, t); };
+  let html = '';
+  if(podium && vues.length >= 3) html = '<div class="quiz-podium">' + vues.splice(0, 3).map((l, i)=>
+    `<div class="quiz-marche m${i} r${l.rang}${l.uid===moi?' moi':''}">${av(l, i ? 48 : 64)}<div class="quiz-nom">${nom(l)}</div><div class="quiz-socle"><span class="rang">${quizRangTexte(l.rang)}</span><b>${escHtml(l.val)}</b><span>${escHtml(l.sous)}</span></div></div>`).join('') + '</div>';
+  html += vues.map(l=>`<div class="quiz-ligne${l.uid===moi?' moi':''}"><div class="quiz-rang r${l.rang}">${l.rang}</div>${av(l, 36)}
+      <div class="quiz-nom">${nom(l)}${l.uid===moi?' <span class="quiz-moi">(moi)</span>':''}<div class="quiz-sous">${escHtml(l.sous)}</div></div><div class="quiz-val">${escHtml(l.val)}</div></div>`).join('');
+  return html + (lignes.length > limite ? `<button type="button" class="quiz-tout" data-quiz-tout>Voir les ${lignes.length} joueurs</button>` : '');
+}
+const quizPts = n => n + ' pt' + (n>1?'s':'');
+const quizSousStats = r => `${r.bonnes}/${r.parties} trouvé${r.bonnes>1?'s':''}`;
 
-// ── Classements : du mois, général (tous les mois), du jour, saisons passées (podiums) ──
 async function quizAfficherClassement(onglet){
-  if(onglet) quizOngletClassement = onglet;
-  if(quizMoisOk === false && (quizOngletClassement === 'mois' || quizOngletClassement === 'saisons')) quizOngletClassement = 'general';
-  const ongletDemande = quizOngletClassement;
-  document.querySelectorAll('.quiz-onglet').forEach(b=>b.classList.toggle('actif', b.dataset.qc === ongletDemande));
-  const list = document.getElementById('quizClassement');
-  if(!quizJourOk){ list.innerHTML = ''; return; }
-  list.innerHTML = '<div class="quiz-attente">Chargement…</div>';
-  const fini = html => { if(quizOngletClassement === ongletDemande) list.innerHTML = html; }; // un autre onglet a pu être choisi entre-temps
-  const sousStats = r => `${r.bonnes}/${r.parties} trouvé${r.bonnes>1?'s':''}${r.serie_actuelle>1 ? ' · 🔥 ' + r.serie_actuelle : ''}${r.reussite_actuelle>1 ? ' · 🎯 ' + r.reussite_actuelle : ''}`;
-
-  if(ongletDemande === 'saisons'){
-    const {data, error} = await sb.rpc('quiz_palmares');
-    if(error){ fini('<div class="quiz-attente">Palmarès indisponible.</div>'); return; }
-    const debutMois = quizJourCle().slice(0, 7) + '-01';
-    const passes = (data||[]).filter(r=>r.mois < debutMois && (!estBloque(r.user_id) || r.user_id===currentUser.id));
-    if(!passes.length){ fini(`<div class="quiz-attente">La première saison se termine le dernier jour de ${escHtml(quizMoisLisible(quizJourCle()).toLowerCase())} : son podium apparaîtra ici.</div>`); return; }
-    const parMois = new Map();
-    passes.forEach(r=>{ if(!parMois.has(r.mois)) parMois.set(r.mois, []); parMois.get(r.mois).push(r); });
-    const groupes = [...parMois.entries()].sort((a,b)=>b[0].localeCompare(a[0])).slice(0, 12);
-    const toutes = [];
-    groupes.forEach(([mois, l])=>{
-      l.sort((a,b)=>a.rang-b.rang);
-      const podium = l.filter(r=>r.rang<=3);
-      const moi = l.find(r=>r.user_id===currentUser.id && r.rang>3);
-      toutes.push({mois, lignes:[...podium, ...(moi?[moi]:[])].map(r=>({uid:r.user_id, rang:r.rang-1, val:r.points + ' pts', sous:`${r.bonnes}/${r.parties} trouvé${r.bonnes>1?'s':''}`}))});
-    });
-    const html = await Promise.all(toutes.map(async g=>`<div class="quiz-saison-groupe"><div class="quiz-saison-nom">${escHtml(quizMoisLisible(g.mois))}</div>${await quizLignesHtml(g.lignes)}</div>`));
-    fini(html.join(''));
-    return;
-  }
-
-  let lignes;
-  if(ongletDemande === 'jour'){
-    const {data, error} = await sb.rpc('quiz_classement_jour');
-    if(error){ fini('<div class="quiz-attente">Classement indisponible.</div>'); return; }
-    lignes = (data||[]).filter(r=>!estBloque(r.user_id) || r.user_id===currentUser.id)
-      .sort((a,b)=>b.points-a.points || a.repondu_at.localeCompare(b.repondu_at))
-      .map(r=>({uid:r.user_id, val:r.points + ' pts', sous: r.ok ? (r.indice ? '✅ trouvé avec l\'indice' : '✅ trouvé') : r.temps_ecoule ? '⏱️ temps écoulé' : r.abandon ? '🏳️ abandon' : '❌ raté'}));
-  } else {
-    const {data, error} = await sb.rpc(ongletDemande === 'mois' ? 'quiz_classement_mois' : 'quiz_classement');
-    if(error){
-      if(ongletDemande === 'mois'){ quizMoisOk = false; quizMajOngletsSaison(); return; }
-      fini('<div class="quiz-attente">Classement indisponible.</div>'); return;
+  if(onglet && onglet !== quizOngletClassement){ quizOngletClassement = onglet; quizToutVoir = false; }
+  if(quizMoisOk === false && /mois|passes/.test(quizOngletClassement)) quizOngletClassement = 'general';
+  const vue = quizOngletClassement, moisVu = quizMoisVu, memo = quizMemo, el = document.getElementById('quizClassement');
+  document.querySelectorAll('.quiz-onglet').forEach(b=>{ b.classList.toggle('actif', b.dataset.qc === vue); b.setAttribute('aria-pressed', b.dataset.qc === vue); });
+  if(!currentUser || !quizJourOk){ el.innerHTML = ''; return; }
+  const moi = currentUser.id, auj = quizJourCle(), moisEnCours = auj.slice(0, 7) + '-01';
+  // Un autre onglet, un autre mois ou une nouvelle partie a pu arriver pendant la lecture
+  const perime = () => !currentUser || currentUser.id !== moi || quizOngletClassement !== vue || quizMoisVu !== moisVu || quizMemo !== memo;
+  const fini = html => { if(!perime()) el.innerHTML = html; };
+  const panne = '<div class="quiz-attente">Classement indisponible. Réessaie dans un instant.</div>';
+  const attente = setTimeout(()=>fini(squelette('ligne', 5)), 150); // rien ne clignote si la réponse est déjà en mémoire
+  try{
+    if(vue === 'mois'){
+      const r = await quizLire('mois', ()=>sb.rpc('quiz_classement_mois'));
+      if(perime()) return;
+      if(r.error){
+        quizMoisOk = !/PGRST202|42883/.test(r.error.code || '') && quizMoisOk; // fonction absente : script pas encore exécuté
+        quizMajOngletsSaison();
+        if(quizMoisOk === false) quizAfficherClassement('general'); else fini(panne);
+        return;
+      }
+      quizMoisOk = true; quizMajOngletsSaison();
+      const l = quizTrier(r.data), k = l.findIndex(x=>x.user_id===moi), m = l[k], reste = quizJoursRestantsMois(auj);
+      let mot = 'Tu n\'as pas encore joué ce mois-ci : une partie suffit pour entrer au classement.';
+      if(m){
+        const devant = l.slice(0, k).reverse().find(x=>x.rang < m.rang), ecart = devant && devant.points - m.points;
+        mot = !devant ? (l.length > 1 ? 'Tu es en tête du mois.' : 'Tu es le premier classé du mois.')
+          : ecart ? `Plus que ${quizPluriel(ecart, 'point')} pour rattraper la ${devant.rang === 1 ? '1re' : devant.rang + 'e'} place.`
+          : `À égalité de points avec la ${devant.rang === 1 ? '1re' : devant.rang + 'e'} place, qui a trouvé plus de films.`;
+      }
+      const [jours, liste] = await Promise.all([quizJoursMois(moisEnCours), quizListeHtml(l.map(x=>({uid:x.user_id, rang:x.rang, val:quizPts(x.points), sous:quizSousStats(x)})), true)]);
+      fini(`<div class="quiz-periode"><b>${escHtml(quizMoisLisible(auj))}</b><span>${reste ? `Encore ${quizPluriel(reste, 'jour')} pour marquer des points` : 'Dernier jour du mois'}</span></div>`
+        + quizTuilesMois(l) + (l.length || m ? `<p class="quiz-mot">${mot}</p>` : '') + jours
+        + (l.length ? '<div class="quiz-sous-titre">Classement du mois</div>' + liste : '<div class="quiz-attente">Le mois commence : personne n\'a encore joué. À toi de prendre la tête !</div>'));
+      return;
     }
-    lignes = quizTrier(data).map(r=>({uid:r.user_id, val:r.points + ' pts', sous:sousStats(r)}));
-  }
-  lignes.forEach((l, i)=>{ l.rang = i; });
-  if(!lignes.length){
-    fini(`<div class="quiz-attente">${ongletDemande==='jour' ? 'Personne n\'a encore joué aujourd\'hui. À toi d\'ouvrir le bal !'
-      : ongletDemande==='mois' ? 'Nouvelle saison : personne n\'a encore joué ce mois-ci. À toi de prendre la tête !'
-      : 'Pas encore de classement : sois le premier !'}</div>`);
-    return;
-  }
-  const moiIdx = lignes.findIndex(l=>l.uid===currentUser.id);
-  const montrer = lignes.slice(0, 50);
-  if(moiIdx >= 50) montrer.push(lignes[moiIdx]);
-  fini(await quizLignesHtml(montrer));
+
+    if(vue === 'passes'){
+      const p = await quizLire('palmares', ()=>sb.rpc('quiz_palmares'));
+      if(perime()) return;
+      if(p.error){ fini(panne); return; }
+      const liste = [...new Set((p.data||[]).map(r=>r.mois))].filter(m=>m < moisEnCours).sort().reverse();
+      if(!liste.length){ fini(`<div class="quiz-attente">Pas encore de mois terminé : le classement de ${escHtml(quizMoisLisible(auj).toLowerCase())} sera rangé ici le mois prochain.</div>`); return; }
+      const i = Math.max(0, liste.indexOf(moisVu)), mois = liste[i];
+      const r = await quizLire('mois' + mois, ()=>sb.rpc('quiz_classement_mois', {p_mois: mois}));
+      if(perime()) return;
+      const choix = `<div class="quiz-mois-choix"><button type="button" data-quiz-mois="${liste[i+1]||''}"${liste[i+1]?'':' disabled'} aria-label="Mois d'avant"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>`
+        + `<select id="quizMoisChoix" aria-label="Choisir un mois">${liste.map(x=>`<option value="${escHtml(x)}"${x===mois?' selected':''}>${escHtml(quizMoisLisible(x))}</option>`).join('')}</select>`
+        + `<button type="button" data-quiz-mois="${liste[i-1]||''}"${liste[i-1]?'':' disabled'} aria-label="Mois d'après"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>`;
+      if(r.error){ fini(choix + panne); return; }
+      const l = quizTrier(r.data);
+      const [jours, html] = await Promise.all([quizJoursMois(mois), quizListeHtml(l.map(x=>({uid:x.user_id, rang:x.rang, val:quizPts(x.points), sous:quizSousStats(x)})), true)]);
+      fini(choix + (quizTuilesMois(l) || '<p class="quiz-mot">Tu n\'as pas joué ce mois-là.</p>') + jours + '<div class="quiz-sous-titre">Classement final</div>' + html);
+      return;
+    }
+
+    if(vue === 'general'){
+      const [r, p] = await Promise.all([quizLire('general', ()=>sb.rpc('quiz_classement')), quizMoisOk === false ? {data:[]} : quizLire('palmares', ()=>sb.rpc('quiz_palmares'))]);
+      if(perime()) return;
+      if(r.error){ fini(panne); return; }
+      const l = quizTrier(r.data), g = l.find(x=>x.user_id===moi);
+      const mesMois = (p.data||[]).filter(x=>x.user_id===moi && x.mois < moisEnCours).sort((a,b)=>b.mois.localeCompare(a.mois));
+      const titres = mesMois.filter(x=>x.rang===1).length;
+      const html = await quizListeHtml(l.map(x=>({uid:x.user_id, rang:x.rang, val:quizPts(x.points), sous:quizSousStats(x) + (x.serie_actuelle>1 ? ` · série de ${x.serie_actuelle} jours` : '')})), true);
+      fini(`<div class="quiz-periode"><b>Depuis le début</b><span>${titres ? titres + ' mois remporté' + (titres>1?'s':'') : ''}</span></div>`
+        + (g ? '<div class="quiz-tuiles">'
+          + quizTuile(g.points, 'point' + (g.points>1?'s':''), `${quizRangTexte(g.rang)} sur ${l.length}`)
+          + quizTuile(Math.round(g.bonnes / g.parties * 100) + ' %', 'de réussite', `${g.bonnes} sur ${g.parties} trouvé${g.bonnes>1?'s':''}`)
+          + quizTuile(g.serie_actuelle||0, (g.serie_actuelle>1?'jours':'jour') + ' d\'affilée', 'Record : ' + (g.serie_record||0), 'Chaque jour joué compte, trouvé ou non. Donne le bonus de points.')
+          + quizTuile(g.reussite_actuelle||0, (g.reussite_actuelle>1?'bonnes':'bonne') + ' de suite', 'Record : ' + (g.reussite_record||0), 'Repart à zéro au premier film raté ou abandonné, ou au premier jour sans jouer.')
+          + '</div>' : '<p class="quiz-mot">Tu n\'as pas encore joué.</p>')
+        + (mesMois.length ? '<div class="quiz-sous-titre">Mes mois terminés</div><div class="quiz-saisons">' + mesMois.slice(0, 12).map(x=>
+          `<button type="button" class="quiz-saison-puce${x.rang===1?' champion':''}" data-quiz-mois="${escHtml(x.mois)}">${escHtml(quizMoisLisible(x.mois))} : <b>${quizRangTexte(x.rang)}</b>, ${quizPts(x.points)}</button>`).join('') + '</div>' : '')
+        + (l.length ? '<div class="quiz-sous-titre">Classement général</div>' + html : '<div class="quiz-attente">Pas encore de classement : sois le premier !</div>'));
+      return;
+    }
+
+    const r = await quizLire('jour', ()=>sb.rpc('quiz_classement_jour'));
+    if(perime()) return;
+    if(r.error){ fini(panne); return; }
+    const l = (r.data||[]).filter(x=>!estBloque(x.user_id) || x.user_id===moi).sort((a,b)=>b.points-a.points || a.repondu_at.localeCompare(b.repondu_at));
+    const nbOk = l.filter(x=>x.ok).length;
+    const html = await quizListeHtml(l.map((x, i)=>({uid:x.user_id, rang:i+1, val:quizPts(x.points), sous: x.ok ? (x.indice ? 'Trouvé avec l\'indice' : 'Trouvé') : x.temps_ecoule ? 'Temps écoulé' : x.abandon ? 'Abandon' : 'Raté'})), false);
+    const date = quizDateLisible(auj);
+    fini(`<div class="quiz-periode"><b>${escHtml(date.charAt(0).toUpperCase() + date.slice(1))}</b><span>${l.length ? `${nbOk} sur ${quizPluriel(l.length, 'joueur')} ${nbOk>1?'ont':'a'} trouvé` : ''}</span></div>`
+      + (l.length ? html : '<div class="quiz-attente">Personne n\'a encore joué aujourd\'hui. À toi d\'ouvrir le bal !</div>'));
+  } catch(e){ console.warn('Classement du quiz :', e); fini(panne); }
+  finally{ clearTimeout(attente); }
 }
 
 document.querySelectorAll('.quiz-onglet').forEach(b=>b.addEventListener('click', ()=>quizAfficherClassement(b.dataset.qc)));
+function quizOuvrirMois(mois){ quizMoisVu = mois; quizToutVoir = false; quizAfficherClassement('passes'); }
+document.getElementById('quizClassement').addEventListener('click', e=>{
+  const b = e.target.closest('[data-quiz-mois]');
+  if(b && b.dataset.quizMois) quizOuvrirMois(b.dataset.quizMois);
+  else if(e.target.closest('[data-quiz-tout]')){ quizToutVoir = true; quizAfficherClassement(); }
+});
+document.getElementById('quizClassement').addEventListener('change', e=>{ if(e.target.id === 'quizMoisChoix') quizOuvrirMois(e.target.value); });
 document.getElementById('quizRappelPushCase').addEventListener('change', async e=>{
   if(!currentUser) return;
   const {error} = await sb.from('profiles').update({rappel_quiz: e.target.checked}).eq('id', currentUser.id);
@@ -22856,7 +22858,7 @@ const AIDE_FICHES = [
       ['⌂', '▥', '✎', '★', '☰'].map((s, i) => AIDE_D.t(228 + i * 16, 154, s, {a: 'middle', t: 11, c: i === 4 ? AIDE_C.cyan : AIDE_C.gris, l: i === 4})).join('') +
       AIDE_D.curseur(292, 150)),
     etapes: [
-      `<b>Sur ordinateur</b>, la barre du haut donne les rubriques principales : ${aideB('Accueil')} ${aideB('Mon Rayon')} ${aideB('Market')} ${aideB('Les Extras')} ${aideB('Messages')}. Toutes les autres (Actus, Le Mur, Membres, Bons Plans, Album…) sont dans le menu ☰ (ton avatar en haut à droite), rangées par thème : Ma collection, Acheter et échanger, Communauté, Découvrir.`,
+      `<b>Sur ordinateur</b>, la barre du haut donne les rubriques principales : ${aideB('Accueil')} ${aideB('Mon Rayon')} ${aideB('Market')} ${aideB('Les Extras')} ${aideB('Actus ciné')}. Toutes les autres (Messages, Le Mur, Membres, Bons Plans, Album…) sont dans le menu ☰ (ton avatar en haut à droite), rangées par thème : Ma collection, Acheter et échanger, Communauté, Découvrir.`,
       `<b>Sur téléphone</b>, la barre du bas donne ${aideB('Accueil')} ${aideB('Rayon')} ${aideB('Actus')} ${aideB('Extras')}, et ${aideB('Plus')} ouvre le menu ☰ avec toutes les autres rubriques.`,
       `En haut à droite : 🔔 tes notifications, ✉️ tes messages, 🎧 le podcast, et ton avatar ☰. En tête du menu, ton pseudo ouvre ton profil ; tout en bas : Nouveautés (un point rose quand le site a changé), Aide, Installer l'appli, Plein écran, Déconnexion.`,
       `Le logo <b>MA VIDÉOTHÈQUE</b> te ramène toujours à l'accueil. Sur téléphone, la flèche retour ferme la dernière fenêtre ouverte.`
@@ -23268,7 +23270,7 @@ const AIDE_FICHES = [
       AIDE_D.t(48, 70, '✉️', {a: 'middle', t: 30}) + AIDE_D.t(272, 70, '🔔', {a: 'middle', t: 26})),
     etapes: [
       `Pour écrire à quelqu'un : cherche son pseudo en haut de ${aideB('Messages')}, ou ouvre son profil → ${aideB('✉️ Message')}.`,
-      `Tes conversations sont dans ${aideB('Messages')}, ou l'enveloppe ✉️ en haut de l'écran (le chiffre = messages non lus).`,
+      `Tes conversations sont dans l'enveloppe ✉️ en haut de l'écran (le chiffre = messages non lus), ou dans ${aideB('Messages')} du menu ☰.`,
       `« Vu » apparaît quand ton message a été lu.`,
       `En haut de la conversation : ${aideB('Noter')} après un échange, et le bouton à trois points pour signaler ou bloquer le membre, ou ${aideB('Supprimer la conversation')}.`
     ],
@@ -23339,7 +23341,7 @@ const AIDE_FICHES = [
       `Tape le titre du film, choisis-le dans la liste, puis valide. ${aideB('💡 Indice')} donne la première lettre et la longueur, mais divise tes points par deux.`,
       `<b>Attention</b> : quitter la page pendant le chrono compte comme une mauvaise réponse. ${aideB('🏳️ Je ne trouve pas : abandonner')} donne 0 point sans casser ta série.`,
       `Une bonne réponse rapporte 10 points, +1 par jour de série 🔥 (jusqu'à +5). 🎯 compte tes bonnes réponses d'affilée.`,
-      `Le classement du mois repart à zéro le 1er : vise le podium de la saison ! Certains mois, c'est la saison <b>Affiche mystère</b> : l'affiche se dévoile case par case, plus tu réponds tôt, plus tu gagnes.`
+      `Sous le quiz, les classements : ${aideB('Ce mois-ci')} (remis à zéro le 1er), ${aideB('Mois précédents')} pour revoir chaque mois terminé, ${aideB('Général')} depuis le début et ${aideB('Aujourd\'hui')}. Certains mois, c'est la saison <b>Affiche mystère</b> : l'affiche se dévoile case par case, plus tu réponds tôt, plus tu gagnes.`
     ],
     astuces: ['Un bouton 🎯 en bas à gauche te rappelle le quiz tant que tu n\'as pas joué.', 'Le rappel sur ton téléphone se règle dans le quiz.'],
     action: {label: '🎯 Jouer au quiz', fn: () => quizOuvrir()}},
@@ -23605,6 +23607,9 @@ document.getElementById('aideWrap').addEventListener('input', e => {
 // `aide` = fiche de l'aide dont on reprend le dessin ; `action` = bouton vers la rubrique (facultatif).
 // Dernière entrée vue : métadonnées du compte (nouveautes_vue, tous les appareils) + localStorage nouveautesVue_<id>.
 const MISES_A_JOUR = [
+  {id: '2027-01-01-quiz-classements', date: '2027-01-01', titre: 'Les classements du quiz, mois par mois', aide: 'quiz',
+    texte: 'Le classement du mois en cours s\'ouvre en premier, avec son podium. Tu peux aussi revoir chaque mois terminé et le classement général.',
+    action: {label: 'Voir les classements', fn: () => quizOuvrir()}},
   {id: '2027-01-01-messagerie', date: '2027-01-01', titre: 'Une messagerie toute neuve', aide: 'messages',
     texte: 'Les photos des membres, qui est en ligne, une recherche pour écrire à quelqu\'un en deux secondes, et tu peux maintenant supprimer une conversation.',
     action: {label: 'Ouvrir mes messages', fn: aideAller('sectionMessages')}},
