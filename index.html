@@ -746,6 +746,7 @@ try{
   .affiche-zoom .modal-close-x{position:fixed;top:14px;right:14px;border-color:var(--pink);color:var(--pink);}
   .affiche-zoom .modal-close-x:hover{background:var(--pink);color:#fff;}
   .mf-synopsis{margin:-6px 0 16px;cursor:pointer;}
+  .mf-choix{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px;} .mf-choix button{margin:0;padding:0;border:none;background:none;color:var(--text);font-size:12.5px;font-weight:500;line-height:1.35;text-align:center;} .mf-choix img{display:block;width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:6px;margin-bottom:5px;border:1px solid var(--card-border);} .mf-choix button:hover img{border-color:var(--cyan);}
   .mf-synopsis-meta{font-family:'Inter',monospace;font-size:12px;color:var(--muted);margin-bottom:6px;}
   .mf-synopsis-texte{font-size:15px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden;}
   .mf-synopsis-plus{display:inline-block;margin-top:6px;font-family:'Inter',monospace;font-size:12px;color:var(--cyan);}
@@ -8042,25 +8043,106 @@ let currentMemberFilmUserId = null;
 let currentMemberFilmUsername = null;
 let currentMemberFilmItemId = null;
 
+// ── Film sans lien TMDB (titre tapé à la main, photo perso…) ou lien devenu invalide : le retrouver ──
+// Sans ce lien, pas de synopsis ni de fiche détaillée. On n'accepte qu'un film sûr : même affiche TMDB que celle
+// choisie par le membre, sinon le même titre (et la même année à ±2 ans si elle est donnée) sans homonyme connu (listeTrouver).
+// Renvoie {id, serie, affiche}, {choix: [films du même titre]} ou null. Rien n'est écrit en base ici.
+const filmsRetrouves = new Map();
+function filmRetrouver(it){
+  const cle = [it.title, it.titleOriginal, it.year, it.posterUrl, it.isSeries, it.tmdbId].join('|');
+  if(!filmsRetrouves.has(cle)){
+    const p = filmChercher(it);
+    filmsRetrouves.set(cle, p);
+    p.catch(() => filmsRetrouves.delete(cle)); // panne réseau : on réessaiera
+  }
+  return filmsRetrouves.get(cle);
+}
+async function filmChercher(it){
+  const affiche = (String(it.posterUrl || '').match(/image\.tmdb\.org\/t\/p\/\w+(\/[\w-]+\.\w+)/) || [])[1];
+  const titres = [...new Set([it.title, it.titleOriginal].filter(t => t && t !== 'undefined').map(t => listeAnalyser(t, '').titre))];
+  const annee = (String(it.year || '').match(/^(19|20)\d\d/) || [listeAnalyser(it.title || '', '').annee])[0];
+  const essais = [];
+  for(const titre of titres){
+    const p = {titre, annee};
+    await listeTrouver(p);
+    if(p.statut === 'erreur') throw new Error(p.message);
+    essais.push(p);
+  }
+  const bonType = f => f && (!it.isSeries || f.type === 'tv');
+  const rendre = f => ({id: f.id, serie: f.type === 'tv', affiche: f.affiche});
+  const memeAffiche = affiche && essais.flatMap(p => [p.film, ...(p.autres || [])]).find(f => bonType(f) && f.affiche && f.affiche.endsWith(affiche));
+  if(memeAffiche) return rendre(memeAffiche);
+  const sur = essais.find(p => p.statut === 'ok' && bonType(p.film));
+  if(sur) return rendre(sur.film);
+  // Plusieurs films du même titre : on ne devine pas, la fiche les propose
+  const meme = (f, p) => bonType(f) && f.affiche && [f.titre, f.titreOriginal].some(t => scanNormal(t) === scanNormal(p.titre));
+  const choix = new Map(essais.flatMap(p => [p.film, ...(p.autres || [])].filter(f => meme(f, p))).map(f => [f.type + f.id, f]));
+  return choix.size ? {choix: [...choix.values()].slice(0, 4)} : null;
+}
+// Complète la fiche ouverte (synopsis, fiche détaillée, affiche manquante) pour un film sans lien TMDB valide
+async function mfRelier(it){
+  try{
+    if(it.tmdbId){
+      try{ await ficheTmdb(it.tmdbId, it.isSeries); return; }
+      catch(e){ if(!/introuvable/i.test(e.message)) return; } // panne : ne rien conclure
+    }
+    const f = await filmRetrouver(it);
+    if(!f || f.choix){
+      it.tmdbId = null;
+      if(currentMemberFilm !== it) return;
+      mfLienFiche(it);
+      if(f) mfChoixFilm(it, f.choix);
+      return;
+    }
+    mfFilmTrouve(it, f);
+  }catch(e){ console.warn('Fiche du film non retrouvée :', e.message || e); }
+}
+function mfFilmTrouve(it, f){
+  it.tmdbId = f.id; it.isSeries = f.serie;
+  if(currentMemberFilm !== it) return; // une autre fiche a été ouverte entre-temps
+  if(!it.posterUrl && f.affiche){ it.posterUrl = f.affiche; mfAffiche(it); }
+  mfLienFiche(it);
+  chargerSynopsisMembre(it);
+}
+// Plusieurs films portent ce titre : on montre leurs affiches, un clic ouvre la bonne fiche
+function mfChoixFilm(it, films){
+  const el = document.getElementById('mfSynopsis');
+  el.innerHTML = '<div class="mf-synopsis-meta">' + (films.length > 1 ? 'Plusieurs films portent ce titre. Lequel veux-tu voir ?' : 'Est-ce ce film ?') + '</div><div class="mf-choix">'
+    + films.map((f, i) => '<button type="button" data-i="' + i + '"><img src="' + escHtml(f.affiche.replace('/w500/', '/w185/')) + '" alt=""><span>' + escHtml(f.titre) + (f.annee ? ' (' + escHtml(f.annee) + ')' : '') + '</span></button>').join('') + '</div>';
+  el.style.display = 'block';
+  el.querySelectorAll('button').forEach(b => b.addEventListener('click', e => {
+    e.stopPropagation();
+    const f = films[b.dataset.i];
+    ouvrirFicheFilm({...it, tmdbId: f.id, isSeries: f.type === 'tv', _proprio: null}); // le film reste « à choisir » : on ne sait pas lequel il possède
+  }));
+}
+function mfAffiche(it){
+  const posterEl = document.getElementById('mfPoster');
+  posterEl.innerHTML = it.posterUrl
+    ? `<img src="${escHtml(it.posterUrl)}" alt="">`
+    : `<div class="mf-poster-vide">Pas d'affiche</div>`;
+  posterEl.classList.toggle('mf-zoomable', !!it.posterUrl);
+  posterEl.title = it.posterUrl ? 'Agrandir l\'affiche' : '';
+}
+// Titre, synopsis et bouton ouvrent la fiche détaillée, si le film est relié à TMDB
+function mfLienFiche(it){
+  const cliquable = !!it.tmdbId;
+  document.getElementById('mfTitle').classList.toggle('mf-cliquable', cliquable);
+  document.getElementById('mfTitle').title = cliquable ? 'Voir la fiche détaillée' : '';
+  document.getElementById('mfFicheBtn').style.display = cliquable ? '' : 'none';
+}
+
 function openMemberFilm(it, memberUserId, memberUsername, onClose){
   currentMemberFilmUserId = memberUserId;
   currentMemberFilmUsername = memberUsername;
   currentMemberFilmItemId = it.id || null;
 
-  const posterEl = document.getElementById('mfPoster');
-  posterEl.innerHTML = it.posterUrl
-    ? `<img src="${escHtml(it.posterUrl)}" alt="">`
-    : `<div class="mf-poster-vide">Pas d'affiche</div>`;
-
-  // L'affiche s'agrandit au clic ; titre, synopsis et bouton ouvrent la fiche détaillée (si le film est relié à TMDB)
   currentMemberFilm = it;
-  const cliquable = !!it.tmdbId;
-  posterEl.classList.toggle('mf-zoomable', !!it.posterUrl);
-  posterEl.title = it.posterUrl ? 'Agrandir l\'affiche' : '';
-  document.getElementById('mfTitle').classList.toggle('mf-cliquable', cliquable);
-  document.getElementById('mfTitle').title = cliquable ? 'Voir la fiche détaillée' : '';
-  document.getElementById('mfFicheBtn').style.display = cliquable ? '' : 'none';
+  it._proprio = memberUserId ? {id: memberUserId, nom: memberUsername} : null;
+  mfAffiche(it);
+  mfLienFiche(it);
   chargerSynopsisMembre(it);
+  mfRelier(it);
 
   document.getElementById('mfTitle').textContent = it.title;
   document.getElementById('mfMeta').textContent = [it.year||'', fmtLabel(it.format)].filter(Boolean).join(' · ');
@@ -8301,6 +8383,8 @@ async function ouvrirFicheFilm(it){
 
   // Membres qui possèdent le film, avec leurs formats
   const parMembre = new Map();
+  // Film retrouvé par son titre : chez son propriétaire, il n'a pas ce lien TMDB, donc on l'ajoute à la liste
+  if(it._proprio && !proprios.some(r=>r.user_id===it._proprio.id)) proprios.unshift({user_id:it._proprio.id, format:it.format, for_sale:it.forSale, for_trade:it.forTrade, profiles:{username:it._proprio.nom}});
   proprios.forEach(r=>{
     if(!parMembre.has(r.user_id)) parMembre.set(r.user_id, {nom:r.profiles?.username||'Membre', formats:new Set(), vente:false, echange:false});
     const m = parMembre.get(r.user_id);
@@ -16159,6 +16243,14 @@ async function saveItemModal(){
     checkNewCards();
   } else {
     const newIt={id:uid(),...it};
+    // Affiche pas choisie dans la liste TMDB (titre tapé, photo perso) : relier le film s'il est reconnu avec certitude, 2,5 s au plus
+    if(!newIt.tmdbId){
+      const bouton = document.getElementById('saveBtn');
+      bouton.disabled = true; // pas de double ajout pendant la recherche
+      const f = await Promise.race([filmRetrouver(newIt).catch(()=>null), new Promise(ok=>setTimeout(ok, 2500, null))]);
+      bouton.disabled = false;
+      if(f && f.id && f.serie === newIt.isSeries){ newIt.tmdbId = f.id; if(!newIt.posterUrl) newIt.posterUrl = f.affiche; }
+    }
     try{
       await saveItem(newIt);
     }catch(e){
