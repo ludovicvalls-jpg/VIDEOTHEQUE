@@ -2343,7 +2343,9 @@ try{
   .saison-ligne button{margin:0;}
   .saison-form{margin-top:20px;padding:16px;border:1px solid var(--card-border);border-radius:10px;max-width:520px;}
   .saison-dates{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
-  /* Pack de saison : le hasard propose les cartes, l'admin choisit les visuels */
+  /* Tirage au hasard : le hasard propose les cartes, l'admin les retouche et valide */
+  .cadm-intro{margin:0 0 14px;max-width:70ch;}
+  .pack-nom em{font-style:normal;color:#ffd23f;}
   .pack-reglages{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end;margin-bottom:14px;font-family:Inter,sans-serif;font-size:13px;}
   .pack-reglages .cadm-champ{margin:0;}
   .pack-reglages select{width:auto;margin:5px 0 0;display:block;}
@@ -3666,18 +3668,18 @@ try{
 
     <!-- Admin : créer / supprimer des cartes -->
     <div class="album-admin" id="albumAdminWrap" style="display:none;">
-      <button type="button" id="albumAdminToggle">⚙️ Gérer les cartes (admin)</button>
+      <button type="button" id="albumAdminToggle">Gérer les cartes (admin)</button>
       <div id="albumAdminPanel" style="display:none;">
-        <!-- Pages : toutes les cartes, créer / modifier, pack de saison, une carte au hasard, saisons -->
+        <!-- Pages : toutes les cartes, tirage au hasard (album ou saison), une carte à la main, saisons -->
         <div class="cadm-onglets" id="cadmOnglets">
           <button type="button" class="active" data-cadm="liste">Mes cartes <small id="cardAdminCount">0</small></button>
-          <button type="button" data-cadm="creer"><span id="cadmOngletCreer">Créer une carte</span></button>
-          <button type="button" data-cadm="pack" id="cadmOngletPack" style="display:none;">Pack de saison</button>
-          <button type="button" data-cadm="hasard">Au hasard</button>
+          <button type="button" data-cadm="pack">Tirage au hasard <small id="packCompte"></small></button>
+          <button type="button" data-cadm="creer"><span id="cadmOngletCreer">Créer à la main</span></button>
           <button type="button" data-cadm="saisons" id="cadmOngletSaisons" style="display:none;">Saisons</button>
         </div>
 
         <div class="cadm-page" data-cadm-page="creer" style="display:none;">
+          <div class="hint cadm-intro">Une seule carte, réglée en détail : ton image, des textes, ou un cadeau à offrir. Pour en faire plusieurs d'un coup, passe par « Tirage au hasard ».</div>
           <div class="cadm-edition" id="cardAdminEdition" style="display:none;">
             <div><b id="cardAdminEditionTitre">Modification</b><div class="hint" id="cardAdminEditionAide" style="margin:2px 0 0;">Les membres qui ont la carte la gardent : seule son apparence change.</div></div>
             <button type="button" id="cardAdminAnnulerEdit">✕ Annuler</button>
@@ -3688,8 +3690,8 @@ try{
             <div class="cadm-corps">
               <label class="cadm-titre">Genre de carte</label>
               <div class="cadm-genres" id="cardGenreTabs">
-                <button type="button" class="active" data-genre="normale"><b>🃏 Normale</b><small>Gagnée avec le rayon</small></button>
-                <button type="button" data-genre="speciale"><b>🎁 Spéciale</b><small>Offerte par toi, à qui tu veux</small></button>
+                <button type="button" class="active" data-genre="normale"><b>Normale</b><small>Gagnée avec le rayon</small></button>
+                <button type="button" data-genre="speciale"><b>Spéciale</b><small>Offerte par toi, à qui tu veux</small></button>
               </div>
               <input type="checkbox" id="cardSpeciale" hidden>
             </div>
@@ -3700,13 +3702,13 @@ try{
             <div class="cadm-corps">
               <label class="cadm-titre">Sujet</label>
               <div class="card-src-tabs" id="cardKindTabs">
-                <button type="button" class="deals-filter-btn active" data-kind="film">🎬 Film ou série</button>
-                <button type="button" class="deals-filter-btn" data-kind="acteur">⭐ Acteur / actrice</button>
-                <button type="button" class="deals-filter-btn" data-kind="realisateur">🎥 Réalisateur / réalisatrice</button>
+                <button type="button" class="deals-filter-btn active" data-kind="film">Film ou série</button>
+                <button type="button" class="deals-filter-btn" data-kind="acteur">Acteur / actrice</button>
+                <button type="button" class="deals-filter-btn" data-kind="realisateur">Réalisateur / réalisatrice</button>
               </div>
               <div class="hint" id="cardKindAide" style="margin:0 0 8px;">Les membres gagnent la carte quand ils ont ce film dans leur rayon.</div>
               <div style="display:flex;gap:8px;">
-                <input type="text" id="cardAdminSearch" placeholder="Titre..." style="flex:1;">
+                <input type="text" id="cardAdminSearch" placeholder="Titre..." style="flex:1;min-width:0;">
                 <button type="button" id="cardAdminSearchBtn">Chercher</button>
               </div>
               <div id="cardAdminResults" class="card-admin-results"></div>
@@ -3720,8 +3722,8 @@ try{
               <label class="card-speciale-case cadm-garder" id="cardGarderImageLigne" style="display:none;"><input type="checkbox" id="cardGarderImage" checked> Garder l'image actuelle de la carte (décoche pour en faire une nouvelle)</label>
               <div id="cardImageChoix">
                 <div class="card-src-tabs" id="cardSrcTabs">
-                  <button type="button" class="deals-filter-btn active" data-src="tpl">🎨 Modèle TMDB</button>
-                  <button type="button" class="deals-filter-btn" data-src="file">🖼️ Mon image</button>
+                  <button type="button" class="deals-filter-btn active" data-src="tpl">Modèle TMDB</button>
+                  <button type="button" class="deals-filter-btn" data-src="file">Mon image</button>
                 </div>
                 <div id="cardSrcTpl">
                   <div class="card-tpl-list" id="cardTplList"></div>
@@ -3794,26 +3796,9 @@ try{
           </div>
         </div>
 
-        <div class="cadm-page" data-cadm-page="hasard" style="display:none;">
-          <div class="hint" style="margin:0 0 10px;">Crée une carte normale tirée au hasard sur TMDB (les sujets qui ont déjà une carte sont sautés). Plus la carte est rare, moins le sujet est connu : commune = très connu, rare = moins connu, légendaire = confidentiel.</div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-            <select id="cardHasardRarete" style="width:auto;">
-              <option value="">Rareté au hasard</option>
-              <option value="commune">★ Commune</option>
-              <option value="rare">★★ Rare</option>
-              <option value="legendaire">★★★ Légendaire</option>
-            </select>
-            <button type="button" class="card-hasard-btn" data-hasard="film">🎬 Un film</button>
-            <button type="button" class="card-hasard-btn" data-hasard="serie">📺 Une série</button>
-            <button type="button" class="card-hasard-btn" data-hasard="acteur">⭐ Un acteur</button>
-            <button type="button" class="card-hasard-btn" data-hasard="realisateur">🎥 Un réalisateur</button>
-          </div>
-          <div class="card-admin-msg" id="cardHasardMsg"></div>
-        </div>
-
         <!-- Saisons : nom, début, fin (table saisons, script 49) -->
         <div class="cadm-page" data-cadm-page="saisons" style="display:none;">
-          <div class="hint" style="margin:0 0 14px;">Les cartes d'une saison sont dans les boosters du premier au dernier jour, puis se retirent toutes seules. Ceux qui les ont les gardent. Tu peux préparer la saison suivante à l'avance.</div>
+          <div class="hint cadm-intro">Les cartes d'une saison sont dans les boosters du premier au dernier jour, puis se retirent toutes seules. Ceux qui les ont les gardent. Tu peux préparer la saison suivante à l'avance.</div>
           <div id="saisonsListe"></div>
           <div class="saison-form">
             <div class="cadm-titre" id="saisonFormTitre">Nouvelle saison</div>
@@ -3829,13 +3814,14 @@ try{
           </div>
         </div>
 
-        <!-- Pack de saison : tirage au hasard d'une série de cartes, l'admin ne choisit que les visuels -->
+        <!-- Tirage au hasard : de 1 à 20 cartes, pour l'album ou pour une saison. Rien n'est enregistré avant « Ajouter » -->
         <div class="cadm-page" data-cadm-page="pack" style="display:none;">
-          <div class="hint" style="margin:0 0 14px;">Le hasard choisit les films, séries, acteurs et réalisateurs. Touche une carte pour changer son visuel ou choisir un autre titre, puis crée tout le pack d'un coup : rien n'est enregistré avant.</div>
+          <div class="hint cadm-intro">Le hasard propose, tu valides. Touche une carte pour changer son visuel, sa rareté ou son titre, retire celles qui ne te plaisent pas, puis ajoute le tout : rien n'est enregistré avant. Plus une carte est rare, moins le sujet est connu.</div>
           <div class="pack-reglages">
-            <label class="cadm-champ">Saison <select id="packSaison"></select></label>
-            <label class="cadm-champ">Cartes <select id="packNb"><option>5</option><option>10</option><option>15</option><option selected>20</option></select></label>
-            <div class="cadm-champ">Dans le pack
+            <label class="cadm-champ">Pour <select id="packSaison"></select></label>
+            <label class="cadm-champ">Nombre <select id="packNb"><option>1</option><option>3</option><option>5</option><option selected>10</option><option>15</option><option>20</option></select></label>
+            <label class="cadm-champ">Rareté <select id="packRaretes"><option value="">Mélangée</option><option value="commune">Commune</option><option value="rare">Rare</option><option value="legendaire">Légendaire</option></select></label>
+            <div class="cadm-champ">Sujets
               <div class="pack-types" id="packTypes">
                 <label><input type="checkbox" value="film" checked> Films</label>
                 <label><input type="checkbox" value="serie" checked> Séries</label>
@@ -3843,12 +3829,14 @@ try{
                 <label><input type="checkbox" value="realisateur" checked> Réalisateurs</label>
               </div>
             </div>
-            <button type="button" class="primary" id="packTirer" style="margin:0;">Tirer le pack</button>
+            <button type="button" class="primary" id="packTirer" style="margin:0;">Tirer les cartes</button>
           </div>
+          <div class="hint" id="packAide" style="margin:0;"></div>
           <div class="card-admin-msg" id="packMsg" role="status"></div>
           <div class="pack-grille" id="packGrille"></div>
           <div class="pack-fin" id="packFin" style="display:none;">
             <button type="button" class="primary" id="packCreer" style="margin:0;"></button>
+            <button type="button" id="packPlus" style="margin:0;">Une carte de plus</button>
             <button type="button" id="packVider" style="margin:0;">Tout effacer</button>
           </div>
         </div>
@@ -4754,7 +4742,7 @@ try{
   </div>
 </div>
 
-<!-- Une carte du pack de saison, ou une carte de saison déjà créée (admin) : sujet, modèle, visuel et rareté -->
+<!-- Une carte du tirage au hasard, ou une carte déjà créée (admin) : sujet, modèle, visuel et rareté -->
 <div class="overlay" id="overlayPack" style="z-index:100002;" role="dialog" aria-modal="true" aria-labelledby="packTitre">
   <div class="modal pack-modal">
     <button type="button" class="modal-close-x" id="packFermer" title="Fermer" aria-label="Fermer">✕</button>
@@ -4764,7 +4752,8 @@ try{
         <div class="pack-apercu" id="packApercu"></div>
         <div>
           <label class="card-tpl-row-label">Rareté <select id="packRarete"><option value="commune">Commune</option><option value="rare">Rare</option><option value="legendaire">Légendaire</option></select></label>
-          <button type="button" id="packTextes" style="margin:12px 0 0;font-size:12px;">Titre et textes</button>
+          <button type="button" id="packTextes" style="margin:12px 0 0;font-size:12px;"></button>
+          <div class="hint" id="packDoublon" style="color:#ffd23f;margin:10px 0 0;" hidden>Ce sujet a déjà une carte dans l'album.</div>
         </div>
       </div>
       <div class="pack-droite">
@@ -21276,7 +21265,7 @@ function cardBackHtml(){
 async function saisonsCharger(){
   const {data, error} = await sb.from('saisons').select('id,nom,debut,fin').order('debut', {ascending:true});
   if(!error) saisons = data || [];
-  ['cadmOngletSaisons', 'cadmOngletPack'].forEach(id => { document.getElementById(id).style.display = error ? 'none' : ''; });
+  document.getElementById('cadmOngletSaisons').style.display = error ? 'none' : '';
 }
 async function fetchAllCards(){
   const {data, error} = await sb.from('cards').select('*').order('num', {ascending:true});
@@ -22056,7 +22045,7 @@ function cardGenreMaj(){
   });
 }
 
-// Pages du panneau : créer / au hasard / cartes existantes
+// Pages du panneau : mes cartes / tirage au hasard / créer à la main / saisons
 function cadmPage(nom){
   document.querySelectorAll('#cadmOnglets [data-cadm]').forEach(b => b.classList.toggle('active', b.dataset.cadm === nom));
   document.querySelectorAll('#albumAdminPanel [data-cadm-page]').forEach(p => { p.style.display = p.dataset.cadmPage === nom ? '' : 'none'; });
@@ -22082,9 +22071,9 @@ function cardAdminMajEdition(){
   ban.style.display = exists ? '' : 'none';
   if(exists){
     const spe = cardKind(exists) === 'speciale';
-    document.getElementById('cardAdminEditionTitre').textContent = '✏️ Modification de la carte ' + (spe ? 'spéciale ' : '') + '« ' + (exists.etiquette || exists.title) + ' »';
+    document.getElementById('cardAdminEditionTitre').textContent = 'Modification de la carte ' + (spe ? 'spéciale ' : '') + '« ' + (exists.etiquette || exists.title) + ' »';
   }
-  document.getElementById('cadmOngletCreer').textContent = exists ? 'Modifier la carte' : 'Créer une carte';
+  document.getElementById('cadmOngletCreer').textContent = exists ? 'Modifier la carte' : 'Créer à la main';
   document.getElementById('cardGarderImageLigne').style.display = exists ? '' : 'none';
   document.getElementById('cardImageChoix').style.display = exists && document.getElementById('cardGarderImage').checked ? 'none' : '';
   document.getElementById('cardMotPartoutLigne').style.display = cardAdminSpecialeEdit ? '' : 'none';
@@ -22115,8 +22104,8 @@ document.getElementById('cardOffreSaison').addEventListener('change', () => {
 }));
 function cardAdminMajBouton(){
   const exists = cardAdminExistante(cardAdminChosen);
-  document.getElementById('cardAdminCreateBtn').textContent = exists ? '💾 Enregistrer la modification'
-    : cardSpecialeCochee() ? '🎁 Créer et offrir la carte' : 'Créer la carte';
+  document.getElementById('cardAdminCreateBtn').textContent = exists ? 'Enregistrer'
+    : cardSpecialeCochee() ? 'Créer et offrir la carte' : 'Ajouter à l\'album';
   cardAdminMajEdition();
 }
 // Offre une carte spéciale : pseudo vide = à tous les membres. Renvoie le nombre de nouveaux destinataires.
@@ -22176,7 +22165,7 @@ function saisonsAfficherAdmin(){
     return '<div class="saison-ligne ' + etat + '"><div><b>' + escHtml(s.nom) + '</b> · ' + (etat === 'en-cours' ? 'en cours, ' + (reste > 1 ? 'encore ' + reste + ' jours' : 'dernier jour') : etat === 'finie' ? 'finie' : 'à venir')
       + '<br>Du ' + saisonDate(s.debut) + ' au ' + saisonDate(s.fin) + ' · ' + n + ' carte' + (n > 1 ? 's' : '') + '</div>'
       + (n ? '<button type="button" class="primary" data-saison-voir="' + cardAttr(s.id) + '">Voir les cartes</button>' : '')
-      + (etat === 'finie' ? '' : '<button type="button" data-saison-pack="' + cardAttr(s.id) + '">Ajouter un pack</button>')
+      + (etat === 'finie' ? '' : '<button type="button" data-saison-pack="' + cardAttr(s.id) + '">Tirer des cartes</button>')
       + '<button type="button" data-saison-modifier="' + cardAttr(s.id) + '">Modifier</button>'
       + (n ? '' : '<button type="button" data-saison-supprimer="' + cardAttr(s.id) + '">Supprimer</button>') + '</div>';
   }).join('') || '<div class="hint">Pas encore de saison. Crée la première ci-dessous, puis range des cartes dedans.</div>';
@@ -22200,7 +22189,7 @@ document.getElementById('saisonAnnuler').addEventListener('click', () => saisonF
 document.getElementById('saisonsListe').addEventListener('click', async e => {
   const b = e.target.closest('button');
   if(!b) return;
-  if(b.dataset.saisonVoir){ cardAdminVoirSaison(b.dataset.saisonVoir); return; }
+  if(b.dataset.saisonVoir){ cardAdminVoir('s:' + b.dataset.saisonVoir); return; }
   if(b.dataset.saisonPack){ cadmPage('pack'); packAfficherPage(b.dataset.saisonPack); return; }
   const s = saisons.find(x => x.id === (b.dataset.saisonModifier || b.dataset.saisonSupprimer));
   if(!s) return;
@@ -22589,7 +22578,10 @@ document.getElementById('cardAdminCreateBtn').addEventListener('click', async ()
   cardAdminUpdatePreview();
   await loadAlbum(); // recharge l'album (et te donne la carte si tu as le film !)
   renderCardAdminList();
-  if(existante){ cardAdminSetMsg(''); cardAdminRevenir(existante.id); toast(fin, couleur === '#ffd23f' ? 'erreur' : 'ok'); }
+  // Comme partout dans l'admin : retour à « Mes cartes », sur la carte modifiée ou avec la nouvelle en tête
+  cardAdminSetMsg('');
+  if(existante) cardAdminRevenir(existante.id); else cardAdminVoir('toutes');
+  toast(fin, couleur === '#ffd23f' ? 'erreur' : 'ok');
 });
 
 // ── MODÈLES DE CARTES : la carte est dessinée à partir des images TMDB ──
@@ -23059,7 +23051,7 @@ async function cardTplDessinerApercu(){
 
 // ── ADMIN : cartes au hasard ──
 // Une carte de film, série, acteur ou réalisateur tirée sur TMDB, dessinée avec un modèle TMDB.
-// La rareté (choisie dans le panneau, sinon tirée dans HASARD_RARETES) décide de la notoriété :
+// La rareté (choisie dans la page du tirage, sinon tirée) décide de la notoriété :
 //   commune    = très connu (les plus votés de TMDB, les personnes les plus populaires) ;
 //   rare       = moins connu (quelques centaines à quelques milliers de votes) ;
 //   légendaire = confidentiel (quelques dizaines de votes, mais bien noté : la pépite).
@@ -23084,12 +23076,6 @@ const HASARD_NIVEAUX = {
     rare:       'sort_by=popularity.desc&vote_count.gte=150&vote_count.lte=800&without_genres=10763,10764,10766,10767',
     legendaire: 'sort_by=vote_average.desc&vote_count.gte=15&vote_count.lte=80&vote_average.gte=6.5&without_genres=10763,10764,10766,10767'
   }
-};
-const HASARD_TYPES = {
-  film:        {nom:'un film',        cle:'Aucun film trouvé'},
-  serie:       {nom:'une série',      cle:'Aucune série trouvée'},
-  acteur:      {nom:'un acteur',      cle:'Aucun acteur trouvé'},
-  realisateur: {nom:'un réalisateur', cle:'Aucun réalisateur trouvé'}
 };
 function hasardMelanger(l){ const a = l.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function hasardEntre(min, max){ return min + Math.floor(Math.random() * (max - min + 1)); }
@@ -23179,7 +23165,7 @@ async function hasardPersonne(kind, rarete, cles){
   }
   return null;
 }
-// Modèle et images tirés au hasard pour un sujet (+ toutes les images proposées, pour le pack de saison)
+// Modèle et images tirés au hasard pour un sujet (+ toutes les images proposées, pour la fenêtre de retouche)
 function hasardModele(x, sansVhs){ // sansVhs : l'étiquette d'une carte spéciale cacherait le haut de la jaquette
   const ch = x.ch, d = x.d;
   const film = ch.kind === 'film';
@@ -23196,63 +23182,38 @@ function hasardModele(x, sansVhs){ // sansVhs : l'étiquette d'une carte spécia
   if(t.template === 'ecran' && !t.backdrop) t.template = 'affiche';
   return t;
 }
-// Dessine, envoie et enregistre une carte (même chemin que « Créer la carte »)
-async function hasardCreerCarte(x, rarete){
-  await hasardEnregistrer(x.ch, await cardTplFabriquer(x.ch, hasardModele(x), rarete), rarete);
-}
 async function hasardEnvoyerImage(ch, blob){
   const path = (ch.kind === 'film' ? (ch.is_series ? 'tv-' : 'movie-') + ch.tmdb_id : ch.kind + '-' + ch.person_id) + '-' + Date.now() + '.webp';
   const {error} = await sb.storage.from('cards').upload(path, blob, {contentType: blob.type, upsert:false});
   if(error) throw new Error('envoi de l\'image : ' + error.message);
   return {image_path: path, image_url: sb.storage.from('cards').getPublicUrl(path).data.publicUrl};
 }
-// speciale = colonnes d'une carte spéciale (pack de saison), qui remplacent celles de la carte normale
-async function hasardEnregistrer(ch, blob, rarete, speciale){
+// colonnes = en plus ou à la place de celles d'une carte normale (sujet, et celles d'une carte de saison)
+async function hasardEnregistrer(ch, blob, rarete, colonnes){
   const film = ch.kind === 'film';
   const {image_path: path, image_url} = await hasardEnvoyerImage(ch, blob);
   const ligne = {tmdb_id: ch.tmdb_id, is_series: !!ch.is_series, title: ch.title, year: ch.year,
     image_url, image_path: path, rarity: rarete, full_art: true};
   if(!film){ ligne.kind = ch.kind; ligne.person_id = ch.person_id; }
-  if(speciale) Object.assign(ligne, speciale);
+  Object.assign(ligne, colonnes);
   const {error} = await sb.from('cards').insert(ligne);
   if(error){ await sb.storage.from('cards').remove([path]); throw new Error(error.message); }
 }
-// Une carte au hasard du type choisi. Rareté choisie, sinon tirée (6 communes, 3 rares, 1 légendaire sur 10)
-document.querySelectorAll('.card-hasard-btn').forEach(btn => btn.addEventListener('click', async () => {
-  const msg = document.getElementById('cardHasardMsg');
-  const dire = (t, c) => { msg.style.color = c || 'var(--muted)'; msg.textContent = t; };
-  if(!currentProfile?.is_admin) return;
-  const type = btn.dataset.hasard;
-  const boutons = document.querySelectorAll('.card-hasard-btn');
-  boutons.forEach(b => b.disabled = true);
-  try{
-    const rarete = document.getElementById('cardHasardRarete').value || HASARD_RARETES[Math.floor(Math.random() * HASARD_RARETES.length)];
-    dire('Tirage sur TMDB : ' + HASARD_TYPES[type].nom + ', carte ' + CARD_RARITIES[rarete].label.toLowerCase() + '...');
-    const cles = new Set((await fetchAllCards()).map(cardCle));
-    const x = type === 'film' ? await hasardTitre('movie', rarete, cles)
-            : type === 'serie' ? await hasardTitre('tv', rarete, cles)
-            : await hasardPersonne(type, rarete, cles);
-    if(!x){ dire('❌ ' + HASARD_TYPES[type].cle + ', réessaie.', '#ff8080'); return; }
-    dire('Création de la carte « ' + x.ch.title + ' »...');
-    await hasardCreerCarte(x, rarete);
-    dire('✓ Carte « ' + x.ch.title + ' » créée (' + CARD_RARITIES[rarete].label.toLowerCase() + ') !', 'var(--cyan)');
-    await loadAlbum(); // recharge l'album (et te donne la carte si tu l'as déjà gagnée)
-    renderCardAdminList();
-  }catch(e){
-    dire('❌ Carte non créée : ' + (e.message || e), '#ff8080');
-  }finally{
-    boutons.forEach(b => b.disabled = false);
-  }
-}));
-
-// ── ADMIN : pack de saison ──
-// Le hasard propose les sujets (mêmes tirages que « Au hasard »), l'admin ne choisit que les visuels.
-// Tout reste en mémoire jusqu'à « Créer » : cartes spéciales rangées d'un coup dans les boosters de la saison.
+// ── ADMIN : tirage au hasard ──
+// Le hasard propose les sujets, l'admin retouche et valide. Tout reste en mémoire jusqu'à « Ajouter » :
+// cartes normales de l'album (gagnées avec le rayon), ou cartes spéciales dans les boosters d'une saison (#packSaison).
 // Une case = {type, rarete, x: sujet + détails TMDB, t: modèle et images choisis, url: aperçu, blob, erreur}
 let pack = [], packOuvert = null, packOccupe = false, packJeton = 0;
 const PACK_TYPES_ORDRE = ['film', 'serie', 'film', 'acteur', 'film', 'realisateur']; // moitié de films si tout est coché
 function packDire(t, c){ const m = document.getElementById('packMsg'); m.style.color = c || 'var(--muted)'; m.textContent = t; }
-function packSaison(){ return saisons.find(s => s.id === document.getElementById('packSaison').value) || null; }
+function packSaison(){ return saisons.find(s => s.id === document.getElementById('packSaison').value) || null; } // null = l'album
+// Carte normale (album) ou de saison ? p.carte = carte déjà créée, qui garde son genre
+function packNormale(p){ return p && p.carte ? cardKind(p.carte) !== 'speciale' : !packSaison(); }
+function packSujetDe(c){ return cardKind(c) === 'speciale' ? c.sujet : c; } // film ou personne d'une carte déjà créée
+// L'album ne peut avoir qu'une carte normale par sujet (choix de l'album après un tirage pour une saison, par exemple)
+function packDoublon(p){
+  return !!p.x && packNormale(p) && albumAllCards.some(c => c !== p.carte && cardKind(c) !== 'speciale' && cardCle(c) === packSujetCle(p.x));
+}
 // Gardé dans cards.sujet : le sujet du dessin, et le visuel choisi pour pouvoir redessiner la même carte
 function packSujet(p){
   const ch = p.x.ch, t = p.t;
@@ -23260,25 +23221,35 @@ function packSujet(p){
     visuel: {template: t.template, poster: t.poster, backdrop: t.backdrop, acteurs: t.acteurs, star: t.star}};
 }
 function packSujetCle(x){ return cardCle(x.ch); }
-// Sujets à ne pas tirer. toutes = aussi les cartes normales du même sujet (relâché s'il ne reste plus personne)
-function packCles(toutes){
+// Sujets à ne pas tirer : ceux qui ont déjà une carte du même genre (normale ou spéciale).
+// toutes = aussi ceux de l'autre genre (relâché s'il ne reste plus personne)
+function packCles(toutes, p){
+  const normale = packNormale(p);
   const cles = new Set(pack.filter(p => p.x).map(p => packSujetCle(p.x)));
   albumAllCards.forEach(c => {
-    if(cardKind(c) === 'speciale'){ if(c.sujet && c.sujet.kind) cles.add(cardCle(c.sujet)); }
-    else if(toutes) cles.add(cardCle(c));
+    const s = packSujetDe(c);
+    if(s && (s.tmdb_id || s.person_id) && (toutes || normale === (cardKind(c) !== 'speciale'))) cles.add(cardCle(s));
   });
   return cles;
 }
 function packAfficherPage(saisonId){
   const sel = document.getElementById('packSaison'), garde = saisonId || sel.value;
   const l = saisons.filter(s => saisonEtat(s) !== 'finie');
-  sel.innerHTML = l.length ? l.map(s => '<option value="' + cardAttr(s.id) + '">' + escHtml(s.nom) + '</option>').join('') : '<option value="">Aucune</option>';
-  if(l.some(s => s.id === garde)) sel.value = garde;
-  if(!l.length) packDire('Crée d\'abord la saison dans la page « Saisons ».', '#ffd23f');
-  else if(!pack.length) packDire('');
+  sel.innerHTML = '<option value="">L\'album</option>' + l.map(s => '<option value="' + cardAttr(s.id) + '">Saison ' + escHtml(s.nom) + '</option>').join('');
+  sel.value = l.some(s => s.id === garde) ? garde : '';
+  if(!pack.length) packDire('');
+  packChangerDestination();
+}
+// Le nom de la saison est écrit sur ses cartes, et cacherait le haut du modèle VHS
+function packChangerDestination(){
+  const s = packSaison();
+  document.getElementById('packAide').textContent = s ? 'Cartes à gagner dans les boosters, du ' + saisonDate(s.debut) + ' au ' + saisonDate(s.fin) + '.'
+    : 'Cartes normales : chacun les gagne avec les films de son rayon.';
   packAfficher();
+  if(s) pack.filter(p => p.x && p.t.template === 'vhs').forEach(p => { p.t.template = 'affiche'; packDessiner(p); });
 }
 function packCarteHtml(p){
+  if(packNormale(p)) return cardHtml({kind: p.x.ch.kind, title: p.x.ch.title, rarity: p.rarete, full_art: true, image_url: p.url});
   const s = p.carte ? {nom: p.carte.etiquette} : packSaison();
   return cardHtml({kind: 'speciale', title: p.x.ch.title, rarity: p.rarete, full_art: true, image_url: p.url, etiquette: s ? s.nom : ''});
 }
@@ -23287,9 +23258,9 @@ function packCaseHtml(p){
   const vide = p.erreur || (p.x ? 'Dessin…' : 'Tirage…');
   return (p.url ? '<button type="button" class="pack-carte" data-pack="choisir" data-i="' + i + '" aria-label="Changer le visuel de ' + cardAttr(p.x.ch.title) + '">' + packCarteHtml(p) + '</button>'
                 : '<div class="pack-vide">' + escHtml(vide) + '</div>')
-    + '<div class="pack-nom">' + (p.x ? escHtml(p.x.ch.title) : '&nbsp;') + '<small>' + PACK_NOMS[p.type] + ' · ' + CARD_RARITIES[p.rarete].label + '</small></div>'
+    + '<div class="pack-nom">' + (p.x ? escHtml(p.x.ch.title) : '&nbsp;') + '<small>' + (packDoublon(p) ? '<em>A déjà une carte</em>' : PACK_NOMS[p.type] + ' · ' + CARD_RARITIES[p.rarete].label) + '</small></div>'
     + '<div class="pack-actions"><button type="button" data-pack="autre" data-i="' + i + '"' + (p.x || p.erreur ? '' : ' disabled') + '>Une autre</button>'
-    + '<button type="button" data-pack="retirer" data-i="' + i + '" title="Retirer du pack" aria-label="Retirer du pack">✕</button></div>';
+    + '<button type="button" data-pack="retirer" data-i="' + i + '" title="Retirer" aria-label="Retirer cette carte">✕</button></div>';
 }
 const PACK_NOMS = {film: 'Film', serie: 'Série', acteur: 'Acteur', realisateur: 'Réalisateur'};
 function packAfficher(){
@@ -23303,17 +23274,20 @@ function packMajCase(p){ // ne redessine que cette carte
   packBoutons();
 }
 function packBoutons(){
-  const pretes = pack.filter(p => p.blob).length, s = packSaison(), attente = pack.some(p => !p.blob && !p.erreur);
+  const pretes = packPretes().length, s = packSaison(), attente = pack.some(p => !p.blob && !p.erreur);
+  document.getElementById('packCompte').textContent = pack.length || '';
   document.getElementById('packFin').style.display = pack.length ? '' : 'none';
   const b = document.getElementById('packCreer');
-  b.textContent = 'Créer ' + (pretes > 1 ? 'les ' + pretes + ' cartes' : 'la carte') + (s ? ' dans « ' + s.nom + ' »' : '');
-  b.disabled = packOccupe || attente || !pretes || !s;
-  document.getElementById('packTirer').textContent = pack.length ? 'Tirer un nouveau pack' : 'Tirer le pack';
-  document.getElementById('packTirer').disabled = packOccupe || attente || !s;
+  b.textContent = 'Ajouter ' + (pretes > 1 ? 'les ' + pretes + ' cartes' : 'la carte') + (s ? ' à « ' + s.nom + ' »' : ' à l\'album');
+  b.disabled = packOccupe || attente || !pretes;
+  document.getElementById('packTirer').textContent = pack.length ? 'Refaire le tirage' : 'Tirer les cartes';
+  document.getElementById('packTirer').disabled = packOccupe || attente;
+  document.getElementById('packPlus').disabled = packOccupe || pack.length >= 40;
   document.getElementById('packVider').disabled = packOccupe;
-  ['packSaison', 'packNb'].forEach(id => { document.getElementById(id).disabled = packOccupe; });
+  ['packSaison', 'packNb', 'packRaretes'].forEach(id => { document.getElementById(id).disabled = packOccupe; });
   document.getElementById('packGrille').inert = packOccupe;
 }
+function packPretes(){ return pack.filter(p => p.blob && !packDoublon(p)); }
 function packLiberer(p){ if(p.url) URL.revokeObjectURL(p.url); p.url = null; p.blob = null; }
 async function packDessiner(p){
   const jeton = p.dessin = (p.dessin || 0) + 1;
@@ -23336,7 +23310,7 @@ async function packTirerCase(p){
   packMajCase(p);
   let x = null;
   for(let essai = 0; essai < 4 && !x; essai++){
-    const cles = packCles(essai < 2);
+    const cles = packCles(essai < 2, p);
     if(ancien) cles.add(ancien);
     try{
       x = p.type === 'film' ? await hasardTitre('movie', p.rarete, cles)
@@ -23344,35 +23318,50 @@ async function packTirerCase(p){
         : await hasardPersonne(p.type, p.rarete, cles);
     }catch(e){ x = null; }
     if(jeton !== p.tirage || !packVivante(p)) return;
-    if(x && packCles(false).has(packSujetCle(x))) x = null;
+    if(x && packCles(false, p).has(packSujetCle(x))) x = null;
   }
   if(!x){ p.erreur = 'Rien trouvé. Touche « Une autre ».'; packMajCase(p); return; }
   p.x = x;
-  p.t = hasardModele(x, true);
+  p.t = hasardModele(x, !packNormale(p));
   packMajCase(p);
   await packDessiner(p);
 }
-async function packLancer(){
+function packTypes(){ // types cochés, dans l'ordre de PACK_TYPES_ORDRE
   const types = [...document.querySelectorAll('#packTypes input:checked')].map(i => i.value);
-  if(!types.length) return packDire('Coche au moins un type de carte.', '#ff8080');
-  if(pack.length && !await confirmer('Les ' + pack.length + ' cartes affichées seront remplacées. Elles ne sont pas encore créées.', {titre: 'Tirer un nouveau pack ?', ok: 'Tirer'})) return;
+  if(!types.length) packDire('Coche au moins un sujet.', '#ff8080');
+  return PACK_TYPES_ORDRE.filter(t => types.includes(t));
+}
+function packRareteHasard(){ return document.getElementById('packRaretes').value || HASARD_RARETES[hasardEntre(0, HASARD_RARETES.length - 1)]; }
+async function packAjouterUne(){
+  const ordre = packTypes();
+  if(!ordre.length) return;
+  const p = {type: ordre[hasardEntre(0, ordre.length - 1)], rarete: packRareteHasard()};
+  pack.push(p);
+  packAfficher();
+  await packTirerCase(p);
+}
+async function packLancer(){
+  const ordre = packTypes();
+  if(!ordre.length) return;
+  if(pack.length && !await confirmer((pack.length > 1 ? 'Les ' + pack.length + ' cartes affichées seront remplacées. Elles ne sont' : 'La carte affichée sera remplacée. Elle n\'est') + ' pas encore dans l\'album.', {titre: 'Refaire le tirage ?', ok: 'Tirer'})) return;
   packEffacer();
   const jeton = packJeton, nb = Number(document.getElementById('packNb').value);
+  // Dès 5 cartes : 60 % communes, 30 % rares, 10 % légendaires (1 au moins). En dessous, chaque rareté est tirée à part
   const nbLeg = Math.max(1, Math.round(nb * .1)), nbRare = Math.round(nb * .3);
-  const raretes = hasardMelanger(Array.from({length: nb}, (_, i) => i < nbLeg ? 'legendaire' : i < nbLeg + nbRare ? 'rare' : 'commune'));
-  const ordre = PACK_TYPES_ORDRE.filter(t => types.includes(t));
-  const rang = {commune: 0, rare: 1, legendaire: 2};
-  pack = raretes.map((rarete, i) => ({type: ordre[i % ordre.length], rarete})).sort((a, b) => rang[a.rarete] - rang[b.rarete]);
+  const raretes = nb < 5 || document.getElementById('packRaretes').value ? Array.from({length: nb}, packRareteHasard)
+    : hasardMelanger(Array.from({length: nb}, (_, i) => i < nbLeg ? 'legendaire' : i < nbLeg + nbRare ? 'rare' : 'commune'));
+  const rang = {commune: 0, rare: 1, legendaire: 2}, depart = nb < ordre.length ? hasardEntre(0, ordre.length - 1) : 0;
+  pack = raretes.map((rarete, i) => ({type: ordre[(i + depart) % ordre.length], rarete})).sort((a, b) => rang[a.rarete] - rang[b.rarete]);
   packDire('Tirage sur TMDB…');
   packAfficher();
   const file = pack.slice();
   await Promise.all(Array.from({length: 4}, async () => { while(file.length && jeton === packJeton){ const p = file.shift(); if(pack.includes(p)) await packTirerCase(p); } }));
-  if(jeton === packJeton && pack.length) packDire('Pack prêt. Touche une carte pour changer son visuel.', 'var(--cyan)');
+  if(jeton === packJeton && pack.length) packDire('Tirage prêt. Touche une carte pour la retoucher.', 'var(--cyan)');
 }
 function packEffacer(){ packJeton++; pack.forEach(packLiberer); pack = []; packDire(''); packAfficher(); }
 
 // Fenêtre de choix : sujet, modèle, images et rareté d'une carte, puis la suivante.
-// Sert aussi à modifier une carte de saison déjà créée (packModifierCarte : p.carte = la ligne de cards, hors du pack)
+// Sert aussi à modifier n'importe quelle carte déjà créée (packModifierCarte : p.carte = la ligne de cards, hors du tirage)
 function packVivante(p){ return pack.includes(p) || p === packOuvert; }
 function packFenetreOuvrir(p){
   packOuvert = p;
@@ -23394,14 +23383,16 @@ function packFenetreAfficher(){
   if(!p) return;
   const intacte = p.carte && !p.touchee; // carte déjà créée, pas encore changée : on montre son image actuelle
   document.getElementById('packTitre').textContent = p.x ? p.x.ch.title : p.erreur ? 'Aucune carte' : intacte ? p.carte.title : 'Tirage en cours';
-  document.getElementById('packApercu').innerHTML = intacte ? cardHtml(p.carte) : p.url ? packCarteHtml(p) : '<div class="pack-vide">' + escHtml(p.erreur || (p.x ? 'Dessin…' : 'Tirage…')) + '</div>';
+  document.getElementById('packApercu').innerHTML = intacte ? cardHtml(Object.assign({}, p.carte, {rarity: p.rarete})) : p.url ? packCarteHtml(p) : '<div class="pack-vide">' + escHtml(p.erreur || (p.x ? 'Dessin…' : 'Tirage…')) + '</div>';
   document.getElementById('packRarete').value = p.rarete;
   document.getElementById('packTextes').style.display = p.carte ? '' : 'none';
+  document.getElementById('packTextes').textContent = packNormale(p) ? 'Mettre mon image' : 'Textes et réglages';
+  document.getElementById('packDoublon').hidden = !packDoublon(p);
   const prec = document.getElementById('packPrec'), suiv = document.getElementById('packSuiv');
   prec.textContent = p.carte ? 'Annuler' : '‹ Précédente';
   prec.disabled = !p.carte && i <= 0;
   suiv.textContent = p.carte ? 'Enregistrer' : i === pack.length - 1 ? 'Terminer' : 'Suivante ›';
-  suiv.disabled = !!p.carte && (!p.blob || !!p.envoi);
+  suiv.disabled = !!p.carte && (!(p.blob || packRareteSeule(p)) || !!p.envoi || packDoublon(p));
   document.getElementById('packAutre').disabled = (!p.x && !p.erreur) || !!p.envoi;
   const box = document.getElementById('packVisuels');
   if(document.getElementById('packCherche').value.trim()) return; // résultats de recherche affichés
@@ -23448,12 +23439,14 @@ async function packChercher(){
       ch: personne ? {kind: real ? 'realisateur' : 'acteur', person_id: r.id, tmdb_id: null, is_series: false, title: r.name, year: null}
         : {kind: 'film', tmdb_id: String(r.id), is_series: serie, title: r.title || r.name || '', year: (r.release_date || r.first_air_date || '').slice(0, 4) || null}};
   });
+  const normale = packNormale(packOuvert);
   const dansPack = new Set(pack.filter(p => p.x && p !== packOuvert).map(p => packSujetCle(p.x)));
-  const enCarte = new Map(albumAllCards.filter(c => c.sujet && c.sujet.kind && (!packOuvert || c !== packOuvert.carte)).map(c => [cardCle(c.sujet), c]));
+  // Cartes du même genre : signalées, et refusées dans l'album (une seule carte normale par sujet)
+  const enCarte = new Map(albumAllCards.filter(c => normale === (cardKind(c) !== 'speciale') && packSujetDe(c) && (packSujetDe(c).tmdb_id || packSujetDe(c).person_id) && c !== (packOuvert && packOuvert.carte)).map(c => [cardCle(packSujetDe(c)), c]));
   box.innerHTML = packTrouves.map((r, i) => {
-    const cle = cardCle(r.ch), pris = dansPack.has(cle), deja = enCarte.get(cle);
-    return '<button type="button" class="card-admin-result" data-trouve="' + i + '"' + (pris ? ' disabled' : '') + '><img src="https://image.tmdb.org/t/p/w92' + cardAttr(r.image) + '" alt=""><div><div class="t">' + escHtml(r.ch.title) + '</div><div class="y">'
-      + escHtml([PACK_NOMS[r.type], r.ch.year || r.connu, pris ? 'déjà dans le pack' : deja ? 'a déjà une carte' + (deja.etiquette ? ' « ' + deja.etiquette + ' »' : '') : ''].filter(Boolean).join(' · ')) + '</div></div></button>';
+    const cle = cardCle(r.ch), pris = dansPack.has(cle), deja = enCarte.get(cle), refuse = pris || (normale && deja);
+    return '<button type="button" class="card-admin-result" data-trouve="' + i + '"' + (refuse ? ' disabled' : '') + '><img src="https://image.tmdb.org/t/p/w92' + cardAttr(r.image) + '" alt=""><div><div class="t">' + escHtml(r.ch.title) + '</div><div class="y">'
+      + escHtml([PACK_NOMS[r.type], r.ch.year || r.connu, pris ? 'déjà dans le tirage' : deja ? 'a déjà une carte' + (deja.etiquette ? ' « ' + deja.etiquette + ' »' : '') : ''].filter(Boolean).join(' · ')) + '</div></div></button>';
   }).join('') || '<div class="hint">Aucun résultat.</div>';
   box.scrollTop = 0;
 }
@@ -23472,7 +23465,7 @@ async function packChoisirSujet(r){
   try{
     const x = await packDetails(r.ch);
     if(jeton !== p.tirage || !packVivante(p)) return;
-    p.x = x; p.t = hasardModele(x, true);
+    p.x = x; p.t = hasardModele(x, !packNormale(p));
   }catch(e){
     if(jeton !== p.tirage) return;
     p.erreur = 'Infos introuvables. Réessaie.'; packMajCase(p); return;
@@ -23483,24 +23476,39 @@ async function packChoisirSujet(r){
 document.getElementById('packCherche').addEventListener('input', () => { clearTimeout(packChercheMinuteur); packChercheMinuteur = setTimeout(packChercher, 350); });
 document.getElementById('packCherche').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); clearTimeout(packChercheMinuteur); packChercher(); } });
 
-// Modifier une carte de saison déjà créée : la même ligne est mise à jour, ceux qui l'ont la gardent
+// Modifier une carte déjà créée : la même ligne est mise à jour, ceux qui l'ont la gardent
 function packModifierCarte(c){
-  const s = c.sujet, ch = {kind: s.kind, tmdb_id: s.tmdb_id ? String(s.tmdb_id) : null, is_series: !!s.is_series, person_id: s.person_id || null, title: c.title || '', year: c.year || null};
+  const s = packSujetDe(c), visuel = c.sujet && c.sujet.visuel, ch = {kind: s.kind, tmdb_id: s.tmdb_id ? String(s.tmdb_id) : null, is_series: !!s.is_series, person_id: s.person_id || null, title: c.title || '', year: c.year || null};
   const p = {carte: c, type: cardAdminType(s), rarete: CARD_RARITIES[c.rarity] ? c.rarity : 'commune', tirage: 1};
   packFenetreOuvrir(p);
   packDetails(ch).then(x => {
     if(p.tirage !== 1 || !packVivante(p)) return;
     p.x = x; p.t = hasardModele(x, true); p.t.template = ch.kind === 'film' ? 'affiche' : 'portrait';
-    if(s.visuel && CARD_TEMPLATES.some(m => m.id === s.visuel.template && m.kinds.includes(ch.kind))) Object.assign(p.t, s.visuel, {acteurs: s.visuel.acteurs || []});
+    if(visuel && CARD_TEMPLATES.some(m => m.id === visuel.template && m.kinds.includes(ch.kind))) Object.assign(p.t, visuel, {acteurs: visuel.acteurs || []});
     packMajCase(p);
-    if(p.rarete !== (c.rarity || 'commune')){ p.touchee = true; packDessiner(p); } // rareté changée pendant le chargement
+    if(p.rarete !== (c.rarity || 'commune') && c.full_art){ p.touchee = true; packDessiner(p); } // rareté changée pendant le chargement
   }).catch(() => { if(p.tirage === 1 && packVivante(p)){ p.erreur = 'Images TMDB introuvables'; packMajCase(p); } });
 }
+// Carte dont le cadre n'est pas dans l'image (image envoyée à la main) : la rareté change sans toucher à l'image
+function packRareteSeule(p){ return !!p.carte && !p.touchee && !p.carte.full_art && p.rarete !== (p.carte.rarity || 'commune'); }
 async function packEnregistrerCarte(p){
-  const c = p.carte, ch = p.x.ch;
-  if(!p.blob || p.envoi) return;
+  const c = p.carte;
+  if(p.envoi || packDoublon(p)) return;
+  if(packRareteSeule(p)){
+    p.envoi = true; packFenetreAfficher();
+    const {error} = await sb.from('cards').update({rarity: p.rarete}).eq('id', c.id);
+    p.envoi = false;
+    if(error){ toast('Carte non enregistrée : ' + error.message, 'erreur'); if(packOuvert === p) packFenetreAfficher(); return; }
+    c.rarity = p.rarete;
+    if(packOuvert === p) packFenetreFermer();
+    cardAdminApres();
+    toast('Carte « ' + c.title + ' » enregistrée.', 'ok');
+    return;
+  }
+  if(!p.blob) return;
+  const ch = p.x.ch, normale = packNormale(p);
   p.envoi = true; packFenetreAfficher();
-  const change = cardCle(c.sujet) !== cardCle(ch);
+  const change = cardCle(packSujetDe(c)) !== cardCle(ch);
   try{
     if(change){ // autre film : la carte change aussi dans l'album de ceux qui l'ont
       const {count} = await sb.from('user_cards').select('card_id', {count: 'exact', head: true}).eq('card_id', c.id);
@@ -23508,6 +23516,7 @@ async function packEnregistrerCarte(p){
     }
     const {image_path, image_url} = await hasardEnvoyerImage(ch, p.blob);
     const maj = {title: ch.title, year: ch.year, rarity: p.rarete, image_url, image_path, full_art: true, sujet: packSujet(p)};
+    if(normale && change) Object.assign(maj, {kind: ch.kind, tmdb_id: ch.tmdb_id || null, is_series: !!ch.is_series, person_id: ch.person_id || null});
     const {error} = await sb.from('cards').update(maj).eq('id', c.id);
     if(error){ await sb.storage.from('cards').remove([image_path]); throw new Error(error.message); }
     if(c.image_path && c.image_path !== image_path) await sb.storage.from('cards').remove([c.image_path]);
@@ -23541,7 +23550,8 @@ document.getElementById('packRarete').addEventListener('change', e => {
   const p = packOuvert;
   if(!p || p.envoi) return;
   p.rarete = e.target.value;
-  if(p.x){ p.touchee = true; packDessiner(p); } // sinon le tirage en cours prendra cette rareté
+  if(p.carte && !p.touchee && !p.carte.full_art) packFenetreAfficher(); // l'image reste la même
+  else if(p.x){ p.touchee = true; packDessiner(p); } // sinon le tirage en cours prendra cette rareté
 });
 document.getElementById('packTextes').addEventListener('click', () => { const c = packOuvert && packOuvert.carte; packFenetreFermer(); if(c) cardAdminModifier(c); });
 document.getElementById('packFermer').addEventListener('click', packFenetreFermer);
@@ -23559,35 +23569,37 @@ document.getElementById('packGrille').addEventListener('click', e => {
   else if(b.dataset.pack === 'autre') packTirerCase(p);
   else { packLiberer(p); pack = pack.filter(x => x !== p); packAfficher(); }
 });
-document.getElementById('packSaison').addEventListener('change', packAfficher); // le nom de la saison est écrit sur les cartes
+document.getElementById('packSaison').addEventListener('change', packChangerDestination);
+document.getElementById('packPlus').addEventListener('click', packAjouterUne);
 document.getElementById('packTirer').addEventListener('click', packLancer);
 document.getElementById('packVider').addEventListener('click', async () => {
-  if(await confirmer('Les cartes affichées ne sont pas encore créées, elles seront perdues.', {titre: 'Effacer ce pack ?', ok: 'Effacer', danger: true})) packEffacer();
+  if(await confirmer('Les cartes affichées ne sont pas encore créées, elles seront perdues.', {titre: 'Effacer ce tirage ?', ok: 'Effacer', danger: true})) packEffacer();
 });
 document.getElementById('packCreer').addEventListener('click', async () => {
-  const s = packSaison(), file = pack.filter(p => p.blob), total = file.length;
-  if(!currentProfile?.is_admin || packOccupe || !s || !total) return;
+  const s = packSaison(), file = packPretes(), total = file.length;
+  if(!currentProfile?.is_admin || packOccupe || !total) return;
   packOccupe = true; packBoutons();
   let faites = 0, erreur = '';
-  packDire('Création des cartes : 0 sur ' + total + '…');
-  // 3 à la fois ; une carte créée quitte le pack, une carte ratée y reste pour réessayer
+  packDire('Ajout des cartes : 0 sur ' + total + '…');
+  // 3 à la fois ; une carte ajoutée quitte le tirage, une carte ratée y reste pour réessayer
   await Promise.all(Array.from({length: 3}, async () => {
     while(file.length){
       const p = file.shift();
       try{
-        await hasardEnregistrer(p.x.ch, p.blob, p.rarete, {kind: 'speciale', tmdb_id: null, person_id: null, is_series: false, etiquette: s.nom, gain: 'booster', saison_id: s.id,
-          sujet: packSujet(p)});
+        await hasardEnregistrer(p.x.ch, p.blob, p.rarete, Object.assign({sujet: packSujet(p)},
+          s ? {kind: 'speciale', tmdb_id: null, person_id: null, is_series: false, etiquette: s.nom, gain: 'booster', saison_id: s.id} : {}));
         faites++; packLiberer(p); pack = pack.filter(x => x !== p);
-        packDire('Création des cartes : ' + faites + ' sur ' + total + '…');
+        packDire('Ajout des cartes : ' + faites + ' sur ' + total + '…');
       }catch(e){ erreur = e.message || String(e); }
     }
   }));
   await loadAlbum().catch(() => {});
   boostersCharger().catch(() => {});
   packOccupe = false; packAfficher();
-  const fait = faites + ' carte' + (faites > 1 ? 's' : '') + ' dans la saison « ' + s.nom + ' ».';
-  if(erreur) packDire((faites ? fait + ' ' : '') + 'Les cartes encore affichées n\'ont pas été créées (' + erreur + '). Tu peux réessayer.', '#ff8080');
-  else { packDire(''); toast(fait, 'ok'); cardAdminVoirSaison(s.id); } // tout est créé : on montre la saison
+  const pl = faites > 1 ? 's' : '', fait = faites + ' carte' + pl + ' ajoutée' + pl + (s ? ' à la saison « ' + s.nom + ' ».' : ' à l\'album.');
+  if(erreur) packDire((faites ? fait + ' ' : '') + 'Les cartes encore affichées n\'ont pas été ajoutées (' + erreur + '). Tu peux réessayer.', '#ff8080');
+  else if(pack.length) packDire(fait + ' Celles qui restent ont déjà une carte : change leur titre ou retire-les.', '#ffd23f');
+  else { packDire(''); toast(fait, 'ok'); cardAdminVoir(s ? 's:' + s.id : 'toutes'); } // on montre le résultat
 });
 
 function cardTplOublierFilm(){
@@ -23789,9 +23801,10 @@ function cardAdminParties(l, seule){ // seule = la saison affichée seule : mont
   parties.push({nom: 'Retirées', info: 'on ne peut plus les gagner', cartes: l.filter(c => c.gain === 'archive')});
   return parties.filter(p => p.cartes.length);
 }
-// Toutes les cartes d'une saison, et rien d'autre (bouton « Voir les cartes » des saisons, et après la création d'un pack)
-function cardAdminVoirSaison(id){
-  cardAdminFiltre = 's:' + id;
+// Ouvre « Mes cartes » sur une rubrique (« s:ID » = une saison, et rien d'autre), les plus récentes en tête
+function cardAdminVoir(filtre){
+  cardAdminFiltre = filtre;
+  document.getElementById('cardAdminTri').value = 'recentes';
   document.getElementById('cardAdminFiltreTexte').value = '';
   document.getElementById('cardAdminRareteFiltre').value = '';
   cadmPage('liste');
@@ -23821,10 +23834,10 @@ function renderCardAdminList(){
     const parties = cardAdminParties(l, vueSaison);
     cardAdminVisibles = parties.flatMap(p => p.cartes);
     box.innerHTML = parties.map(p => '<div class="mca-titre">' + escHtml(p.nom) + '<small>' + p.cartes.length + ' carte' + (p.cartes.length > 1 ? 's' : '') + ' · ' + escHtml(p.info) + '</small>'
-      + (p.saison ? '<button type="button" data-pack-saison="' + cardAttr(p.saison.id) + '">Ajouter un pack</button>' : '') + '</div>' + (p.cartes.length ? grille(p.cartes) : '<div class="hint">Aucune carte ici.</div>')).join('');
+      + (p.saison ? '<button type="button" data-pack-saison="' + cardAttr(p.saison.id) + '">Tirer des cartes</button>' : '') + '</div>' + (p.cartes.length ? grille(p.cartes) : '<div class="hint">Aucune carte ici.</div>')).join('');
   } else {
     cardAdminVisibles = l;
-    box.innerHTML = l.length ? grille(l) : '<div class="hint">' + (albumAllCards.length ? 'Aucune carte ne correspond.' : 'Aucune carte pour l\'instant. Crée la première, ou tire un pack de saison.') + '</div>';
+    box.innerHTML = l.length ? grille(l) : '<div class="hint">' + (albumAllCards.length ? 'Aucune carte ne correspond.' : 'Aucune carte pour l\'instant. Passe par « Tirage au hasard » ou « Créer à la main ».') + '</div>';
   }
   cardAdminMajBarre();
   if(cardAdminFicheId) cardAdminFicheAfficher();
@@ -23995,7 +24008,8 @@ document.getElementById('mcaOffrir').addEventListener('click', () => { const c =
 document.getElementById('mcaModifier').addEventListener('click', () => {
   const c = cardAdminParId(cardAdminFicheId);
   cardAdminFicheFermer();
-  if(c && cardAdminDeSaison(c) && c.sujet && (c.sujet.tmdb_id || c.sujet.person_id)) packModifierCarte(c); // carte de saison : fenêtre du pack
+  const s = c && packSujetDe(c);
+  if(s && (s.tmdb_id || s.person_id)) packModifierCarte(c); // même fenêtre que le tirage
   else if(c) cardAdminModifier(c);
 });
 // Retour à la liste après une modification, sur la carte concernée
