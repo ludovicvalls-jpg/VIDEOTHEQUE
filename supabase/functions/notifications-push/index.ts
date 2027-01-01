@@ -51,6 +51,8 @@ function texteNotification(n: any, de: string): { titre: string; texte: string; 
     case 'bon_plan_web': return { titre: '🔥 ' + court(m.titre || 'Un film de ta wantlist', 60) + ' en promo',
       texte: [m.prix, m.magasin ? 'chez ' + m.magasin : ''].filter(Boolean).join(' ') || court(m.bon_plan, 90),
       ouvrir: 'deals', tag: 'bonplan-' + (m.id || '') };
+    // L'ami parrainé a rangé ses 10 films (script 2027-01-01_49_boosters_a_gagner.sql)
+    case 'booster': return { titre: 'Tu as gagné un booster !', texte: de + ' a rangé ses 10 films', ouvrir: 'boosters', tag: 'booster' };
     default: return null;
   }
 }

@@ -1660,6 +1660,63 @@ try{
   .album-onglet.active{background:var(--pink);border-color:var(--pink);color:#fff;}
   .album-onglet.active small{color:rgba(255,255,255,.8);}
 
+  /* ════════ GAGNER DES BOOSTERS (#sectionBoosters, fonctions boosters…) ════════ */
+  body:not(.boosters-ok) .si-boosters{display:none !important;}
+  .gb-point{display:none;width:8px;height:8px;border-radius:50%;background:var(--pink);box-shadow:0 0 6px var(--pink);margin-left:6px;vertical-align:middle;}
+  body.booster-a-ouvrir .gb-point{display:inline-block;}
+  .hamburger-item .gb-point{margin-left:auto;}
+  .gb{max-width:1000px;margin:0 auto;padding:24px 16px 56px;font-family:'Inter',sans-serif;}
+  .gb-tete{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:36px;padding:12px 0 32px;}
+  .gb-paquet{position:relative;width:150px;aspect-ratio:63/88;margin:0 14px;transform:rotate(-5deg);filter:drop-shadow(0 12px 30px rgba(255,46,136,.35));}
+  .gb-paquet .pack-logo{font-size:30px;}
+  .gb-paquet .pack-sub{font-size:8px;letter-spacing:2px;}
+  .gb-paquet:not(.pret) .pack-half::after{animation:none;}
+  .gb-paquet.pret{animation:packIdle 2.4s ease-in-out infinite;}
+  .gb-tete h2{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:clamp(34px,6vw,54px);line-height:1;letter-spacing:1px;margin:0 0 10px;text-wrap:balance;}
+  .gb-delai{font-size:14px;font-weight:600;color:var(--cyan);margin-bottom:8px;}
+  .gb-tete p{margin:0;font-size:15.5px;line-height:1.55;color:#c9c8d2;max-width:52ch;}
+  .gb-tete .primary{margin-top:18px;font-size:15px;padding:12px 24px;}
+  .gb-duo{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;}
+  .gb-bloc{background:var(--card);border:1px solid var(--card-border);border-radius:12px;padding:22px;}
+  .gb-bloc h3{margin:0 0 6px;font-size:19px;line-height:1.3;}
+  .gb-bloc p{margin:0;font-size:14.5px;line-height:1.55;color:#b9b8c4;}
+  .gb-bloc p b{color:var(--text);}
+  .gb-jours{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:20px 0 14px;}
+  .gb-jour{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:8px;border:1.5px solid #34344a;color:var(--muted);font-size:14px;font-weight:600;}
+  .gb-jour.fait{border-color:var(--cyan);background:rgba(46,230,255,.14);color:var(--cyan);}
+  .gb-jour.dernier{border-color:var(--pink);color:#ff8fbf;}
+  .gb-jour.dernier.fait{background:var(--pink);color:#fff;box-shadow:0 0 16px rgba(255,46,136,.5);}
+  .gb-jour svg,.gb-ami svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;}
+  .gb-bloc .gb-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;}
+  .gb .partage-lien{margin:18px 0 0;}
+  .gb-amis{list-style:none;margin:20px 0 0;padding:0;}
+  .gb-ami{display:grid;grid-template-columns:minmax(0,1fr) 84px 76px;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--card-border);font-size:14px;}
+  .gb-ami > :first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .gb-ami > :last-child{text-align:right;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums;}
+  .gb-ami.valide > :last-child{color:var(--cyan);}
+  .gb-barre{height:6px;border-radius:6px;background:#2a2a38;overflow:hidden;}
+  .gb-barre i{display:block;height:100%;border-radius:6px;background:var(--cyan);}
+  .gb-note{margin-top:16px !important;padding-top:14px;border-top:1px solid var(--card-border);font-size:13.5px !important;}
+  .gb-invite,.gb-saison{margin-bottom:16px;}
+  .gb-saison{margin:16px 0 0;display:grid;grid-template-columns:1fr auto;gap:8px 20px;align-items:center;}
+  .gb-saison .gb-barre{margin-top:12px;}
+  .gb-invite .gb-barre{margin-top:14px;}
+  .gb-acces{display:flex;align-items:center;gap:16px;width:100%;margin:0 0 16px;padding:12px 18px;text-align:left;text-transform:none;letter-spacing:0;border-radius:12px;border:1px solid var(--pink);background:linear-gradient(90deg,rgba(255,46,136,.2),rgba(46,230,255,.08));color:var(--text);font-family:'Inter',sans-serif;font-size:15px;cursor:pointer;}
+  .gb-acces .gb-paquet{width:34px;margin:0;flex:none;filter:none;}
+  .gb-acces b{flex:1;font-weight:600;line-height:1.4;}
+  .gb-acces > span:last-child{color:#ff8fbf;font-weight:600;white-space:nowrap;}
+  .quiz-booster{margin:14px 0;padding:12px 14px;border-radius:8px;background:rgba(46,230,255,.08);font-size:14px;line-height:1.5;text-align:left;}
+  .quiz-booster:empty{display:none;}
+  .quiz-booster button{margin:10px 0 0;}
+  .album-gagner{display:block;margin:0 0 14px;}
+  @media(max-width:760px){
+    .gb-duo{grid-template-columns:1fr;}
+    .gb-tete{grid-template-columns:1fr;justify-items:center;text-align:center;gap:24px;padding-bottom:28px;}
+    .gb-bloc{padding:18px 16px;}
+    .gb-saison{grid-template-columns:1fr;}
+  }
+  @media(prefers-reduced-motion:reduce){.gb-paquet.pret,.gb-paquet .pack-half::after{animation:none;}}
+
   /* ════════ MARKET : avertissement, avis entre membres, conseils ════════ */
   .market-avert{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:16px 16px 0;padding:12px 14px;border-radius:10px;
     background:rgba(255,159,67,.08);border:1px solid rgba(255,159,67,.35);font-family:'Inter',sans-serif;font-size:13px;line-height:1.5;color:var(--text);}
@@ -2229,6 +2286,13 @@ try{
   .cadm-genres button.active{border-color:var(--pink);box-shadow:0 0 0 1px var(--pink) inset;background:rgba(255,46,136,.08);}
   .cadm-genres button[data-genre="speciale"].active{border-color:#ffd23f;box-shadow:0 0 0 1px #ffd23f inset;background:rgba(255,210,63,.08);}
   .cadm-genres button:disabled{opacity:.45;cursor:not-allowed;}
+  .saison-ligne{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;padding:12px 0;border-top:1px solid var(--card-border);font-family:Inter,sans-serif;font-size:14px;}
+  .saison-ligne > div{flex:1;min-width:200px;line-height:1.5;color:var(--muted);}
+  .saison-ligne b{color:var(--text);}
+  .saison-ligne.en-cours b{color:var(--cyan);}
+  .saison-ligne button{margin:0;}
+  .saison-form{margin-top:20px;padding:16px;border:1px solid var(--card-border);border-radius:10px;max-width:520px;}
+  .saison-dates{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
   .cadm-champ{display:block;font-family:Inter,sans-serif;font-size:13px;font-weight:600;color:var(--text);text-transform:none;letter-spacing:normal;margin:0 0 12px;}
   .cadm-champ small{font-weight:400;color:var(--muted);}
   .cadm-champ input,.cadm-champ textarea{display:block;width:100%;box-sizing:border-box;margin:5px 0 0;}
@@ -3260,6 +3324,7 @@ try{
   </div>
   <div class="login-box" id="vitConnexion">
     <div class="login-content">
+    <div class="vit-garde" id="vitParrain" hidden></div>
     <div class="vit-garde" id="vitGarde" hidden></div>
     <div class="login-tabs">
       <button class="login-tab active" id="tabLogin">Connexion</button>
@@ -3408,6 +3473,7 @@ try{
         <div class="hm-groupe"><div class="hm-titre">Ma collection</div>
           <div class="hamburger-item nav-mobile-item" data-section="sectionRayon"><svg class="hm-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="4" height="16" rx="1"/><rect x="10" y="4" width="4" height="16" rx="1"/><path d="M17.5 5.2l3.3.9-3.6 14.2-3.3-.9z"/></svg>Mon Rayon</div>
           <div class="hamburger-item nav-mobile-item" data-section="sectionAlbum"><svg class="hm-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="12" height="14" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v12"/></svg>Album</div>
+          <div class="hamburger-item nav-mobile-item si-boosters" data-section="sectionBoosters"><svg class="hm-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1zM6 7l1.5-3 1.5 3 1.5-3L12 7l1.5-3L15 7l1.5-3L18 7"/><path d="M12 11l1 2.2 2.3.3-1.7 1.6.4 2.3-2-1.1-2 1.1.4-2.3-1.7-1.6 2.3-.3z"/></svg>Gagner des boosters<span class="gb-point" title="Booster à ouvrir"></span></div>
           <div class="hamburger-item" id="menuStats"><svg class="hm-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 20v-8M12 20V5M18 20v-5M3 20h18"/></svg>Mes Stats</div>
         </div>
         <div class="hm-groupe"><div class="hm-titre">Acheter et échanger</div>
@@ -3491,6 +3557,9 @@ try{
   <button type="button" id="barreBasPlus"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Plus<span id="msgBadgeBas" class="barre-bas-badge" style="display:none;"></span><span class="maj-point"></span></button>
 </nav>
 
+<!-- SECTION GAGNER DES BOOSTERS (parrainage, série du quiz ; fonctions boosters… du script) -->
+<div class="section" id="sectionBoosters"><div class="gb" id="gbCorps"></div></div>
+
 <!-- SECTION ALBUM DE CARTES -->
 <div class="section" id="sectionAlbum">
   <div class="album-wrap">
@@ -3503,6 +3572,7 @@ try{
     </div>
     <div class="album-progress"><div class="album-progress-bar" id="albumProgressBar"></div></div>
     <div class="album-aide" id="albumAide">Chaque carte est liée à un film : ajoute-le à ton rayon pour la gagner. Les cartes Acteurs et Réalisateurs se gagnent avec 3 de leurs films dans ton rayon.</div>
+    <button type="button" class="album-gagner si-boosters" id="albumGagner" data-gb="page">Gagner des boosters<span class="gb-point"></span></button>
     <div class="album-onglets" id="albumOnglets"></div>
     <div class="album-book" id="albumBook"><div class="album-page" id="albumPage"></div></div>
     <div class="album-pager">
@@ -3520,6 +3590,7 @@ try{
           <button type="button" class="active" data-cadm="creer">✏️ <span id="cadmOngletCreer">Créer une carte</span></button>
           <button type="button" data-cadm="hasard">🎲 Au hasard</button>
           <button type="button" data-cadm="liste">🗂️ Cartes existantes <small>(<span id="cardAdminCount">0</span>)</small></button>
+          <button type="button" data-cadm="saisons" id="cadmOngletSaisons" style="display:none;">Saisons</button>
         </div>
 
         <div class="cadm-page" data-cadm-page="creer">
@@ -3619,8 +3690,12 @@ try{
                     <input type="text" id="cardOffrePseudo" placeholder="Pseudo" maxlength="40" style="flex:1;min-width:120px;margin:0;"></label>
                   <label class="card-speciale-case"><input type="radio" name="cardOffre" value="jours"> Aux membres qui se connectent le
                     <input type="date" id="cardOffreDu" class="offrir-date"> jusqu'au <input type="date" id="cardOffreAu" class="offrir-date" title="Facultatif : laisse vide pour un seul jour"></label>
+                  <label class="card-speciale-case"><input type="radio" name="cardOffre" value="booster"> Dans les boosters à gagner, saison
+                    <select id="cardOffreSaison" class="offrir-date"></select></label>
+                  <label class="card-speciale-case"><input type="radio" name="cardOffre" value="parrain"> Aux membres qui ont parrainé 3 amis</label>
+                  <label class="card-speciale-case" id="cardOffreArchiveLigne" style="display:none;"><input type="radio" name="cardOffre" value="archive"> La retirer des cartes à gagner (ceux qui l'ont la gardent)</label>
                 </div>
-                <div class="hint" style="margin:6px 0 0;">Les membres qui ne l'ont pas ne la voient pas dans leur album (pas de carte mystère).</div>
+                <div class="hint" style="margin:6px 0 0;">Les membres qui ne l'ont pas ne la voient pas dans leur album, sauf une carte à gagner : elle y est en carte mystère.</div>
               </div>
             </div>
           </div>
@@ -3650,6 +3725,24 @@ try{
             <button type="button" class="card-hasard-btn" data-hasard="realisateur">🎥 Un réalisateur</button>
           </div>
           <div class="card-admin-msg" id="cardHasardMsg"></div>
+        </div>
+
+        <!-- Saisons : nom, début, fin (table saisons, script 49) -->
+        <div class="cadm-page" data-cadm-page="saisons" style="display:none;">
+          <div class="hint" style="margin:0 0 14px;">Les cartes d'une saison sont dans les boosters du premier au dernier jour, puis se retirent toutes seules. Ceux qui les ont les gardent. Tu peux préparer la saison suivante à l'avance.</div>
+          <div id="saisonsListe"></div>
+          <div class="saison-form">
+            <div class="cadm-titre" id="saisonFormTitre">Nouvelle saison</div>
+            <label class="cadm-champ">Nom <small>(écrit en haut de ses cartes)</small>
+              <input type="text" id="saisonNom" maxlength="30" placeholder="ex. Hiver 2027"></label>
+            <div class="saison-dates">
+              <label class="cadm-champ">Premier jour <input type="date" id="saisonDebut"></label>
+              <label class="cadm-champ">Dernier jour <input type="date" id="saisonFin"></label>
+            </div>
+            <div class="card-admin-msg" id="saisonMsg"></div>
+            <button type="button" class="primary" id="saisonEnregistrer">Créer la saison</button>
+            <button type="button" id="saisonAnnuler" style="display:none;">Annuler</button>
+          </div>
         </div>
 
         <div class="cadm-page" data-cadm-page="liste" style="display:none;">
@@ -4006,6 +4099,7 @@ try{
   </div>
   <div class="feed">
     <div id="accueilWrapped"></div>
+    <div id="accueilBooster"></div>
     <div class="feed-section-title">En ce moment</div>
     <div class="online-strip" id="accueilEnLigne"></div>
     <div class="feed-section-title titre-nouveautes">Les nouveautés des membres</div>
@@ -6016,7 +6110,8 @@ async function onLogin(user){
   await vitrineAjouterFilm().catch(e=>console.warn('Film gardé sur la vitrine :', e)); // film choisi à la roulette avant l'inscription
   await loadNotifications();
   loadAccueil(); // l'onglet Activité se charge seulement quand on l'ouvre
-  checkNewCards(); // cartes à collectionner
+  boostersDemarrer().catch(e=>console.warn('Boosters à gagner :', e)) // parrainage, série du quiz
+    .then(checkNewCards); // cartes à collectionner (après : la base vient peut-être de donner la carte Parrain)
   livresCharger().catch(e=>console.warn('Bibliothèque ciné :', e)); // bouton « Livres ciné » du rayon
   // Vérifier les messages non lus
   const {data:unread} = await sb.from('messages').select('id').eq('to_user_id',user.id).eq('seen',false);
@@ -6033,7 +6128,7 @@ function onLogout(){
   document.getElementById("installBandeau")?.classList.remove("visible");
   document.getElementById("pleinEcranBandeau")?.classList.remove("visible");
   if(document.getElementById("scanEcran")?.classList.contains("ouvert")) scanFermer();
-  conseillersArreter(); msgOublier();
+  conseillersArreter(); msgOublier(); boostersOublier();
   document.body.classList.remove('quiz-a-faire', 'quiz-dispo');
   quizArreterChrono(); quizQuestion=null; quizMoi=null; quizJourVu=null; quizJourOk=null; quizMemo={}; extrasQuizState=null;
   currentUser=null; currentProfile=null; collection=[]; wantlist=[];
@@ -6165,7 +6260,7 @@ document.getElementById('signupBtn').addEventListener('click',async()=>{
   localStorage.setItem('pendingUsername', username);
   const inscrire=()=>sb.auth.signUp({
     email, password,
-    options: { data: { username } }  // sauvegardé dans les métadonnées du compte
+    options: { data: { username, ...(parrainLire() ? {parrain: parrainLire()} : {}) } }  // sauvegardé dans les métadonnées du compte
   });
   let {data,error}=await inscrire();
 
@@ -6963,6 +7058,7 @@ function showSection(section, pushHistory=true){
   if(section==='sectionMessages') loadMessages();
   if(section==='sectionDeals') loadDeals();
   if(section==='sectionAlbum') loadAlbum();
+  if(section==='sectionBoosters') boostersEntrer();
   if(section==='sectionActus') afficherActusExtras();
   if(section==='sectionCinema') mcOuvrir();
   if(section==='sectionAide') aideEntrer();
@@ -9802,6 +9898,7 @@ function quizResultatHtml(r){
           : !r.ok && r.reussite_avant > 0 ? `<div class="quiz-res-serie perdue">🎯 série de ${r.reussite_avant} bonne${r.reussite_avant>1?'s':''} réponse${r.reussite_avant>1?'s':''} terminée</div>` : ''}
       </div>
     </div>
+    <div id="quizBooster" class="quiz-booster">${boostersQuizHtml()}</div>
     <div class="quiz-jour-demain">${affiche ? 'Prochaine affiche' : 'Prochain synopsis'} demain. En attendant, tu peux t'entraîner (ça ne compte pas).</div>
     <button onclick="ouvrirFicheFilm({tmdbId:${Number(r.tmdb_id)||0}, title:${escHtml(JSON.stringify(r.titre||''))}})">Voir la fiche du film</button>
     <button onclick="initExtrasQuiz()">🎲 Entraînement libre</button>`;
@@ -9860,6 +9957,7 @@ async function quizValiderJour(passer, forcerFilm){
   _extrasQuizSelected = null;
   quizAfficherCarteJour();
   quizMajBouton();
+  boostersCharger().catch(()=>{}); // 7e jour d'affilée ?
   await quizChargerMoi();
   quizAfficherStats();
   quizAfficherClassement();
@@ -12449,7 +12547,7 @@ async function ouvrirDepuisNotification(ouvrir, notif, membre){
     const {data:p} = await sb.from('profiles').select('id,username').eq('id', membre).maybeSingle();
     if(p){ activeConvUserId = p.id; activeConvUsername = p.username; } // loadMessages ouvre cette conversation
   }
-  const sections = {messages:'sectionMessages', mur:'sectionForum', deals:'sectionDeals', market:'sectionWantlist', accueil:'sectionAccueil'};
+  const sections = {messages:'sectionMessages', mur:'sectionForum', deals:'sectionDeals', market:'sectionWantlist', boosters:'sectionBoosters', accueil:'sectionAccueil'};
   if(!sections[ouvrir]) return;
   showSection(sections[ouvrir]);
   window.scrollTo(0, 0);
@@ -12533,6 +12631,8 @@ function renderNotifDropdown(notifs){
       const quoi = !m.auteur ? (m.cible_type==='flashback' ? 'le Flashback'+t : plusieurs ? 'un ajout de '+escHtml(m.titre) : m.cible_type==='ajouts' ? "l'ajout"+t : m.cible_type==='post' ? 'la publication'+t : m.cible_type==='deal' ? 'le bon plan'+t : m.cible_type==='seance' ? 'la séance'+t : 'le sondage'+t)
         : plusieurs ? 'tes '+escHtml(m.titre)+' ajoutés' : m.cible_type==='ajouts' ? 'ton ajout'+t : m.cible_type==='post' ? 'ta publication'+t : m.cible_type==='deal' ? 'ton bon plan'+t : m.cible_type==='seance' ? 'ta séance'+t : 'ton sondage'+t;
       text = '💬 <b>'+lienMembre(n.from_user_id, from)+'</b> a '+(m.auteur?'':'aussi ')+'commenté '+quoi;
+    } else if(n.type==='booster'){
+      text = '<b>'+lienMembre(n.from_user_id, from)+'</b> a rangé ses '+PARRAIN_FILMS+' films : vous gagnez un booster chacun';
     } else if(n.type==='bon_plan_web'){
       const m = n.meta || {};
       const ou = [m.prix, m.magasin ? 'chez '+m.magasin : ''].filter(Boolean).join(' ');
@@ -12578,6 +12678,8 @@ async function ouvrirNotif(n){
     showSection('sectionDeals');
   } else if(type==='bon_plan_web'){
     showSection('sectionDeals');
+  } else if(type==='booster'){
+    showSection('sectionBoosters');
   } else if(type==='wantlist_match' || type==='note_comment'){
     // La fiche du film : annonce et bouton Message, ou discussion
     if(type==='wantlist_match') showSection('sectionWantlist');
@@ -17001,6 +17103,7 @@ let vitrinePrete = false, vitrineFilms = [];
 function vitrineMontrer(){
   vitrinePlacerRoulette();
   vitrineAfficherGarde();
+  parrainAfficherVitrine();
   if(vitrinePrete) return;
   vitrinePrete = true;
   document.querySelectorAll('[data-vit-dessin]').forEach(el => { // mêmes dessins que l'Aide
@@ -20897,10 +21000,17 @@ const CARD_KINDS = {
   realisateur: {onglet:'Réalisateurs', badge:'RÉALISATEUR', mystere:'Carte mystère : un réalisateur ou une réalisatrice dont tu as 3 films dans ton rayon'},
   // Cartes spéciales : offertes par un admin (script supabase/2026-12-05_25_cartes_speciales.sql),
   // jamais gagnées avec le rayon, et invisibles (pas de carte mystère) pour qui ne les a pas
-  speciale:    {onglet:'🎁 Spéciales', badge:'SPÉCIALE',    mystere:''}
+  speciale:    {onglet:'🎁 Spéciales', badge:'SPÉCIALE',    mystere:''},
+  // Cartes spéciales à gagner (cards.gain, script 49) : onglet à part, avec leurs cartes mystère
+  saison:      {onglet:'Saison',       badge:'SAISON',      mystere:'Carte mystère : elle se cache dans les boosters à gagner'}
 };
+// Onglet de l'album : comme cardKind, sauf les cartes à gagner qui ont le leur
+function albumType(c){ return cardKind(c) === 'speciale' && c.gain ? 'saison' : cardKind(c); }
 // Cartes que montre l'album : les spéciales seulement si on les a
-function albumVisibles(){ return albumAllCards.filter(c => cardKind(c) !== 'speciale' || albumOwnedIds.has(c.id)); }
+function albumVisibles(){ return albumAllCards.filter(c => cardKind(c) !== 'speciale' || albumOwnedIds.has(c.id) || cardAGagner(c)); }
+// Encore à gagner aujourd'hui : carte Parrain, ou carte de la saison en cours
+function cardAGagner(c){ return c.gain === 'parrain' || (c.gain === 'booster' && !!saisonEnCours() && c.saison_id === saisonEnCours().id); }
+function saisonEnCours(){ const j = quizJourCle(); return saisons.find(s => j >= s.debut && j <= s.fin) || null; }
 const CARTE_PERSONNE_FILMS = 3;
 function cardKind(c){ return CARD_KINDS[c && c.kind] ? c.kind : 'film'; }
 const CARD_RARITIES = {
@@ -20910,10 +21020,12 @@ const CARD_RARITIES = {
 };
 const ALBUM_PER_PAGE = 9;
 let albumAllCards = [];
+let saisons = [];              // saisons des boosters (table saisons, script 49), dans l'ordre des dates
 let albumOwnedIds = new Set();
 let albumMots = new Map(); // card_id → mot du cadeau reçu (mon album seulement)
 let albumPageIdx = 0;
-let albumKind = 'film';       // onglet de l'album : film / acteur / realisateur
+let albumKind = 'film';       // onglet de l'album : film / acteur / realisateur / speciale / saison
+let albumKindVoulu = null;    // onglet à ouvrir au prochain affichage de mon album
 let boosterPremiere = null;   // {restant} si ce sont les toutes premières cartes du membre
 let albumViewUser = null;     // null = mon album ; sinon {id, username}
 let albumPendingUser = null;  // album à ouvrir au prochain affichage de la section
@@ -20973,6 +21085,11 @@ function cardBackHtml(){
   return '<div class="tcg-back"><div class="tcg-back-inner"><div class="tcg-back-logo">MV</div><div class="tcg-back-sub">MA VIDÉOTHÈQUE</div></div></div>';
 }
 
+async function saisonsCharger(){
+  const {data, error} = await sb.from('saisons').select('id,nom,debut,fin').order('debut', {ascending:true});
+  if(!error) saisons = data || [];
+  document.getElementById('cadmOngletSaisons').style.display = error ? 'none' : '';
+}
 async function fetchAllCards(){
   const {data, error} = await sb.from('cards').select('*').order('num', {ascending:true});
   if(error){ console.warn('Cartes non chargées :', error.message); return []; }
@@ -20982,6 +21099,7 @@ async function fetchAllCards(){
 // Donne les cartes gagnées et ouvre les boosters pas encore vus
 async function checkNewCards(){
   if(!currentUser || cardsCheckRunning) return;
+  boostersApresAjout();
   cardsCheckRunning = true;
   try{
     const cards = await fetchAllCards();
@@ -21059,7 +21177,7 @@ function boosterCadeau(c){
 function showBoosterStep(){
   const ov = document.getElementById('boosterOverlay');
   const c = boosterList[boosterIdx];
-  if(cardKind(c) === 'speciale' && !c._cadeauVu){ boosterCadeau(c); return; }
+  if(cardKind(c) === 'speciale' && !c.gain && !c._cadeauVu){ boosterCadeau(c); return; }
   const r = cardRarity(c);
   const total = boosterList.length;
   const remaining = total - boosterIdx;
@@ -21090,9 +21208,9 @@ function showBoosterStep(){
     + '</div>'
     + '<div class="booster-hint" id="boosterHint">Touche le booster pour l\'ouvrir</div>'
     + '<div class="booster-info" id="boosterInfo">'
-    +   '<div class="booster-info-new">' + (cardKind(c) === 'speciale' ? '🎁 CARTE SPÉCIALE !' : c.rarity === 'legendaire' ? 'CARTE LÉGENDAIRE !' : 'NOUVELLE CARTE !') + '</div>'
-    +   (cardKind(c) === 'speciale' ? '<div class="booster-mot">Un cadeau de l\'équipe du site</div>' : '')
-    +   '<div class="booster-info-rar ' + r.cls + '">' + (CARD_KINDS[cardKind(c)].badge ? CARD_KINDS[cardKind(c)].badge + ' · ' : '') + r.stars + ' ' + r.label + '</div>'
+    +   '<div class="booster-info-new">' + (c.gain === 'parrain' ? 'CARTE PARRAIN !' : c.gain ? 'CARTE DE LA SAISON !' : cardKind(c) === 'speciale' ? '🎁 CARTE SPÉCIALE !' : c.rarity === 'legendaire' ? 'CARTE LÉGENDAIRE !' : 'NOUVELLE CARTE !') + '</div>'
+    +   (cardKind(c) === 'speciale' ? '<div class="booster-mot">' + (c.gain ? escHtml(c.etiquette || c.title) : 'Un cadeau de l\'équipe du site') + '</div>' : '')
+    +   '<div class="booster-info-rar ' + r.cls + '">' + (CARD_KINDS[albumType(c)].badge ? CARD_KINDS[albumType(c)].badge + ' · ' : '') + r.stars + ' ' + r.label + '</div>'
     +   (boosterIdx === total - 1 ? boosterExplication() : '')
     + '</div>'
     + '<div class="booster-actions" id="boosterActions">'
@@ -21179,12 +21297,207 @@ function closeBoosters(goToAlbum){
   const ov = document.getElementById('boosterOverlay');
   ov.classList.remove('open');
   ov.innerHTML = '';
+  if(goToAlbum && boosterList.length && boosterList.every(c => c.gain)) albumKindVoulu = 'saison';
   boosterList = [];
   boosterIdx = 0;
   boosterPremiere = null;
   if(goToAlbum) showSection('sectionAlbum');
   else if(document.getElementById('sectionAlbum').classList.contains('active') && !albumViewUser) loadAlbum();
 }
+
+// ════════════════════════════════════════════════════════════
+// GAGNER DES BOOSTERS : parrainage et série de 7 jours au quiz
+// Tout est compté par la base (script supabase/2027-01-01_49_boosters_a_gagner.sql) : boosters_etat() donne ce
+// qui est gagné et la progression, booster_ouvrir() tire une carte de la saison que je n'ai pas (cards.gain =
+// 'booster'). Sans le script, boostersEtat reste null et toutes les entrées (.si-boosters) sont masquées.
+// ════════════════════════════════════════════════════════════
+const BOOSTER_JOURS = 7, PARRAIN_FILMS = 10, PARRAIN_CARTE = 3, PARRAIN_JOURS = 30;
+const GB_COCHE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const GB_PAQUET = '<div class="pack-half pack-top"></div><div class="pack-half pack-bottom">';
+let boostersEtat = null, boostersErreur = false, boostersOuverture = false;
+
+// Cartes de la saison encore à trouver (sinon un booster gagné reste gardé pour plus tard)
+function boostersCartesRestantes(){ const s = boostersEtat && boostersEtat.saison; return s ? s.total - s.miennes : 0; }
+
+async function boostersCharger(){
+  if(!currentUser) return;
+  const moi = currentUser.id, avant = boostersEtat;
+  const {data, error} = await sb.rpc('boosters_etat');
+  if(!currentUser || currentUser.id !== moi) return;
+  boostersErreur = !!error;
+  if(error){ if(!avant) console.warn('Boosters à gagner :', error.message); }
+  else boostersEtat = data;
+  if(avant && boostersEtat.a_ouvrir > avant.a_ouvrir) toast('Tu as gagné un booster !', 'ok');
+  boostersMaj();
+}
+function boostersMaj(){
+  const e = boostersEtat, pret = !!e && e.a_ouvrir > 0 && boostersCartesRestantes() > 0;
+  document.body.classList.toggle('boosters-ok', !!e);
+  document.body.classList.toggle('booster-a-ouvrir', pret);
+  document.getElementById('accueilBooster').innerHTML = pret
+    ? '<button type="button" class="gb-acces" data-gb="ouvrir"><span class="gb-paquet" aria-hidden="true">' + GB_PAQUET + '</div></span><b>'
+      + (e.a_ouvrir > 1 ? 'Tu as gagné ' + e.a_ouvrir + ' boosters.' : 'Tu as gagné un booster.') + '</b><span>Ouvrir</span></button>' : '';
+  const q = document.getElementById('quizBooster');
+  if(q) q.innerHTML = boostersQuizHtml();
+  if(document.getElementById('sectionBoosters').classList.contains('active')) boostersAfficher();
+}
+function boostersOublier(){
+  boostersEtat = null; boostersErreur = false;
+  boostersMaj();
+  document.getElementById('gbCorps').innerHTML = '';
+}
+
+// Ligne sous le résultat du quiz du jour
+function boostersQuizHtml(){
+  const e = boostersEtat;
+  if(!e || !e.quiz.joue) return '';
+  const reste = BOOSTER_JOURS - e.quiz.faits;
+  if(reste > 0) return 'Encore <b>' + reste + ' jour' + (reste > 1 ? 's' : '') + '</b> de quiz d\'affilée avant ton prochain booster de cartes.';
+  return '<b>7 jours d\'affilée : booster gagné !</b>' + (e.a_ouvrir && boostersCartesRestantes() ? '<br><button type="button" class="primary" data-gb="ouvrir">Ouvrir mon booster</button>' : '');
+}
+
+// ── La page ──
+function boostersEntrer(){
+  if(!boostersEtat) document.getElementById('gbCorps').innerHTML = '<div style="padding:24px 0;">' + squelette('bloc', 2) + '</div>';
+  else boostersAfficher();
+  boostersCharger().then(() => { if(!boostersEtat) boostersAfficher(); });
+}
+function parrainLien(){ return (location.protocol === 'https:' ? location.origin : 'https://www.mavideotheque.fr') + '/?parrain=' + encodeURIComponent(currentProfile.username || ''); }
+
+function boostersAfficher(){
+  const el = document.getElementById('gbCorps'), e = boostersEtat;
+  if(!e){
+    el.innerHTML = '<div class="gb-tete" style="grid-template-columns:1fr;"><div><h2>Gagner des boosters</h2><p>' + (boostersErreur ? 'Cette page ne se charge pas pour le moment. Réessaie dans un instant.' : '') + '</p></div></div>';
+    return;
+  }
+  const n = e.a_ouvrir, restantes = boostersCartesRestantes(), pret = n > 0 && restantes > 0;
+  const nb = n + ' booster' + (n > 1 ? 's' : '');
+  const sa = e.saison, suivante = sa.suivante ? 'La saison « ' + escHtml(sa.suivante.nom) + ' » commence le ' + saisonDate(sa.suivante.debut).replace(/ \d{4}$/, '') + '.' : '';
+  const titre = pret ? (n > 1 ? nb + ' à ouvrir' : 'Ton booster t\'attend') : 'Gagner des boosters';
+  const intro = pret ? 'À l\'intérieur, une carte de la saison que tu n\'as pas encore. Elles ne se trouvent que dans ces boosters.'
+    : n > 0 ? (sa.total ? 'Tu as déjà toutes les cartes de la saison. ' : suivante ? suivante + ' ' : 'Les cartes de la saison arrivent bientôt. ') + (n > 1 ? 'Tes ' + nb + ' sont gardés' : 'Ton booster est gardé') + ' : tu ' + (n > 1 ? 'les ' : 'l\'') + 'ouvriras dès que de nouvelles cartes sortent.'
+    : !sa.total && suivante ? suivante + ' Gagne des boosters dès maintenant, tu les ouvriras ce jour-là.'
+    : 'Chaque booster contient une carte de la saison, introuvable autrement. Joue au quiz ou invite tes amis pour en gagner.';
+  const tete = '<div class="gb-tete"><div class="gb-paquet' + (pret ? ' pret' : '') + '" aria-hidden="true">' + GB_PAQUET + '<div class="pack-logo">MA<br>VIDÉO<br>THÈQUE</div><div class="pack-sub">SAISON</div></div></div>'
+    + '<div>' + (sa.nom && sa.total ? '<div class="gb-delai">' + escHtml(sa.nom) + ' · ' + (sa.jours > 1 ? 'encore ' + sa.jours + ' jours' : 'dernier jour') + '</div>' : '') + '<h2>' + titre + '</h2><p>' + intro + '</p>' + (pret ? '<button type="button" class="primary" data-gb="ouvrir">' + (Math.min(n, restantes) > 1 ? 'Ouvrir mes boosters' : 'Ouvrir mon booster') + '</button>' : '') + '</div></div>';
+
+  // Invité par un ami : ma propre progression
+  const p = e.parrain;
+  const invite = p && !p.valide ? '<div class="gb-bloc gb-invite"><h3>' + escHtml(p.pseudo) + ' t\'a invité</h3><p>Range <b>' + PARRAIN_FILMS + ' films</b> dans ton rayon et vous gagnez un booster chacun. Tu en es à <b>' + p.films + '</b>.</p>'
+    + '<div class="gb-barre"><i style="width:' + p.films * 10 + '%"></i></div><div class="gb-actions"><button type="button" data-gb="rayon">Ajouter des films</button></div></div>' : '';
+
+  // Quiz
+  const f = e.quiz.faits, reste = BOOSTER_JOURS - f;
+  const jours = Array.from({length: BOOSTER_JOURS}, (_, i) => '<div class="gb-jour' + (i < f ? ' fait' : '') + (i === BOOSTER_JOURS - 1 ? ' dernier' : '') + '">' + (i < f ? GB_COCHE : i + 1) + '</div>').join('');
+  const quiz = '<section class="gb-bloc"><h3>7 jours de quiz d\'affilée</h3><p>Un booster tous les 7 jours, que tu trouves le film ou non.</p>'
+    + '<div class="gb-jours" role="img" aria-label="' + f + ' jour' + (f > 1 ? 's' : '') + ' sur ' + BOOSTER_JOURS + '">' + jours + '</div>'
+    + '<p>' + (!reste ? '<b>Booster gagné !</b> La prochaine série commence demain.'
+      : e.quiz.joue ? 'Encore <b>' + reste + ' jour' + (reste > 1 ? 's' : '') + '</b>. À demain pour la suite.'
+      : f ? 'Encore <b>' + reste + ' jour' + (reste > 1 ? 's' : '') + '</b>. Joue aujourd\'hui pour garder ta série.'
+      : 'Joue aujourd\'hui pour commencer ta série.') + '</p>'
+    + (e.quiz.joue ? '' : '<div class="gb-actions"><button type="button" class="primary" data-gb="quiz">Jouer au quiz du jour</button></div>') + '</section>';
+
+  // Parrainage
+  const amis = e.amis.map(a => '<li class="gb-ami' + (a.valide ? ' valide' : '') + '"><span>' + lienMembre(a.id, a.pseudo) + '</span>'
+    + '<div class="gb-barre"><i style="width:' + a.films * 10 + '%"></i></div><span>' + (a.valide ? GB_COCHE : a.films + ' / ' + PARRAIN_FILMS) + '</span></li>').join('');
+  const carte = e.carte_parrain ? '<p class="gb-note">' + (e.amis_valides >= PARRAIN_CARTE ? 'Tu as parrainé ' + PARRAIN_CARTE + ' amis : la <b>carte Parrain</b> est dans ton album.'
+    : 'Au ' + PARRAIN_CARTE + '<sup>e</sup> ami parrainé, tu reçois aussi la <b>carte Parrain</b>' + (e.amis_valides ? ' (' + e.amis_valides + ' sur ' + PARRAIN_CARTE + ').' : '.')) + '</p>' : '';
+  const parrainage = '<section class="gb-bloc"><h3>Invite un ami</h3><p>Il s\'inscrit avec ton lien et range <b>' + PARRAIN_FILMS + ' films</b> : vous gagnez <b>un booster chacun</b>.</p>'
+    + '<div class="partage-lien"><input type="text" id="gbLien" readonly aria-label="Mon lien de parrainage" value="' + escHtml(parrainLien()) + '"><button type="button" class="primary" data-gb="copier">Copier</button></div>'
+    + (navigator.share ? '<div class="gb-actions"><button type="button" data-gb="envoyer">Envoyer à un ami</button></div>' : '')
+    + (amis ? '<ul class="gb-amis">' + amis + '</ul>' : '') + carte + '</section>';
+
+  const s = e.saison;
+  const saison = s.total ? '<div class="gb-bloc gb-saison"><div><h3>' + (s.nom ? 'Saison ' + escHtml(s.nom) : 'Cartes de la saison') + '</h3><p>' + (s.miennes >= s.total ? 'Collection complète : tu les as toutes.' : 'Tu en as <b>' + s.miennes + '</b> sur <b>' + s.total + '</b>.') + (s.jours ? ' ' + (s.jours > 1 ? 'Encore <b>' + s.jours + ' jours</b>' : '<b>Dernier jour</b>') + (s.miennes >= s.total ? ' avant la fin de la saison.' : ' pour les trouver.') : '') + (suivante ? '<br>' + suivante : '') + '</p>'
+    + '<div class="gb-barre"><i style="width:' + Math.round(s.miennes / s.total * 100) + '%"></i></div></div><button type="button" data-gb="album">Voir dans mon album</button></div>' : '';
+  // Rien ne change : ne pas redessiner (le lien sélectionné ou le focus seraient perdus)
+  const html = tete + invite + '<div class="gb-duo">' + quiz + parrainage + '</div>' + saison;
+  if(el._html !== html || !el.firstChild){ el.innerHTML = html; el._html = html; }
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-gb]');
+  if(!b || !currentUser) return;
+  const quoi = b.dataset.gb;
+  if(quoi === 'ouvrir') boostersOuvrir();
+  else if(quoi === 'quiz') quizOuvrir();
+  else if(quoi === 'page'){ showSection('sectionBoosters'); window.scrollTo(0, 0); }
+  else if(quoi === 'rayon') showSection('sectionRayon');
+  else if(quoi === 'album'){ albumKindVoulu = 'saison'; showSection('sectionAlbum'); window.scrollTo(0, 0); }
+  else if(quoi === 'copier') navigator.clipboard.writeText(parrainLien()).then(() => toast('Lien copié.', 'ok'))
+    .catch(() => { document.getElementById('gbLien').select(); toast('Le lien est sélectionné : copie-le.', 'info'); });
+  else if(quoi === 'envoyer') navigator.share({title: 'Ma Vidéothèque', text: 'Range tes films avec moi sur Ma Vidéothèque : on gagne un booster de cartes chacun.', url: parrainLien()}).catch(() => {}); // annulé par le membre
+});
+
+// Ouvre tous les boosters gagnés (10 au plus d'un coup) : la base tire les cartes, puis l'animation habituelle
+async function boostersOuvrir(){
+  if(boostersOuverture || document.getElementById('boosterOverlay').classList.contains('open')) return;
+  boostersOuverture = true;
+  document.querySelectorAll('[data-gb="ouvrir"]').forEach(b => { b.disabled = true; });
+  const ids = [];
+  let erreur = null;
+  try{
+    for(let i = 0; i < Math.min(10, boostersEtat ? boostersEtat.a_ouvrir : 0); i++){
+      const {data, error} = await sb.rpc('booster_ouvrir');
+      if(error){ erreur = error; break; }
+      if(!data || !data.carte) break; // plus de carte à donner : le booster est gardé
+      ids.push(data.carte);
+    }
+    if(ids.length){
+      const {data: cartes, error} = await sb.from('cards').select('*').in('id', ids);
+      if(error) erreur = error; // les cartes sont gagnées : checkNewCards les montrera à la prochaine visite
+      else if(cartes.length) openBoosters(cartes);
+    }
+    else toast(erreur ? 'Le booster ne s\'ouvre pas. Réessaie dans un instant.' : 'Pas de nouvelle carte pour le moment : ton booster est gardé.', erreur ? 'erreur' : 'info');
+    if(erreur) console.warn('Booster :', erreur.message);
+  }finally{
+    boostersOuverture = false;
+    document.querySelectorAll('[data-gb="ouvrir"]').forEach(b => { b.disabled = false; });
+  }
+  await boostersCharger();
+}
+
+// ── Parrainage : lien /?parrain=PSEUDO ──
+// Le pseudo est gardé sur l'appareil (30 jours) et part avec l'inscription dans les métadonnées du compte : l'email
+// de confirmation peut s'ouvrir dans un autre navigateur. La base vérifie tout (parrain_declarer).
+const PARRAIN_PSEUDO = /^[\p{L}\p{N}_ .-]{2,30}$/u; // un ancien pseudo peut sortir de la règle actuelle
+function parrainLire(){
+  try{
+    const p = JSON.parse(localStorage.getItem('parrain') || 'null');
+    return p && PARRAIN_PSEUDO.test(p.pseudo) && Date.now() - p.quand < PARRAIN_JOURS * 86400000 ? p.pseudo : null;
+  }catch(e){ return null; }
+}
+function parrainDepuisAdresse(){
+  const q = new URLSearchParams(location.search), pseudo = (q.get('parrain') || '').trim();
+  if(!q.has('parrain')) return;
+  q.delete('parrain');
+  history.replaceState(history.state, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash);
+  if(!PARRAIN_PSEUDO.test(pseudo)) return;
+  try{ localStorage.setItem('parrain', JSON.stringify({pseudo, quand: Date.now()})); }catch(e){}
+  document.getElementById('tabSignup').click();
+}
+function parrainAfficherVitrine(){
+  const pseudo = parrainLire(), el = document.getElementById('vitParrain');
+  el.hidden = !pseudo;
+  el.textContent = pseudo ? pseudo + ' t\'invite. Crée ton compte et range ' + PARRAIN_FILMS + ' films : vous gagnez un booster de cartes chacun.' : '';
+}
+async function boostersDemarrer(){
+  const moi = currentUser, cle = 'parrainFait_' + moi.id;
+  const pseudo = (moi.user_metadata && moi.user_metadata.parrain) || parrainLire();
+  if(pseudo && !localStorage.getItem(cle)){
+    const recent = Date.now() - new Date(moi.created_at).getTime() < 7 * 86400000;
+    const {error} = recent ? await sb.rpc('parrain_declarer', {p_pseudo: String(pseudo)}) : {};
+    if(!error) try{ localStorage.setItem(cle, '1'); localStorage.removeItem('parrain'); }catch(e){}
+  }
+  if(currentUser === moi || (currentUser && currentUser.id === moi.id)) await boostersCharger();
+}
+// Ajout de films : l'ami invité vient peut-être d'atteindre ses 10 films
+function boostersApresAjout(){
+  const p = boostersEtat && boostersEtat.parrain;
+  if(!p || p.valide) return;
+  if(new Set(collection.filter(i => i.tmdbId).map(i => cardFilmKey(i.tmdbId, i.isSeries))).size >= PARRAIN_FILMS) boostersCharger().catch(() => {});
+}
+parrainDepuisAdresse();
 
 // ── ALBUM ──
 function openAlbumOf(userId, username){
@@ -21201,14 +21514,16 @@ async function loadAlbum(){
   document.getElementById('albumTitle').textContent = viewingOther ? 'Album de ' + albumViewUser.username : 'Mon Album';
   document.getElementById('albumBackBtn').style.display = viewingOther ? 'inline-block' : 'none';
   document.getElementById('albumAide').style.display = viewingOther ? 'none' : '';
-  albumKind = 'film';
+  albumKind = (!viewingOther && albumKindVoulu) || 'film';
+  albumKindVoulu = null;
+  document.getElementById('albumGagner').hidden = viewingOther;
   document.getElementById('albumAdminWrap').style.display = (!viewingOther && currentProfile?.is_admin) ? 'block' : 'none';
   document.getElementById('albumPage').className = 'album-page';
   document.getElementById('albumPage').innerHTML = '<div class="album-empty">Chargement de l\'album...</div>';
   document.getElementById('albumSub').textContent = '';
 
   if(!viewingOther) await checkNewCards();
-  albumAllCards = await fetchAllCards();
+  [albumAllCards] = await Promise.all([fetchAllCards(), saisonsCharger()]);
 
   if(viewingOther){
     const {data:p} = await sb.from('profiles').select('collection_public').eq('id', targetId).single();
@@ -21234,17 +21549,17 @@ async function loadAlbum(){
 }
 
 
-function albumListe(){ return albumVisibles().filter(c => cardKind(c) === albumKind); }
+function albumListe(){ return albumVisibles().filter(c => albumType(c) === albumKind); }
 
 // Onglets Films / Acteurs / Réalisateurs (seulement les types qui ont des cartes)
 function renderAlbumOnglets(){
   const box = document.getElementById('albumOnglets');
-  const types = Object.keys(CARD_KINDS).filter(k => albumVisibles().some(c => cardKind(c) === k));
+  const types = Object.keys(CARD_KINDS).filter(k => albumVisibles().some(c => albumType(c) === k));
   if(!types.includes(albumKind)) albumKind = types[0] || 'film';
   if(types.length < 2){ box.innerHTML = ''; box.style.display = 'none'; return; }
   box.style.display = '';
   box.innerHTML = types.map(k => {
-    const du = albumVisibles().filter(c => cardKind(c) === k);
+    const du = albumVisibles().filter(c => albumType(c) === k);
     const n = du.filter(c => albumOwnedIds.has(c.id)).length;
     return '<button type="button" class="album-onglet' + (k === albumKind ? ' active' : '') + '" data-kind="' + k + '">'
       + CARD_KINDS[k].onglet + ' <small>' + n + '/' + du.length + '</small></button>';
@@ -21299,7 +21614,7 @@ function albumPocheHtml(c){
   if(albumOwnedIds.has(c.id)) return '<div class="poche pleine' + (cardKind(c) === 'speciale' ? ' speciale' : '') + '" data-cid="' + c.id + '">' + cardHtml(c) + '</div>';
   // Carte manquante : le titre reste secret, seule la rareté se voit
   const r = cardRarity(c);
-  return '<div class="poche mystere hint-' + (c.rarity || 'commune') + '" title="' + (albumViewUser ? 'Pas encore trouvée' : CARD_KINDS[cardKind(c)].mystere) + '">'
+  return '<div class="poche mystere hint-' + (c.rarity || 'commune') + '" title="' + (albumViewUser ? 'Pas encore trouvée' : c.gain === 'parrain' ? 'Carte mystère : parraine ' + PARRAIN_CARTE + ' amis' : CARD_KINDS[albumType(c)].mystere) + '">'
     + '<span class="poche-mystere">?</span><span class="poche-etoiles">' + r.stars + '</span></div>';
 }
 // Supprime une carte (et son image) : croix rouge et bouton « Supprimer » du panneau admin
@@ -21514,6 +21829,8 @@ function cardSpecialeReglages(coche, carte){
   document.getElementById('cardSpecialeOpts').style.display = coche ? '' : 'none';
   document.getElementById('cardOffreChoix').style.display = '';
   document.getElementById('cardOffreGarderLigne').style.display = carte ? '' : 'none';
+  saisonsRemplirMenu(carte);
+  document.getElementById('cardOffreArchiveLigne').style.display = carte && carte.gain && carte.gain !== 'archive' ? '' : 'none';
   document.getElementById('cardSpecialeDesc').value = carte ? (carte.description || '') : '';
   if(carte){
     document.querySelector('input[name="cardOffre"][value="garder"]').checked = true;
@@ -21556,6 +21873,7 @@ function cadmPage(nom){
   document.querySelectorAll('#cadmOnglets [data-cadm]').forEach(b => b.classList.toggle('active', b.dataset.cadm === nom));
   document.querySelectorAll('#albumAdminPanel [data-cadm-page]').forEach(p => { p.style.display = p.dataset.cadmPage === nom ? '' : 'none'; });
   if(nom === 'liste') renderCardAdminList();
+  if(nom === 'saisons') saisonsAfficherAdmin();
 }
 document.querySelectorAll('#cadmOnglets [data-cadm]').forEach(b => b.addEventListener('click', () => cadmPage(b.dataset.cadm)));
 
@@ -21598,6 +21916,9 @@ document.getElementById('cardSpecialeNom').addEventListener('input', () => cardA
 document.getElementById('cardOffrePseudo').addEventListener('focus', () => {
   document.querySelector('input[name="cardOffre"][value="membre"]').checked = true;
 });
+document.getElementById('cardOffreSaison').addEventListener('change', () => {
+  document.querySelector('input[name="cardOffre"][value="booster"]').checked = true;
+});
 ['cardOffreDu', 'cardOffreAu'].forEach(id => document.getElementById(id).addEventListener('focus', () => {
   document.querySelector('input[name="cardOffre"][value="jours"]').checked = true;
 }));
@@ -21633,6 +21954,82 @@ function cardPeriodeTexte(c){
   return (!c.offerte_au || c.offerte_au === c.offerte_du) ? 'Connectés le ' + cardDateCourte(c.offerte_du)
     : 'Connectés du ' + cardDateCourte(c.offerte_du) + ' au ' + cardDateCourte(c.offerte_au);
 }
+// Carte spéciale à gagner (cards.gain, script 49) : rangée dans les boosters, donnée aux parrains, ou retirée
+const CARD_GAINS = {booster: 'Dans les boosters à gagner', parrain: 'Pour 3 amis parrainés', archive: 'Retirée des boosters'};
+async function cardMettreGain(id, gain, saisonId){
+  const {error} = await sb.from('cards').update(saisonId ? {gain, saison_id: saisonId} : {gain}).eq('id', id);
+  if(error) throw new Error(/gain|saison/i.test(error.message) ? 'exécute d\'abord le script supabase/2027-01-01_49_boosters_a_gagner.sql' : error.message);
+}
+function cardGainTexte(c){
+  if(c.gain !== 'booster') return CARD_GAINS[c.gain] || '';
+  const s = saisons.find(x => x.id === c.saison_id);
+  return s ? 'Saison ' + s.nom + (saisonEtat(s) === 'finie' ? ' (finie)' : '') : 'Sans saison : pas dans les boosters';
+}
+
+// ── SAISONS (page « Saisons » du panneau admin) ──
+let saisonEdition = null; // saison en cours de modification
+function saisonEtat(s){ const j = quizJourCle(); return j < s.debut ? 'a-venir' : j > s.fin ? 'finie' : 'en-cours'; }
+function saisonJoursRestants(s){ return quizNumeroJour(s.fin) - quizNumeroJour(quizJourCle()) + 1; }
+function saisonDate(j){ return new Date(j + 'T12:00:00Z').toLocaleDateString('fr-FR', {day:'numeric', month:'long', year:'numeric', timeZone:'UTC'}).replace(/^1 /, '1er '); }
+// Menu de l'étape 6 : les saisons qui ne sont pas finies (et celle de la carte, si on la modifie)
+function saisonsRemplirMenu(carte){
+  const sel = document.getElementById('cardOffreSaison'), garde = carte ? carte.saison_id : sel.value;
+  const l = saisons.filter(s => saisonEtat(s) !== 'finie' || s.id === garde);
+  sel.innerHTML = l.length ? l.map(s => '<option value="' + cardAttr(s.id) + '">' + escHtml(s.nom) + '</option>').join('') : '<option value="">Aucune : crée-la dans « Saisons »</option>';
+  if(l.some(s => s.id === garde)) sel.value = garde;
+}
+function saisonsAfficherAdmin(){
+  const nb = s => albumAllCards.filter(c => c.gain === 'booster' && c.saison_id === s.id).length;
+  document.getElementById('saisonsListe').innerHTML = saisons.slice().reverse().map(s => {
+    const etat = saisonEtat(s), n = nb(s), reste = saisonJoursRestants(s);
+    return '<div class="saison-ligne ' + etat + '"><div><b>' + escHtml(s.nom) + '</b> · ' + (etat === 'en-cours' ? 'en cours, ' + (reste > 1 ? 'encore ' + reste + ' jours' : 'dernier jour') : etat === 'finie' ? 'finie' : 'à venir')
+      + '<br>Du ' + saisonDate(s.debut) + ' au ' + saisonDate(s.fin) + ' · ' + n + ' carte' + (n > 1 ? 's' : '') + '</div>'
+      + '<button type="button" data-saison-modifier="' + cardAttr(s.id) + '">Modifier</button>'
+      + (n ? '' : '<button type="button" data-saison-supprimer="' + cardAttr(s.id) + '">Supprimer</button>') + '</div>';
+  }).join('') || '<div class="hint">Pas encore de saison. Crée la première ci-dessous, puis range des cartes dedans.</div>';
+  saisonFormulaire(null);
+  saisonsRemplirMenu();
+}
+// Nouvelle saison : proposée le lendemain de la dernière (ou aujourd'hui), pour 3 mois
+function saisonFormulaire(s){
+  saisonEdition = s;
+  const derniere = saisons[saisons.length - 1], auj = quizJourCle();
+  const debut = s ? s.debut : derniere && derniere.fin >= auj ? quizDecalerJour(derniere.fin, 1) : auj;
+  document.getElementById('saisonFormTitre').textContent = s ? 'Modifier « ' + s.nom + ' »' : 'Nouvelle saison';
+  document.getElementById('saisonNom').value = s ? s.nom : '';
+  document.getElementById('saisonDebut').value = debut;
+  document.getElementById('saisonFin').value = s ? s.fin : quizDecalerJour(debut, 89);
+  document.getElementById('saisonEnregistrer').textContent = s ? 'Enregistrer' : 'Créer la saison';
+  document.getElementById('saisonAnnuler').style.display = s ? '' : 'none';
+  document.getElementById('saisonMsg').textContent = '';
+}
+document.getElementById('saisonAnnuler').addEventListener('click', () => saisonFormulaire(null));
+document.getElementById('saisonsListe').addEventListener('click', async e => {
+  const b = e.target.closest('button');
+  if(!b) return;
+  const s = saisons.find(x => x.id === (b.dataset.saisonModifier || b.dataset.saisonSupprimer));
+  if(!s) return;
+  if(b.dataset.saisonModifier){ saisonFormulaire(s); document.getElementById('saisonNom').focus(); return; }
+  if(!await confirmer('La saison « ' + s.nom + ' » n\'a aucune carte. Elle disparaîtra de la liste.', {titre: 'Supprimer cette saison ?', ok: 'Supprimer', danger: true})) return;
+  const {error} = await sb.from('saisons').delete().eq('id', s.id);
+  if(error){ toast('Impossible de supprimer la saison : ' + error.message, 'erreur'); return; }
+  await saisonsCharger(); saisonsAfficherAdmin(); boostersCharger().catch(() => {});
+});
+document.getElementById('saisonEnregistrer').addEventListener('click', async e => {
+  const b = e.currentTarget, s = saisonEdition, msg = t => { const m = document.getElementById('saisonMsg'); m.style.color = '#ff8080'; m.textContent = t; };
+  const nom = document.getElementById('saisonNom').value.trim(), debut = document.getElementById('saisonDebut').value, fin = document.getElementById('saisonFin').value;
+  if(!nom) return msg('Donne un nom à la saison.');
+  if(!debut || !fin) return msg('Choisis le premier et le dernier jour.');
+  if(fin < debut) return msg('Le dernier jour est avant le premier.');
+  const autre = saisons.find(x => (!s || x.id !== s.id) && debut <= x.fin && fin >= x.debut);
+  if(autre) return msg('Ces dates touchent la saison « ' + autre.nom + ' » (du ' + saisonDate(autre.debut) + ' au ' + saisonDate(autre.fin) + ').');
+  b.disabled = true;
+  const {error} = s ? await sb.from('saisons').update({nom, debut, fin}).eq('id', s.id) : await sb.from('saisons').insert({nom, debut, fin});
+  b.disabled = false;
+  if(error) return msg('Saison non enregistrée : ' + error.message);
+  await saisonsCharger(); saisonsAfficherAdmin(); boostersCharger().catch(() => {});
+  toast(s ? 'Saison modifiée.' : 'Saison créée. Tu peux y ranger des cartes.', 'ok');
+});
 // Vérifie les deux dates d'un formulaire ; renvoie {du, au} ou un message d'erreur
 function cardLirePeriode(idDu, idAu){
   const du = document.getElementById(idDu).value, au = document.getElementById(idAu).value || '';
@@ -21890,7 +22287,10 @@ document.getElementById('cardAdminCreateBtn').addEventListener('click', async ()
   if(offreMembre && !pseudo){ cardAdminSetMsg('Écris le pseudo du membre à qui offrir la carte (étape 6).', '#ff8080'); return; }
   const periode = offreChoix === 'jours' ? cardLirePeriode('cardOffreDu', 'cardOffreAu') : null;
   if(periode && periode.erreur){ cardAdminSetMsg(periode.erreur + ' (étape 6)', '#ff8080'); return; }
-  const etiquette = speciale ? document.getElementById('cardSpecialeNom').value.trim().slice(0, 30) : '';
+  const saison = offreChoix === 'booster' ? saisons.find(s => s.id === document.getElementById('cardOffreSaison').value) : null;
+  if(offreChoix === 'booster' && !saison){ cardAdminSetMsg('Choisis la saison de la carte (étape 6). S\'il n\'y en a pas, crée-la dans la page « Saisons ».', '#ff8080'); return; }
+  // Sans titre écrit, une carte à gagner porte le nom de sa saison
+  const etiquette = speciale ? (document.getElementById('cardSpecialeNom').value.trim() || (saison ? saison.nom : '')).slice(0, 30) : '';
   const description = speciale ? document.getElementById('cardSpecialeDesc').value.trim().slice(0, 500) : '';
   const mot = speciale ? document.getElementById('cardSpecialeMot').value.trim().slice(0, 200) : '';
   btn.disabled = true;
@@ -21956,7 +22356,10 @@ document.getElementById('cardAdminCreateBtn').addEventListener('click', async ()
   if(nouvelle){
     cardAdminSetMsg('Envoi du cadeau...');
     try{
-      if(periode){
+      if(CARD_GAINS[offreChoix]){
+        await cardMettreGain(nouvelle.id, offreChoix, saison && saison.id);
+        fin = '✓ Carte spéciale « ' + ch.title + ' » : ' + (saison ? 'dans les boosters de la saison « ' + saison.nom + ' »' : CARD_GAINS[offreChoix].toLowerCase()) + '.';
+      } else if(periode){
         const nb = await cardOffrirJours(nouvelle.id, periode.du, periode.au, mot);
         fin = '🎁 Carte spéciale « ' + ch.title + ' » offerte aux membres ' + cardPeriodeTexte({offerte_du: periode.du, offerte_au: periode.au}).replace('Connectés', 'connectés')
           + (nb ? ' (' + nb + ' déjà servis)' : '') + ' !';
@@ -22810,7 +23213,7 @@ function cardAdminItemHtml(c){
     + '<div class="card-admin-thumb">' + cardHtml(c)
     +   '<button type="button" class="card-suppr" data-suppr="' + c.id + '" title="Supprimer la carte « ' + cardAttr(c.title) + ' »" aria-label="Supprimer la carte">✕</button></div>'
     + (spe ? '<div class="card-offerte card-etiquette">' + escHtml(c.title) + '</div>'
-           + '<div class="card-offerte" data-offerte="' + c.id + '">' + (c.offerte_tous ? 'Offerte à tous' : c.offerte_du ? escHtml(cardPeriodeTexte(c)) : '…') + '</div>'
+           + '<div class="card-offerte" data-offerte="' + c.id + '">' + (c.offerte_tous ? 'Offerte à tous' : c.gain ? escHtml(cardGainTexte(c)) : c.offerte_du ? escHtml(cardPeriodeTexte(c)) : '…') + '</div>'
            + '<button type="button" data-offrir="' + c.id + '">🎁 Offrir</button>' : '')
     + '<button type="button" data-edit="' + c.id + '">✏️ Modifier</button>'
     + '</div>';
@@ -22830,7 +23233,7 @@ async function cardAdminDestinataires(){
     const el = document.querySelector('#cardAdminList [data-offerte="' + c.id + '"]');
     if(!el) return;
     const l = (uc || []).filter(u => u.card_id === c.id).map(u => noms[u.user_id] || '?');
-    const periode = cardPeriodeTexte(c);
+    const periode = cardGainTexte(c) || cardPeriodeTexte(c);
     el.textContent = (periode ? periode + ' · ' : '')
       + (l.length ? (periode ? '' : 'Offerte à ') + l.slice(0, 4).join(', ') + (l.length > 4 ? ' +' + (l.length - 4) : '') : periode ? 'personne encore' : 'Pas encore offerte');
     el.title = l.join(', ');
@@ -23470,11 +23873,26 @@ const AIDE_FICHES = [
     etapes: [
       `<b>Cartes de films</b> : tu les gagnes en ayant le film dans ton rayon.`,
       `<b>Cartes d'acteurs et de réalisateurs</b> : il faut <b>3 de leurs films</b> dans ton rayon.`,
-      `Quand tu gagnes des cartes, un <b>booster</b> s'ouvre à ta connexion. Les <b>cartes spéciales</b> sont des cadeaux offerts par l'équipe.`,
+      `Quand tu gagnes des cartes, un <b>booster</b> s'ouvre à ta connexion. Les <b>cartes spéciales</b> sont des cadeaux offerts par l'équipe, et les cartes de la saison se gagnent avec le quiz et le parrainage.`,
       `Ouvre ${aideB('Album')} pour feuilleter ton classeur, un onglet par type. Les cartes ont une rareté : commune, rare ou légendaire.`,
       `Sur la fiche d'un membre, le bouton <b>Album</b> te montre sa collection.`
     ],
     action: {label: '🃏 Ouvrir mon album', fn: aideAller('sectionAlbum')}},
+  {id: 'boosters', cat: 'extras', titre: 'Gagner des boosters', resume: 'Joue au quiz ou invite tes amis pour gagner les cartes de la saison.',
+    illus: () => AIDE_D.svg(
+      `<path d="M32 34h74l-5 122H37z" fill="url(#aideAff1)" filter="url(#aideLueur)"/>` + AIDE_D.t(69, 102, 'BOOSTER', {a: 'middle', t: 12, g: 800, c: '#fff'}) +
+      AIDE_D.t(136, 36, '7 jours de quiz', {t: 11, g: 700}) +
+      Array.from({length: 7}, (_, i) => AIDE_D.r(136 + i * 24, 46, 20, 20, {rx: 4, f: i < 5 ? '#12343c' : '#1c1c2b', s: i < 5 ? AIDE_C.cyan : i === 6 ? AIDE_C.rose : '#3a3a4e'}) + AIDE_D.t(146 + i * 24, 60, String(i + 1), {a: 'middle', t: 9, c: i < 5 ? AIDE_C.cyan : AIDE_C.gris})).join('') +
+      AIDE_D.t(136, 102, 'Invite un ami', {t: 11, g: 700}) + AIDE_D.r(136, 112, 164, 8, {rx: 4, f: '#2a2a38'}) + AIDE_D.r(136, 112, 115, 8, {rx: 4, f: AIDE_C.cyan}) +
+      AIDE_D.t(136, 138, '7 films sur 10', {t: 9, c: AIDE_C.gris})),
+    etapes: [
+      `Ouvre ${aideB('Gagner des boosters')} dans le menu ☰, ou depuis ton album.`,
+      `<b>Le quiz</b> : un booster tous les <b>7 jours joués d'affilée</b>, que tu trouves le film ou non. Un jour sans jouer et la série repart de zéro.`,
+      `<b>Le parrainage</b> : envoie ton lien avec ${aideB('Copier')}. Quand ton ami s'est inscrit et a rangé <b>10 films différents</b>, vous gagnez un booster chacun.`,
+      `Clique sur ${aideB('Ouvrir mon booster')} : tu reçois une <b>carte de la saison</b> que tu n'as pas encore. Elles sont dans l'onglet ${aideB('Saison')} de ton album.`
+    ],
+    astuces: ['Un booster gagné n\'est jamais perdu : si tu as déjà toutes les cartes, il attend les prochaines.', 'Une saison a une date de fin : après, ses cartes ne sortent plus des boosters, mais tu gardes celles que tu as.', 'Le parrainage rapporte 10 boosters par mois au plus ; les suivants arrivent le mois d\'après.', 'Ton lien contient ton pseudo : si tu en changes, envoie le nouveau lien.'],
+    action: {label: 'Gagner des boosters', fn: aideAller('sectionBoosters'), si: () => !!boostersEtat}},
   {id: 'cinema', cat: 'extras', titre: 'Mon cinéma', resume: 'Les horaires des séances dans tes salles préférées, à consulter en un clic.',
     illus: () => AIDE_D.svg(
       AIDE_D.btn(16, 16, 84, 'Le Palace', AIDE_C.rose, true) + AIDE_D.btn(108, 16, 84, 'Le Rex', AIDE_C.gris) + AIDE_D.btn(200, 16, 84, '+ Ajouter', AIDE_C.cyan) +
@@ -23644,7 +24062,7 @@ function aideOuvrir(id){
 // Réutilise les fiches de l'aide (dessin, titre, résumé) : rien à maintenir en double. Même astuce pour tous
 // ce jour-là (heure de Paris, quizJourCle). L'import Letterboxd revient un jour sur quatre (ASTUCES_JOUR).
 // « Autre astuce » passe à la suivante sans rien garder. Fiche absente ou action indisponible ici (si) : suivante.
-const ASTUCES_AUTRES = ['sagas', 'hors-collection', 'scan', 'liste', 'csv', 'wantlist', 'pret', 'valeur', 'objectifs', 'quiz', 'cineclub', 'album', 'conseillers',
+const ASTUCES_AUTRES = ['sagas', 'hors-collection', 'scan', 'liste', 'csv', 'wantlist', 'pret', 'valeur', 'objectifs', 'quiz', 'boosters', 'cineclub', 'album', 'conseillers',
   'notifs', 'vendre', 'bonsplans-web', 'livres', 'films-preferes', 'installer', 'noter', 'trier', 'confiance', 'mur', 'actus', 'cinema'];
 const ASTUCES_JOUR = ASTUCES_AUTRES.flatMap((id, i) => i % 3 === 0 ? ['letterboxd', id] : [id]);
 let astuceDecalage = 0;
@@ -23707,6 +24125,9 @@ document.getElementById('aideWrap').addEventListener('input', e => {
 // `aide` = fiche de l'aide dont on reprend le dessin ; `action` = bouton vers la rubrique (facultatif).
 // Dernière entrée vue : métadonnées du compte (nouveautes_vue, tous les appareils) + localStorage nouveautesVue_<id>.
 const MISES_A_JOUR = [
+  {id: '2027-01-01-boosters', date: '2027-01-01', titre: 'Gagne des boosters de cartes', aide: 'boosters',
+    texte: 'Un booster tous les 7 jours de quiz d\'affilée, et un pour toi et un pour ton ami quand il s\'inscrit avec ton lien et range 10 films. Dedans, des cartes de la saison introuvables autrement.',
+    action: {label: 'Voir comment en gagner', fn: aideAller('sectionBoosters')}},
   {id: '2027-01-01-quiz-classements', date: '2027-01-01', titre: 'Les classements du quiz, mois par mois', aide: 'quiz',
     texte: 'Le classement du mois en cours s\'ouvre en premier, avec son podium. Tu peux aussi revoir chaque mois terminé et le classement général.',
     action: {label: 'Voir les classements', fn: () => quizOuvrir()}},
