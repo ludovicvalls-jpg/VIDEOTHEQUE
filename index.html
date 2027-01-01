@@ -2509,6 +2509,15 @@ try{
   #accueilFeed .feed-ajouts-lien{text-decoration:none;}
   #accueilFeed .feed-when{font-size:13px;}
   #accueilFeed .feed-posters{gap:10px;padding-bottom:4px;}
+  /* Rangée d'affiches : flèches ‹ › à la souris (filFleches), léger zoom de l'affiche au survol */
+  .fil-rangee{position:relative;}
+  .fil-rangee .nouveautes-fleche{top:calc(50% - 20px);}
+  #accueilFeed :is(.feed-poster,.activity-poster,.feed-note) > img{transition:transform .3s;}
+  @media(hover:hover) and (pointer:fine){
+    #accueilFeed :is(.feed-poster:hover,.fil-film:hover .feed-poster,.activity-card:hover .activity-poster) > img{transform:scale(1.06);}
+    #accueilFeed .feed-note:hover > img{transform:scale(1.03);}
+  }
+  @media(prefers-reduced-motion:reduce){#accueilFeed :is(.feed-poster,.activity-poster,.feed-note) > img{transition:none;transform:none;}}
   #accueilFeed .feed-poster{width:112px;height:168px;border-radius:5px;}
   #accueilFeed .feed-poster.feed-more{font-size:34px;}
   .fil-film{display:flex;gap:18px;align-items:flex-end;cursor:pointer;}
@@ -2518,7 +2527,7 @@ try{
   #accueilFeed .feed-note{gap:18px;align-items:center;}
   #accueilFeed .feed-note > img{width:96px;height:144px;border-radius:5px;box-shadow:0 6px 18px rgba(0,0,0,.6);}
   #accueilFeed .feed-quote{font-size:18px;line-height:1.5;}
-  #accueilFeed .feed-posters + .feed-quote{margin-top:12px;font-size:16px;}
+  #accueilFeed .fil-rangee + .feed-quote{margin-top:12px;font-size:16px;}
   #accueilFeed .feed-quote.fil-texte{font-style:normal;font-size:20px;line-height:1.45;-webkit-line-clamp:10;overflow-wrap:anywhere;}
   #filPage .feed-quote.fil-texte{display:block;overflow:visible;}
   #accueilFeed .feed-image{max-height:420px;border-radius:8px;margin-top:14px;}
@@ -14544,9 +14553,24 @@ const FIL_FILTRES = [
   {id:'club',   nom:'Ciné-Club',    types:['seance','sondage']}
 ];
 function filFiltreDe(type){ return FIL_FILTRES.find(f=>f.types && f.types.includes(type)); }
+function filRangee(affiches){
+  return '<div class="fil-rangee"><button type="button" class="nouveautes-fleche gauche" data-fil-defile="-1" aria-label="Films précédents">‹</button>'
+    + '<div class="feed-posters">'+affiches+'</div>'
+    + '<button type="button" class="nouveautes-fleche droite" data-fil-defile="1" aria-label="Films suivants">›</button></div>';
+}
+function filFleches(){ document.querySelectorAll('#accueilFeed .feed-posters').forEach(r=>flechesMaj(r, r.parentElement)); }
+window.addEventListener('resize', filFleches);
+document.getElementById('accueilFeed').addEventListener('scroll', e=>{ if(e.target.classList.contains('feed-posters')) flechesMaj(e.target, e.target.parentElement); }, {passive:true, capture:true});
+document.getElementById('accueilFeed').addEventListener('click', e=>{
+  const b = e.target.closest('[data-fil-defile]');
+  if(!b) return;
+  const r = b.parentElement.querySelector('.feed-posters');
+  r.scrollBy({left: Number(b.dataset.filDefile) * r.clientWidth * 0.85, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+});
 function filPlacer(surPage){
   accueilEtat.surPage = surPage;
   const fil = document.getElementById('fil'), ici = document.getElementById(surPage ? 'filPage' : 'filAccueil');
+  requestAnimationFrame(filFleches); // rangées mesurables seulement une fois la page affichée
   if(fil.parentElement === ici) return;
   ici.appendChild(fil);
   if(accueilEtat.items.length) renderAccueil();
@@ -14799,14 +14823,16 @@ async function loadAccueil(){
 // Vitrine en haut de l'Accueil : derniers films ajoutés, toutes collections confondues.
 // Au plus 3 films par membre pour que chacun ait sa place, affiches en priorité.
 const NOUVEAUTES_NB = 30;
-// Flèches ‹ › de la rangée des nouveautés (souris) : masquées au début / à la fin de la rangée
-function nouveautesFleches(){
-  const el = document.getElementById('accueilNouveautes');
-  const cadre = el && el.closest('.nouveautes-cadre');
-  if(!cadre) return;
+// Flèches ‹ › d'une rangée d'affiches (souris) : masquées au début / à la fin de la rangée
+function flechesMaj(el, cadre){
   const max = el.scrollWidth - el.clientWidth;
   cadre.querySelector('.gauche').classList.toggle('visible', el.scrollLeft > 4);
   cadre.querySelector('.droite').classList.toggle('visible', el.scrollLeft < max - 4);
+}
+function nouveautesFleches(){
+  const el = document.getElementById('accueilNouveautes');
+  const cadre = el && el.closest('.nouveautes-cadre');
+  if(cadre) flechesMaj(el, cadre);
 }
 document.getElementById('accueilNouveautes').addEventListener('scroll', nouveautesFleches, {passive:true});
 window.addEventListener('resize', nouveautesFleches);
@@ -14944,21 +14970,19 @@ function renderAccueil(){
           + (f.poster_url ? '<img src="'+escHtml(f.poster_url)+'" alt="" loading="lazy">' : '<span>'+escHtml(f.title)+'</span>')+'</div>'
           + '<div style="min-width:0;"><div class="fil-film-titre">'+escHtml(f.title)+'</div>'
           + (ventes ? '<div class="feed-sub" style="color:var(--cyan);">'+(f.for_sale ? 'À vendre' : 'À échanger')+'</div>' : '')+'</div></div>';
-      } else corps = '<div class="feed-posters">'+visibles.map(f=>'<div class="feed-poster" data-film="'+escHtml(f.id)+'" title="'+escHtml(f.title)+'">'
+      } else corps = filRangee(visibles.map(f=>'<div class="feed-poster" data-film="'+escHtml(f.id)+'" title="'+escHtml(f.title)+'">'
           + (f.poster_url ? '<img src="'+escHtml(f.poster_url)+'" loading="lazy">' : '<span>'+escHtml(f.title)+'</span>')
           + ((f.for_sale||f.for_trade)?'<em>'+(f.for_sale?'VENTE':'ÉCHANGE')+'</em>':'')+'</div>').join('')
-        + (n>8?'<div class="feed-poster feed-more" data-ajouts="'+escHtml(item.cible)+'" title="Voir les '+n+' films">+'+(n-8)+'</div>':'')
-        + '</div>'
+        + (n>8?'<div class="feed-poster feed-more" data-ajouts="'+escHtml(item.cible)+'" title="Voir les '+n+' films">+'+(n-8)+'</div>':''))
         + (ventes?'<div class="feed-sub">dont '+ventes+' à vendre ou à échanger</div>':'');
     } else if(item.type==='avis'){
       // Plusieurs avis le même jour : les affiches, la critique la plus récente, et la liste complète au clic
       const n = d.films.length, dernier = d.films[0];
       action = '<span class="feed-ajouts-lien" data-ajouts="'+escHtml(item.cible)+'">a donné son avis sur '+n+' films</span>';
       const extrait = String(dernier.public_note||'').replace(/\s+/g,' ').trim();
-      corps = '<div class="feed-posters">'+d.films.slice(0,8).map(f=>'<div class="feed-poster" data-film="'+escHtml(String(f.id))+'" title="'+escHtml(f.title)+'">'
+      corps = filRangee(d.films.slice(0,8).map(f=>'<div class="feed-poster" data-film="'+escHtml(String(f.id))+'" title="'+escHtml(f.title)+'">'
           + (f.poster_url ? '<img src="'+escHtml(f.poster_url)+'" loading="lazy">' : '<span>'+escHtml(f.title)+'</span>')+'</div>').join('')
-        + (n>8?'<div class="feed-poster feed-more" data-ajouts="'+escHtml(item.cible)+'" title="Voir les '+n+' avis">+'+(n-8)+'</div>':'')
-        + '</div>'
+        + (n>8?'<div class="feed-poster feed-more" data-ajouts="'+escHtml(item.cible)+'" title="Voir les '+n+' avis">+'+(n-8)+'</div>':''))
         + (extrait?'<div class="feed-quote" data-film="'+escHtml(String(dernier.id))+'" style="cursor:pointer;"><b style="font-style:normal;">« '+escHtml(dernier.title)+' »</b> : '+escHtml(extrait.length>180?extrait.slice(0,180)+'…':extrait)+'</div>':'')
         + '<div class="feed-sub feed-ajouts-lien" data-ajouts="'+escHtml(item.cible)+'" style="color:var(--cyan);">Lire ses '+n+' avis</div>';
     } else if(item.type==='note'){
@@ -15035,8 +15059,12 @@ function renderAccueil(){
   // Le Flashback a sa propre place, en grand sous les nouveautés des membres
   const iFb = accueilEtat.items.findIndex(i=>i.type==='flashback');
   document.getElementById('accueilFlashback').innerHTML = iFb>=0 ? cartes[iFb] : vedetteJourHtml; // autres jours : rendez-vous du jour
+  // Redessiner (cœur, commentaire…) ne ramène pas les rangées d'affiches au début
+  const defiles = new Map([...feed.querySelectorAll('.feed-posters')].filter(r=>r.scrollLeft).map(r=>[r.closest('.feed-card').dataset.cle, r.scrollLeft]));
   feed.innerHTML = (films ? filGrilleHtml() : cartes.filter((c,i)=>i!==iFb).join(''))
     || '<div class="activity-empty">'+(filtre.id==='post' ? 'Pas encore de publication.<br>Écris la première !' : 'Rien de neuf ces 30 derniers jours.<br>Ajoute un film, donne ton avis ou écris un mot pour lancer la discussion !')+'</div>';
+  if(defiles.size) feed.querySelectorAll('.feed-posters').forEach(r=>{ r.scrollLeft = defiles.get(r.closest('.feed-card').dataset.cle) || 0; });
+  requestAnimationFrame(filFleches);
 }
 
 // Clics dans le fil (un seul écouteur pour toutes les cartes)
