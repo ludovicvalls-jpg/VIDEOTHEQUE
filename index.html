@@ -2225,11 +2225,56 @@ try{
   .card-tpl-thumb .nom{font-size:9px;line-height:1.2;color:var(--text);padding:3px 4px;height:2.4em;overflow:hidden;}
   .card-tpl-thumb .ordre{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--pink);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;}
   .card-admin-msg{font-family:'Inter',monospace;font-size:11px;min-height:16px;margin:8px 0;}
-  .card-admin-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px;}
-  .card-admin-item{display:flex;flex-direction:column;gap:6px;}
-  .card-admin-item button{font-size:10px;padding:4px 6px;}
-  .card-admin-item button.confirm{border-color:#ff8080;color:#ff8080;}
-  .card-admin-thumb{position:relative;}
+  /* Panneau admin, page « Mes cartes » : vignettes, fiche d'une carte, sélection de plusieurs cartes */
+  .mca-outils{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 6px;}
+  .mca-outils input{flex:1 1 200px;min-width:0;margin:0;box-sizing:border-box;padding:10px 12px;background:var(--card);border:1px solid var(--card-border);border-radius:6px;color:var(--text);font:400 14px/1.3 Inter,sans-serif;}
+  .mca-outils select{width:auto;margin:0;}
+  .mca-outils button{margin:0;}
+  .mca-types{display:flex;gap:6px;overflow-x:auto;margin:0 0 12px;padding-bottom:4px;scrollbar-width:none;}
+  .mca-types::-webkit-scrollbar{display:none;}
+  .mca-types button{flex:none;margin:0;padding:8px 14px;border-radius:999px;font:500 13px/1.2 Inter,sans-serif;color:var(--muted);background:none;border:1px solid var(--card-border);}
+  .mca-types button.active{color:var(--text);border-color:var(--pink);background:rgba(255,46,136,.12);}
+  .mca-types small{opacity:.75;margin-left:3px;}
+  .mca-titre{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:24px 0 12px;font:700 16px/1.3 Inter,sans-serif;color:var(--text);}
+  .mca-titre:first-child{margin-top:8px;}
+  .mca-titre small{flex:1;min-width:150px;font-weight:400;font-size:13px;color:var(--muted);}
+  .mca-titre button{margin:0;font-size:13px;}
+  .mca-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:18px 14px;}
+  .mca-carte{display:block;min-width:0;margin:0;padding:0;border:none;background:none;text-align:left;cursor:pointer;border-radius:8px;position:relative;text-transform:none;letter-spacing:normal;}
+  .mca-carte .tcg-card{transition:transform .18s ease;}
+  .mca-carte:hover .tcg-card{transform:translateY(-4px);}
+  .mca-carte:focus-visible{outline:2px solid var(--cyan);outline-offset:4px;}
+  .mca-nom{display:block;margin-top:8px;font:600 13px/1.3 Inter,sans-serif;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .mca-info{display:block;font:400 12px/1.4 Inter,sans-serif;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .mca-coche{position:absolute;top:8px;left:8px;z-index:3;width:26px;height:26px;border-radius:50%;border:2px solid #fff;background:rgba(10,10,16,.7);display:none;align-items:center;justify-content:center;color:#fff;font:700 14px/1 Inter,sans-serif;}
+  .mca-selection .mca-coche{display:flex;}
+  .mca-selection .mca-carte .tcg-card{opacity:.55;}
+  .mca-selection .mca-carte.choisie .tcg-card{opacity:1;}
+  .mca-carte.choisie .mca-coche{background:var(--pink);}
+  .mca-carte.choisie .mca-coche::after{content:"✓";}
+  .mca-barre{position:sticky;bottom:12px;z-index:20;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:18px;padding:10px 14px;border:1px solid var(--card-border);border-radius:12px;background:#171722;box-shadow:0 8px 28px rgba(0,0,0,.55);font:400 13px/1.3 Inter,sans-serif;color:var(--text);}
+  .mca-barre[hidden]{display:none;}
+  .mca-barre b{flex:1;min-width:110px;}
+  .mca-barre button,.mca-barre select{margin:0;width:auto;}
+  .mca-danger{color:#ff8080;border-color:rgba(255,128,128,.45);}
+  .mca-modal{max-width:680px;width:100%;}
+  .mca-modal h2{padding-right:36px;margin-bottom:14px;}
+  .mca-fiche{display:grid;grid-template-columns:220px minmax(0,1fr);gap:22px;align-items:start;}
+  .mca-fiche dl{margin:0;font:400 14px/1.5 Inter,sans-serif;}
+  .mca-fiche dt{color:var(--muted);font-size:12px;}
+  .mca-fiche dd{margin:0 0 12px;color:var(--text);overflow-wrap:anywhere;}
+  .mca-fiche dd select{width:auto;margin:3px 0 0;}
+  .mca-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;}
+  .mca-actions button{margin:0;}
+  .mca-nav{display:flex;justify-content:space-between;gap:8px;margin-top:20px;}
+  .mca-nav button{margin:0;}
+  @media (max-width:600px){
+    .mca-grille{grid-template-columns:repeat(3,1fr);gap:14px 10px;}
+    .mca-fiche{grid-template-columns:1fr;gap:16px;}.mca-apercu{width:180px;margin:0 auto;}
+    .mca-barre{bottom:calc(76px + env(safe-area-inset-bottom));}
+    #cadmOnglets{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;}#cadmOnglets button{flex:none;}
+  }
+  @media (prefers-reduced-motion:reduce){.mca-carte .tcg-card{transition:none;}}
   /* Admin : avatar par défaut (Mon profil) */
   .ad-actuel{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-family:Inter,sans-serif;font-size:13px;color:var(--muted);}
   .ad-actuel button{font-size:11px;padding:4px 10px;}
@@ -2249,7 +2294,6 @@ try{
   /* Cartes spéciales (cadeaux de l'admin) */
   .card-speciale-case{display:flex;align-items:center;gap:8px;flex-wrap:wrap;cursor:pointer;margin:0 0 8px;text-transform:none;letter-spacing:normal;font-family:Inter,sans-serif;font-size:13px;color:var(--text);}
   .card-speciale-case input[type=checkbox],.card-speciale-case input[type=radio]{width:16px;height:16px;margin:0;flex:none;}
-  .card-offerte{font-family:Inter,sans-serif;font-size:10px;line-height:1.3;color:#ffd23f;text-align:center;}
   .poche.pleine.speciale{box-shadow:0 0 0 2px #ffd23f,0 0 18px rgba(255,210,63,.45);}
   .offrir-modal{max-width:440px;}
   .offrir-modal textarea{width:100%;box-sizing:border-box;margin:4px 0 0;}
@@ -2260,7 +2304,6 @@ try{
   .cadeau-sur{font-size:14px;letter-spacing:3px;text-transform:uppercase;color:#bff8ff;margin-top:22px;}
   .cadeau-sur + .cadeau-titre{margin-top:2px;}
   .offrir-date{width:auto;margin:0;padding:4px 6px;font-size:13px;}
-  .card-etiquette{color:#ffd23f;}
   .cadeau-titre{font-family:'Bebas Neue',sans-serif;font-size:clamp(38px,9vw,60px);letter-spacing:2px;color:#ffd23f;margin-top:18px;text-shadow:0 0 18px rgba(255,210,63,.6);}
   .cadeau-mot{font-family:Inter,sans-serif;font-size:clamp(19px,4.6vw,26px);line-height:1.4;color:#fff;margin-top:14px;white-space:pre-line;overflow-wrap:anywhere;}
   .cadeau-signe{font-family:Inter,sans-serif;font-size:13px;color:var(--muted);margin-top:12px;}
@@ -2293,6 +2336,36 @@ try{
   .saison-ligne button{margin:0;}
   .saison-form{margin-top:20px;padding:16px;border:1px solid var(--card-border);border-radius:10px;max-width:520px;}
   .saison-dates{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  /* Pack de saison : le hasard propose les cartes, l'admin choisit les visuels */
+  .pack-reglages{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end;margin-bottom:14px;font-family:Inter,sans-serif;font-size:13px;}
+  .pack-reglages .cadm-champ{margin:0;}
+  .pack-reglages select{width:auto;margin:5px 0 0;display:block;}
+  .pack-types{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:9px;font-weight:400;}
+  .pack-types label{display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;color:var(--text);text-transform:none;letter-spacing:normal;margin:0;}
+  .pack-types input{width:16px;height:16px;margin:0;}
+  .pack-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:16px 12px;margin:14px 0;}
+  .pack-case{min-width:0;}
+  .pack-case button.pack-carte{display:block;width:100%;padding:0;margin:0;border:none;background:none;cursor:pointer;container-type:inline-size;border-radius:8px;}
+  .pack-case button.pack-carte:focus-visible{outline:2px solid var(--cyan);outline-offset:3px;}
+  .pack-vide{display:flex;align-items:center;justify-content:center;aspect-ratio:63/88;border:1px dashed var(--card-border);border-radius:8px;color:var(--muted);font:400 12px/1.4 Inter,sans-serif;text-align:center;padding:8px;box-sizing:border-box;}
+  .pack-nom{font:600 12px/1.3 Inter,sans-serif;color:var(--text);margin-top:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .pack-nom small{display:block;font-weight:400;color:var(--muted);}
+  .pack-actions{display:flex;gap:6px;margin-top:6px;}
+  .pack-actions button{flex:1;margin:0;padding:6px 4px;font-size:12px;min-height:32px;}
+  .pack-actions button:last-child{flex:none;width:34px;}
+  .pack-fin{display:flex;flex-wrap:wrap;gap:10px;align-items:center;}
+  .pack-modal{max-width:760px;width:100%;}
+  .pack-modal h2{padding-right:36px;}
+  .pack-choix{display:grid;grid-template-columns:230px minmax(0,1fr);gap:20px;align-items:start;}
+  .pack-apercu{container-type:inline-size;}
+  .pack-modal .card-tpl-list{grid-template-columns:repeat(auto-fill,minmax(105px,1fr));}
+  .pack-modal .card-tpl-btn{margin:0;text-align:left;}
+  .pack-modal .card-tpl-row{flex-wrap:wrap;overflow:visible;}
+  .pack-modal .card-tpl-thumb{padding:0;margin:0;}
+  .pack-modal select{width:auto;}
+  .pack-nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;margin-top:18px;}
+  .pack-nav button{margin:0;}
+  @media (max-width:600px){.pack-choix{grid-template-columns:1fr;}.pack-apercu{width:170px;margin:0 auto;}.pack-grille{grid-template-columns:1fr 1fr;}}
   .cadm-champ{display:block;font-family:Inter,sans-serif;font-size:13px;font-weight:600;color:var(--text);text-transform:none;letter-spacing:normal;margin:0 0 12px;}
   .cadm-champ small{font-weight:400;color:var(--muted);}
   .cadm-champ input,.cadm-champ textarea{display:block;width:100%;box-sizing:border-box;margin:5px 0 0;}
@@ -2300,20 +2373,8 @@ try{
   .cadm-fin{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;padding:16px 0 4px;border-top:1px solid rgba(255,255,255,.07);}
   .cadm-fin .card-admin-preview{margin:0;}
   .cadm-fin .card-admin-preview:empty{display:none;}
-  .cadm-filtres{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;}
-  .cadm-filtres input{flex:1;min-width:160px;margin:0;}
   /* Titre d'une carte spéciale posé sur une carte « image seule » (modèles TMDB) */
   .tcg-etiquette-sur{position:absolute;top:3%;left:50%;transform:translateX(-50%);max-width:90%;padding:.25em .8em;border-radius:999px;background:rgba(10,10,16,.82);border:1px solid #ffd23f;color:#ffd23f;font:700 max(8px,5.5cqw)/1.2 Inter,sans-serif;letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:2;pointer-events:none;}
-  .card-admin-groupe{margin:18px 0 10px;font-size:14px;color:var(--cyan);border-bottom:1px solid rgba(255,255,255,.1);padding-bottom:4px;}
-  .card-admin-groupe small{color:var(--muted);font-weight:400;}
-  .card-admin-item .card-suppr{position:absolute;top:-6px;right:-6px;z-index:5;min-width:24px;height:24px;padding:0 6px;border-radius:12px;
-    border:2px solid #fff;background:#e01e37;color:#fff;font:700 12px/20px Inter,sans-serif;cursor:pointer;
-    box-shadow:0 2px 6px rgba(0,0,0,.6);white-space:nowrap;}
-  .card-admin-item .card-suppr:hover{background:#ff2b47;}
-  .card-admin-item .card-suppr.confirm{font-size:11px;padding:0 8px;color:#fff;border-color:#fff;}
-  .card-admin-check{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--text);cursor:pointer;line-height:1.2;}
-  .card-admin-check input{width:14px;height:14px;flex-shrink:0;}
-  .card-admin-file{display:block;text-align:center;font-family:'Inter',monospace;font-size:10px;padding:5px 4px;border:1px solid var(--card-border);border-radius:4px;cursor:pointer;color:var(--cyan);}
 
   /* =====================================================================
      STYLE « GRAND ÉCRAN » : image d'un film des membres en fond du haut de page,
@@ -3585,15 +3646,16 @@ try{
     <div class="album-admin" id="albumAdminWrap" style="display:none;">
       <button type="button" id="albumAdminToggle">⚙️ Gérer les cartes (admin)</button>
       <div id="albumAdminPanel" style="display:none;">
-        <!-- Trois pages : créer / modifier une carte, carte au hasard, liste des cartes existantes -->
+        <!-- Pages : toutes les cartes, créer / modifier, pack de saison, une carte au hasard, saisons -->
         <div class="cadm-onglets" id="cadmOnglets">
-          <button type="button" class="active" data-cadm="creer">✏️ <span id="cadmOngletCreer">Créer une carte</span></button>
-          <button type="button" data-cadm="hasard">🎲 Au hasard</button>
-          <button type="button" data-cadm="liste">🗂️ Cartes existantes <small>(<span id="cardAdminCount">0</span>)</small></button>
+          <button type="button" class="active" data-cadm="liste">Mes cartes <small id="cardAdminCount">0</small></button>
+          <button type="button" data-cadm="creer"><span id="cadmOngletCreer">Créer une carte</span></button>
+          <button type="button" data-cadm="pack" id="cadmOngletPack" style="display:none;">Pack de saison</button>
+          <button type="button" data-cadm="hasard">Au hasard</button>
           <button type="button" data-cadm="saisons" id="cadmOngletSaisons" style="display:none;">Saisons</button>
         </div>
 
-        <div class="cadm-page" data-cadm-page="creer">
+        <div class="cadm-page" data-cadm-page="creer" style="display:none;">
           <div class="cadm-edition" id="cardAdminEdition" style="display:none;">
             <div><b id="cardAdminEditionTitre">Modification</b><div class="hint" id="cardAdminEditionAide" style="margin:2px 0 0;">Les membres qui ont la carte la gardent : seule son apparence change.</div></div>
             <button type="button" id="cardAdminAnnulerEdit">✕ Annuler</button>
@@ -3745,13 +3807,49 @@ try{
           </div>
         </div>
 
-        <div class="cadm-page" data-cadm-page="liste" style="display:none;">
-          <div class="cadm-filtres">
-            <div class="card-src-tabs" id="cardAdminFiltres" style="margin:0;"></div>
-            <input type="search" id="cardAdminFiltreTexte" placeholder="Chercher une carte…" autocomplete="off">
+        <!-- Pack de saison : tirage au hasard d'une série de cartes, l'admin ne choisit que les visuels -->
+        <div class="cadm-page" data-cadm-page="pack" style="display:none;">
+          <div class="hint" style="margin:0 0 14px;">Le hasard choisit les films, séries, acteurs et réalisateurs. Touche une carte pour changer son visuel, puis crée tout le pack d'un coup : rien n'est enregistré avant.</div>
+          <div class="pack-reglages">
+            <label class="cadm-champ">Saison <select id="packSaison"></select></label>
+            <label class="cadm-champ">Cartes <select id="packNb"><option>5</option><option>10</option><option>15</option><option selected>20</option></select></label>
+            <div class="cadm-champ">Dans le pack
+              <div class="pack-types" id="packTypes">
+                <label><input type="checkbox" value="film" checked> Films</label>
+                <label><input type="checkbox" value="serie" checked> Séries</label>
+                <label><input type="checkbox" value="acteur" checked> Acteurs</label>
+                <label><input type="checkbox" value="realisateur" checked> Réalisateurs</label>
+              </div>
+            </div>
+            <button type="button" class="primary" id="packTirer" style="margin:0;">Tirer le pack</button>
           </div>
-          <div class="hint" style="margin:0 0 10px;">✏️ Modifier ouvre la carte dans « Créer une carte ». La croix rouge ✕ supprime (2 appuis).</div>
-          <div class="card-admin-groupes" id="cardAdminList"></div>
+          <div class="card-admin-msg" id="packMsg" role="status"></div>
+          <div class="pack-grille" id="packGrille"></div>
+          <div class="pack-fin" id="packFin" style="display:none;">
+            <button type="button" class="primary" id="packCreer" style="margin:0;"></button>
+            <button type="button" id="packVider" style="margin:0;">Tout effacer</button>
+          </div>
+        </div>
+
+        <div class="cadm-page" data-cadm-page="liste">
+          <div class="mca-types" id="cardAdminFiltres"></div>
+          <div class="mca-outils">
+            <input type="search" id="cardAdminFiltreTexte" placeholder="Chercher une carte" aria-label="Chercher une carte" autocomplete="off">
+            <select id="cardAdminRareteFiltre" aria-label="Rareté">
+              <option value="">Toutes les raretés</option><option value="commune">Communes</option><option value="rare">Rares</option><option value="legendaire">Légendaires</option>
+            </select>
+            <select id="cardAdminTri" aria-label="Ordre">
+              <option value="recentes">Plus récentes</option><option value="titre">De A à Z</option><option value="rarete">Par rareté</option>
+            </select>
+            <button type="button" id="cardAdminSelection">Sélectionner</button>
+          </div>
+          <div id="cardAdminList"></div>
+          <div class="mca-barre" id="cardAdminBarre" hidden>
+            <b id="cardAdminBarreNb"></b>
+            <button type="button" id="cardAdminTout">Tout sélectionner</button>
+            <select id="cardAdminVersSaison" aria-label="Changer de saison"></select>
+            <button type="button" class="mca-danger" id="cardAdminSupprSel">Supprimer</button>
+          </div>
         </div>
       </div>
     </div>
@@ -4630,6 +4728,46 @@ try{
     <div class="ajouts-pied">
       <button type="button" id="ajoutsCollection">Voir toute sa collection</button>
       <button type="button" class="primary" id="ajoutsFermer">Fermer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Pack de saison (admin) : visuel, modèle et rareté d'une carte du pack -->
+<div class="overlay" id="overlayPack" style="z-index:100002;" role="dialog" aria-modal="true" aria-labelledby="packTitre">
+  <div class="modal pack-modal">
+    <button type="button" class="modal-close-x" id="packFermer" title="Fermer" aria-label="Fermer">✕</button>
+    <h2 id="packTitre"></h2>
+    <div class="pack-choix">
+      <div class="pack-apercu" id="packApercu"></div>
+      <div id="packVisuels"></div>
+    </div>
+    <div class="pack-nav">
+      <button type="button" id="packPrec">‹ Précédente</button>
+      <button type="button" id="packAutre">Tirer une autre carte</button>
+      <button type="button" class="primary" id="packSuiv">Suivante ›</button>
+    </div>
+  </div>
+</div>
+
+<!-- Fiche d'une carte (admin) : ses réglages, qui l'a, et toutes les actions -->
+<div class="overlay" id="overlayCarteAdmin" style="z-index:100001;" role="dialog" aria-modal="true" aria-labelledby="mcaTitre">
+  <div class="modal mca-modal">
+    <button type="button" class="modal-close-x" id="mcaFermer" title="Fermer" aria-label="Fermer">✕</button>
+    <h2 id="mcaTitre"></h2>
+    <div class="mca-fiche">
+      <div class="mca-apercu" id="mcaApercu"></div>
+      <div>
+        <dl id="mcaInfos"></dl>
+        <div class="mca-actions">
+          <button type="button" class="primary" id="mcaModifier">Modifier</button>
+          <button type="button" id="mcaOffrir">Offrir</button>
+          <button type="button" class="mca-danger" id="mcaSupprimer">Supprimer</button>
+        </div>
+      </div>
+    </div>
+    <div class="mca-nav">
+      <button type="button" id="mcaPrec">‹ Précédente</button>
+      <button type="button" id="mcaSuiv">Suivante ›</button>
     </div>
   </div>
 </div>
@@ -21088,7 +21226,7 @@ function cardBackHtml(){
 async function saisonsCharger(){
   const {data, error} = await sb.from('saisons').select('id,nom,debut,fin').order('debut', {ascending:true});
   if(!error) saisons = data || [];
-  document.getElementById('cadmOngletSaisons').style.display = error ? 'none' : '';
+  ['cadmOngletSaisons', 'cadmOngletPack'].forEach(id => { document.getElementById(id).style.display = error ? 'none' : ''; });
 }
 async function fetchAllCards(){
   const {data, error} = await sb.from('cards').select('*').order('num', {ascending:true});
@@ -21617,7 +21755,7 @@ function albumPocheHtml(c){
   return '<div class="poche mystere hint-' + (c.rarity || 'commune') + '" title="' + (albumViewUser ? 'Pas encore trouvée' : c.gain === 'parrain' ? 'Carte mystère : parraine ' + PARRAIN_CARTE + ' amis' : CARD_KINDS[albumType(c)].mystere) + '">'
     + '<span class="poche-mystere">?</span><span class="poche-etoiles">' + r.stars + '</span></div>';
 }
-// Supprime une carte (et son image) : croix rouge et bouton « Supprimer » du panneau admin
+// Supprime une carte (et son image), depuis la page « Mes cartes » du panneau admin
 async function cardSupprimer(id){
   const card = albumAllCards.find(c => c.id === id);
   const {error} = await sb.from('cards').delete().eq('id', id);
@@ -21874,6 +22012,7 @@ function cadmPage(nom){
   document.querySelectorAll('#albumAdminPanel [data-cadm-page]').forEach(p => { p.style.display = p.dataset.cadmPage === nom ? '' : 'none'; });
   if(nom === 'liste') renderCardAdminList();
   if(nom === 'saisons') saisonsAfficherAdmin();
+  if(nom === 'pack') packAfficherPage();
 }
 document.querySelectorAll('#cadmOnglets [data-cadm]').forEach(b => b.addEventListener('click', () => cadmPage(b.dataset.cadm)));
 
@@ -21907,9 +22046,11 @@ document.getElementById('cardGarderImage').addEventListener('change', () => {
   cardAdminUpdatePreview();
 });
 document.getElementById('cardAdminAnnulerEdit').addEventListener('click', () => {
+  const venue = cardAdminEditCard;
   cardAdminEditCard = null;
   document.getElementById('cardAdminSearch').value = '';
   cardAdminChoisirType(cardAdminKind);
+  if(venue) cardAdminRevenir(venue.id);
 });
 // L'aperçu suit le titre de la carte spéciale
 document.getElementById('cardSpecialeNom').addEventListener('input', () => cardAdminUpdatePreview());
@@ -21984,6 +22125,7 @@ function saisonsAfficherAdmin(){
     const etat = saisonEtat(s), n = nb(s), reste = saisonJoursRestants(s);
     return '<div class="saison-ligne ' + etat + '"><div><b>' + escHtml(s.nom) + '</b> · ' + (etat === 'en-cours' ? 'en cours, ' + (reste > 1 ? 'encore ' + reste + ' jours' : 'dernier jour') : etat === 'finie' ? 'finie' : 'à venir')
       + '<br>Du ' + saisonDate(s.debut) + ' au ' + saisonDate(s.fin) + ' · ' + n + ' carte' + (n > 1 ? 's' : '') + '</div>'
+      + (etat === 'finie' ? '' : '<button type="button" data-saison-pack="' + cardAttr(s.id) + '">Ajouter un pack</button>')
       + '<button type="button" data-saison-modifier="' + cardAttr(s.id) + '">Modifier</button>'
       + (n ? '' : '<button type="button" data-saison-supprimer="' + cardAttr(s.id) + '">Supprimer</button>') + '</div>';
   }).join('') || '<div class="hint">Pas encore de saison. Crée la première ci-dessous, puis range des cartes dedans.</div>';
@@ -22007,6 +22149,7 @@ document.getElementById('saisonAnnuler').addEventListener('click', () => saisonF
 document.getElementById('saisonsListe').addEventListener('click', async e => {
   const b = e.target.closest('button');
   if(!b) return;
+  if(b.dataset.saisonPack){ cadmPage('pack'); packAfficherPage(b.dataset.saisonPack); return; }
   const s = saisons.find(x => x.id === (b.dataset.saisonModifier || b.dataset.saisonSupprimer));
   if(!s) return;
   if(b.dataset.saisonModifier){ saisonFormulaire(s); document.getElementById('saisonNom').focus(); return; }
@@ -22087,17 +22230,17 @@ document.getElementById('offrirEnvoyer').addEventListener('click', async () => {
     if(jours){
       const nb = await cardOffrirJours(card.id, periode.du, periode.au, mot);
       offrirFermer();
-      cardAdminSetMsg('🎁 Carte offerte aux membres ' + cardPeriodeTexte({offerte_du: periode.du, offerte_au: periode.au}).replace('Connectés', 'connectés')
-        + (nb ? ' (' + nb + ' déjà servis).' : '.'), 'var(--cyan)');
+      toast('Carte offerte aux membres ' + cardPeriodeTexte({offerte_du: periode.du, offerte_au: periode.au}).replace('Connectés', 'connectés')
+        + (nb ? ' (' + nb + ' déjà servis).' : '.'), 'ok');
       await loadAlbum();
       renderCardAdminList();
       return;
     }
     const nb = await cardOffrir(card.id, pseudo, mot);
     offrirFermer();
-    cardAdminSetMsg(pseudo
+    toast(pseudo
       ? (nb ? '🎁 Carte offerte à ' + pseudo + ' !' : pseudo + ' avait déjà cette carte (le mot n\'a pas été envoyé).')
-      : '🎁 Carte offerte à tous les membres (' + nb + ' nouveaux).', 'var(--cyan)');
+      : '🎁 Carte offerte à tous les membres (' + nb + ' nouveaux).', 'ok');
     await loadAlbum();
     renderCardAdminList();
   }catch(e){ btn.disabled = false; msg.style.color = '#ff8080'; msg.textContent = '❌ ' + e.message; }
@@ -22368,7 +22511,7 @@ document.getElementById('cardAdminCreateBtn').addEventListener('click', async ()
         fin = '🎁 Carte spéciale « ' + ch.title + ' » offerte ' + (pseudo ? 'à ' + pseudo : 'à tous les membres (' + nb + ')') + ' !';
       }
     }catch(e){
-      fin = '⚠️ Carte spéciale créée mais pas offerte : ' + e.message + '. Utilise « 🎁 Offrir » dans « Cartes existantes ».';
+      fin = '⚠️ Carte spéciale créée mais pas offerte : ' + e.message + '. Utilise « Offrir » sur sa fiche, dans « Mes cartes ».';
       couleur = '#ffd23f';
     }
   }
@@ -22389,6 +22532,7 @@ document.getElementById('cardAdminCreateBtn').addEventListener('click', async ()
   cardAdminUpdatePreview();
   await loadAlbum(); // recharge l'album (et te donne la carte si tu as le film !)
   renderCardAdminList();
+  if(existante){ cardAdminSetMsg(''); cardAdminRevenir(existante.id); toast(fin, couleur === '#ffd23f' ? 'erreur' : 'ok'); }
 });
 
 // ── MODÈLES DE CARTES : la carte est dessinée à partir des images TMDB ──
@@ -22935,7 +23079,7 @@ function hasardNotoriete(kind, d){
 // Une personne (acteur / réalisateur) sans carte, avec ses détails : bon métier, photo, nom en alphabet latin
 async function hasardPersonneDetails(kind, id, cles, rarete){
   if(cles.has(kind + ':' + id)) return null;
-  const d = await hasardTmdb('person/' + id + '?append_to_response=movie_credits');
+  const d = await hasardTmdb('person/' + id + '?append_to_response=movie_credits,images');
   if(!d.profile_path || !/^[\p{Script=Latin}\s.'’-]+$/u.test(d.name || '')) return null;
   if(d.known_for_department !== (kind === 'realisateur' ? 'Directing' : 'Acting')) return null;
   const bornes = HASARD_NOTORIETE[kind][rarete];
@@ -22978,19 +23122,30 @@ async function hasardPersonne(kind, rarete, cles){
   }
   return null;
 }
-// Dessine, envoie et enregistre une carte (même chemin que « Créer la carte »)
-async function hasardCreerCarte(x, rarete){
+// Modèle et images tirés au hasard pour un sujet (+ toutes les images proposées, pour le pack de saison)
+function hasardModele(x, sansVhs){ // sansVhs : l'étiquette d'une carte spéciale cacherait le haut de la jaquette
   const ch = x.ch, d = x.d;
   const film = ch.kind === 'film';
   const cast = film ? (d.credits?.cast || []).filter(p => p.profile_path).slice(0, 16) : [];
   // Modèles avec le titre du film bien visible : pas « Plein cadre » (sans titre) ni « Star » (le portrait
   // d'un acteur en grand ressemble à une carte Acteur) ; « Casting » seulement s'il y a 3 photos d'acteurs
-  const modeles = film ? ['affiche', 'affiche', 'vhs', 'ecran', ...(cast.length >= 3 ? ['casting'] : [])] : ['portrait'];
+  const modeles = film ? ['affiche', 'affiche', ...(sansVhs ? [] : ['vhs']), 'ecran', ...(cast.length >= 3 ? ['casting'] : [])] : ['portrait'];
+  const unique = (premier, liste) => [...new Set([premier, ...(liste || []).map(i => i.file_path)].filter(Boolean))].slice(0, 16);
   const t = {template: modeles[Math.floor(Math.random() * modeles.length)], details:d,
+    posters: film ? unique(d.poster_path, d.images?.posters) : unique(d.profile_path, d.images?.profiles),
+    backdrops: film ? unique(d.backdrop_path, d.images?.backdrops) : [],
     poster: film ? d.poster_path : d.profile_path, backdrop: d.backdrop_path || null, cast,
     acteurs: cast.slice(0, 3).map(p => p.id), star: cast[0] ? cast[0].id : null};
   if(t.template === 'ecran' && !t.backdrop) t.template = 'affiche';
-  const blob = await cardTplFabriquer(ch, t, rarete);
+  return t;
+}
+// Dessine, envoie et enregistre une carte (même chemin que « Créer la carte »)
+async function hasardCreerCarte(x, rarete){
+  await hasardEnregistrer(x.ch, await cardTplFabriquer(x.ch, hasardModele(x), rarete), rarete);
+}
+// speciale = colonnes d'une carte spéciale (pack de saison), qui remplacent celles de la carte normale
+async function hasardEnregistrer(ch, blob, rarete, speciale){
+  const film = ch.kind === 'film';
   const path = (film ? (ch.is_series ? 'tv-' : 'movie-') + ch.tmdb_id : ch.kind + '-' + ch.person_id) + '-' + Date.now() + '.webp';
   const {error:upErr} = await sb.storage.from('cards').upload(path, blob, {contentType: blob.type, upsert:false});
   if(upErr) throw new Error('envoi de l\'image : ' + upErr.message);
@@ -22998,6 +23153,7 @@ async function hasardCreerCarte(x, rarete){
   const ligne = {tmdb_id: ch.tmdb_id, is_series: !!ch.is_series, title: ch.title, year: ch.year,
     image_url: pub.publicUrl, image_path: path, rarity: rarete, full_art: true};
   if(!film){ ligne.kind = ch.kind; ligne.person_id = ch.person_id; }
+  if(speciale) Object.assign(ligne, speciale);
   const {error} = await sb.from('cards').insert(ligne);
   if(error){ await sb.storage.from('cards').remove([path]); throw new Error(error.message); }
 }
@@ -23028,6 +23184,231 @@ document.querySelectorAll('.card-hasard-btn').forEach(btn => btn.addEventListene
     boutons.forEach(b => b.disabled = false);
   }
 }));
+
+// ── ADMIN : pack de saison ──
+// Le hasard propose les sujets (mêmes tirages que « Au hasard »), l'admin ne choisit que les visuels.
+// Tout reste en mémoire jusqu'à « Créer » : cartes spéciales rangées d'un coup dans les boosters de la saison.
+// Une case = {type, rarete, x: sujet + détails TMDB, t: modèle et images choisis, url: aperçu, blob, erreur}
+let pack = [], packOuvert = null, packOccupe = false, packJeton = 0;
+const PACK_TYPES_ORDRE = ['film', 'serie', 'film', 'acteur', 'film', 'realisateur']; // moitié de films si tout est coché
+function packDire(t, c){ const m = document.getElementById('packMsg'); m.style.color = c || 'var(--muted)'; m.textContent = t; }
+function packSaison(){ return saisons.find(s => s.id === document.getElementById('packSaison').value) || null; }
+function packSujetCle(x){ return cardCle(x.ch); }
+// Sujets à ne pas tirer. toutes = aussi les cartes normales du même sujet (relâché s'il ne reste plus personne)
+function packCles(toutes){
+  const cles = new Set(pack.filter(p => p.x).map(p => packSujetCle(p.x)));
+  albumAllCards.forEach(c => {
+    if(cardKind(c) === 'speciale'){ if(c.sujet && c.sujet.kind) cles.add(cardCle(c.sujet)); }
+    else if(toutes) cles.add(cardCle(c));
+  });
+  return cles;
+}
+function packAfficherPage(saisonId){
+  const sel = document.getElementById('packSaison'), garde = saisonId || sel.value;
+  const l = saisons.filter(s => saisonEtat(s) !== 'finie');
+  sel.innerHTML = l.length ? l.map(s => '<option value="' + cardAttr(s.id) + '">' + escHtml(s.nom) + '</option>').join('') : '<option value="">Aucune</option>';
+  if(l.some(s => s.id === garde)) sel.value = garde;
+  if(!l.length) packDire('Crée d\'abord la saison dans la page « Saisons ».', '#ffd23f');
+  else if(!pack.length) packDire('');
+  packAfficher();
+}
+function packCarteHtml(p){
+  const s = packSaison();
+  return cardHtml({kind: 'speciale', title: p.x.ch.title, rarity: p.rarete, full_art: true, image_url: p.url, etiquette: s ? s.nom : ''});
+}
+function packCaseHtml(p){
+  const i = pack.indexOf(p);
+  const vide = p.erreur || (p.x ? 'Dessin…' : 'Tirage…');
+  return (p.url ? '<button type="button" class="pack-carte" data-pack="choisir" data-i="' + i + '" aria-label="Changer le visuel de ' + cardAttr(p.x.ch.title) + '">' + packCarteHtml(p) + '</button>'
+                : '<div class="pack-vide">' + escHtml(vide) + '</div>')
+    + '<div class="pack-nom">' + (p.x ? escHtml(p.x.ch.title) : '&nbsp;') + '<small>' + PACK_NOMS[p.type] + ' · ' + CARD_RARITIES[p.rarete].label + '</small></div>'
+    + '<div class="pack-actions"><button type="button" data-pack="autre" data-i="' + i + '"' + (p.x || p.erreur ? '' : ' disabled') + '>Une autre</button>'
+    + '<button type="button" data-pack="retirer" data-i="' + i + '" title="Retirer du pack" aria-label="Retirer du pack">✕</button></div>';
+}
+const PACK_NOMS = {film: 'Film', serie: 'Série', acteur: 'Acteur', realisateur: 'Réalisateur'};
+function packAfficher(){
+  document.getElementById('packGrille').innerHTML = pack.map(p => '<div class="pack-case">' + packCaseHtml(p) + '</div>').join('');
+  packBoutons();
+}
+function packMajCase(p){ // ne redessine que cette carte
+  const i = pack.indexOf(p), el = document.getElementById('packGrille').children[i];
+  if(i < 0) return;
+  if(el) el.innerHTML = packCaseHtml(p);
+  if(packOuvert === p) packFenetreAfficher();
+  packBoutons();
+}
+function packBoutons(){
+  const pretes = pack.filter(p => p.blob).length, s = packSaison(), attente = pack.some(p => !p.blob && !p.erreur);
+  document.getElementById('packFin').style.display = pack.length ? '' : 'none';
+  const b = document.getElementById('packCreer');
+  b.textContent = 'Créer ' + (pretes > 1 ? 'les ' + pretes + ' cartes' : 'la carte') + (s ? ' dans « ' + s.nom + ' »' : '');
+  b.disabled = packOccupe || attente || !pretes || !s;
+  document.getElementById('packTirer').textContent = pack.length ? 'Tirer un nouveau pack' : 'Tirer le pack';
+  document.getElementById('packTirer').disabled = packOccupe || attente || !s;
+  document.getElementById('packVider').disabled = packOccupe;
+  ['packSaison', 'packNb'].forEach(id => { document.getElementById(id).disabled = packOccupe; });
+  document.getElementById('packGrille').inert = packOccupe;
+}
+function packLiberer(p){ if(p.url) URL.revokeObjectURL(p.url); p.url = null; p.blob = null; }
+async function packDessiner(p){
+  const jeton = p.dessin = (p.dessin || 0) + 1;
+  try{
+    const blob = await cardTplFabriquer(p.x.ch, p.t, p.rarete);
+    if(jeton !== p.dessin || !pack.includes(p)) return; // autre visuel choisi, ou carte retirée, entre-temps
+    packLiberer(p);
+    p.blob = blob; p.url = URL.createObjectURL(blob); p.erreur = null;
+  }catch(e){
+    if(jeton !== p.dessin) return;
+    packLiberer(p); p.erreur = 'Visuel impossible à dessiner';
+  }
+  packMajCase(p);
+}
+// Tire un sujet pour cette case. Plusieurs cases tirent en même temps : on revérifie les doublons à l'arrivée
+async function packTirerCase(p){
+  const jeton = p.tirage = (p.tirage || 0) + 1, ancien = p.x ? packSujetCle(p.x) : null;
+  p.dessin = (p.dessin || 0) + 1;
+  packLiberer(p); p.x = null; p.erreur = null;
+  packMajCase(p);
+  let x = null;
+  for(let essai = 0; essai < 4 && !x; essai++){
+    const cles = packCles(essai < 2);
+    if(ancien) cles.add(ancien);
+    try{
+      x = p.type === 'film' ? await hasardTitre('movie', p.rarete, cles)
+        : p.type === 'serie' ? await hasardTitre('tv', p.rarete, cles)
+        : await hasardPersonne(p.type, p.rarete, cles);
+    }catch(e){ x = null; }
+    if(jeton !== p.tirage || !pack.includes(p)) return;
+    if(x && packCles(false).has(packSujetCle(x))) x = null;
+  }
+  if(!x){ p.erreur = 'Rien trouvé. Touche « Une autre ».'; packMajCase(p); return; }
+  p.x = x;
+  p.t = hasardModele(x, true);
+  packMajCase(p);
+  await packDessiner(p);
+}
+async function packLancer(){
+  const types = [...document.querySelectorAll('#packTypes input:checked')].map(i => i.value);
+  if(!types.length) return packDire('Coche au moins un type de carte.', '#ff8080');
+  if(pack.length && !await confirmer('Les ' + pack.length + ' cartes affichées seront remplacées. Elles ne sont pas encore créées.', {titre: 'Tirer un nouveau pack ?', ok: 'Tirer'})) return;
+  packEffacer();
+  const jeton = packJeton, nb = Number(document.getElementById('packNb').value);
+  const nbLeg = Math.max(1, Math.round(nb * .1)), nbRare = Math.round(nb * .3);
+  const raretes = hasardMelanger(Array.from({length: nb}, (_, i) => i < nbLeg ? 'legendaire' : i < nbLeg + nbRare ? 'rare' : 'commune'));
+  const ordre = PACK_TYPES_ORDRE.filter(t => types.includes(t));
+  const rang = {commune: 0, rare: 1, legendaire: 2};
+  pack = raretes.map((rarete, i) => ({type: ordre[i % ordre.length], rarete})).sort((a, b) => rang[a.rarete] - rang[b.rarete]);
+  packDire('Tirage sur TMDB…');
+  packAfficher();
+  const file = pack.slice();
+  await Promise.all(Array.from({length: 4}, async () => { while(file.length && jeton === packJeton){ const p = file.shift(); if(pack.includes(p)) await packTirerCase(p); } }));
+  if(jeton === packJeton && pack.length) packDire('Pack prêt. Touche une carte pour changer son visuel.', 'var(--cyan)');
+}
+function packEffacer(){ packJeton++; pack.forEach(packLiberer); pack = []; packDire(''); packAfficher(); }
+
+// Fenêtre de choix : modèle, images et rareté d'une carte, puis la suivante
+function packFenetreOuvrir(p){
+  packOuvert = p;
+  packFenetreAfficher();
+  document.getElementById('overlayPack').classList.add('open');
+  document.body.classList.add('modal-open');
+}
+function packFenetreFermer(){
+  packOuvert = null;
+  document.getElementById('overlayPack').classList.remove('open');
+  if(!document.querySelector('.overlay.open')) document.body.classList.remove('modal-open');
+}
+function packFenetreAfficher(){
+  const p = packOuvert, i = pack.indexOf(p);
+  if(i < 0) return;
+  document.getElementById('packTitre').textContent = p.x ? p.x.ch.title : 'Tirage en cours';
+  document.getElementById('packApercu').innerHTML = p.url ? packCarteHtml(p) : '<div class="pack-vide">' + escHtml(p.erreur || 'Tirage…') + '</div>';
+  document.getElementById('packPrec').disabled = i === 0;
+  document.getElementById('packSuiv').textContent = i === pack.length - 1 ? 'Terminer' : 'Suivante ›';
+  document.getElementById('packAutre').disabled = !p.x && !p.erreur;
+  const box = document.getElementById('packVisuels');
+  if(!p.x){ box.innerHTML = ''; return; }
+  const t = p.t, film = p.x.ch.kind === 'film', m = t.template;
+  const vignettes = (liste, choisi, cle, taille, large) => '<div class="card-tpl-row">' + (liste.map((c, n) =>
+    '<button type="button" class="card-tpl-thumb' + (large ? ' wide' : '') + (c === choisi ? ' sel' : '') + '" data-' + cle + '="' + cardAttr(c) + '" aria-label="Visuel ' + (n + 1) + '" aria-pressed="' + (c === choisi) + '"><img src="https://image.tmdb.org/t/p/' + taille + cardAttr(c) + '" alt="" loading="lazy"></button>').join('') || '<div class="hint">Aucune image sur TMDB.</div>') + '</div>';
+  let html = '<div class="card-tpl-row-label" style="margin-top:0;">Modèle</div><div class="card-tpl-list">'
+    + CARD_TEMPLATES.filter(c => c.kinds.includes(p.x.ch.kind) && (c.id !== 'ecran' || t.backdrops.length) && (!['casting', 'star'].includes(c.id) || t.cast.length)).map(c =>
+      '<button type="button" class="card-tpl-btn' + (c.id === m ? ' active' : '') + '" data-tpl="' + c.id + '" aria-pressed="' + (c.id === m) + '">' + escHtml(c.nom) + '</button>').join('') + '</div>';
+  if(m === 'ecran') html += '<div class="card-tpl-row-label">Image du film</div>' + vignettes(t.backdrops, t.backdrop, 'backdrop', 'w300', true);
+  else if(m !== 'star') html += '<div class="card-tpl-row-label">' + (film ? 'Affiche' : 'Photo') + '</div>' + vignettes(t.posters, t.poster, 'poster', 'w154');
+  if(m === 'star' || m === 'casting') html += '<div class="card-tpl-row-label">' + (m === 'star' ? 'Acteur' : 'Acteurs (3 au plus)') + '</div><div class="card-tpl-row">' + t.cast.map(a => {
+    const sel = m === 'star' ? a.id === t.star : t.acteurs.includes(a.id);
+    return '<button type="button" class="card-tpl-thumb acteur' + (sel ? ' sel' : '') + '" data-acteur="' + Number(a.id) + '" aria-pressed="' + sel + '"><img src="https://image.tmdb.org/t/p/w185' + cardAttr(a.profile_path) + '" alt="" loading="lazy"><div class="nom">' + escHtml(a.name) + '</div></button>';
+  }).join('') + '</div>';
+  html += '<label class="card-tpl-row-label" style="display:block;text-transform:none;letter-spacing:normal;">Rareté <select id="packRarete">'
+    + Object.keys(CARD_RARITIES).map(r => '<option value="' + r + '"' + (r === p.rarete ? ' selected' : '') + '>' + CARD_RARITIES[r].label + '</option>').join('') + '</select></label>';
+  if(box._cle !== p.x.ch.title + html) { box.innerHTML = html; box._cle = p.x.ch.title + html; } // évite de recharger les vignettes pour rien
+}
+document.getElementById('packVisuels').addEventListener('click', e => {
+  const b = e.target.closest('button'), p = packOuvert;
+  if(!b || !p || !p.x) return;
+  const t = p.t;
+  if(b.dataset.tpl) t.template = b.dataset.tpl;
+  else if(b.dataset.poster) t.poster = b.dataset.poster;
+  else if(b.dataset.backdrop) t.backdrop = b.dataset.backdrop;
+  else if(b.dataset.acteur){
+    const id = Number(b.dataset.acteur);
+    if(t.template === 'star') t.star = id;
+    else if(t.acteurs.includes(id)) t.acteurs = t.acteurs.filter(a => a !== id);
+    else t.acteurs = t.acteurs.concat(id).slice(-3);
+  }
+  packFenetreAfficher();
+  packDessiner(p);
+});
+document.getElementById('packVisuels').addEventListener('change', e => {
+  if(e.target.id !== 'packRarete' || !packOuvert) return;
+  packOuvert.rarete = e.target.value;
+  packDessiner(packOuvert);
+});
+document.getElementById('packFermer').addEventListener('click', packFenetreFermer);
+document.getElementById('packAutre').addEventListener('click', () => { if(packOuvert) packTirerCase(packOuvert); });
+document.getElementById('packPrec').addEventListener('click', () => { const i = pack.indexOf(packOuvert); if(i > 0) packFenetreOuvrir(pack[i - 1]); });
+document.getElementById('packSuiv').addEventListener('click', () => {
+  const p = pack[pack.indexOf(packOuvert) + 1];
+  if(p) packFenetreOuvrir(p); else packFenetreFermer();
+});
+document.getElementById('packGrille').addEventListener('click', e => {
+  const b = e.target.closest('[data-pack]'), p = b && pack[Number(b.dataset.i)];
+  if(!p || packOccupe) return;
+  if(b.dataset.pack === 'choisir') packFenetreOuvrir(p);
+  else if(b.dataset.pack === 'autre') packTirerCase(p);
+  else { packLiberer(p); pack = pack.filter(x => x !== p); packAfficher(); }
+});
+document.getElementById('packSaison').addEventListener('change', packAfficher); // le nom de la saison est écrit sur les cartes
+document.getElementById('packTirer').addEventListener('click', packLancer);
+document.getElementById('packVider').addEventListener('click', async () => {
+  if(await confirmer('Les cartes affichées ne sont pas encore créées, elles seront perdues.', {titre: 'Effacer ce pack ?', ok: 'Effacer', danger: true})) packEffacer();
+});
+document.getElementById('packCreer').addEventListener('click', async () => {
+  const s = packSaison(), file = pack.filter(p => p.blob), total = file.length;
+  if(!currentProfile?.is_admin || packOccupe || !s || !total) return;
+  packOccupe = true; packBoutons();
+  let faites = 0, erreur = '';
+  packDire('Création des cartes : 0 sur ' + total + '…');
+  // 3 à la fois ; une carte créée quitte le pack, une carte ratée y reste pour réessayer
+  await Promise.all(Array.from({length: 3}, async () => {
+    while(file.length){
+      const p = file.shift();
+      try{
+        await hasardEnregistrer(p.x.ch, p.blob, p.rarete, {kind: 'speciale', tmdb_id: null, person_id: null, is_series: false, etiquette: s.nom, gain: 'booster', saison_id: s.id,
+          sujet: {kind: p.x.ch.kind, tmdb_id: p.x.ch.tmdb_id || null, is_series: !!p.x.ch.is_series, person_id: p.x.ch.person_id || null}});
+        faites++; packLiberer(p); pack = pack.filter(x => x !== p);
+        packDire('Création des cartes : ' + faites + ' sur ' + total + '…');
+      }catch(e){ erreur = e.message || String(e); }
+    }
+  }));
+  await loadAlbum().catch(() => {});
+  boostersCharger().catch(() => {});
+  packOccupe = false; packAfficher();
+  const fait = faites + ' carte' + (faites > 1 ? 's' : '') + ' dans la saison « ' + s.nom + ' ».';
+  if(erreur) packDire((faites ? fait + ' ' : '') + 'Les cartes encore affichées n\'ont pas été créées (' + erreur + '). Tu peux réessayer.', '#ff8080');
+  else { packDire('✓ ' + fait, 'var(--cyan)'); toast(fait, 'ok'); }
+});
 
 function cardTplOublierFilm(){
   cardTpl.cle = null; cardTpl.details = null; cardTpl.jeton++;
@@ -23173,33 +23554,84 @@ document.querySelectorAll('#cardSrcTabs [data-src]').forEach(b => {
 });
 cardTplAfficherChoix();
 
+// ── ADMIN : page « Mes cartes » ──
+// Des vignettes sans bouton : un clic ouvre la fiche de la carte (#overlayCarteAdmin), où sont toutes les actions.
+// « Sélectionner » permet d'en supprimer ou d'en changer de saison plusieurs à la fois.
+const CARD_ADMIN_GROUPES = [
+  {id:'toutes',      nom:'Toutes',       garde: () => true},
+  {id:'saison',      nom:'À gagner',     garde: c => cardKind(c) === 'speciale' && !!c.gain},
+  {id:'cadeau',      nom:'Cadeaux',      garde: c => cardKind(c) === 'speciale' && !c.gain},
+  {id:'film',        nom:'Films',        garde: c => cardKind(c) === 'film' && !c.is_series},
+  {id:'serie',       nom:'Séries',       garde: c => cardKind(c) === 'film' && !!c.is_series},
+  {id:'acteur',      nom:'Acteurs',      garde: c => cardKind(c) === 'acteur'},
+  {id:'realisateur', nom:'Réalisateurs', garde: c => cardKind(c) === 'realisateur'}
+];
+const CARD_ADMIN_NOMS = {film: 'Film', serie: 'Série', acteur: 'Acteur', realisateur: 'Réalisateur', speciale: 'Carte spéciale'};
+let cardAdminFiltre = 'toutes';
+let cardAdminVisibles = [];  // cartes affichées, dans l'ordre (pour Précédente / Suivante)
+let cardAdminChoisies = null; // mode sélection : ids cochés, sinon null
+let cardAdminFicheId = null, cardAdminFicheJeton = 0;
+function cardAdminType(c){ return cardKind(c) === 'film' && c.is_series ? 'serie' : cardKind(c); }
+function cardAdminParId(id){ return albumAllCards.find(c => c.id === id); }
+// Une carte de saison peut changer de saison ou être retirée ; pas la carte Parrain ni un cadeau
+function cardAdminDeSaison(c){ return c.gain === 'booster' || c.gain === 'archive'; }
+// Comment un membre obtient la carte
+function cardAdminOrigine(c){
+  const t = cardAdminType(c);
+  if(t === 'speciale') return c.offerte_tous ? 'Offerte à tous les membres' : cardGainTexte(c) || cardPeriodeTexte(c) || 'Offerte à la main';
+  return t === 'film' ? 'En ayant ce film dans son rayon' : t === 'serie' ? 'En ayant cette série dans son rayon' : 'En ayant ' + CARTE_PERSONNE_FILMS + ' de ses films dans son rayon';
+}
+function cardAdminSujet(c){ return c.sujet ? CARD_ADMIN_NOMS[c.sujet.kind === 'film' && c.sujet.is_series ? 'serie' : c.sujet.kind] || '' : ''; } // film, série ou personne dessiné sur une carte spéciale
+function cardAdminItemHtml(c){
+  const t = cardAdminType(c);
+  const info = t === 'speciale' ? (cardAdminFiltre === 'saison' && c.sujet && CARD_ADMIN_NOMS[c.sujet.kind] ? cardAdminSujet(c) + ' · ' + cardRarity(c).label.toLowerCase() : cardAdminOrigine(c)).replace(' les membres', '') : CARD_ADMIN_NOMS[t] + (c.year ? ' · ' + c.year : '');
+  const choisie = !!cardAdminChoisies && cardAdminChoisies.has(c.id);
+  return '<button type="button" class="mca-carte' + (choisie ? ' choisie' : '') + '" data-cid="' + cardAttr(c.id) + '"' + (cardAdminChoisies ? ' aria-pressed="' + choisie + '"' : '') + '>'
+    + cardHtml(c) + '<span class="mca-coche" aria-hidden="true"></span>'
+    + '<span class="mca-nom">' + escHtml(c.title) + '</span><span class="mca-info">' + escHtml(info) + '</span></button>';
+}
+// « À gagner » : une partie par saison (en cours, à venir, finies), puis la carte Parrain et les cartes retirées
+function cardAdminParties(l){
+  const rang = {'en-cours': 0, 'a-venir': 1, 'finie': 2};
+  const parties = saisons.slice().sort((a, b) => rang[saisonEtat(a)] - rang[saisonEtat(b)] || (a.debut < b.debut ? -1 : 1)).map(s => {
+    const etat = saisonEtat(s), reste = saisonJoursRestants(s);
+    return {nom: s.nom, saison: etat === 'finie' ? null : s, cartes: l.filter(c => c.gain === 'booster' && c.saison_id === s.id),
+      info: etat === 'en-cours' ? 'en cours, ' + (reste > 1 ? 'encore ' + reste + ' jours' : 'dernier jour') : etat === 'a-venir' ? 'commence le ' + saisonDate(s.debut) : 'finie le ' + saisonDate(s.fin)};
+  });
+  parties.push({nom: 'Sans saison', info: 'pas dans les boosters', cartes: l.filter(c => c.gain === 'booster' && !saisons.some(s => s.id === c.saison_id))});
+  parties.push({nom: 'Parrainage', info: 'pour ' + PARRAIN_CARTE + ' amis parrainés', cartes: l.filter(c => c.gain === 'parrain')});
+  parties.push({nom: 'Retirées', info: 'on ne peut plus les gagner', cartes: l.filter(c => c.gain === 'archive')});
+  return parties.filter(p => p.cartes.length);
+}
 function renderCardAdminList(){
   const box = document.getElementById('cardAdminList');
   document.getElementById('cardAdminCount').textContent = albumAllCards.length;
-  const filtresBox = document.getElementById('cardAdminFiltres');
-  if(!albumAllCards.length){ filtresBox.innerHTML = ''; box.innerHTML = '<div class="hint">Aucune carte pour l\'instant.</div>'; return; }
-  // Un type à la fois (Spéciales / Films / Séries / Acteurs / Réalisateurs), les plus récentes d'abord
   const recentes = albumAllCards.slice().reverse();
   const nb = g => recentes.filter(g.garde).length;
-  const visibles = CARD_ADMIN_GROUPES.filter(g => nb(g));
-  if(!visibles.some(g => g.id === cardAdminFiltre)) cardAdminFiltre = visibles[0].id;
-  filtresBox.innerHTML = visibles.map(g => '<button type="button" class="deals-filter-btn' + (g.id === cardAdminFiltre ? ' active' : '') + '" data-filtre="' + g.id + '">'
+  const groupes = CARD_ADMIN_GROUPES.filter(g => g.id === 'toutes' || nb(g));
+  if(!groupes.some(g => g.id === cardAdminFiltre)) cardAdminFiltre = 'toutes';
+  document.getElementById('cardAdminFiltres').innerHTML = groupes.map(g => '<button type="button" class="' + (g.id === cardAdminFiltre ? 'active' : '') + '" data-filtre="' + g.id + '" aria-pressed="' + (g.id === cardAdminFiltre) + '">'
     + g.nom + ' <small>' + nb(g) + '</small></button>').join('');
-  const groupe = CARD_ADMIN_GROUPES.find(g => g.id === cardAdminFiltre);
   const q = cardNomNormal(document.getElementById('cardAdminFiltreTexte').value).trim();
-  const l = recentes.filter(groupe.garde).filter(c => !q || cardNomNormal((c.title || '') + ' ' + (c.etiquette || '')).includes(q));
-  box.innerHTML = l.length ? '<div class="card-admin-list">' + l.map(cardAdminItemHtml).join('') + '</div>' : '<div class="hint">Aucune carte ne correspond.</div>';
-  bindCardAdminList(box);
-  cardAdminDestinataires();
+  const rarete = document.getElementById('cardAdminRareteFiltre').value, tri = document.getElementById('cardAdminTri').value;
+  const l = recentes.filter(groupes.find(g => g.id === cardAdminFiltre).garde)
+    .filter(c => (!rarete || (c.rarity || 'commune') === rarete) && (!q || cardNomNormal((c.title || '') + ' ' + (c.etiquette || '')).includes(q)));
+  const ordre = {legendaire: 0, rare: 1, commune: 2};
+  if(tri === 'titre') l.sort((a, b) => String(a.title).localeCompare(String(b.title), 'fr', {sensitivity: 'base'}));
+  if(tri === 'rarete') l.sort((a, b) => (ordre[a.rarity] ?? 2) - (ordre[b.rarity] ?? 2));
+  const grille = cartes => '<div class="mca-grille">' + cartes.map(cardAdminItemHtml).join('') + '</div>';
+  if(cardAdminFiltre === 'saison' && l.length){
+    const parties = cardAdminParties(l);
+    cardAdminVisibles = parties.flatMap(p => p.cartes);
+    box.innerHTML = parties.map(p => '<div class="mca-titre">' + escHtml(p.nom) + '<small>' + p.cartes.length + ' carte' + (p.cartes.length > 1 ? 's' : '') + ' · ' + escHtml(p.info) + '</small>'
+      + (p.saison ? '<button type="button" data-pack-saison="' + cardAttr(p.saison.id) + '">Ajouter un pack</button>' : '') + '</div>' + grille(p.cartes)).join('');
+  } else {
+    cardAdminVisibles = l;
+    box.innerHTML = l.length ? grille(l) : '<div class="hint">' + (albumAllCards.length ? 'Aucune carte ne correspond.' : 'Aucune carte pour l\'instant. Crée la première, ou tire un pack de saison.') + '</div>';
+  }
+  cardAdminMajBarre();
+  if(cardAdminFicheId) cardAdminFicheAfficher();
 }
-const CARD_ADMIN_GROUPES = [
-  {id:'speciale',    nom:'🎁 Spéciales',   garde: c => cardKind(c) === 'speciale'},
-  {id:'film',        nom:'🎬 Films',        garde: c => cardKind(c) === 'film' && !c.is_series},
-  {id:'serie',       nom:'📺 Séries',       garde: c => cardKind(c) === 'film' && !!c.is_series},
-  {id:'acteur',      nom:'⭐ Acteurs',      garde: c => cardKind(c) === 'acteur'},
-  {id:'realisateur', nom:'🎥 Réalisateurs', garde: c => cardKind(c) === 'realisateur'}
-];
-let cardAdminFiltre = 'speciale';
 document.getElementById('cardAdminFiltres').addEventListener('click', e => {
   const b = e.target.closest('[data-filtre]');
   if(!b) return;
@@ -23207,74 +23639,172 @@ document.getElementById('cardAdminFiltres').addEventListener('click', e => {
   renderCardAdminList();
 });
 document.getElementById('cardAdminFiltreTexte').addEventListener('input', () => renderCardAdminList());
-function cardAdminItemHtml(c){
-  const spe = cardKind(c) === 'speciale';
-  return '<div class="card-admin-item' + (spe ? ' speciale' : '') + '" data-cid="' + c.id + '">'
-    + '<div class="card-admin-thumb">' + cardHtml(c)
-    +   '<button type="button" class="card-suppr" data-suppr="' + c.id + '" title="Supprimer la carte « ' + cardAttr(c.title) + ' »" aria-label="Supprimer la carte">✕</button></div>'
-    + (spe ? '<div class="card-offerte card-etiquette">' + escHtml(c.title) + '</div>'
-           + '<div class="card-offerte" data-offerte="' + c.id + '">' + (c.offerte_tous ? 'Offerte à tous' : c.gain ? escHtml(cardGainTexte(c)) : c.offerte_du ? escHtml(cardPeriodeTexte(c)) : '…') + '</div>'
-           + '<button type="button" data-offrir="' + c.id + '">🎁 Offrir</button>' : '')
-    + '<button type="button" data-edit="' + c.id + '">✏️ Modifier</button>'
-    + '</div>';
-}
-// Sous chaque carte spéciale : à qui elle a été offerte (« Offerte à tous », sinon les pseudos)
-async function cardAdminDestinataires(){
-  const spe = albumAllCards.filter(c => cardKind(c) === 'speciale' && !c.offerte_tous);
-  if(!spe.length) return;
-  const {data:uc} = await sb.from('user_cards').select('card_id,user_id').in('card_id', spe.map(c => c.id));
-  const ids = [...new Set((uc || []).map(u => u.user_id))];
-  const noms = {};
-  if(ids.length){
-    const {data:pr} = await sb.from('profiles').select('id,username').in('id', ids);
-    (pr || []).forEach(p => { noms[p.id] = p.username; });
-  }
-  spe.forEach(c => {
-    const el = document.querySelector('#cardAdminList [data-offerte="' + c.id + '"]');
-    if(!el) return;
-    const l = (uc || []).filter(u => u.card_id === c.id).map(u => noms[u.user_id] || '?');
-    const periode = cardGainTexte(c) || cardPeriodeTexte(c);
-    el.textContent = (periode ? periode + ' · ' : '')
-      + (l.length ? (periode ? '' : 'Offerte à ') + l.slice(0, 4).join(', ') + (l.length > 4 ? ' +' + (l.length - 4) : '') : periode ? 'personne encore' : 'Pas encore offerte');
-    el.title = l.join(', ');
-  });
-}
-function bindCardAdminList(box){
-  // Offrir une carte spéciale à un membre de plus, ou à tous
-  box.querySelectorAll('[data-offrir]').forEach(b => {
-    b.addEventListener('click', () => {
-      const card = albumAllCards.find(c => c.id === b.dataset.offrir);
-      if(card) offrirOuvrir(card);
-    });
-  });
+['cardAdminRareteFiltre', 'cardAdminTri'].forEach(id => document.getElementById(id).addEventListener('change', () => renderCardAdminList()));
+document.getElementById('cardAdminList').addEventListener('click', e => {
+  const p = e.target.closest('[data-pack-saison]');
+  if(p){ cadmPage('pack'); packAfficherPage(p.dataset.packSaison); return; }
+  const b = e.target.closest('[data-cid]');
+  if(!b) return;
+  if(!cardAdminChoisies){ cardAdminFicheOuvrir(b.dataset.cid); return; }
+  const oui = !cardAdminChoisies.has(b.dataset.cid);
+  cardAdminChoisies[oui ? 'add' : 'delete'](b.dataset.cid);
+  b.classList.toggle('choisie', oui);
+  b.setAttribute('aria-pressed', oui);
+  cardAdminMajBarre();
+});
 
-  // Modifier = recharger la carte dans le panneau de création, avec tous ses réglages
-  box.querySelectorAll('[data-edit]').forEach(b => {
-    b.addEventListener('click', () => {
-      const card = albumAllCards.find(c => c.id === b.dataset.edit);
-      if(card) cardAdminModifier(card);
-    });
-  });
+// Sélection de plusieurs cartes. Une carte cochée puis cachée par un filtre n'est plus comptée : on n'agit que sur ce qu'on voit
+function cardAdminCochees(){ return cardAdminChoisies ? cardAdminVisibles.filter(c => cardAdminChoisies.has(c.id)) : []; }
+function cardAdminSaisonOptions(actuelle){
+  return saisons.filter(s => saisonEtat(s) !== 'finie' || s.id === actuelle).map(s => '<option value="' + cardAttr(s.id) + '">' + escHtml(s.nom) + '</option>').join('');
+}
+function cardAdminMajBarre(){
+  const l = cardAdminCochees(), n = l.length;
+  document.getElementById('cardAdminList').classList.toggle('mca-selection', !!cardAdminChoisies);
+  document.getElementById('cardAdminSelection').textContent = cardAdminChoisies ? 'Terminer' : 'Sélectionner';
+  document.getElementById('cardAdminBarre').hidden = !cardAdminChoisies;
+  document.getElementById('cardAdminBarreNb').textContent = n ? n + ' carte' + (n > 1 ? 's' : '') : 'Touche les cartes à choisir';
+  document.getElementById('cardAdminTout').textContent = n && n === cardAdminVisibles.length ? 'Tout décocher' : 'Tout sélectionner';
+  document.getElementById('cardAdminSupprSel').disabled = !n;
+  const sel = document.getElementById('cardAdminVersSaison');
+  sel.style.display = n && l.every(cardAdminDeSaison) ? '' : 'none';
+  sel.innerHTML = '<option value="">Changer de saison…</option>' + cardAdminSaisonOptions() + '<option value="archive">Retirer des boosters</option>';
+}
+document.getElementById('cardAdminSelection').addEventListener('click', () => { cardAdminChoisies = cardAdminChoisies ? null : new Set(); renderCardAdminList(); });
+document.getElementById('cardAdminTout').addEventListener('click', () => {
+  cardAdminChoisies = new Set(cardAdminCochees().length === cardAdminVisibles.length ? [] : cardAdminVisibles.map(c => c.id));
+  renderCardAdminList();
+});
+document.getElementById('cardAdminSupprSel').addEventListener('click', () => cardAdminSupprimerCartes(cardAdminCochees()));
+document.getElementById('cardAdminVersSaison').addEventListener('change', e => { if(e.target.value) cardAdminRanger(cardAdminCochees(), e.target.value); });
 
-  // Croix rouge sur la vignette : 1er appui = « Supprimer ? », 2e appui (dans les 3 s) = suppression
-  box.querySelectorAll('.card-suppr').forEach(b => {
-    b.addEventListener('click', async () => {
-      if(b.disabled) return;
-      if(!b.classList.contains('confirm')){
-        b.classList.add('confirm');
-        b.textContent = 'Supprimer ?';
-        setTimeout(() => { if(b.isConnected && !b.disabled){ b.classList.remove('confirm'); b.textContent = '✕'; } }, 3000);
-        return;
+// Range des cartes dans une saison, ou les retire des boosters (vers = id de la saison, ou « archive »)
+async function cardAdminRanger(cartes, vers){
+  const s = saisons.find(x => x.id === vers);
+  let faites = 0, erreur = '';
+  for(const c of cartes){
+    try{
+      await cardMettreGain(c.id, s ? 'booster' : 'archive', s && s.id);
+      // Le nom de l'ancienne saison écrit en haut de la carte devient celui de la nouvelle
+      const avant = saisons.find(x => x.id === c.saison_id);
+      if(s && avant && avant.id !== s.id && c.etiquette === avant.nom){
+        const {error} = await sb.from('cards').update({etiquette: s.nom}).eq('id', c.id);
+        if(!error) c.etiquette = s.nom;
       }
-      b.disabled = true;
-      b.textContent = '...';
-      try{ await cardSupprimer(b.dataset.suppr); }
-      catch(err){ b.disabled = false; b.classList.remove('confirm'); b.textContent = '✕'; cardAdminSetMsg('❌ Suppression impossible : ' + err.message, '#ff8080'); return; }
-      cardAdminSetMsg('Carte supprimée.', 'var(--muted)');
-      await loadAlbum();
-      renderCardAdminList();
-    });
-  });
+      c.gain = s ? 'booster' : 'archive'; if(s) c.saison_id = s.id;
+      faites++;
+    }catch(e){ erreur = e.message; break; }
+  }
+  if(faites && !erreur) cardAdminChoisies = cardAdminChoisies && new Set();
+  cardAdminApres();
+  const fait = (faites > 1 ? faites + ' cartes ' : 'Carte ') + (s ? 'dans la saison « ' + s.nom + ' ».' : faites > 1 ? 'retirées des boosters.' : 'retirée des boosters.');
+  toast(erreur ? 'Changement impossible : ' + erreur : fait, erreur ? 'erreur' : 'ok');
+}
+// Supprime après confirmation, en disant combien de membres vont la perdre
+async function cardAdminSupprimerCartes(cartes){
+  if(!cartes.length) return;
+  const n = cartes.length, une = n === 1;
+  let total = 0;
+  for(let i = 0; i < n; i += 100){
+    const {count, error} = await sb.from('user_cards').select('card_id', {count: 'exact', head: true}).in('card_id', cartes.slice(i, i + 100).map(c => c.id));
+    if(error){ total = null; break; }
+    total += count || 0;
+  }
+  const perte = total === null ? 'Les membres qui ' + (une ? 'l\'ont la perdront' : 'les ont les perdront') + '.'
+    : !total ? 'Aucun membre ne ' + (une ? 'l\'a' : 'les a') + ' pour le moment.'
+    : une ? (total > 1 ? total + ' membres l\'ont et la perdront.' : '1 membre l\'a et la perdra.')
+    : total + ' exemplaire' + (total > 1 ? 's' : '') + ' dans les albums des membres ' + (total > 1 ? 'disparaîtront.' : 'disparaîtra.');
+  const pourGarder = cartes.every(cardAdminDeSaison) && total ? ' Pour que personne ne perde rien, retire-' + (une ? 'la' : 'les') + ' plutôt des boosters.' : '';
+  if(!await confirmer(perte + pourGarder + ' On ne peut pas revenir en arrière.', {titre: une ? 'Supprimer « ' + cartes[0].title + ' » ?' : 'Supprimer ' + n + ' cartes ?', ok: 'Supprimer', danger: true})) return;
+  let faites = 0, erreur = '';
+  for(const c of cartes){
+    try{ await cardSupprimer(c.id); }catch(e){ erreur = e.message; break; }
+    albumAllCards = albumAllCards.filter(x => x.id !== c.id);
+    albumOwnedIds.delete(c.id);
+    if(cardAdminChoisies) cardAdminChoisies.delete(c.id);
+    if(cardAdminFicheId === c.id) cardAdminFicheFermer();
+    faites++;
+  }
+  cardAdminApres();
+  if(erreur) toast('Suppression impossible : ' + erreur, 'erreur');
+  else toast(faites > 1 ? faites + ' cartes supprimées.' : 'Carte supprimée.', 'ok');
+}
+// Après un changement : l'album et la liste se redessinent sans tout relire ni perdre la place dans la page
+function cardAdminApres(){ renderAlbum(''); renderCardAdminList(); boostersCharger().catch(() => {}); }
+
+// Fiche d'une carte
+function cardAdminFicheOuvrir(id){
+  cardAdminFicheId = id;
+  cardAdminFicheAfficher();
+  document.getElementById('overlayCarteAdmin').classList.add('open');
+  document.body.classList.add('modal-open');
+}
+function cardAdminFicheFermer(){
+  cardAdminFicheId = null; cardAdminFicheJeton++;
+  document.getElementById('overlayCarteAdmin').classList.remove('open');
+  if(!document.querySelector('.overlay.open')) document.body.classList.remove('modal-open');
+}
+function cardAdminFicheAfficher(){
+  const c = cardAdminParId(cardAdminFicheId);
+  if(!c){ cardAdminFicheFermer(); return; }
+  const t = cardAdminType(c), spe = t === 'speciale', i = cardAdminVisibles.findIndex(x => x.id === c.id);
+  const sujet = spe ? cardAdminSujet(c) : '';
+  document.getElementById('mcaTitre').textContent = c.title || '';
+  document.getElementById('mcaApercu').innerHTML = cardHtml(c);
+  const ligne = (nom, html) => '<dt>' + nom + '</dt><dd>' + html + '</dd>';
+  document.getElementById('mcaInfos').innerHTML =
+    ligne('Type', escHtml(CARD_ADMIN_NOMS[t] + (sujet ? ' (' + sujet.toLowerCase() + ')' : '') + (c.year ? ' · ' + c.year : '')))
+    + ligne('Rareté', escHtml(cardRarity(c).label))
+    + (cardAdminDeSaison(c)
+      ? ligne('<label for="mcaSaison">Saison</label>', '<select id="mcaSaison">' + (c.gain === 'booster' && !saisons.some(s => s.id === c.saison_id) ? '<option value="">Sans saison</option>' : '')
+          + cardAdminSaisonOptions(c.gain === 'booster' ? c.saison_id : null) + '<option value="archive">Retirée des boosters</option></select>')
+      : ligne('Comment on la gagne', escHtml(cardAdminOrigine(c))))
+    + (c.description ? ligne('Description', escHtml(c.description)) : '')
+    + (c.message ? ligne('Mot du cadeau', escHtml(c.message)) : '')
+    + '<dt>Dans l\'album de</dt><dd id="mcaMembres">…</dd>';
+  const sel = document.getElementById('mcaSaison');
+  if(sel){
+    sel.value = c.gain === 'archive' ? 'archive' : (c.saison_id || '');
+    sel.addEventListener('change', () => { if(sel.value) cardAdminRanger([c], sel.value); });
+  }
+  document.getElementById('mcaOffrir').style.display = spe ? '' : 'none';
+  document.getElementById('mcaPrec').disabled = i <= 0;
+  document.getElementById('mcaSuiv').disabled = i < 0 || i >= cardAdminVisibles.length - 1;
+  cardAdminFicheMembres(c);
+}
+// Qui a la carte : lu seulement à l'ouverture de sa fiche
+async function cardAdminFicheMembres(c){
+  const jeton = ++cardAdminFicheJeton;
+  const {data, count, error} = await sb.from('user_cards').select('user_id', {count: 'exact'}).eq('card_id', c.id).limit(30);
+  let noms = [];
+  if(!error && data && data.length){
+    const {data: pr} = await sb.from('profiles').select('id,username').in('id', data.map(u => u.user_id));
+    noms = (pr || []).map(p => p.username).filter(Boolean).sort((a, b) => a.localeCompare(b, 'fr'));
+  }
+  const el = document.getElementById('mcaMembres');
+  if(jeton !== cardAdminFicheJeton || !el) return;
+  const n = count ?? (data || []).length;
+  el.textContent = error ? 'Liste indisponible.' : !n ? 'Personne pour le moment' : n + ' membre' + (n > 1 ? 's' : '') + (noms.length ? ' : ' + noms.join(', ') + (n > noms.length ? '…' : '') : '');
+}
+function cardAdminFicheVoisine(pas){
+  const c = cardAdminVisibles[cardAdminVisibles.findIndex(x => x.id === cardAdminFicheId) + pas];
+  if(c) cardAdminFicheOuvrir(c.id);
+}
+document.getElementById('mcaFermer').addEventListener('click', cardAdminFicheFermer);
+document.getElementById('mcaPrec').addEventListener('click', () => cardAdminFicheVoisine(-1));
+document.getElementById('mcaSuiv').addEventListener('click', () => cardAdminFicheVoisine(1));
+document.getElementById('mcaSupprimer').addEventListener('click', () => { const c = cardAdminParId(cardAdminFicheId); if(c) cardAdminSupprimerCartes([c]); });
+document.getElementById('mcaOffrir').addEventListener('click', () => { const c = cardAdminParId(cardAdminFicheId); if(c) offrirOuvrir(c); });
+document.getElementById('mcaModifier').addEventListener('click', () => {
+  const c = cardAdminParId(cardAdminFicheId);
+  cardAdminFicheFermer();
+  if(c) cardAdminModifier(c);
+});
+// Retour à la liste après une modification, sur la carte concernée
+function cardAdminRevenir(id){
+  cadmPage('liste');
+  const el = [...document.querySelectorAll('#cardAdminList [data-cid]')].find(x => x.dataset.cid === id);
+  (el || document.getElementById('cadmOnglets')).scrollIntoView({block: el ? 'center' : 'start'});
 }
 
 // Ouvre une carte existante dans le panneau de création : même sujet, même rareté ;
