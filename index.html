@@ -1107,9 +1107,9 @@ try{
   .stats-bar-track{flex:1;height:8px;background:var(--card-border);border-radius:4px;overflow:hidden;}
   .stats-bar-fill{height:100%;border-radius:4px;transition:width .5s;}
   .stats-bar-val{font-family:'Inter',monospace;font-size:13px;color:var(--muted);width:50px;text-align:right;flex-shrink:0;}
-  .messages-layout{display:flex;height:calc(100vh - 120px);}
+  .messages-layout{display:flex;}
   /* Ordinateur : tient compte du grand en-tête (≈ 230 px) pour que la zone de saisie reste à l'écran */
-  @media(min-width:601px){ .messages-layout{height:calc(100vh - 250px);height:calc(100dvh - 250px);min-height:420px;} }
+  @media(min-width:601px){ .messages-layout{height:calc(100vh - 270px);height:calc(100dvh - 270px);min-height:420px;margin:12px 20px 0;border:1px solid var(--card-border);border-radius:16px;overflow:hidden;background:var(--card);} }
   /* BONS PLANS */
   .deals-filter-btn{font-family:'Inter',monospace;font-size:13px;padding:6px 14px;border-radius:3px;cursor:pointer;background:transparent;border:1px solid var(--card-border);color:var(--muted);transition:all .15s;}
   .deals-filter-btn:hover{border-color:var(--pink);color:var(--pink);}
@@ -1307,26 +1307,92 @@ try{
   .steelbook-badge{position:absolute;bottom:28px;left:8px;z-index:6;font-family:'Inter',monospace;font-size:11px;font-weight:700;padding:2px 6px;border-radius:2px;background:linear-gradient(90deg,#ff2e88,#2ee6ff);color:#0d0d14;letter-spacing:0.5px;}
   @keyframes holographic{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
 
-  .conversations-list{width:280px;border-right:1px solid var(--card-border);overflow-y:auto;flex-shrink:0;}
-  .conversation-item{padding:14px 16px;border-bottom:1px solid var(--card-border);cursor:pointer;transition:background .15s;}
-  .conversation-item:hover{background:var(--card);}
-  .conversation-item.active{background:var(--card);border-left:2px solid var(--cyan);}
-  .conv-name{font-family:'Bebas Neue',sans-serif;font-size:19px;color:var(--text);letter-spacing:1px;}
-  .conv-preview{font-size:14px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-  .conv-unread{display:inline-block;background:var(--cyan);color:#0d0d14;font-size:12px;font-weight:700;padding:1px 7px;border-radius:10px;margin-left:6px;font-family:'Inter',monospace;}
-  .conversation-view{flex:1;display:flex;flex-direction:column;overflow:hidden;}
-  .conversation-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;text-align:center;padding:24px;}
-  .conv-header{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:14px 20px;border-bottom:1px solid var(--card-border);font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:1px;color:var(--cyan);}
-  .conv-messages{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:12px;}
-  .msg-bubble{max-width:75%;padding:10px 14px;border-radius:12px;font-size:15px;line-height:1.5;word-break:break-word;}
-  .msg-bubble.mine{background:var(--pink);color:#fff;align-self:flex-end;border-bottom-right-radius:3px;}
-  .msg-bubble.theirs{background:var(--card);border:1px solid var(--card-border);color:var(--text);align-self:flex-start;border-bottom-left-radius:3px;}
-  .msg-time{font-family:'Inter',monospace;font-size:12px;color:var(--muted);margin-top:4px;}
-  .msg-time.mine{text-align:right;}
-  .conv-input{padding:14px 20px;border-top:1px solid var(--card-border);display:flex;gap:10px;}
-  .conv-input textarea{flex:1;resize:none;background:#1c1c26;border:1px solid var(--card-border);color:var(--text);padding:10px;border-radius:6px;font-family:'Inter',sans-serif;font-size:15px;max-height:100px;}
-  .conv-input textarea:focus{outline:1px solid var(--cyan);border-color:var(--cyan);}
-  @media(max-width:600px){.conversations-list{width:100%;}.messages-layout{flex-direction:column;}.conversation-view{display:none;}.conversation-view.open{display:flex;}.conversations-list.hidden{display:none;}}
+  /* MESSAGERIE : liste à gauche, conversation à droite ; l'une ou l'autre sur téléphone */
+  .msg-onglets{display:flex;gap:8px;padding:14px 20px 0;}
+  .msg-onglets .deals-filter-btn{border-radius:999px;padding:8px 16px;}
+  .msg-ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block;}
+  .msg-rond{width:40px;height:40px;padding:0;flex:none;display:inline-flex;align-items:center;justify-content:center;border:none;border-radius:50%;background:transparent;color:var(--muted);}
+  .msg-rond:hover{background:rgba(255,255,255,.07);color:var(--text);}
+  .msg-av{position:relative;flex:none;display:inline-flex;border-radius:50%;}
+  .msg-av.en-ligne::after{content:'';position:absolute;right:0;bottom:0;width:24%;height:24%;min-width:9px;min-height:9px;border-radius:50%;background:var(--cyan);border:2px solid var(--card);}
+  .msg-info{padding:28px 20px;font-size:14.5px;line-height:1.6;color:var(--muted);text-align:center;}
+  .conversations-list{width:330px;border-right:1px solid var(--card-border);flex-shrink:0;display:flex;flex-direction:column;min-height:0;}
+  .msg-cherche{position:relative;padding:14px;}
+  .msg-cherche svg{position:absolute;left:27px;top:50%;width:18px;height:18px;margin-top:-9px;color:var(--muted);pointer-events:none;}
+  .msg-cherche input{width:100%;height:42px;background:var(--bg);color:var(--text);border:1px solid var(--card-border);font-family:inherit;padding:0 14px 0 40px;border-radius:999px;font-size:14.5px;}
+  .msg-cherche input:focus{outline:none;border-color:var(--cyan);}
+  #msgListe{flex:1;overflow-y:auto;padding:0 8px 10px;min-height:0;}
+  .msg-sous-titre{padding:14px 10px 6px;font-size:13px;font-weight:600;color:var(--muted);}
+  .conversation-item{position:relative;border-radius:12px;}
+  .conversation-item:hover{background:rgba(255,255,255,.045);}
+  .conversation-item.active{background:rgba(46,230,255,.1);}
+  .conv-ligne{width:100%;display:flex;align-items:center;gap:12px;padding:10px;border:none;border-radius:12px;background:none;color:var(--text);text-align:left;font-weight:400;}
+  .conv-textes{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;}
+  .conv-haut,.conv-bas{display:flex;align-items:center;gap:8px;min-width:0;}
+  .conv-name{flex:1;min-width:0;font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .conv-quand{flex:none;font-size:12.5px;color:var(--muted);}
+  .conv-preview{flex:1;min-width:0;font-size:14px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .non-lu .conv-name{font-weight:800;} .non-lu .conv-preview{color:var(--text);font-weight:600;} .non-lu .conv-quand{color:var(--pink);}
+  .conv-unread{flex:none;min-width:20px;height:20px;padding:0 6px;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;background:var(--pink);color:#0d0d14;font-size:12px;font-weight:700;}
+  .conv-suppr{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:38px;height:38px;padding:0;display:none;align-items:center;justify-content:center;border:none;border-radius:50%;background:#2a2a36;color:var(--muted);}
+  .conv-suppr:hover{color:#ff8080;}
+  @media(hover:hover){.conversation-item:hover .conv-suppr{display:flex;}}
+  .conversation-item:focus-within:has(:focus-visible) .conv-suppr{display:flex;}
+  .conversation-view{flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden;background:var(--bg);}
+  .conversation-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;height:100%;text-align:center;padding:24px;color:var(--muted);font-size:15px;line-height:1.5;}
+  .conversation-empty .msg-ico{width:52px;height:52px;stroke-width:1.2;margin-bottom:8px;} .conversation-empty b{font-size:18px;color:var(--text);}
+  .conv-header{position:relative;display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--card-border);background:var(--card);}
+  #backToList{display:none;margin-left:-6px;}
+  .conv-qui{display:flex;align-items:center;gap:12px;min-width:0;}
+  .conv-qui:hover{text-decoration:none;}
+  .conv-qui-textes{display:flex;flex-direction:column;min-width:0;line-height:1.3;}
+  .conv-qui-textes b{font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .conv-qui-textes small{font-size:12.5px;color:var(--muted);}
+  .conv-header .conv-confiance{margin-right:auto;}
+  .conv-noter{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 14px;border-radius:999px;font-size:13.5px;white-space:nowrap;}
+  .conv-noter .msg-ico{width:17px;height:17px;color:var(--yellow,#ffd23f);}
+  .conv-menu{position:absolute;right:12px;top:calc(100% - 4px);z-index:5;min-width:230px;padding:6px;border:1px solid var(--card-border);border-radius:12px;background:#1c1c26;box-shadow:0 14px 34px rgba(0,0,0,.55);}
+  .conv-menu button{display:block;width:100%;min-height:42px;padding:0 12px;border:none;border-radius:8px;background:none;color:var(--text);text-align:left;font-size:14.5px;font-weight:500;}
+  .conv-menu button:hover{background:rgba(255,255,255,.07);text-decoration:none;}
+  .conv-menu .danger{color:#ff8080;} .conv-menu [hidden]{display:none;}
+  .conv-messages{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:12px;min-height:0;}
+  .conv-messages > :first-child{margin-top:auto;} /* peu de messages : ils restent en bas, près de la saisie */
+  .msg-premier{margin:auto !important;display:flex;flex-direction:column;align-items:center;gap:14px;}
+  .msg-avant{align-self:center;border-radius:999px;font-size:13px;}
+  .msg-jour{text-align:center;padding:6px 0;} .msg-jour span{font-size:12.5px;font-weight:600;color:var(--muted);} .msg-jour span::first-letter{text-transform:uppercase;} .msg-jour span{display:inline-block;}
+  .msg-groupe{display:flex;gap:8px;max-width:78%;}
+  .msg-groupe.mine{align-self:flex-end;} .msg-groupe.theirs{align-self:flex-start;}
+  .msg-groupe > .msg-av{align-self:flex-end;margin-bottom:21px;}
+  .msg-pile{display:flex;flex-direction:column;gap:3px;min-width:0;}
+  .msg-rang{display:flex;align-items:center;gap:4px;min-width:0;} .mine .msg-rang{justify-content:flex-end;}
+  .msg-bubble{min-width:0;padding:9px 14px;border-radius:18px;font-size:15px;line-height:1.45;overflow-wrap:anywhere;white-space:pre-wrap;}
+  .msg-bubble a{color:inherit;text-decoration:underline;}
+  .msg-bubble.mine{background:var(--pink);color:#0d0d14;} .msg-bubble.theirs{background:#262633;color:var(--text);}
+  .mine .msg-rang:not(:first-child) .msg-bubble{border-top-right-radius:6px;} .mine .msg-rang:not(:nth-last-child(2)) .msg-bubble{border-bottom-right-radius:6px;}
+  .theirs .msg-rang:not(:first-child) .msg-bubble{border-top-left-radius:6px;} .theirs .msg-rang:not(:nth-last-child(2)) .msg-bubble{border-bottom-left-radius:6px;}
+  .msg-time{font-size:12px;line-height:16px;color:var(--muted);padding:2px 6px 0;} .mine .msg-time{text-align:right;} .msg-time b{color:var(--cyan);font-weight:600;}
+  .msg-del{width:32px;height:32px;padding:0;flex:none;display:inline-flex;align-items:center;justify-content:center;border:none;border-radius:50%;background:none;color:var(--muted);opacity:0;pointer-events:none;}
+  .msg-del .msg-ico{width:17px;height:17px;} .msg-del:hover{color:#ff8080;}
+  .msg-rang.choisi .msg-del,.msg-del:focus-visible{opacity:1;pointer-events:auto;}
+  @media(hover:hover){.msg-rang:hover .msg-del{opacity:1;pointer-events:auto;}}
+  .conv-input{padding:12px 14px;border-top:1px solid var(--card-border);display:flex;align-items:flex-end;gap:10px;background:var(--card);}
+  .conv-input textarea{flex:1;min-width:0;resize:none;background:var(--bg);border:1px solid var(--card-border);color:var(--text);padding:11px 18px;border-radius:22px;font-family:'Inter',sans-serif;font-size:15px;line-height:20px;min-height:44px;max-height:144px;}
+  .conv-input textarea:focus{outline:none;border-color:var(--cyan);}
+  .msg-envoyer{width:44px;height:44px;padding:0;flex:none;display:inline-flex;align-items:center;justify-content:center;border:none;border-radius:50%;background:var(--pink);color:#0d0d14;}
+  .msg-envoyer .msg-ico{stroke-width:2.3;}
+  .conv-input textarea:placeholder-shown + .msg-envoyer{background:#2a2a36;color:var(--muted);}
+  .recu-com{display:flex;gap:12px;padding:12px 14px;border:1px solid var(--card-border);border-radius:12px;margin-bottom:8px;cursor:pointer;background:var(--card);}
+  .recu-com:hover{border-color:var(--cyan);} .recu-com small{display:block;font-size:13px;line-height:1.5;color:var(--muted);margin-bottom:3px;} .recu-com div div{font-size:15px;overflow-wrap:anywhere;}
+  @media(max-width:900px) and (min-width:601px){.conversations-list{width:260px;}.conv-noter span{display:none;}.conv-noter{padding:0 11px;}}
+  @media(max-width:600px){
+    .msg-onglets{padding:12px 14px 0;}
+    .conversations-list{width:100%;border-right:none;}.conversations-list.hidden{display:none;}
+    .conversation-view{display:none;}.conversation-view.open{display:flex;}
+    #msgListe{overflow:visible;}
+    .msg-cherche input{font-size:16px;}
+    #backToList{display:inline-flex;}
+    .conv-noter span{display:none;}.conv-noter{padding:0 11px;}
+    .msg-groupe{max-width:88%;}
+  }
   /* Téléphone : une conversation ouverte occupe l'écran au-dessus de la barre du bas,
      pour que la zone de saisie et « Envoyer » soient toujours visibles (avant, elles
      passaient sous la barre). Pendant la frappe, la barre du bas laisse la place au clavier. */
@@ -1338,9 +1404,9 @@ try{
     body:has(#sectionMessages.active .conversation-view.open) #sectionMessages{z-index:8999;}
     body:has(#sectionMessages.active .conversation-view.open) #installBandeau,
     body:has(#sectionMessages.active .conversation-view.open) #pleinEcranBandeau{display:none !important;}
-    #sectionMessages.active .conversation-view.open .conv-header{padding:10px 12px;font-size:20px;}
+    #sectionMessages.active .conversation-view.open .conv-header{padding:8px 10px;}
     #sectionMessages.active .conversation-view.open .conv-messages{padding:12px;}
-    .conv-input{padding:10px 12px;align-items:flex-end;background:var(--card);}
+    .conv-input{padding:8px 10px;}
     .conv-input textarea{font-size:16px;min-height:44px;} /* 16 px : évite le zoom automatique de l'iPhone */
     body:has(#msgInput:focus) .barre-bas{display:none;}
     body:has(#msgInput:focus) #sectionMessages.active .conversation-view.open{bottom:0;}
@@ -1608,7 +1674,6 @@ try{
   .confiance-btn.vide{background:transparent;border-color:var(--card-border);color:var(--muted);}
   .confiance-btn:hover{border-color:#ffd23f;color:var(--text);}
   .conv-confiance .confiance-btn{margin:0 0 0 8px;}
-  .conv-noter{white-space:nowrap;}
   .mf-vendeur{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--card-border);font-family:'Inter',sans-serif;font-size:13px;color:var(--muted);}
   .mf-vendeur .confiance-btn{margin:0;}
   .mf-prudence{font-family:'Inter',sans-serif;font-size:12px;line-height:1.5;color:#ffb36b;padding:8px 10px;border-radius:8px;background:rgba(255,159,67,.07);}
@@ -4833,18 +4898,16 @@ try{
   </div>
 </div>
 <div class="section" id="sectionMessages">
-  <div style="display:flex;gap:8px;padding:12px 16px 0;">
-    <button class="deals-filter-btn msg-subtab active" data-msgtab="conv">💬 Conversations</button>
-    <button class="deals-filter-btn msg-subtab" data-msgtab="comments">📝 Commentaires<span id="commentsSubBadge" style="display:none;background:var(--pink);color:#0d0d14;font-size:12px;padding:1px 6px;border-radius:10px;margin-left:6px;font-weight:700;"></span></button>
+  <div class="msg-onglets">
+    <button class="deals-filter-btn msg-subtab active" data-msgtab="conv">Conversations</button>
+    <button class="deals-filter-btn msg-subtab" data-msgtab="comments">Commentaires reçus<span id="commentsSubBadge" style="display:none;background:var(--pink);color:#0d0d14;font-size:12px;padding:1px 6px;border-radius:10px;margin-left:6px;font-weight:700;"></span></button>
   </div>
   <div class="messages-layout" id="msgTabConv">
-    <div class="conversations-list" id="conversationsList"></div>
-    <div class="conversation-view" id="conversationView">
-      <div class="conversation-empty" id="conversationEmpty">
-        <div style="font-family:'Bebas Neue',sans-serif;font-size:24px;color:var(--muted);letter-spacing:1px;">Tes messages privés</div>
-        <div style="font-size:15px;color:var(--muted);margin-top:8px;">Sélectionne une conversation ou écris à un membre depuis l'onglet Membres.</div>
-      </div>
+    <div class="conversations-list" id="conversationsList">
+      <div class="msg-cherche"><svg class="msg-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><input type="search" id="msgRecherche" name="search_member" placeholder="Chercher ou écrire à un membre" aria-label="Chercher ou écrire à un membre" autocomplete="off"></div>
+      <div id="msgListe"></div>
     </div>
+    <div class="conversation-view" id="conversationView"></div>
   </div>
   <div id="msgTabComments" style="display:none;padding:16px;max-width:720px;margin:0 auto;"></div>
 </div>
@@ -5952,6 +6015,7 @@ async function onLogin(user){
   // Vérifier les messages non lus
   const {data:unread} = await sb.from('messages').select('id').eq('to_user_id',user.id).eq('seen',false);
   updateMsgBadge((unread||[]).length);
+  msgEcouter();
 }
 function onLogout(){
   vhsRanger(); vhsDecidee = false;
@@ -5963,7 +6027,7 @@ function onLogout(){
   document.getElementById("installBandeau")?.classList.remove("visible");
   document.getElementById("pleinEcranBandeau")?.classList.remove("visible");
   if(document.getElementById("scanEcran")?.classList.contains("ouvert")) scanFermer();
-  conseillersArreter();
+  conseillersArreter(); msgOublier();
   document.body.classList.remove('quiz-a-faire', 'quiz-dispo');
   quizArreterChrono(); quizQuestion=null; quizMoi=null; quizJourVu=null; quizJourOk=null; extrasQuizState=null;
   currentUser=null; currentProfile=null; collection=[]; wantlist=[];
@@ -6995,7 +7059,7 @@ function fermerFenetre(id){
     cardViewer: () => { el.classList.remove('open'); document.getElementById('cardViewerInner').innerHTML = ''; },
     flashbackLightbox: () => closeFlashbackLightbox(),
     conseillersPanneau: () => conseillersFermerPanneau(),
-    conversationView: () => { const b = document.getElementById('backToList'); if(b) b.click(); else el.classList.remove('open'); },
+    conversationView: () => msgFermer(),
     cguOverlay: () => closeCGU(),
     confidOverlay: () => fermerPageLegale('confidOverlay'),
     mentionsOverlay: () => fermerPageLegale('mentionsOverlay')
@@ -7375,56 +7439,149 @@ async function getBadge(count){
 
 let activeConvUserId = null;
 let activeConvUsername = null;
-let msgSubscription = null;
+
+// ── MESSAGERIE ──
+// Tous mes messages sont lus une fois à l'entrée de la section (msgCharger) et gardés en mémoire dans msgTous :
+// la liste et les conversations se dessinent sans nouvelle requête. Un envoi ou un message reçu en direct
+// (msgEcouter, un seul canal par visite) s'y ajoute. Supprimer une conversation (script 2027-01-01_48) ne la
+// retire que chez moi : msgEffacees donne, par membre, la date jusqu'à laquelle ses messages me sont cachés.
+const MSG_COLONNES = 'id,from_user_id,to_user_id,content,seen,created_at';
+const MSG_PAGE = 100;          // messages dessinés d'un coup dans une conversation
+const msgTous = new Map();     // id -> message
+const msgProfils = new Map();  // id du membre -> profil (avatar, pseudo, dernière connexion)
+const msgBrouillons = new Map(); // texte pas encore envoyé, par membre
+let msgEffacees = new Map(), msgEffaceOk = false; // msgEffaceOk : le script 48 est installé
+let msgPret = false, msgChargement = null, msgCanal = null, msgNb = MSG_PAGE, msgMembres = [], msgChercheNo = 0, msgEnvoiNo = 0, msgNonLus = -1;
+const MSG_ICO = {
+  retour: '<path d="M15 5l-7 7 7 7"/>',
+  etoile: '<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.7l5.9-.8z"/>',
+  plus: '<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>',
+  poubelle: '<path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 12.5h9L17.5 7M10.5 11v5M13.5 11v5"/>',
+  envoyer: '<path d="M12 19.5V5M5.5 11.5L12 5l6.5 6.5"/>',
+  bulle: '<path d="M4 5.5h16v11H10l-4.5 3.5v-3.5H4z"/>'
+};
+const msgIco = nom => '<svg class="msg-ico" viewBox="0 0 24 24" aria-hidden="true">' + MSG_ICO[nom] + '</svg>';
+const MSG_VIDE = '<div class="conversation-empty">' + msgIco('bulle') + '<b>Tes messages privés</b><span>Choisis une conversation, ou cherche un membre pour lui écrire.</span></div>';
 
 async function loadMessages(){
+  const uid = activeConvUserId;
+  msgListe();
+  if(uid) openConversation(uid, activeConvUsername);
   await loadConversations();
-  if(activeConvUserId) openConversation(activeConvUserId, activeConvUsername);
 }
-
-async function loadConversations(){
-  const list = document.getElementById('conversationsList');
-  list.innerHTML = squelette('ligne', 6);
-
-  // Récupérer tous les messages envoyés ou reçus
-  const {data} = await sb.from('messages')
-    .select('*,from:from_user_id(id,username),to:to_user_id(id,username)')
-    .or(`from_user_id.eq.${currentUser.id},to_user_id.eq.${currentUser.id}`)
-    .order('created_at', {ascending:false});
-
-  if(!data || data.length === 0){
-    list.innerHTML = '<div style="padding:20px;font-size:14px;color:var(--muted);text-align:center;">Aucune conversation.<br>Écris à un membre depuis l\'onglet Membres !</div>';
-    updateMsgBadge(0);
+// Relit tout. Plusieurs appels en même temps partagent la même lecture.
+function loadConversations(){
+  msgChargement = msgChargement || msgCharger().finally(() => { msgChargement = null; });
+  return msgChargement;
+}
+async function msgCharger(){
+  if(!currentUser) return;
+  const moi = currentUser.id, debut = Date.now();
+  const [tous, effacees] = await Promise.all([
+    lireTout(() => sb.from('messages').select(MSG_COLONNES).or(`from_user_id.eq.${moi},to_user_id.eq.${moi}`)),
+    sb.from('conversations_supprimees').select('membre_id,jusqua')
+  ]);
+  if(!currentUser || currentUser.id !== moi) return;
+  if(tous.error || !tous.data){
+    if(!msgPret) document.getElementById('msgListe').innerHTML = '<div class="msg-info">Les messages n\'ont pas pu être chargés. Réessaie dans un instant.</div>';
     return;
   }
-
-  // Grouper par interlocuteur
-  const convMap = new Map();
-  data.forEach(msg=>{
-    const other = msg.from_user_id === currentUser.id ? msg.to : msg.from;
-    if(!other || estBloque(other.id)) return; // conversation masquée si j'ai bloqué ce membre
-    if(!convMap.has(other.id)){
-      convMap.set(other.id, {username: other.username, lastMsg: msg, unread: 0});
-    }
-    if(!msg.seen && msg.to_user_id === currentUser.id){
-      convMap.get(other.id).unread++;
-    }
-  });
-
-  const totalUnread = Array.from(convMap.values()).reduce((s,c)=>s+c.unread, 0);
-  updateMsgBadge(totalUnread);
-
-  list.innerHTML = Array.from(convMap.entries()).map(([uid, conv])=>`
-    <div class="conversation-item ${uid===activeConvUserId?'active':''}" data-uid="${escHtml(uid)}" data-uname="${escHtml(conv.username)}">
-      <div class="conv-name">${escHtml(conv.username)}${conv.unread>0?`<span class="conv-unread">${conv.unread}</span>`:''}</div>
-      <div class="conv-preview">${conv.lastMsg.from_user_id===currentUser.id?'Toi : ':''}${escHtml(conv.lastMsg.content)}</div>
-    </div>
-  `).join('');
-
-  list.querySelectorAll('.conversation-item').forEach(el=>{
-    el.addEventListener('click', ()=>openConversation(el.dataset.uid, el.dataset.uname));
-  });
+  msgEffaceOk = !effacees.error;
+  msgEffacees = new Map((effacees.data || []).map(e => [e.membre_id, e.jusqua]));
+  const recents = [...msgTous.values()].filter(m => m.recu >= debut || m.envoi); // arrivés pendant la lecture
+  msgTous.clear();
+  tous.data.concat(recents).forEach(m => msgTous.set(m.id, m));
+  await msgLireProfils([...new Set(tous.data.map(msgAutre))], true);
+  if(!currentUser || currentUser.id !== moi) return;
+  msgPret = true;
+  msgListe();
+  msgFil();
+  msgMarquerLus();
 }
+async function msgLireProfils(ids, relire){
+  const aLire = ids.filter(id => id && (relire || !msgProfils.has(id)));
+  for(let i = 0; i < aLire.length; i += 100){
+    const {data} = await sb.from('profiles').select('id,username,avatar_url,avatar_position,last_seen_at').in('id', aLire.slice(i, i + 100));
+    (data || []).forEach(p => msgProfils.set(p.id, p));
+  }
+}
+const msgAutre = m => m.from_user_id === currentUser.id ? m.to_user_id : m.from_user_id;
+// Les messages que je peux voir, du plus ancien au plus récent (avec un membre, ou tous)
+function msgVisibles(uid){
+  return [...msgTous.values()].filter(m => {
+    const autre = msgAutre(m);
+    return (!uid || autre === uid) && (m.envoi || !msgEffacees.has(autre) || m.created_at > msgEffacees.get(autre));
+  }).sort((a, b) => !!a.envoi - !!b.envoi || (a.created_at < b.created_at ? -1 : a.created_at > b.created_at ? 1 : 0));
+}
+const msgCle = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+const msgJours = iso => { const j = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(); return Math.round((j(new Date()) - j(new Date(iso))) / 86400000); };
+const msgHeure = iso => new Date(iso).toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit'});
+function msgQuand(iso){ // dans la liste : 14:32, hier, lun., 12 déc.
+  const n = msgJours(iso), d = new Date(iso);
+  return n <= 0 ? msgHeure(iso) : n === 1 ? 'Hier' : n < 7 ? d.toLocaleDateString('fr-FR', {weekday: 'short'})
+    : d.toLocaleDateString('fr-FR', {day: 'numeric', month: 'short', year: n > 300 ? '2-digit' : undefined});
+}
+function msgJourTitre(iso){
+  const n = msgJours(iso), d = new Date(iso);
+  return n <= 0 ? 'Aujourd\'hui' : n === 1 ? 'Hier' : d.toLocaleDateString('fr-FR', {weekday: 'long', day: 'numeric', month: 'long', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric'});
+}
+function msgAvatar(p, nom, taille){
+  return '<span class="msg-av' + (estEnLigne(p?.last_seen_at) ? ' en-ligne' : '') + '">' + avatarMembre(p?.avatar_url, p?.avatar_position, nom, taille) + '</span>';
+}
+
+// Liste des conversations, filtrée par la recherche ; en dessous, les autres membres à qui écrire
+function msgListe(){
+  const el = document.getElementById('msgListe');
+  if(!msgPret){ el.innerHTML = squelette('ligne', 6); return; }
+  const convs = new Map();
+  msgVisibles().forEach(m => {
+    const uid = msgAutre(m);
+    if(estBloque(uid) || !msgProfils.has(uid)) return; // conversation masquée si j'ai bloqué ce membre
+    const c = convs.get(uid) || {uid, nonLus: 0};
+    c.dernier = m;
+    if(!m.seen && m.to_user_id === currentUser.id) c.nonLus++;
+    convs.set(uid, c);
+  });
+  const liste = [...convs.values()].reverse().sort((a, b) => !!b.dernier.envoi - !!a.dernier.envoi || (a.dernier.created_at < b.dernier.created_at ? 1 : -1));
+  const nonLus = liste.reduce((s, c) => s + c.nonLus, 0);
+  if(nonLus !== msgNonLus){ msgNonLus = nonLus; updateMsgBadge(nonLus); }
+  const q = msgCle(document.getElementById('msgRecherche').value);
+  const vues = q ? liste.filter(c => msgCle(msgProfils.get(c.uid).username).includes(q)) : liste;
+  let html = vues.map(c => {
+    const p = msgProfils.get(c.uid), nom = p.username || 'Membre', m = c.dernier;
+    return '<div class="conversation-item' + (c.uid === activeConvUserId ? ' active' : '') + (c.nonLus ? ' non-lu' : '') + '">'
+      + '<button type="button" class="conv-ligne" data-uid="' + escHtml(c.uid) + '" data-uname="' + escHtml(nom) + '">' + msgAvatar(p, nom, 48)
+      + '<span class="conv-textes"><span class="conv-haut"><span class="conv-name">' + escHtml(nom) + '</span><span class="conv-quand">' + msgQuand(m.created_at) + '</span></span>'
+      + '<span class="conv-bas"><span class="conv-preview">' + (m.from_user_id === currentUser.id ? 'Toi : ' : '') + escHtml(m.content.slice(0, 120)) + '</span>'
+      + (c.nonLus ? '<span class="conv-unread" aria-label="' + c.nonLus + ' non lu' + (c.nonLus > 1 ? 's' : '') + '">' + c.nonLus + '</span>' : '') + '</span></span></button>'
+      + (msgEffaceOk ? '<button type="button" class="conv-suppr" data-suppr="' + escHtml(c.uid) + '" title="Supprimer la conversation" aria-label="Supprimer la conversation avec ' + escHtml(nom) + '">' + msgIco('poubelle') + '</button>' : '')
+      + '</div>';
+  }).join('');
+  const autres = q ? msgMembres.filter(p => !convs.has(p.id) && p.id !== currentUser.id && !estBloque(p.id)) : [];
+  if(autres.length) html += '<div class="msg-sous-titre">Écrire à</div>' + autres.map(p =>
+    '<div class="conversation-item"><button type="button" class="conv-ligne" data-uid="' + escHtml(p.id) + '" data-uname="' + escHtml(p.username) + '">' + msgAvatar(p, p.username, 40)
+    + '<span class="conv-textes"><span class="conv-name">' + escHtml(p.username) + '</span></span></button></div>').join('');
+  el.innerHTML = html || '<div class="msg-info">' + (q ? 'Aucun membre trouvé.' : 'Aucune conversation pour l\'instant.<br>Cherche un membre ci-dessus pour lui écrire.') + '</div>';
+}
+document.getElementById('msgListe').addEventListener('click', e => {
+  const suppr = e.target.closest('[data-suppr]'), ligne = e.target.closest('.conv-ligne');
+  if(suppr){ msgSupprimerConversation(suppr.dataset.suppr); return; }
+  if(!ligne) return;
+  const champ = document.getElementById('msgRecherche');
+  if(champ.value){ champ.value = ''; msgMembres = []; }
+  openConversation(ligne.dataset.uid, ligne.dataset.uname);
+});
+document.getElementById('msgRecherche').addEventListener('input', async e => {
+  const no = ++msgChercheNo, q = e.target.value.trim();
+  msgListe();
+  if(q.length < 2){ msgMembres = []; return; }
+  await new Promise(ok => setTimeout(ok, 250));
+  if(no !== msgChercheNo) return;
+  const {data} = await sb.from('profiles').select('id,username,avatar_url,avatar_position,last_seen_at').ilike('username', '%' + q.replace(/[\\%_]/g, '\\$&') + '%').order('username').limit(12);
+  if(no !== msgChercheNo || !currentUser) return;
+  msgMembres = data || [];
+  msgListe();
+});
 
 function updateMsgBadge(count){
   const badge = document.getElementById('msgBadge');
@@ -7467,7 +7624,7 @@ async function loadReceivedComments(){
   if(!el) return;
   el.innerHTML = '<div style="padding:20px;color:var(--muted);">Chargement...</div>';
   const {data, error} = await sb.from('film_note_comments')
-    .select('id,content,created_at,user_id,collection_id,profiles(username),collection:collection_id!inner(id,title,user_id)')
+    .select('id,content,created_at,user_id,collection_id,profiles(username,avatar_url,avatar_position),collection:collection_id!inner(id,title,user_id)')
     .eq('collection.user_id', currentUser.id)
     .order('created_at', {ascending:false})
     .limit(50);
@@ -7480,10 +7637,8 @@ async function loadReceivedComments(){
     const author = c.profiles ? c.profiles.username : 'Quelqu\'un';
     const filmTitle = c.collection ? c.collection.title : 'un film';
     const date = new Date(c.created_at).toLocaleDateString('fr-FR', {day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
-    return '<div class="received-comment-item" data-cid="'+c.collection_id+'" style="padding:12px 14px;border:1px solid var(--card-border);border-radius:6px;margin-bottom:8px;cursor:pointer;">'
-      +'<div style="font-family:\'Inter\',monospace;font-size:12px;color:var(--muted);margin-bottom:4px;"><b style="color:var(--cyan);">'+lienMembre(c.user_id, author)+'</b> sur « '+escHtml(filmTitle)+' » · '+date+'</div>'
-      +'<div style="font-size:15px;">'+escHtml(c.content)+'</div>'
-      +'</div>';
+    return '<div class="received-comment-item recu-com" data-cid="' + escHtml(c.collection_id) + '">' + avatarMembre(c.profiles?.avatar_url, c.profiles?.avatar_position, author, 40)
+      + '<div><small><b>' + lienMembre(c.user_id, author) + '</b> sur « ' + escHtml(filmTitle) + ' » · ' + date + '</small><div>' + escHtml(c.content) + '</div></div></div>';
   }).join('');
   el.querySelectorAll('.received-comment-item').forEach(item=>{
     item.addEventListener('click', async ()=>{
@@ -7513,158 +7668,257 @@ document.getElementById('msgIconBtn').addEventListener('click', ()=>{
   showSection('sectionMessages');
 });
 
-async function openConversation(userId, username){
+// texte : premier message prêt à envoyer (fiche d'un film en vente, conseiller, wantlist…)
+async function openConversation(userId, username, texte){
+  if(userId !== activeConvUserId) msgNb = MSG_PAGE;
   activeConvUserId = userId;
   activeConvUsername = username;
+  if(texte) msgBrouillons.set(userId, texte);
 
   // Sur mobile, afficher la vue conversation
-  document.getElementById('conversationView').classList.add('open');
-  document.getElementById('conversationsList').classList.add('hidden');
-
   const view = document.getElementById('conversationView');
+  view.classList.add('open');
+  document.getElementById('conversationsList').classList.add('hidden');
   view.innerHTML = `
     <div class="conv-header">
-      <button id="backToList" style="font-size:13px;padding:4px 10px;margin-right:10px;display:none;" class="mobile-back">← Retour</button>
-      ${lienMembre(userId, username)}
+      <button type="button" id="backToList" class="msg-rond" aria-label="Retour aux conversations">${msgIco('retour')}</button>
+      <span class="user-link conv-qui" id="convQui" data-link-uid="${escHtml(userId)}" data-link-uname="${escHtml(username)}"></span>
       <span class="conv-confiance" id="convConfiance"></span>
-      <span style="margin-left:auto;display:inline-flex;gap:6px;">
-        <button type="button" class="btn-moderation conv-noter" id="convNoter" title="Noter ce membre après une vente ou un échange">⭐ Noter</button>
-        <button type="button" class="btn-moderation" id="convSignaler" title="Signaler cette conversation">🚩 Signaler</button>
-        <button type="button" class="btn-moderation" id="convBloquer">🚫 Bloquer</button>
-      </span>
+      <button type="button" class="conv-noter" id="convNoter" title="Noter ce membre après une vente ou un échange" aria-label="Noter ce membre">${msgIco('etoile')}<span>Noter</span></button>
+      <button type="button" class="msg-rond" id="convPlus" aria-label="Autres actions" aria-haspopup="true" aria-expanded="false">${msgIco('plus')}</button>
+      <div class="conv-menu" id="convMenu" hidden>
+        <button type="button" class="user-link" data-link-uid="${escHtml(userId)}" data-link-uname="${escHtml(username)}">Voir le profil</button>
+        <button type="button" id="convSignaler">Signaler</button>
+        <button type="button" id="convBloquer">Bloquer</button>
+        <button type="button" id="convSupprimer" class="danger">Supprimer la conversation</button>
+      </div>
     </div>
-    <div class="conv-messages" id="convMessages"><div style="text-align:center;color:var(--muted);font-size:14px;padding:20px;">Chargement...</div></div>
+    <div class="conv-messages" id="convMessages"></div>
     <div class="conv-input">
-      <textarea id="msgInput" placeholder="Écris ton message..." rows="2"></textarea>
-      <button id="sendMsgBtn" class="primary" style="align-self:flex-end;padding:10px 16px;">Envoyer</button>
+      <textarea id="msgInput" placeholder="Écris ton message…" aria-label="Ton message" rows="1" maxlength="5000"></textarea>
+      <button type="button" id="sendMsgBtn" class="msg-envoyer" aria-label="Envoyer" title="Envoyer">${msgIco('envoyer')}</button>
     </div>
   `;
-
+  msgEntete();
+  document.getElementById('backToList').addEventListener('click', msgFermer);
+  const menu = document.getElementById('convMenu'), plus = document.getElementById('convPlus');
+  plus.addEventListener('click', () => { document.getElementById('convSupprimer').hidden = !msgEffaceOk; menu.hidden = !menu.hidden; plus.setAttribute('aria-expanded', !menu.hidden); });
   document.getElementById('convNoter').addEventListener('click', ()=>ouvrirAvis(userId, username, true));
   afficherConfiance(userId, username, document.getElementById('convConfiance'), true);
+  document.getElementById('convSupprimer').addEventListener('click', () => msgSupprimerConversation(userId));
   document.getElementById('convSignaler').addEventListener('click', async ()=>{
     // On joint les derniers messages reçus de ce membre, pour que l'admin voie ce qui pose problème
-    const {data:derniers} = await sb.from('messages').select('id,content,created_at')
-      .eq('from_user_id', userId).eq('to_user_id', currentUser.id).order('created_at', {ascending:false}).limit(5);
-    const liste = (derniers || []).reverse();
+    const liste = msgVisibles(userId).filter(m => m.from_user_id === userId).slice(-5);
     signaler(liste.length ? 'message' : 'membre', liste.length ? liste[liste.length - 1].id : userId, userId,
       'Ta conversation avec ' + username, liste.map(m => '« ' + m.content + ' »').join('\n'));
   });
   document.getElementById('convBloquer').addEventListener('click', async ()=>{
     if(await basculerBlocage(userId, username) && estBloque(userId)){
-      document.getElementById('conversationView').innerHTML = '<div style="padding:30px;text-align:center;color:var(--muted);">Tu as bloqué '+escHtml(username)+'.<br>Tu peux le débloquer depuis « Mon profil ».</div>';
-      activeConvUserId = null;
+      if(activeConvUserId === userId) msgFermer();
+      toast('Tu as bloqué ' + username + '. Tu peux le débloquer depuis « Mon profil ».', 'info');
     }
   });
-  document.getElementById('sendMsgBtn').addEventListener('click', sendMessage);
-  document.getElementById('msgInput').addEventListener('keydown', e=>{
-    if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); sendMessage(); }
+  const champ = document.getElementById('msgInput');
+  champ.value = msgBrouillons.get(userId) || '';
+  champ.addEventListener('input', () => { msgBrouillons.set(userId, champ.value); msgTailleChamp(); });
+  champ.addEventListener('keydown', e=>{
+    if(e.key==='Enter' && !e.shiftKey && !e.isComposing){ e.preventDefault(); sendMessage(); }
   });
+  document.getElementById('sendMsgBtn').addEventListener('click', sendMessage);
+  msgTailleChamp();
+  if(texte){ champ.focus(); champ.setSelectionRange(champ.value.length, champ.value.length); }
 
-  // Bouton retour sur mobile
-  if(window.innerWidth <= 600){
-    const backBtn = document.getElementById('backToList');
-    backBtn.style.display = 'inline-block';
-    backBtn.addEventListener('click', ()=>{
-      document.getElementById('conversationView').classList.remove('open');
-      document.getElementById('conversationsList').classList.remove('hidden');
-      activeConvUserId = null;
-    });
-  }
-
-  await fetchMessages();
-  await markMessagesRead(userId);
-  loadConversations();
-
-  // Écoute en temps réel les nouveaux messages
-  if(msgSubscription) msgSubscription.unsubscribe();
-  // Filtrés côté serveur : on ne reçoit que les messages qui me sont adressés
-  // (mes propres envois sont rafraîchis par sendMessage)
-  msgSubscription = sb.channel('messages-'+currentUser.id+'-'+userId)
-    .on('postgres_changes', {event:'INSERT', schema:'public', table:'messages', filter:'to_user_id=eq.'+currentUser.id}, async payload=>{
-      const msg = payload.new;
-      if(msg.from_user_id===userId){
-        await fetchMessages();
-        markMessagesRead(userId);
-      }
-      updateMsgIconBadge();
-    })
-    // Le destinataire vient de lire mes messages : rafraîchir pour afficher « ✓✓ Vu »
-    .on('postgres_changes', {event:'UPDATE', schema:'public', table:'messages', filter:'from_user_id=eq.'+currentUser.id}, async payload=>{
-      const msg = payload.new;
-      if(msg.from_user_id===currentUser.id && msg.to_user_id===userId && msg.seen) await fetchMessages();
-    })
-    .subscribe();
+  msgListe();
+  msgFil(true);
+  msgMarquerLus();
+  if(!msgProfils.has(userId)){ await msgLireProfils([userId]); if(activeConvUserId === userId) msgEntete(); }
+  if(!msgPret) await loadConversations();
 }
+function msgEntete(){
+  const el = document.getElementById('convQui');
+  if(!el) return;
+  const p = msgProfils.get(activeConvUserId);
+  el.innerHTML = msgAvatar(p, activeConvUsername, 40) + '<span class="conv-qui-textes"><b>' + escHtml(activeConvUsername) + '</b><small>'
+    + (estEnLigne(p?.last_seen_at) ? 'En ligne' : formatDerniereConnexion(p?.last_seen_at, true)) + '</small></span>';
+}
+// Le champ grandit avec le texte (jusqu'à la hauteur fixée en CSS)
+function msgTailleChamp(){
+  const champ = document.getElementById('msgInput');
+  if(!champ) return;
+  champ.style.height = 'auto';
+  champ.style.height = champ.scrollHeight + 2 + 'px';
+}
+// Referme la conversation : retour à la liste sur téléphone, écran d'accueil de la messagerie sur ordinateur
+function msgFermer(){
+  activeConvUserId = null; activeConvUsername = null;
+  const view = document.getElementById('conversationView');
+  view.classList.remove('open');
+  view.innerHTML = MSG_VIDE;
+  document.getElementById('conversationsList').classList.remove('hidden');
+  msgListe();
+}
+document.getElementById('conversationView').innerHTML = MSG_VIDE;
+document.addEventListener('click', e => {
+  const menu = document.getElementById('convMenu');
+  if(!menu || menu.hidden || e.target.closest('#convPlus')) return;
+  menu.hidden = true; document.getElementById('convPlus').setAttribute('aria-expanded', 'false');
+}, true);
+document.addEventListener('keydown', e => {
+  const menu = document.getElementById('convMenu');
+  if(e.key === 'Escape' && menu && !menu.hidden){ menu.hidden = true; const b = document.getElementById('convPlus'); b.setAttribute('aria-expanded', 'false'); b.focus(); }
+});
 
-async function fetchMessages(){
-  const container = document.getElementById('convMessages');
-  if(!container) return;
-  const {data} = await sb.from('messages')
-    .select('*')
-    .or(`and(from_user_id.eq.${currentUser.id},to_user_id.eq.${activeConvUserId}),and(from_user_id.eq.${activeConvUserId},to_user_id.eq.${currentUser.id})`)
-    .order('created_at', {ascending:true});
-
-  if(!data || data.length===0){
-    container.innerHTML = '<div style="text-align:center;color:var(--muted);font-size:14px;padding:20px;">Pas encore de messages. Dis bonjour !</div>';
+// Texte d'un message : échappé, adresses https cliquables
+function msgTexteHtml(texte){
+  return escHtml(texte).replace(/https?:\/\/[^\s<]+/g, url => {
+    const fin = (url.match(/(?:&quot;|&#0?39;|&gt;|&lt;|[.,;:!?)\]])+$/) || [''])[0], lien = fin ? url.slice(0, -fin.length) : url;
+    return '<a href="' + lien + '" target="_blank" rel="noopener noreferrer nofollow">' + lien + '</a>' + fin;
+  });
+}
+// Le fil : un titre par jour, messages proches d'un même auteur réunis, avatar en bas de chaque groupe reçu
+function msgFil(enBas){
+  const el = document.getElementById('convMessages');
+  if(!el || !activeConvUserId) return;
+  if(!msgPret){ el.innerHTML = squelette('ligne', 4); return; }
+  const tous = msgVisibles(activeConvUserId), l = tous.slice(-msgNb), moi = currentUser.id;
+  const colle = enBas || el.scrollHeight - el.scrollTop - el.clientHeight < 80; // déjà en bas : on y reste
+  const avant = el.scrollTop;
+  if(!l.length){
+    el.innerHTML = '<div class="msg-info msg-premier">' + msgAvatar(msgProfils.get(activeConvUserId), activeConvUsername, 72) + '<span>Aucun message avec <b>' + escHtml(activeConvUsername) + '</b>.<br>Écris le premier !</span></div>';
     return;
   }
-
-  container.innerHTML = data.map(msg=>{
-    const isMine = msg.from_user_id === currentUser.id;
-    const time = new Date(msg.created_at).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
-    return `<div>
-      <div class="msg-bubble ${isMine?'mine':'theirs'}">${escHtml(msg.content)}</div>
-      <div class="msg-time ${isMine?'mine':''}">${time}${isMine?(msg.seen?' · <span style="color:var(--cyan);" title="Lu par le destinataire">✓✓ Vu</span>':' · <span title="Envoyé, pas encore lu">✓</span>'):''}${isMine?` · <span class="msg-del" data-mid="${msg.id}" style="cursor:pointer;text-decoration:underline;">supprimer</span>`:''}</div>
-    </div>`;
-  }).join('');
-  container.querySelectorAll('.msg-del').forEach(el=>{
-    el.addEventListener('click', ()=>deleteMessage(el.dataset.mid));
+  const groupes = [];
+  l.forEach(m => {
+    const g = groupes[groupes.length - 1], d = g && g[g.length - 1];
+    if(d && d.from_user_id === m.from_user_id && msgJours(d.created_at) === msgJours(m.created_at) && new Date(m.created_at) - new Date(d.created_at) < 300000) g.push(m);
+    else groupes.push([m]);
   });
-  container.scrollTop = container.scrollHeight;
+  let jour = null;
+  const p = msgProfils.get(activeConvUserId);
+  el.innerHTML = (tous.length > l.length ? '<button type="button" class="msg-avant" id="msgAvant">Voir les messages précédents</button>' : '')
+    + groupes.map((g, i) => {
+      const fin = g[g.length - 1], mien = fin.from_user_id === moi, n = msgJours(g[0].created_at);
+      const titre = n !== jour ? '<div class="msg-jour"><span>' + msgJourTitre(g[0].created_at) + '</span></div>' : '';
+      jour = n;
+      const etat = !mien ? '' : fin.envoi ? 'Envoi…' : i === groupes.length - 1 ? (fin.seen ? '<b>Vu</b>' : 'Envoyé') : '';
+      return titre + '<div class="msg-groupe ' + (mien ? 'mine' : 'theirs') + '">' + (mien ? '' : msgAvatar(p && {...p, last_seen_at: null}, activeConvUsername, 30)) + '<div class="msg-pile">'
+        + g.map(m => '<div class="msg-rang">' + (mien && !m.envoi ? '<button type="button" class="msg-del" data-mid="' + escHtml(m.id) + '" title="Supprimer ce message" aria-label="Supprimer ce message">' + msgIco('poubelle') + '</button>' : '')
+          + '<div class="msg-bubble ' + (mien ? 'mine' : 'theirs') + '">' + msgTexteHtml(m.content) + '</div></div>').join('')
+        + '<div class="msg-time">' + [fin.envoi ? '' : msgHeure(fin.created_at), etat].filter(Boolean).join(' · ') + '</div></div></div>';
+    }).join('');
+  el.scrollTop = colle ? el.scrollHeight : avant;
 }
+document.getElementById('conversationView').addEventListener('click', e => {
+  const del = e.target.closest('.msg-del');
+  if(del){ deleteMessage(del.dataset.mid); return; }
+  if(e.target.closest('#msgAvant')){
+    const el = document.getElementById('convMessages'), bas = el.scrollHeight - el.scrollTop;
+    msgNb += MSG_PAGE; msgFil(); el.scrollTop = el.scrollHeight - bas;
+    return;
+  }
+  // Sur un écran tactile, toucher un de ses messages montre sa corbeille
+  const rang = e.target.closest('.msg-groupe.mine .msg-rang');
+  document.querySelectorAll('#convMessages .msg-rang.choisi').forEach(x => { if(x !== rang) x.classList.remove('choisi'); });
+  if(rang && !e.target.closest('a')) rang.classList.toggle('choisi');
+});
 
 async function deleteMessage(msgId){
   if(!await confirmer('Supprimer définitivement ce message pour vous deux ?', {ok: 'Supprimer', danger: true})) return;
   const {error} = await sb.from('messages').delete().eq('id', msgId).eq('from_user_id', currentUser.id);
   if(error){ toast('❌ Impossible de supprimer ce message : '+error.message); return; }
-  await fetchMessages();
-  loadConversations();
+  msgTous.forEach((m, id) => { if(String(id) === msgId) msgTous.delete(id); });
+  msgFil(); msgListe();
+}
+async function msgSupprimerConversation(uid){
+  const nom = msgProfils.get(uid)?.username || activeConvUsername || 'ce membre';
+  if(!msgEffaceOk){ toast('La suppression des conversations sera bientôt disponible.', 'info'); return; }
+  if(!await confirmer('Elle disparaît de ta messagerie avec tous ses messages. ' + nom + ' garde la sienne, et s\'il y a un nouveau message, la conversation reviendra sans les anciens.',
+    {titre: 'Supprimer la conversation avec ' + nom + ' ?', ok: 'Supprimer', danger: true})) return;
+  const {data, error} = await sb.rpc('supprimer_conversation', {p_membre: uid});
+  if(error || !data){ console.warn('Conversation :', error); toast('La conversation n\'a pas pu être supprimée. Réessaie dans un instant.', 'erreur'); return; }
+  msgEffacees.set(uid, data);
+  msgTous.forEach((m, id) => { if(!m.envoi && msgAutre(m) === uid && m.created_at <= data) msgTous.delete(id); });
+  msgBrouillons.delete(uid);
+  if(activeConvUserId === uid) msgFermer(); else msgListe();
+  toast('Conversation supprimée.', 'ok');
 }
 
-async function markMessagesRead(fromUserId){
-  await sb.from('messages')
-    .update({seen:true})
-    .eq('from_user_id', fromUserId)
-    .eq('to_user_id', currentUser.id)
-    .eq('seen', false);
+// Ne marque « vu » que si la conversation est vraiment à l'écran
+async function msgMarquerLus(){
+  const uid = activeConvUserId, vue = document.getElementById('convMessages');
+  if(!uid || !currentUser || !vue || !vue.offsetParent && getComputedStyle(vue).position !== 'fixed' || document.visibilityState !== 'visible') return;
+  const nonLus = msgVisibles(uid).filter(m => m.to_user_id === currentUser.id && !m.seen);
+  if(!nonLus.length) return;
+  nonLus.forEach(m => { m.seen = true; });
+  const {error} = await sb.from('messages').update({seen: true}).eq('from_user_id', uid).eq('to_user_id', currentUser.id).eq('seen', false);
+  if(error) nonLus.forEach(m => { m.seen = false; });
+  if(currentUser){ msgListe(); updateMsgIconBadge(); }
 }
 
 async function sendMessage(){
-  const input = document.getElementById('msgInput');
+  const input = document.getElementById('msgInput'), uid = activeConvUserId;
   const content = input ? input.value.trim() : '';
-  if(!content || !activeConvUserId) return;
-  const btn = document.getElementById('sendMsgBtn');
-  if(btn){ btn.disabled = true; btn.textContent = 'Envoi…'; }
-  input.value = '';
-  const {error} = await sb.from('messages').insert({
-    from_user_id: currentUser.id,
-    to_user_id: activeConvUserId,
-    content
-  });
-  if(btn){ btn.disabled = false; btn.textContent = 'Envoyer'; }
+  if(!content || !uid || !currentUser) return;
+  // Le message s'affiche tout de suite, puis est remplacé par celui de la base
+  const tmp = {id: 'envoi-' + (++msgEnvoiNo), from_user_id: currentUser.id, to_user_id: uid, content, seen: false, created_at: new Date().toISOString(), envoi: true};
+  msgTous.set(tmp.id, tmp);
+  input.value = ''; msgBrouillons.delete(uid); msgTailleChamp();
+  input.focus(); // on peut enchaîner un autre message
+  msgFil(true);
+  const {data, error} = await sb.from('messages').insert({from_user_id: tmp.from_user_id, to_user_id: uid, content}).select(MSG_COLONNES).single();
+  msgTous.delete(tmp.id);
+  if(!currentUser) return;
   if(error){
     // On rend le texte pour ne rien perdre
-    input.value = content;
+    const champ = activeConvUserId === uid && document.getElementById('msgInput');
+    msgBrouillons.set(uid, [content, msgBrouillons.get(uid)].filter(Boolean).join('\n'));
+    if(champ){ champ.value = msgBrouillons.get(uid); msgTailleChamp(); }
     toast(/row-level security|policy/i.test(error.message || '')
       ? 'Message non envoyé : ce membre ne peut pas recevoir tes messages.'
-      : 'Message non envoyé. Vérifie ta connexion et réessaie.');
-    return;
+      : 'Message non envoyé. Vérifie ta connexion et réessaie.', 'erreur');
+  } else {
+    data.recu = Date.now();
+    msgTous.set(data.id, data);
   }
-  input.focus(); // on peut enchaîner un autre message
-  await fetchMessages();
-  loadConversations();
+  msgFil(); msgListe();
 }
+
+// Temps réel : un seul canal pour toute la visite. Filtré côté serveur : les messages qui me sont adressés,
+// et les miens quand le destinataire vient de les lire (« Vu »). Une panne ne doit jamais gêner la connexion.
+function msgEcouter(){
+  if(!currentUser || msgCanal) return;
+  const moi = currentUser.id;
+  try{
+    msgCanal = sb.channel('messages-' + moi)
+      .on('postgres_changes', {event:'INSERT', schema:'public', table:'messages', filter:'to_user_id=eq.' + moi}, async ({new: m}) => {
+        if(!currentUser || currentUser.id !== moi) return;
+        if(!msgPret){ updateMsgIconBadge(); return; } // messagerie pas encore ouverte : la pastille suffit
+        msgTous.set(m.id, {...m, recu: Date.now()});
+        await msgLireProfils([m.from_user_id]);
+        if(!currentUser) return;
+        msgListe();
+        if(m.from_user_id === activeConvUserId){ msgFil(); msgMarquerLus(); }
+      })
+      .on('postgres_changes', {event:'UPDATE', schema:'public', table:'messages', filter:'from_user_id=eq.' + moi}, ({new: m}) => {
+        const connu = msgTous.get(m.id);
+        if(!connu || connu.seen === m.seen) return;
+        connu.seen = m.seen;
+        if(m.to_user_id === activeConvUserId) msgFil();
+      })
+      .subscribe();
+  }catch(e){ console.warn('Messages en direct indisponibles :', e.message || e); msgCanal = null; }
+}
+function msgOublier(){
+  if(msgCanal){ try{ sb.removeChannel(msgCanal); }catch(e){} }
+  msgCanal = null; msgPret = false; msgNonLus = -1; msgChargement = null; msgEffaceOk = false;
+  msgTous.clear(); msgProfils.clear(); msgBrouillons.clear(); msgEffacees.clear(); msgMembres = [];
+  document.getElementById('msgRecherche').value = '';
+  msgFermer();
+}
+// Retour sur l'onglet : rattraper ce qui est arrivé pendant que l'appareil dormait
+document.addEventListener('visibilitychange', () => {
+  if(document.visibilityState === 'visible' && currentUser && msgPret && document.getElementById('sectionMessages').classList.contains('active')) loadConversations();
+});
 
 async function loadCommunityInfo(tmdbId, currentItemId){
   const block = document.getElementById('communityInfoBlock');
@@ -7857,7 +8111,7 @@ function openMemberFilm(it, memberUserId, memberUsername, onClose){
       document.body.classList.remove('modal-open');
       document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
       document.getElementById('sectionMessages').classList.add('active');
-      loadConversations().then(()=>{ openConversation(memberUserId,memberUsername); setTimeout(()=>{ const inp=document.getElementById('msgInput'); if(inp) inp.value=msg; },400); });
+      openConversation(memberUserId, memberUsername, msg); loadConversations();
     };
   } else { msgBtn.style.display='none'; }
 
@@ -13332,9 +13586,8 @@ async function loadMembers(){
       document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
       document.querySelectorAll('.nav-tab[data-section="sectionMessages"]').forEach(t=>t.classList.add('active'));
       document.getElementById('sectionMessages').classList.add('active');
-      // Charger les conversations puis ouvrir la bonne
-      await loadConversations();
       openConversation(btn.dataset.uid, btn.dataset.uname);
+      loadConversations();
     });
   });
 }
@@ -14924,7 +15177,8 @@ async function openMemberCollection(userId, username, onClose){
       document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
       document.querySelectorAll('.nav-tab[data-section="sectionMessages"]').forEach(t=>t.classList.add('active'));
       document.getElementById('sectionMessages').classList.add('active');
-      loadConversations().then(()=>openConversation(userId,username));
+      openConversation(userId, username);
+      loadConversations();
     });
   } else {
     msgBtnEl.innerHTML = '';
@@ -18877,17 +19131,9 @@ document.getElementById('conseillersDevenir').addEventListener('click', e => {
 });
 // Ouvre la conversation avec un membre, avec un premier message prêt à envoyer (le membre le complète)
 function ouvrirConversationAvec(uid, nom, texte){
+  activeConvUserId = null; // showSection rouvrirait la conversation précédente
   showSection('sectionMessages');
-  loadConversations().then(() => {
-    openConversation(uid, nom);
-    setTimeout(() => {
-      const champ = document.getElementById('msgInput');
-      if(!champ) return;
-      champ.value = texte || '';
-      champ.focus();
-      champ.setSelectionRange(champ.value.length, champ.value.length);
-    }, 400);
-  });
+  openConversation(uid, nom, texte);
 }
 
 // ════════ SCAN DES CODES-BARRES ════════
@@ -22945,7 +23191,7 @@ const AIDE_FICHES = [
     etapes: [
       `Les ventes se font <b>directement entre membres</b> : le site ne sert pas d'intermédiaire et ne gère pas les paiements.`,
       `Avant d'acheter, regarde la note du vendeur (★ sur sa fiche et ses annonces) et lis ${aideB('🛡️ Conseils anti-arnaque')} dans le Market.`,
-      `Après un échange, laisse un avis : dans votre conversation, ${aideB('⭐ Noter')} (possible dès que vous vous êtes écrit tous les deux).`,
+      `Après un échange, laisse un avis : dans votre conversation, ${aideB('Noter')} (possible dès que vous vous êtes écrit tous les deux).`,
       `Un comportement louche ? ${aideB('🚩 Signaler')} prévient les administrateurs.`
     ],
     astuces: ['Préfère la remise en main propre ou un paiement avec protection acheteur.'],
@@ -23021,10 +23267,14 @@ const AIDE_FICHES = [
       AIDE_D.r(108, 140, 104, 22, {rx: 11, f: '#1c1c2b'}) + AIDE_D.t(118, 155, 'Écris…', {t: 9, c: AIDE_C.gris}) + AIDE_D.rond(200, 151, 7, AIDE_C.cyan) +
       AIDE_D.t(48, 70, '✉️', {a: 'middle', t: 30}) + AIDE_D.t(272, 70, '🔔', {a: 'middle', t: 26})),
     etapes: [
-      `Pour écrire à quelqu'un : ouvre son profil (clique sur son pseudo) → ${aideB('✉️ Message')}.`,
+      `Pour écrire à quelqu'un : cherche son pseudo en haut de ${aideB('Messages')}, ou ouvre son profil → ${aideB('✉️ Message')}.`,
       `Tes conversations sont dans ${aideB('Messages')}, ou l'enveloppe ✉️ en haut de l'écran (le chiffre = messages non lus).`,
       `« Vu » apparaît quand ton message a été lu.`,
-      `Dans l'en-tête de la conversation : ${aideB('⭐ Noter')} après un échange, et 🚩 pour signaler un problème.`
+      `En haut de la conversation : ${aideB('Noter')} après un échange, et le bouton à trois points pour signaler ou bloquer le membre, ou ${aideB('Supprimer la conversation')}.`
+    ],
+    astuces: [
+      `Supprimer une conversation ne la retire que de ta messagerie : l'autre membre garde la sienne. S'il t'écrit à nouveau, elle revient, sans les anciens messages.`,
+      `Un message envoyé par erreur ? Passe la souris dessus (ou touche-le sur téléphone) et clique sur la corbeille : il disparaît pour vous deux.`
     ],
     action: {label: '✉️ Mes messages', fn: aideAller('sectionMessages')}},
   {id: 'membres', cat: 'commu', titre: 'Découvrir les membres', resume: 'La liste, la carte de France et la fiche de chaque collectionneur.',
@@ -23355,6 +23605,9 @@ document.getElementById('aideWrap').addEventListener('input', e => {
 // `aide` = fiche de l'aide dont on reprend le dessin ; `action` = bouton vers la rubrique (facultatif).
 // Dernière entrée vue : métadonnées du compte (nouveautes_vue, tous les appareils) + localStorage nouveautesVue_<id>.
 const MISES_A_JOUR = [
+  {id: '2027-01-01-messagerie', date: '2027-01-01', titre: 'Une messagerie toute neuve', aide: 'messages',
+    texte: 'Les photos des membres, qui est en ligne, une recherche pour écrire à quelqu\'un en deux secondes, et tu peux maintenant supprimer une conversation.',
+    action: {label: 'Ouvrir mes messages', fn: aideAller('sectionMessages')}},
   {id: '2026-12-31-roulette-rayon', date: '2026-12-31', titre: 'La roulette pioche dans ton rayon', aide: 'roulette',
     texte: 'Une petite roue en haut de ton rayon : elle choisit pour toi un film que tu n\'as pas encore vu, chez toi, chez les autres membres ou chez les réalisateurs. Avec des filtres par genre, époque et format.',
     action: {label: 'Ouvrir la roulette', fn: aideExtras('extrasRoulette')}},
