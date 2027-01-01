@@ -2230,6 +2230,7 @@ try{
   .mca-outils input{flex:1 1 200px;min-width:0;margin:0;box-sizing:border-box;padding:10px 12px;background:var(--card);border:1px solid var(--card-border);border-radius:6px;color:var(--text);font:400 14px/1.3 Inter,sans-serif;}
   .mca-outils select{width:auto;margin:0;}
   .mca-outils button{margin:0;}
+  #cadmOnglets{scroll-margin-top:76px;}
   .mca-types{display:flex;gap:6px;overflow-x:auto;margin:0 0 12px;padding-bottom:4px;scrollbar-width:none;}
   .mca-types::-webkit-scrollbar{display:none;}
   .mca-types button{flex:none;margin:0;padding:8px 14px;border-radius:999px;font:500 13px/1.2 Inter,sans-serif;color:var(--muted);background:none;border:1px solid var(--card-border);}
@@ -22149,6 +22150,7 @@ function saisonsAfficherAdmin(){
     const etat = saisonEtat(s), n = nb(s), reste = saisonJoursRestants(s);
     return '<div class="saison-ligne ' + etat + '"><div><b>' + escHtml(s.nom) + '</b> · ' + (etat === 'en-cours' ? 'en cours, ' + (reste > 1 ? 'encore ' + reste + ' jours' : 'dernier jour') : etat === 'finie' ? 'finie' : 'à venir')
       + '<br>Du ' + saisonDate(s.debut) + ' au ' + saisonDate(s.fin) + ' · ' + n + ' carte' + (n > 1 ? 's' : '') + '</div>'
+      + (n ? '<button type="button" class="primary" data-saison-voir="' + cardAttr(s.id) + '">Voir les cartes</button>' : '')
       + (etat === 'finie' ? '' : '<button type="button" data-saison-pack="' + cardAttr(s.id) + '">Ajouter un pack</button>')
       + '<button type="button" data-saison-modifier="' + cardAttr(s.id) + '">Modifier</button>'
       + (n ? '' : '<button type="button" data-saison-supprimer="' + cardAttr(s.id) + '">Supprimer</button>') + '</div>';
@@ -22173,6 +22175,7 @@ document.getElementById('saisonAnnuler').addEventListener('click', () => saisonF
 document.getElementById('saisonsListe').addEventListener('click', async e => {
   const b = e.target.closest('button');
   if(!b) return;
+  if(b.dataset.saisonVoir){ cardAdminVoirSaison(b.dataset.saisonVoir); return; }
   if(b.dataset.saisonPack){ cadmPage('pack'); packAfficherPage(b.dataset.saisonPack); return; }
   const s = saisons.find(x => x.id === (b.dataset.saisonModifier || b.dataset.saisonSupprimer));
   if(!s) return;
@@ -23559,7 +23562,7 @@ document.getElementById('packCreer').addEventListener('click', async () => {
   packOccupe = false; packAfficher();
   const fait = faites + ' carte' + (faites > 1 ? 's' : '') + ' dans la saison « ' + s.nom + ' ».';
   if(erreur) packDire((faites ? fait + ' ' : '') + 'Les cartes encore affichées n\'ont pas été créées (' + erreur + '). Tu peux réessayer.', '#ff8080');
-  else { packDire('✓ ' + fait, 'var(--cyan)'); toast(fait, 'ok'); }
+  else { packDire(''); toast(fait, 'ok'); cardAdminVoirSaison(s.id); } // tout est créé : on montre la saison
 });
 
 function cardTplOublierFilm(){
@@ -23736,31 +23739,47 @@ function cardAdminOrigine(c){
 function cardAdminSujet(c){ return c.sujet ? CARD_ADMIN_NOMS[c.sujet.kind === 'film' && c.sujet.is_series ? 'serie' : c.sujet.kind] || '' : ''; } // film, série ou personne dessiné sur une carte spéciale
 function cardAdminItemHtml(c){
   const t = cardAdminType(c);
-  const info = t === 'speciale' ? (cardAdminFiltre === 'saison' && c.sujet && CARD_ADMIN_NOMS[c.sujet.kind] ? cardAdminSujet(c) + ' · ' + cardRarity(c).label.toLowerCase() : cardAdminOrigine(c)).replace(' les membres', '') : CARD_ADMIN_NOMS[t] + (c.year ? ' · ' + c.year : '');
+  const info = t === 'speciale' ? ((cardAdminFiltre === 'saison' || cardAdminFiltre.startsWith('s:')) && c.sujet && CARD_ADMIN_NOMS[c.sujet.kind] ? cardAdminSujet(c) + ' · ' + cardRarity(c).label.toLowerCase() : cardAdminOrigine(c)).replace(' les membres', '') : CARD_ADMIN_NOMS[t] + (c.year ? ' · ' + c.year : '');
   const choisie = !!cardAdminChoisies && cardAdminChoisies.has(c.id);
   return '<button type="button" class="mca-carte' + (choisie ? ' choisie' : '') + '" data-cid="' + cardAttr(c.id) + '"' + (cardAdminChoisies ? ' aria-pressed="' + choisie + '"' : '') + '>'
     + cardHtml(c) + '<span class="mca-coche" aria-hidden="true"></span>'
     + '<span class="mca-nom">' + escHtml(c.title) + '</span><span class="mca-info">' + escHtml(info) + '</span></button>';
 }
 // « À gagner » : une partie par saison (en cours, à venir, finies), puis la carte Parrain et les cartes retirées
-function cardAdminParties(l){
+function cardAdminParties(l, seule){ // seule = la saison affichée seule : montrée même vide, avec le détail des raretés
   const rang = {'en-cours': 0, 'a-venir': 1, 'finie': 2};
   const parties = saisons.slice().sort((a, b) => rang[saisonEtat(a)] - rang[saisonEtat(b)] || (a.debut < b.debut ? -1 : 1)).map(s => {
     const etat = saisonEtat(s), reste = saisonJoursRestants(s);
-    return {nom: s.nom, saison: etat === 'finie' ? null : s, cartes: l.filter(c => c.gain === 'booster' && c.saison_id === s.id),
+    return {id: s.id, nom: s.nom, saison: etat === 'finie' ? null : s, cartes: l.filter(c => c.gain === 'booster' && c.saison_id === s.id),
       info: etat === 'en-cours' ? 'en cours, ' + (reste > 1 ? 'encore ' + reste + ' jours' : 'dernier jour') : etat === 'a-venir' ? 'commence le ' + saisonDate(s.debut) : 'finie le ' + saisonDate(s.fin)};
   });
+  if(seule){
+    const p = parties.find(x => x.id === seule.id);
+    const detail = [['commune', 'commune'], ['rare', 'rare'], ['legendaire', 'légendaire']].map(([r, nom]) => { const n = p.cartes.filter(c => (c.rarity || 'commune') === r).length; return n ? n + ' ' + nom + (n > 1 ? 's' : '') : ''; }).filter(Boolean).join(', ');
+    p.info = (detail ? detail + ' · ' : '') + p.info;
+    return [p];
+  }
   parties.push({nom: 'Sans saison', info: 'pas dans les boosters', cartes: l.filter(c => c.gain === 'booster' && !saisons.some(s => s.id === c.saison_id))});
   parties.push({nom: 'Parrainage', info: 'pour ' + PARRAIN_CARTE + ' amis parrainés', cartes: l.filter(c => c.gain === 'parrain')});
   parties.push({nom: 'Retirées', info: 'on ne peut plus les gagner', cartes: l.filter(c => c.gain === 'archive')});
   return parties.filter(p => p.cartes.length);
+}
+// Toutes les cartes d'une saison, et rien d'autre (bouton « Voir les cartes » des saisons, et après la création d'un pack)
+function cardAdminVoirSaison(id){
+  cardAdminFiltre = 's:' + id;
+  document.getElementById('cardAdminFiltreTexte').value = '';
+  document.getElementById('cardAdminRareteFiltre').value = '';
+  cadmPage('liste');
+  document.getElementById('cadmOnglets').scrollIntoView({block: 'start'});
 }
 function renderCardAdminList(){
   const box = document.getElementById('cardAdminList');
   document.getElementById('cardAdminCount').textContent = albumAllCards.length;
   const recentes = albumAllCards.slice().reverse();
   const nb = g => recentes.filter(g.garde).length;
-  const groupes = CARD_ADMIN_GROUPES.filter(g => g.id === 'toutes' || nb(g));
+  // Un bouton par saison, juste après « Toutes » (la plus récente d'abord), pour voir seulement ses cartes
+  const parSaison = saisons.slice().reverse().map(s => ({id: 's:' + s.id, nom: escHtml(s.nom), garde: c => c.gain === 'booster' && c.saison_id === s.id}));
+  const groupes = [CARD_ADMIN_GROUPES[0], ...parSaison, ...CARD_ADMIN_GROUPES.slice(1)].filter(g => g.id === 'toutes' || g.id === cardAdminFiltre || nb(g));
   if(!groupes.some(g => g.id === cardAdminFiltre)) cardAdminFiltre = 'toutes';
   document.getElementById('cardAdminFiltres').innerHTML = groupes.map(g => '<button type="button" class="' + (g.id === cardAdminFiltre ? 'active' : '') + '" data-filtre="' + g.id + '" aria-pressed="' + (g.id === cardAdminFiltre) + '">'
     + g.nom + ' <small>' + nb(g) + '</small></button>').join('');
@@ -23772,11 +23791,12 @@ function renderCardAdminList(){
   if(tri === 'titre') l.sort((a, b) => String(a.title).localeCompare(String(b.title), 'fr', {sensitivity: 'base'}));
   if(tri === 'rarete') l.sort((a, b) => (ordre[a.rarity] ?? 2) - (ordre[b.rarity] ?? 2));
   const grille = cartes => '<div class="mca-grille">' + cartes.map(cardAdminItemHtml).join('') + '</div>';
-  if(cardAdminFiltre === 'saison' && l.length){
-    const parties = cardAdminParties(l);
+  const vueSaison = saisons.find(s => 's:' + s.id === cardAdminFiltre);
+  if((cardAdminFiltre === 'saison' && l.length) || vueSaison){
+    const parties = cardAdminParties(l, vueSaison);
     cardAdminVisibles = parties.flatMap(p => p.cartes);
     box.innerHTML = parties.map(p => '<div class="mca-titre">' + escHtml(p.nom) + '<small>' + p.cartes.length + ' carte' + (p.cartes.length > 1 ? 's' : '') + ' · ' + escHtml(p.info) + '</small>'
-      + (p.saison ? '<button type="button" data-pack-saison="' + cardAttr(p.saison.id) + '">Ajouter un pack</button>' : '') + '</div>' + grille(p.cartes)).join('');
+      + (p.saison ? '<button type="button" data-pack-saison="' + cardAttr(p.saison.id) + '">Ajouter un pack</button>' : '') + '</div>' + (p.cartes.length ? grille(p.cartes) : '<div class="hint">Aucune carte ici.</div>')).join('');
   } else {
     cardAdminVisibles = l;
     box.innerHTML = l.length ? grille(l) : '<div class="hint">' + (albumAllCards.length ? 'Aucune carte ne correspond.' : 'Aucune carte pour l\'instant. Crée la première, ou tire un pack de saison.') + '</div>';
